@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pink Christmas</title>
+<style>
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    background: #000;
+    overflow: hidden;
+    touch-action: none;
+  }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function () {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  let W, H, DPR;
+
+  // ---- 舞台：始终保持 9:16，居中 ----
+  let stage = { x: 0, y: 0, w: 0, h: 0 };
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    let sw = W, sh = W * 16 / 9;
+    if (sh > H) { sh = H; sw = H * 9 / 16; }
+    stage = { x: (W - sw) / 2, y: (H - sh) / 2, w: sw, h: sh };
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ---- 发光粒子贴图（预渲染，避免每帧 shadowBlur）----
+  function makeSprite(color) {
+    const s = document.createElement('canvas');
+    s.width = s.height = 64;
+    const g = s.getContext('2d');
+    const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, color);
+    grad.addColorStop(0.25, color);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 64, 64);
+    return s;
+  }
+  const SPRITES = {
+    tree:   makeSprite('rgba(255,150,195,0.9)'),   // 樱花粉
+    treeHi: makeSprite('rgba(255,190,220,0.95)'),
+    band:   makeSprite('rgba(255,205,228,1)'),      // 浅粉螺旋
+    heart:  makeSprite('rgba(255,110,165,1)'),
+    star:   makeSprite('rgba(255,235,245,0.9)'),
+    skirt:  makeSprite('rgba(255,140,185,0.85)')
+  };
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const particles = [];
+
+  // 树的几何（舞台相对坐标 0~1）
+  const TREE = { topY: 0.16, baseY: 0.70, maxR: 0.34, cx: 0.5 };
+
+  function conePoint(t, edgeBias) {
+    // t: 0=树尖 1=树底；edgeBias: 越靠近轮廓边缘概率越大（镂空感）
+    const r = TREE.maxR * Math.pow(t, 0.92);
+    let x;
+    if (Math.random() < edgeBias) {
+      // 轮廓边缘：左右两条边
+      x = TREE.cx + (Math.random() < 0.5 ? -1 : 1) * r * rand(0.82, 1.0);
+    } else {
+      // 内部稀疏：往边缘压
+      const a = rand(-1, 1);
+      x = TREE.cx + Math.sign(a) * r * Math.pow(Math.abs(a), 0.6) * 0.9;
+    }
+    const y = TREE.topY + t * (TREE.baseY - TREE.topY) + rand(-0.004, 0.004);
+    return { x, y };
+  }
+
+  // 1) 树冠粒子（细密、内部镂空）
+  const TREE_N = 2600;
+  for (let i = 0; i < TREE_N; i++) {
+    const t = Math.pow(Math.random(), 0.8); // 底部略密
+    const p = conePoint(t, 0.62);
+    particles.push({
+      type: Math.random() < 0.15 ? 'treeHi' : 'tree',
+      x: p.x, y: p.y,
+      size: rand(1.2, 3.2),
+      alpha: rand(0.35, 0.95),
+      twSpeed: rand(0.4, 1.4),       // 闪烁速度
+      twPhase: rand(0, Math.PI * 2),
+      twAmp: rand(0.15, 0.45),
+      driftX: rand(0.0006, 0.0022),  // 缓慢漂浮
+      driftPhase: rand(0, Math.PI * 2)
+    });
+  }
+
+  // 2) 螺旋光带：绕树 5 圈，从下往上
+  const TURNS = 5, BAND_N = 900;
+  for (let i = 0; i < BAND_N; i++) {
+    const u = i / BAND_N;                    // 0 底 -> 1 顶
+    const t = 1 - u;                          // cone 参数
+    const r = TREE.maxR * Math.pow(t, 0.92) * 1.06; // 略浮出表面
+    const theta = u * TURNS * Math.PI * 2;
+    const x = TREE.cx + Math.sin(theta) * r;
+    const y = TREE.topY + t * (TREE.baseY - TREE.topY);
+    // 背面（cos>0 视为后方）粒子调暗，制造环绕立体感
+    const front = Math.cos(theta) < 0;
+    particles.push({
+      type: 'band',
+      x, y,
+      size: rand(1.6, 3.4),
+      alpha: front ? rand(0.6, 1.0) : rand(0.12, 0.3),
+      twSpeed: rand(0.6, 1.6),
+      twPhase: rand(0, Math.PI * 2),
+      twAmp: rand(0.1, 0.3),
+      driftX: rand(0.0004, 0.0012),
+      driftPhase: rand(0, Math.PI * 2),
+      flow: true,           // 沿螺旋缓慢流动的亮点
+      flowU: u
+    });
+  }
+  // 螺旋上的流动亮珠
+  const flowBeads = [];
+  for (let i = 0; i < 26; i++) {
+    flowBeads.push({ u: Math.random(), speed: rand(0.012, 0.03), size: rand(3, 5.5) });
+  }
+
+  // 3) 树顶小爱心（心形曲线粒子）
+  const heartParts = [];
+  const HEART_N = 130;
+  const heartCX = TREE.cx, heartCY = TREE.topY - 0.035, heartS = 0.0035;
+  for (let i = 0; i < HEART_N; i++) {
+    const a = (i / HEART_N) * Math.PI * 2;
+    // 经典心形参数方程
+    const hx = 16 * Math.pow(Math.sin(a), 3);
+    const hy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a));
+    heartParts.push({
+      x: heartCX + hx * heartS + rand(-0.0012, 0.0012),
+      y: heartCY + hy * heartS + rand(-0.0012, 0.0012),
+      size: rand(1.6, 3.0),
+      phase: rand(0, Math.PI * 2)
+    });
+  }
+
+  // 4) 树下裙摆：粒子自然散开
+  const SKIRT_N = 800;
+  for (let i = 0; i < SKIRT_N; i++) {
+    const t = Math.random();
+    const y = TREE.baseY + Math.pow(t, 1.4) * 0.14;   // 向下渐稀
+    const spread = TREE.maxR * (1 + Math.pow(t, 1.2) * 0.9);
+    const x = TREE.cx + rand(-1, 1) * spread * Math.pow(Math.random(), 0.4);
+    particles.push({
+      type: 'skirt',
+      x, y,
+      size: rand(1.0, 2.6),
+      alpha: rand(0.15, 0.6) * (1 - t * 0.6),
+      twSpeed: rand(0.3, 1.0),
+      twPhase: rand(0, Math.PI * 2),
+      twAmp: rand(0.15, 0.4),
+      driftX: rand(0.0005, 0.002),
+      driftPhase: rand(0, Math.PI * 2)
+    });
+  }
+
+  // 5) 背景星光（少量）
+  const stars = [];
+  for (let i = 0; i < 46; i++) {
+    stars.push({
+      x: Math.random(), y: Math.random(),
+      size: rand(0.8, 2.2),
+      alpha: rand(0.2, 0.8),
+      twSpeed: rand(0.3, 1.2),
+      twPhase: rand(0, Math.PI * 2)
+    });
+  }
+
+  // ---- 渲染 ----
+  function drawSprite(sprite, x, y, size, alpha) {
+    ctx.globalAlpha = alpha;
+    const s = size * 4;
+    ctx.drawImage(sprite, x - s / 2, y - s / 2, s, s);
+  }
+
+  let start = performance.now();
+  function frame(now) {
+    const t = (now - start) / 1000;
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.globalCompositeOperation = 'lighter';
+
+    const sx = v => stage.x + v * stage.w;
+    const sy = v => stage.y + v * stage.h;
+
+    // 背景星光
+    for (const st of stars) {
+      const a = st.alpha * (0.55 + 0.45 * Math.sin(t * st.twSpeed + st.twPhase));
+      drawSprite(SPRITES.star, sx(st.x), sy(st.y), st.size, a);
+    }
+
+    // 树 + 裙摆 + 螺旋
+    for (const p of particles) {
+      const wob = Math.sin(t * 0.35 + p.driftPhase) * p.driftX;
+      const tw = 1 - p.twAmp + p.twAmp * Math.sin(t * p.twSpeed + p.twPhase);
+      let a = p.alpha * tw;
+      // 螺旋流动高亮：亮点经过处提亮
+      if (p.flow) {
+        for (const b of flowBeads) {
+          let d = Math.abs(p.flowU - (b.u % 1));
+          if (d > 0.5) d = 1 - d;
+          if (d < 0.02) a = Math.min(1, a + (1 - d / 0.02) * 0.7);
+        }
+      }
+      drawSprite(SPRITES[p.type], sx(p.x + wob), sy(p.y), p.size, a);
+    }
+
+    // 爱心：呼吸发光（整体缩放 + 亮度脉动）
+    const breath = 0.5 + 0.5 * Math.sin(t * 1.4);
+    const scale = 1 + breath * 0.12;
+    const hAlpha = 0.55 + breath * 0.45;
+    for (const hp of heartParts) {
+      const x = heartCX + (hp.x - heartCX) * scale + Math.sin(t * 0.8 + hp.phase) * 0.0008;
+      const y = heartCY + (hp.y - heartCY) * scale + Math.cos(t * 0.7 + hp.phase) * 0.0008;
+      drawSprite(SPRITES.heart, sx(x), sy(y), hp.size * (1 + breath * 0.4), hAlpha);
+    }
+    // 爱心中心柔光
+    drawSprite(SPRITES.heart, sx(heartCX), sy(heartCY), 10 * (1 + breath * 0.5), 0.25 + breath * 0.3);
+
+    // 更新流动亮珠
+    for (const b of flowBeads) b.u += b.speed / 60;
+
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
