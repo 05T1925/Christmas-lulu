@@ -381,7 +381,7 @@ def main():
            .replace("__CARDS__", cards_html())
            .replace("__UPDATED__", time.strftime("%Y-%m-%d %H:%M")))
     io.open(OUT, "w", encoding="utf-8").write(doc)
-    n = len(list(VER.glob("*.png")))
+    n = len([p for p in VER.glob("*.png") if not p.stem.endswith("-peak")])
     print("审阅画廊.html OK | 快照 %d 张 | 指标 %d 行 | %.1f KB"
           % (n, len(ROWS), len(doc.encode("utf-8")) / 1024))
 
