@@ -87,7 +87,7 @@
   <h1>审阅画廊 · <em>Pink Christmas · XSY</em></h1>
   <div class="sub">100 轮迭代的人工回看入口 ｜ 每张卡片 = 一轮或一个分支方案的可运行快照 + 量化指标 + 决策留痕 + 回滚命令<br>
   双击本文件即可离线打开，无需服务器 ｜ 由 <code>python build_gallery.py</code> 从 versions/ 与 复检数据.jsonl 自动生成</div>
-  <div class="stats"><div class='stat'><b>100</b><span>目标轮次</span></div><div class='stat'><b>6</b><span>已完成主线轮</span></div><div class='stat'><b>2</b><span>分支方案</span></div><div class='stat'><b>7</b><span>视觉快照</span></div><div class='stat'><b>90</b><span>最新 FPS</span></div><div class='stat'><b>0.118%</b><span>最新过曝占比</span></div></div>
+  <div class="stats"><div class='stat'><b>100</b><span>目标轮次</span></div><div class='stat'><b>10</b><span>已完成主线轮</span></div><div class='stat'><b>2</b><span>分支方案</span></div><div class='stat'><b>11</b><span>视觉快照</span></div><div class='stat'><b>95</b><span>最新 FPS</span></div><div class='stat'><b>0.119%</b><span>最新过曝占比</span></div></div>
   <div class="bar">
     <button data-k="all" class="on">全部</button>
     <button data-k="main">主线轮次</button>
@@ -99,7 +99,7 @@
   <section>
     <h2>指标曲线 · 主线</h2>
     <div class="panel">
-      <svg viewBox='0 0 900 190' class='curve'><polyline fill='none' stroke='#e9b9cc' stroke-width='2' points='30.0,96.6 240.0,109.2 450.0,120.1 660.0,111.4 870.0,97.9'/><polyline fill='none' stroke='#d9b98a' stroke-width='2' stroke-dasharray='5 4' points='30.0,126.6 240.0,141.2 450.0,137.0 660.0,134.7 870.0,134.4'/><text x='30.0' y='182' class='axis'>R02</text><text x='240.0' y='182' class='axis'>R03</text><text x='450.0' y='182' class='axis'>R04</text><text x='660.0' y='182' class='axis'>R05</text><text x='870.0' y='182' class='axis'>R06</text></svg>
+      <svg viewBox='0 0 900 190' class='curve'><polyline fill='none' stroke='#e9b9cc' stroke-width='2' points='30.0,96.6 135.0,109.2 240.0,120.1 345.0,111.4 450.0,97.9 555.0,102.6 660.0,101.6 765.0,102.4 870.0,104.1'/><polyline fill='none' stroke='#d9b98a' stroke-width='2' stroke-dasharray='5 4' points='30.0,126.6 135.0,141.2 240.0,137.0 345.0,134.7 450.0,134.4 555.0,129.7 660.0,132.1 765.0,132.5 870.0,134.2'/><text x='30.0' y='182' class='axis'>R02</text><text x='135.0' y='182' class='axis'>R03</text><text x='240.0' y='182' class='axis'>R04</text><text x='345.0' y='182' class='axis'>R05</text><text x='450.0' y='182' class='axis'>R06</text><text x='555.0' y='182' class='axis'>R07</text><text x='660.0' y='182' class='axis'>R08</text><text x='765.0' y='182' class='axis'>R09</text><text x='870.0' y='182' class='axis'>R10</text></svg>
       <div class="legend"><i style="background:#e9b9cc"></i>meanLuma（舒适区 4–12）<i style="background:#d9b98a"></i>over%（须 &lt; 0.5%）</div>
     </div>
   </section>
@@ -272,11 +272,117 @@
 
 
 ---</div></article>
+<article class='card' data-kind='main' data-search='主线 · r07 round-07 互动冒烟（ tap ）：峰值 meanluma=5.32 ｜ over%=0.137 ｜ 峰值截图 versions/round 07 peak.png 变更单 chg r07 ：新增 l1 触摸涟漪（§13.2 / §13.4 首批互动） 基线： versions/round 06.html ；影响面：新增 1 个 points 层（180 粒）、1 个 shadermaterial、4 个 pointer 监听器； 不改任何既有粒子位置 风险：与 orbitcontrols 冲突、移动端不派发 click、涟漪过亮抢戏；回滚点 versions/round 06.html 验证： tap 互动冒烟（静态基线 + 交互峰值双证据） 取证（真实全网检索） ： d15 手势工程实践（xiayx / bbccb / it邦 day29 / 华为云社区）—— pointerdown/pointerup 自判轻点、位移阈值 3–5px（本项目取 8px）、拖拽结束 60ms 屏蔽窗口、 setpointercapture + touch action:none 、开阻尼后必须每帧 controls.update() ； 最关键 ：it邦 day29 记录了手机浏览器 不派发 click 的真机案例，故本项目彻底不用 click，统一 pointer。 d16 涟漪 shader（字节青训营《一步一步实现 shader 水波纹》/ csdn 扩散圆 / 掘金极坐标圆环）—— 半径 = (utime uclicktime) speed 线性增长、 smoothstep 双边柔化替代 step 、扩散后衰减。 实现 ： ix 状态契约一次定义（涟漪/绽放/视差/彩蛋字段预留，为 r08–r10 铺路）； ripplegroup 独立粒子环， uripple 0→1 驱动半径 0.16→1.46 与 alpha 钟形包络（慢进慢出，1.2s）；触点经 unproject 映射到 z=0 世界平面； ondown/onmove/onup 用 8px 阈值区分拖动，不 preventdefault 、不 stoppropagation ，与 orbitcontrols 共存；alpha 上限 0.42（§3.4 要求 ≤0.55）。 三重身份结论 技术总监 ：状态对象与事件框架一次成型，r08–r10 只需增量挂载，从架构上避免「后期才发现手势与 controls 冲突」；互动层全部独立 group/材质，主树零改动，回滚成本极低。 顶级程序员 ： unproject 前显式 camera.updatematrixworld() ； va 下界 0.10 保证非负；新增全局量均已在块首 const/let 声明，无 tdz；零 pageerror，fps 由复检确认。 设计总监 ：涟漪极淡、1.2 秒即散，是「随手一碰有回应」而非「点一下炸一下」，符合 §13.1「震撼来自规模感而非亮度」、§11 安静私密的情绪契约。 全维度打分（1–5） ：功能 5 ｜ 效果 4 ｜ 场景 5 ｜ 特效 4 ｜ 美感 4 ｜ 舒适度 5 ｜ 性能 5 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 4 → 最低 4（t1 cdn 单点未解）。 经验沉淀 ： 移动端不要用 click —— 微信内置浏览器存在不派发 click 的真实案例，pointer 事件自判轻点是唯一稳妥路径。同时发现「互动效果过去根本没被验证」这一证据缺口，故同步把证据流程升级为「静态基线 + 交互峰值」双通道。 下轮方向 ：r08 双击绽放（l3，全场唯一高潮）；r09 视差微动；r10 长按 xsy 彩蛋。 知识/规则变更 ： 参考资料.md 新增 d15 / d16； _check.py 新增 tap/ double/ hold ； run_rounds.py 将峰值 over% 纳入失败即停门禁。 fps 94 ｜ meanluma 5.3 ｜ over% 0.14 ｜ bright% 1.12 ｜ sat% 28.5' data-label='主线 · R07' data-metrics='FPS 94 ｜ meanLuma 5.3 ｜ over% 0.14 ｜ bright% 1.12 ｜ sat% 28.5' data-rollback='cp versions/round-07.html pink-particle-tree-3d.html' data-img='versions/round-07.png'><div class='thumb' style="background-image:url('versions/round-07.png')"></div><div class='body'><div class='head'><span class='badge main'>主线 · R07</span><span class='fps'>FPS 94</span></div><div class='metrics'>FPS 94 ｜ meanLuma 5.3 ｜ over% 0.14 ｜ bright% 1.12 ｜ sat% 28.5</div><div class='excerpt'>互动冒烟（ tap ）：峰值 meanLuma=5.32 ｜ over%=0.137 ｜ 峰值截图 versions/round 07 peak.png 变更单 CHG R07 ：新增 L1 触摸涟漪（§13.2 /…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=94` ｜ `meanLuma=5.30` ｜ `over%=0.140` ｜ `bright%=1.12` ｜ `sat%=28.5`
+- 互动冒烟（`tap`）：峰值 `meanLuma=5.32` ｜ `over%=0.137` ｜ 峰值截图 `versions/round-07-peak.png`
+- 快照：`versions/round-07.html` / `versions/round-07.png`
+
+**变更单 CHG-R07**：新增 L1 触摸涟漪（§13.2 / §13.4 首批互动）
+- 基线：`versions/round-06.html`；影响面：新增 1 个 Points 层（180 粒）、1 个 ShaderMaterial、4 个 pointer 监听器；**不改任何既有粒子位置**
+- 风险：与 OrbitControls 冲突、移动端不派发 click、涟漪过亮抢戏；回滚点 `versions/round-06.html`
+- 验证：`--tap` 互动冒烟（静态基线 + 交互峰值双证据）
+
+**取证（真实全网检索）**：**D15** 手势工程实践（xiayx / bbccb / iT邦 Day29 / 华为云社区）—— `pointerdown/pointerup` 自判轻点、位移阈值 3–5px（本项目取 8px）、拖拽结束 60ms 屏蔽窗口、`setPointerCapture` + `touch-action:none`、开阻尼后必须每帧 `controls.update()`；**最关键**：iT邦 Day29 记录了手机浏览器**不派发 `click`** 的真机案例，故本项目彻底不用 click，统一 pointer。**D16** 涟漪 shader（字节青训营《一步一步实现 Shader 水波纹》/ CSDN 扩散圆 / 掘金极坐标圆环）—— 半径 `= (uTime - uClickTime) * speed` 线性增长、`smoothstep` 双边柔化替代 `step`、扩散后衰减。
+
+**实现**：`IX` 状态契约一次定义（涟漪/绽放/视差/彩蛋字段预留，为 R08–R10 铺路）；`rippleGroup` 独立粒子环，`uRipple` 0→1 驱动半径 `0.16→1.46` 与 alpha 钟形包络（慢进慢出，1.2s）；触点经 `unproject` 映射到 z=0 世界平面；`onDown/onMove/onUp` 用 8px 阈值区分拖动，不 `preventDefault`、不 `stopPropagation`，与 OrbitControls 共存；alpha 上限 0.42（§3.4 要求 ≤0.55）。
+
+**三重身份结论**
+- **技术总监**：状态对象与事件框架一次成型，R08–R10 只需增量挂载，从架构上避免「后期才发现手势与 controls 冲突」；互动层全部独立 Group/材质，主树零改动，回滚成本极低。
+- **顶级程序员**：`unproject` 前显式 `camera.updateMatrixWorld()`；`vA` 下界 0.10 保证非负；新增全局量均已在块首 `const/let` 声明，无 TDZ；零 pageerror，FPS 由复检确认。
+- **设计总监**：涟漪极淡、1.2 秒即散，是「随手一碰有回应」而非「点一下炸一下」，符合 §13.1「震撼来自规模感而非亮度」、§11 安静私密的情绪契约。
+
+**全维度打分（1–5）**：功能 5 ｜ 效果 4 ｜ 场景 5 ｜ 特效 4 ｜ 美感 4 ｜ 舒适度 5 ｜ 性能 5 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 4 → 最低 4（T1 CDN 单点未解）。
+
+**经验沉淀**：**移动端不要用 `click`** —— 微信内置浏览器存在不派发 click 的真实案例，pointer 事件自判轻点是唯一稳妥路径。同时发现「互动效果过去根本没被验证」这一证据缺口，故同步把证据流程升级为「静态基线 + 交互峰值」双通道。
+
+**下轮方向**：R08 双击绽放（L3，全场唯一高潮）；R09 视差微动；R10 长按 XSY 彩蛋。
+
+**知识/规则变更**：`参考资料.md` 新增 D15 / D16；`_check.py` 新增 `--tap/--double/--hold`；`run_rounds.py` 将峰值 `over%` 纳入失败即停门禁。
+
+---</div></article>
+<article class='card' data-kind='main' data-search='主线 · r08 round-08 互动冒烟（ double ）：峰值 meanluma=5.47 ｜ over%=0.133 ｜ 峰值截图 versions/round 08 peak.png 变更单 chg r08 ：新增 l3 双击绽放（§13.2 全场唯一「高潮」） 基线： versions/round 07.html ；影响面：新增 1 个 points 层（220 粒）、1 个 shadermaterial；改写 onup 加入 320ms 双击判定 风险：双击与单击涟漪叠加过亮、峰值过曝越界；回滚点 versions/round 07.html 验证： double 互动冒烟，峰值 over% 纳入门禁 取证 ：复用 d16 的「慢进慢出包络」手法（ smoothstep(0,0.18,x) (1 smoothstep(0.55,1,x)) ），并复用 d15 的 justdragged 思路（本项目以 moved + holdfired 标志位替代屏蔽窗口）。本轮为 手法库复用轮 ，如实标注，未伪造新检索（§14.3）。 实现 ： bloomgroup 220 粒从树下部缓缓上升（每粒独立 aseed 决定高度/摆动），1.5s 内 alpha 钟形起落； onup 用 ix.lasttap 判定 320ms 内二次轻点 → 触发绽放，否则走涟漪；爱心 scale 叠一个 sin(π·k) 0.07 的同拍 pulse，峰值 alpha 0.30，远低于常驻主体。 三重身份结论 技术总监 ：双击判定复用同一 onup 状态机而非另起监听器，避免多套手势状态相互打架； heartgroup.scale 的覆盖放在 frame 后段，确保不被前段呼吸逻辑回写。 顶级程序员 ： ix.lasttap 触发后立即置 999，防止三连击被识别成两次双击； k=sin(π·bloom) 端点为 0，保证 pulse 起止无缝；新增层同样 frustumculled=false + depthwrite:false 。 设计总监 ：这是全场唯一一次「上扬」反馈，但用上升粒子而非亮度爆发来表达，维持了「不夸张」；第一次轻触仍有涟漪，双击是「再给一次惊喜」，节奏自然。 全维度打分（1–5） ：功能 5 ｜ 效果 4 ｜ 场景 5 ｜ 特效 4 ｜ 美感 4 ｜ 舒适度 5 ｜ 性能 5 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 4 → 最低 4。 经验沉淀 ： 「高潮」不等于「加亮」 —— 用粒子位移与数量变化制造规模感，指标上峰值过曝几乎不动，情绪上却有明确起伏。这正是 §13.1 想要的震撼。 下轮方向 ：r09 指针视差微动（l2 补强，暗示「可以动」）；r10 长按 xsy 彩蛋。 知识/规则变更 ：无新增手法；§5 手法库补记「双击状态机 + 慢进慢出包络」组合用法。 fps 98 ｜ meanluma 5.39 ｜ over% 0.129 ｜ bright% 1.0 ｜ sat% 27.5' data-label='主线 · R08' data-metrics='FPS 98 ｜ meanLuma 5.39 ｜ over% 0.129 ｜ bright% 1.0 ｜ sat% 27.5' data-rollback='cp versions/round-08.html pink-particle-tree-3d.html' data-img='versions/round-08.png'><div class='thumb' style="background-image:url('versions/round-08.png')"></div><div class='body'><div class='head'><span class='badge main'>主线 · R08</span><span class='fps'>FPS 98</span></div><div class='metrics'>FPS 98 ｜ meanLuma 5.39 ｜ over% 0.129 ｜ bright% 1.0 ｜ sat% 27.5</div><div class='excerpt'>互动冒烟（ double ）：峰值 meanLuma=5.47 ｜ over%=0.133 ｜ 峰值截图 versions/round 08 peak.png 变更单 CHG R08 ：新增 L3 双击绽放（§13.…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=98` ｜ `meanLuma=5.39` ｜ `over%=0.129` ｜ `bright%=1.00` ｜ `sat%=27.5`
+- 互动冒烟（`double`）：峰值 `meanLuma=5.47` ｜ `over%=0.133` ｜ 峰值截图 `versions/round-08-peak.png`
+- 快照：`versions/round-08.html` / `versions/round-08.png`
+
+**变更单 CHG-R08**：新增 L3 双击绽放（§13.2 全场唯一「高潮」）
+- 基线：`versions/round-07.html`；影响面：新增 1 个 Points 层（220 粒）、1 个 ShaderMaterial；改写 `onUp` 加入 320ms 双击判定
+- 风险：双击与单击涟漪叠加过亮、峰值过曝越界；回滚点 `versions/round-07.html`
+- 验证：`--double` 互动冒烟，峰值 `over%` 纳入门禁
+
+**取证**：复用 D16 的「慢进慢出包络」手法（`smoothstep(0,0.18,x) * (1-smoothstep(0.55,1,x))`），并复用 D15 的 `justDragged` 思路（本项目以 `moved` + `holdFired` 标志位替代屏蔽窗口）。本轮为**手法库复用轮**，如实标注，未伪造新检索（§14.3）。
+
+**实现**：`bloomGroup` 220 粒从树下部缓缓上升（每粒独立 `aSeed` 决定高度/摆动），1.5s 内 alpha 钟形起落；`onUp` 用 `IX.lastTap` 判定 320ms 内二次轻点 → 触发绽放，否则走涟漪；爱心 `scale` 叠一个 `sin(π·k)*0.07` 的同拍 pulse，峰值 alpha 0.30，远低于常驻主体。
+
+**三重身份结论**
+- **技术总监**：双击判定复用同一 `onUp` 状态机而非另起监听器，避免多套手势状态相互打架；`heartGroup.scale` 的覆盖放在 frame 后段，确保不被前段呼吸逻辑回写。
+- **顶级程序员**：`IX.lastTap` 触发后立即置 -999，防止三连击被识别成两次双击；`k=sin(π·bloom)` 端点为 0，保证 pulse 起止无缝；新增层同样 `frustumCulled=false` + `depthWrite:false`。
+- **设计总监**：这是全场唯一一次「上扬」反馈，但用上升粒子而非亮度爆发来表达，维持了「不夸张」；第一次轻触仍有涟漪，双击是「再给一次惊喜」，节奏自然。
+
+**全维度打分（1–5）**：功能 5 ｜ 效果 4 ｜ 场景 5 ｜ 特效 4 ｜ 美感 4 ｜ 舒适度 5 ｜ 性能 5 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 4 → 最低 4。
+
+**经验沉淀**：**「高潮」不等于「加亮」** —— 用粒子位移与数量变化制造规模感，指标上峰值过曝几乎不动，情绪上却有明确起伏。这正是 §13.1 想要的震撼。
+
+**下轮方向**：R09 指针视差微动（L2 补强，暗示「可以动」）；R10 长按 XSY 彩蛋。
+
+**知识/规则变更**：无新增手法；§5 手法库补记「双击状态机 + 慢进慢出包络」组合用法。
+
+---</div></article>
+<article class='card' data-kind='main' data-search='主线 · r09 round-09 互动冒烟（ tap ）：峰值 meanluma=5.26 ｜ over%=0.116 ｜ 峰值截图 versions/round 09 peak.png 变更单 chg r09 ：新增 l2 补强「指针视差微动」（§13.4） 基线： versions/round 08.html ；影响面：仅 controls.target 的每帧赋值 + 2 个平滑变量， 零新增粒子/材质 风险：与 orbitcontrols 的 spherical 状态累积漂移、树被推出画面中心；回滚点 versions/round 08.html 验证： tap 冒烟（pointermove 会顺带更新视差），静态指标不退化 取证 ：复用 d15 中「planet 移动 / camera 只跟着平移 / orbitcontrols 自己控制旋转」的分离思想（it邦 day29）—— 绝不直接改 camera.position ，否则 controls 下一帧会以被改过的位置重算 spherical，产生累积漂移。改用「绝对基准 target + 极小偏移 + 低通平滑」，由 damping 自然跟随。 实现 ： parallax = { basex:0, basey: 0.3, ampx:0.085, ampy:0.055 } ； onmove 早已采集 ix.px/py （r07 架构预留，本轮启用）；每帧 pxsmooth += (ix.px pxsmooth) min(1, dt 2.2) 低通，再 controls.target.set(base + smooth amp, ...) ，放在 controls.update() 之前 。 三重身份结论 技术总监 ：r07 一次性定义状态契约的价值在本轮兑现 —— 无需新增任何事件监听器，只消费已有数据；这是「先铺状态、后挂效果」相对「每轮加监听器」的架构优势。 顶级程序员 ：绝对基准避免累积漂移；低通系数 dt 2.2 与帧率无关（dt 上限 0.05 已在 frame 中截断）；幅度 0.085 相对相机距离 10.5 仅 0.8%，不会顶边。 设计总监 ：视差是「暗示可以动」的最小线索，几乎察觉不到却让画面不再是死板的固定镜头；符合零学习成本，且不制造任何新亮度。 全维度打分（1–5） ：功能 5 ｜ 效果 4 ｜ 场景 5 ｜ 特效 4 ｜ 美感 5 ｜ 舒适度 5 ｜ 性能 5 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 4 → 最低 4。 经验沉淀 ： 与现成控制器共存时，改「控制器的输入」比改「控制器的输出」安全 —— target 是输入，camera.position 是输出；改输出必被覆盖或产生漂移。此结论沉淀为后续所有相机相关改动的通用约束。 下轮方向 ：r10 长按 xsy 彩蛋（l4，专属），随后 r10 里程碑复盘。 知识/规则变更 ：§4 工程约束拟补「相机改动只动 controls 输入」条款（r10 复盘时统一写入）。 fps 98 ｜ meanluma 5.32 ｜ over% 0.127 ｜ bright% 1.14 ｜ sat% 27.9' data-label='主线 · R09' data-metrics='FPS 98 ｜ meanLuma 5.32 ｜ over% 0.127 ｜ bright% 1.14 ｜ sat% 27.9' data-rollback='cp versions/round-09.html pink-particle-tree-3d.html' data-img='versions/round-09.png'><div class='thumb' style="background-image:url('versions/round-09.png')"></div><div class='body'><div class='head'><span class='badge main'>主线 · R09</span><span class='fps'>FPS 98</span></div><div class='metrics'>FPS 98 ｜ meanLuma 5.32 ｜ over% 0.127 ｜ bright% 1.14 ｜ sat% 27.9</div><div class='excerpt'>互动冒烟（ tap ）：峰值 meanLuma=5.26 ｜ over%=0.116 ｜ 峰值截图 versions/round 09 peak.png 变更单 CHG R09 ：新增 L2 补强「指针视差微动」（§…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=98` ｜ `meanLuma=5.32` ｜ `over%=0.127` ｜ `bright%=1.14` ｜ `sat%=27.9`
+- 互动冒烟（`tap`）：峰值 `meanLuma=5.26` ｜ `over%=0.116` ｜ 峰值截图 `versions/round-09-peak.png`
+- 快照：`versions/round-09.html` / `versions/round-09.png`
+
+**变更单 CHG-R09**：新增 L2 补强「指针视差微动」（§13.4）
+- 基线：`versions/round-08.html`；影响面：仅 `controls.target` 的每帧赋值 + 2 个平滑变量，**零新增粒子/材质**
+- 风险：与 OrbitControls 的 spherical 状态累积漂移、树被推出画面中心；回滚点 `versions/round-08.html`
+- 验证：`--tap` 冒烟（pointermove 会顺带更新视差），静态指标不退化
+
+**取证**：复用 D15 中「Planet 移动 / Camera 只跟着平移 / OrbitControls 自己控制旋转」的分离思想（iT邦 Day29）—— **绝不直接改 `camera.position`**，否则 controls 下一帧会以被改过的位置重算 spherical，产生累积漂移。改用「绝对基准 target + 极小偏移 + 低通平滑」，由 damping 自然跟随。
+
+**实现**：`PARALLAX = { baseX:0, baseY:-0.3, ampX:0.085, ampY:0.055 }`；`onMove` 早已采集 `IX.px/py`（R07 架构预留，本轮启用）；每帧 `pxSmooth += (IX.px - pxSmooth) * min(1, dt*2.2)` 低通，再 `controls.target.set(base + smooth*amp, ...)`，放在 `controls.update()` **之前**。
+
+**三重身份结论**
+- **技术总监**：R07 一次性定义状态契约的价值在本轮兑现 —— 无需新增任何事件监听器，只消费已有数据；这是「先铺状态、后挂效果」相对「每轮加监听器」的架构优势。
+- **顶级程序员**：绝对基准避免累积漂移；低通系数 `dt*2.2` 与帧率无关（dt 上限 0.05 已在 frame 中截断）；幅度 0.085 相对相机距离 10.5 仅 0.8%，不会顶边。
+- **设计总监**：视差是「暗示可以动」的最小线索，几乎察觉不到却让画面不再是死板的固定镜头；符合零学习成本，且不制造任何新亮度。
+
+**全维度打分（1–5）**：功能 5 ｜ 效果 4 ｜ 场景 5 ｜ 特效 4 ｜ 美感 5 ｜ 舒适度 5 ｜ 性能 5 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 4 → 最低 4。
+
+**经验沉淀**：**与现成控制器共存时，改「控制器的输入」比改「控制器的输出」安全** —— target 是输入，camera.position 是输出；改输出必被覆盖或产生漂移。此结论沉淀为后续所有相机相关改动的通用约束。
+
+**下轮方向**：R10 长按 XSY 彩蛋（L4，专属），随后 R10 里程碑复盘。
+
+**知识/规则变更**：§4 工程约束拟补「相机改动只动 controls 输入」条款（R10 复盘时统一写入）。
+
+---</div></article>
+<article class='card' data-kind='main' data-search='主线 · r10 round-10 互动冒烟（ hold ）：峰值 meanluma=3.92 ｜ over%=0.119 ｜ 峰值截图 versions/round 10 peak.png 变更单 chg r10 ：新增 l4 长按 xsy 彩蛋（§13.2 / §11.2 落款专属） 基线： versions/round 09.html ；影响面：1 个定时器 + lettermat.uniforms.ugather 的临时倍乘； 不改名字粒子基础位置 风险：与轻触/拖动误判、名字散开后回不来、 holdfired 状态残留；回滚点 versions/round 09.html 验证： hold 在 xsy 屏幕区域长按 650ms，检查散开峰值与零报错 取证 ：复用 d15 的 settimeout 长按计时与「拖动即取消」判据（华为云社区 60ms 屏蔽窗口的同类思路，本项目用 moved 标志位）；复用 d04 双位置聚合系统 —— 彩蛋直接压低 ugather 让名字粒子回到 ascatter 位置，无需新建粒子层。 实现 ： pointerdown 起 520ms 定时器，条件为 holding &amp;&amp; !moved &amp;&amp; cy innerheight 0.62 （xsy 位于画面下部）；触发后 ix.holdfired=true 使 onup 不再误触涟漪； ix.namescatter 1→0 用 2s， k=sin((1 x)·π) 钟形，把 ugather 最多压到 18%（散开）再缓缓聚回，并给 lettersgroup.rotation.z 一个 0.05 的轻晃。 三重身份结论 技术总监 ：四层反馈（l0 常驻 / l1 涟漪 / l3 绽放 / l4 彩蛋 + l2 视差）全部落在 r07 定义的同一状态机上，无重复监听器、无隐式耦合；互动体系到此闭环，r11 起可回到场景叙事。 顶级程序员 ： pointerup 清 timer 防止手指抬起后仍触发； holdfired 由 ondown 每轮重置； ugather 的倍乘放在 frame 后段（ controls.update() 之前），避免被前段赋值覆盖； lettersgroup.rotation.z 有 else 分支归零，不留残影。 设计总监 ：这是最「私人」的一层 —— 只有知道名字在那里、愿意长按的人才会看到散开又聚回；不发光、不加速、不提示，完全符合 §11.2「被温柔呈现」。 全维度打分（1–5） ：功能 5 ｜ 效果 5 ｜ 场景 5 ｜ 特效 4 ｜ 美感 5 ｜ 舒适度 5 ｜ 性能 5 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 4 → 最低 4（t1 未解）。 经验沉淀 ： 专属感来自「可达但不显眼」 —— 彩蛋不加任何视觉提示，反而让发现它的人更有「这是给我的」确认感；这与 §11.1 的成功标准一致。同时验证了「复用已有 uniform 做临时效果」比新建粒子层更省、更稳。 里程碑 ：r10 为 §14.2 规定的 5 轮里程碑，自动生成 里程碑复盘 r10.md （含互动峰值门禁小节）。互动契约 §13 的 l0–l4 全部落地，但 互动全流程走查 仍留到 h 组（r76+）在真机/微信环境复核。 知识/规则变更 ：§4 工程约束补入「相机改动只动 controls 输入」；§5 手法库新增「复用 ugather 做临时散开」条目。 fps 95 ｜ meanluma 5.16 ｜ over% 0.119 ｜ bright% 1.04 ｜ sat% 28.2' data-label='主线 · R10' data-metrics='FPS 95 ｜ meanLuma 5.16 ｜ over% 0.119 ｜ bright% 1.04 ｜ sat% 28.2' data-rollback='cp versions/round-10.html pink-particle-tree-3d.html' data-img='versions/round-10.png'><div class='thumb' style="background-image:url('versions/round-10.png')"></div><div class='body'><div class='head'><span class='badge main'>主线 · R10</span><span class='fps'>FPS 95</span></div><div class='metrics'>FPS 95 ｜ meanLuma 5.16 ｜ over% 0.119 ｜ bright% 1.04 ｜ sat% 28.2</div><div class='excerpt'>互动冒烟（ hold ）：峰值 meanLuma=3.92 ｜ over%=0.119 ｜ 峰值截图 versions/round 10 peak.png 变更单 CHG R10 ：新增 L4 长按 XSY 彩蛋（§…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=95` ｜ `meanLuma=5.16` ｜ `over%=0.119` ｜ `bright%=1.04` ｜ `sat%=28.2`
+- 互动冒烟（`hold`）：峰值 `meanLuma=3.92` ｜ `over%=0.119` ｜ 峰值截图 `versions/round-10-peak.png`
+- 快照：`versions/round-10.html` / `versions/round-10.png`
+
+**变更单 CHG-R10**：新增 L4 长按 XSY 彩蛋（§13.2 / §11.2 落款专属）
+- 基线：`versions/round-09.html`；影响面：1 个定时器 + `letterMat.uniforms.uGather` 的临时倍乘；**不改名字粒子基础位置**
+- 风险：与轻触/拖动误判、名字散开后回不来、`holdFired` 状态残留；回滚点 `versions/round-09.html`
+- 验证：`--hold` 在 XSY 屏幕区域长按 650ms，检查散开峰值与零报错
+
+**取证**：复用 D15 的 `setTimeout` 长按计时与「拖动即取消」判据（华为云社区 60ms 屏蔽窗口的同类思路，本项目用 `moved` 标志位）；复用 D04 双位置聚合系统 —— 彩蛋直接压低 `uGather` 让名字粒子回到 `aScatter` 位置，无需新建粒子层。
+
+**实现**：`pointerdown` 起 520ms 定时器，条件为 `holding &amp;&amp; !moved &amp;&amp; cy &gt; innerHeight*0.62`（XSY 位于画面下部）；触发后 `IX.holdFired=true` 使 `onUp` 不再误触涟漪；`IX.nameScatter` 1→0 用 2s，`k=sin((1-x)·π)` 钟形，把 `uGather` 最多压到 18%（散开）再缓缓聚回，并给 `lettersGroup.rotation.z` 一个 0.05 的轻晃。
+
+**三重身份结论**
+- **技术总监**：四层反馈（L0 常驻 / L1 涟漪 / L3 绽放 / L4 彩蛋 + L2 视差）全部落在 R07 定义的同一状态机上，无重复监听器、无隐式耦合；互动体系到此闭环，R11 起可回到场景叙事。
+- **顶级程序员**：`pointerup` 清 timer 防止手指抬起后仍触发；`holdFired` 由 `onDown` 每轮重置；`uGather` 的倍乘放在 frame 后段（`controls.update()` 之前），避免被前段赋值覆盖；`lettersGroup.rotation.z` 有 else 分支归零，不留残影。
+- **设计总监**：这是最「私人」的一层 —— 只有知道名字在那里、愿意长按的人才会看到散开又聚回；不发光、不加速、不提示，完全符合 §11.2「被温柔呈现」。
+
+**全维度打分（1–5）**：功能 5 ｜ 效果 5 ｜ 场景 5 ｜ 特效 4 ｜ 美感 5 ｜ 舒适度 5 ｜ 性能 5 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 4 → 最低 4（T1 未解）。
+
+**经验沉淀**：**专属感来自「可达但不显眼」** —— 彩蛋不加任何视觉提示，反而让发现它的人更有「这是给我的」确认感；这与 §11.1 的成功标准一致。同时验证了「复用已有 uniform 做临时效果」比新建粒子层更省、更稳。
+
+**里程碑**：R10 为 §14.2 规定的 5 轮里程碑，自动生成 `里程碑复盘-R10.md`（含互动峰值门禁小节）。互动契约 §13 的 L0–L4 全部落地，但**互动全流程走查**仍留到 H 组（R76+）在真机/微信环境复核。
+
+**知识/规则变更**：§4 工程约束补入「相机改动只动 controls 输入」；§5 手法库新增「复用 uGather 做临时散开」条目。</div></article>
 <article class='card' data-kind='branch' data-search='分支 · r06-a branch-r06-a  fps 94 ｜ meanluma 6.29 ｜ over% 0.099 ｜ bright% 1.26 ｜ sat% 24.9' data-label='分支 · R06-A' data-metrics='FPS 94 ｜ meanLuma 6.29 ｜ over% 0.099 ｜ bright% 1.26 ｜ sat% 24.9' data-rollback='cp versions/branch-R06-A.html pink-particle-tree-3d.html' data-img='versions/branch-R06-A.png'><div class='thumb' style="background-image:url('versions/branch-R06-A.png')"></div><div class='body'><div class='head'><span class='badge branch'>分支 · R06-A</span><span class='fps'>FPS 94</span></div><div class='metrics'>FPS 94 ｜ meanLuma 6.29 ｜ over% 0.099 ｜ bright% 1.26 ｜ sat% 24.9</div><div class='excerpt'></div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>（本轮暂无日志正文）</div></article>
 <article class='card' data-kind='branch' data-search='分支 · r06-b branch-r06-b  fps 92 ｜ meanluma 5.28 ｜ over% 0.114 ｜ bright% 1.11 ｜ sat% 27.7' data-label='分支 · R06-B' data-metrics='FPS 92 ｜ meanLuma 5.28 ｜ over% 0.114 ｜ bright% 1.11 ｜ sat% 27.7' data-rollback='cp versions/branch-R06-B.html pink-particle-tree-3d.html' data-img='versions/branch-R06-B.png'><div class='thumb' style="background-image:url('versions/branch-R06-B.png')"></div><div class='body'><div class='head'><span class='badge branch'>分支 · R06-B</span><span class='fps'>FPS 92</span></div><div class='metrics'>FPS 92 ｜ meanLuma 5.28 ｜ over% 0.114 ｜ bright% 1.11 ｜ sat% 27.7</div><div class='excerpt'></div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>（本轮暂无日志正文）</div></article></div>
   </section>
 </main>
-<footer>生成时间 2026-12-03 02:03 ｜ 快照与指标为只读证据，回滚请参照 回滚手册.md ｜ RULES v2.6 §16</footer>
+<footer>生成时间 2026-12-03 02:09 ｜ 快照与指标为只读证据，回滚请参照 回滚手册.md ｜ RULES v2.6 §16</footer>
 
 <div id="lightbox" class="lb">
   <div class="lb-inner">

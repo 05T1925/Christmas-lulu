@@ -64,7 +64,8 @@ with sync_playwright() as p:
     page.screenshot(path=str(shot))
     peak = None
     if interaction:
-        cx, cy = 270, 480
+        # 长按彩蛋的判定区在画面下部（XSY 署名区域），需点在该区域才会触发
+        cx, cy = 270, (760 if interaction == "hold" else 480)
         if interaction == "tap":
             page.mouse.click(cx, cy)
         elif interaction == "double":
