@@ -4,9 +4,10 @@ from playwright.sync_api import sync_playwright
 from PIL import Image
 import numpy as np
 
-# 用法: python _check.py <round> [wait_ms] [note] [--html PATH] [--tag NAME] <<'NOTE'
-#   --html : 指定要复检的 HTML（分支实验用），默认主文件
-#   --tag  : 指定快照名（默认 round-XX）；分支建议 branch-R06-xxx
+# 用法: python _check.py <round> [wait_ms] [note] [--html PATH] [--tag NAME] [--tap|--double|--hold] <<'NOTE'
+#   --html / --tag : 分支实验用（§12）
+#   --tap / --double / --hold : 互动冒烟证据（§13.3）
+#       静态截图之外额外产出「峰值截图 + 峰值指标」，验证「点击后零报错 / 峰值过曝仍达标」
 ROOT = Path("C:/Users/28641/Desktop/Christmas")
 HTML = ROOT / "pink-particle-tree-3d.html"
 VERSIONS = ROOT / "versions"
@@ -14,11 +15,15 @@ LOG = ROOT / "迭代日志.md"
 DATA = ROOT / "复检数据.jsonl"
 
 args = sys.argv[1:]
-html_override, tag_override = None, None
+html_override, tag_override, interaction = None, None, None
 if "--html" in args:
     k = args.index("--html"); html_override = args[k + 1]; del args[k:k + 2]
 if "--tag" in args:
     k = args.index("--tag"); tag_override = args[k + 1]; del args[k:k + 2]
+for flag in ("--tap", "--double", "--hold"):
+    if flag in args:
+        interaction = flag[2:]
+        args.remove(flag)
 rnd = int(args[0]) if args else 0
 wait = int(args[1]) if len(args) > 1 else 6000
 want_note = len(args) > 2
@@ -27,6 +32,21 @@ VERSIONS.mkdir(exist_ok=True)
 tag = tag_override or ("round-%02d" % rnd)
 html = Path(html_override) if html_override else HTML
 shot = VERSIONS / (tag + ".png")
+
+
+def measure(path):
+    a = np.asarray(Image.open(path).convert("RGB")).astype(np.float32)
+    luma = 0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]
+    mx, mn = a.max(axis=2), a.min(axis=2)
+    sat = np.where(mx > 25, (mx - mn) / np.maximum(mx, 1), 0)
+    lit = luma > 25
+    return {
+        "meanLuma": round(float(luma.mean()), 2),
+        "over%": round(float((luma > 200).mean() * 100), 3),
+        "bright%": round(float((luma > 110).mean() * 100), 2),
+        "sat%": round(float(sat[lit].mean() * 100), 1) if lit.any() else 0.0,
+    }
+
 
 errs = []
 with sync_playwright() as p:
@@ -42,20 +62,28 @@ with sync_playwright() as p:
         requestAnimationFrame(tick);
     })""")
     page.screenshot(path=str(shot))
+    peak = None
+    if interaction:
+        cx, cy = 270, 480
+        if interaction == "tap":
+            page.mouse.click(cx, cy)
+        elif interaction == "double":
+            page.mouse.click(cx, cy); page.wait_for_timeout(90); page.mouse.click(cx, cy)
+        elif interaction == "hold":
+            page.mouse.move(cx, cy); page.mouse.down(); page.wait_for_timeout(650); page.mouse.up()
+        page.wait_for_timeout(320)
+        peak_shot = VERSIONS / (tag + "-peak.png")
+        page.screenshot(path=str(peak_shot))
+        peak = measure(peak_shot)
     browser.close()
 
-a = np.asarray(Image.open(shot).convert("RGB")).astype(np.float32)
-luma = 0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]
-mx, mn = a.max(axis=2), a.min(axis=2)
-sat = np.where(mx > 25, (mx - mn) / np.maximum(mx, 1), 0)
-lit = luma > 25
 metrics = {
     "round": rnd, "tag": tag, "branch": bool(html_override), "errors": errs, "fps": fps,
-    "meanLuma": round(float(luma.mean()), 2),
-    "over%": round(float((luma > 200).mean() * 100), 3),
-    "bright%": round(float((luma > 110).mean() * 100), 2),
-    "sat%": round(float(sat[lit].mean() * 100), 1) if lit.any() else 0.0,
 }
+metrics.update(measure(shot))
+if interaction:
+    metrics["interaction"] = interaction
+    metrics["peak"] = peak
 
 shutil.copy2(html, VERSIONS / (tag + ".html"))
 with open(DATA, "a", encoding="utf-8") as f:
@@ -66,6 +94,9 @@ if note.strip():
         f.write("\n---\n\n### %s · 复检\n\n" % ("R%02d" % rnd if not html_override else "分支 " + tag))
         f.write("- 指标：`errors=%s` ｜ `FPS=%s` ｜ `meanLuma=%.2f` ｜ `over%%=%.3f` ｜ `bright%%=%.2f` ｜ `sat%%=%.1f`\n"
                 % (errs or "无", fps, metrics["meanLuma"], metrics["over%"], metrics["bright%"], metrics["sat%"]))
+        if interaction:
+            f.write("- 互动冒烟（`%s`）：峰值 `meanLuma=%.2f` ｜ `over%%=%.3f` ｜ 峰值截图 `versions/%s-peak.png`\n"
+                    % (interaction, peak["meanLuma"], peak["over%"], tag))
         f.write("- 快照：`versions/%s.html` / `versions/%s.png`\n\n" % (tag, tag))
         f.write(note.strip() + "\n")
 

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>审阅画廊 · Pink Christmas · XSY</title>
+<style>
+  :root{ --bg:#0b0709; --panel:#151015; --line:rgba(233,185,204,.14);
+         --rose:#e9b9cc; --gold:#d9b98a; --txt:#efe3e9; --muted:#9a8b93; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+       -webkit-font-smoothing:antialiased}
+  header{position:sticky;top:0;z-index:5;background:rgba(11,7,9,.94);
+         backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:20px 26px 14px}
+  h1{margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:.5px}
+  h1 em{font-style:normal;color:var(--rose)}
+  .sub{color:var(--muted);font-size:12px;line-height:1.7}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .stat{min-width:92px;background:var(--panel);border:1px solid var(--line);
+        border-radius:10px;padding:9px 12px}
+  .stat b{display:block;font-size:19px;color:var(--rose);font-weight:600}
+  .stat span{font-size:11px;color:var(--muted)}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+  .bar button{background:var(--panel);color:var(--txt);border:1px solid var(--line);
+       border-radius:999px;padding:6px 15px;font-size:12px;cursor:pointer}
+  .bar button.on{background:var(--rose);color:#1a0f14;border-color:var(--rose);font-weight:600}
+  .bar input{flex:1;min-width:190px;background:var(--panel);color:var(--txt);
+       border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:12px;outline:none}
+  .bar input:focus{border-color:var(--rose)}
+  main{padding:24px 26px 60px;max-width:1500px;margin:0 auto}
+  section{margin-bottom:30px}
+  h2{font-size:14px;font-weight:600;color:var(--gold);letter-spacing:1px;
+     margin:0 0 12px;text-transform:uppercase}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .curve{width:100%;height:auto;display:block}
+  .axis{fill:var(--muted);font-size:10px;text-anchor:middle}
+  .legend{font-size:11px;color:var(--muted);margin-top:6px}
+  .legend i{display:inline-block;width:16px;height:2px;vertical-align:middle;margin:0 6px 0 14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+        overflow:hidden;cursor:pointer;transition:transform .18s,border-color .18s}
+  .card:hover{transform:translateY(-3px);border-color:var(--rose)}
+  .thumb{height:246px;background-size:cover;background-position:center;
+         background-color:#000;border-bottom:1px solid var(--line)}
+  .body{padding:11px 12px 12px}
+  .head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px}
+  .badge.main{background:rgba(233,185,204,.14);color:var(--rose)}
+  .badge.branch{background:rgba(217,185,138,.14);color:var(--gold)}
+  .fps{font-size:11px;color:var(--muted)}
+  .metrics{font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.6}
+  .excerpt{font-size:11.5px;line-height:1.65;color:var(--txt);opacity:.8;
+           margin-top:8px;min-height:38px}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;
+        border-top:1px solid var(--line);padding-top:8px;font-size:10px}
+  .ok{color:#9ecfae}.bad{color:#e08b8b}.hint{color:var(--muted)}
+  .muted{color:var(--muted);font-size:12px}
+  .cmp{margin-bottom:8px;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+  .cmp summary{cursor:pointer;font-size:12px;color:var(--gold)}
+  .cmp pre{white-space:pre-wrap;word-break:break-word;font-size:11px;
+           color:var(--txt);opacity:.82;margin:10px 0 2px;max-height:340px;overflow:auto}
+  .lb{position:fixed;inset:0;z-index:20;display:none;background:rgba(0,0,0,.9);
+      align-items:center;justify-content:center;padding:24px}
+  .lb.on{display:flex}
+  .lb-inner{position:relative;width:min(1080px,96vw);max-height:92vh;overflow:auto;
+           background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .lb-close{position:absolute;right:14px;top:12px;background:none;border:none;
+            color:var(--muted);font-size:22px;cursor:pointer}
+  .lb-grid{display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:22px}
+  @media(max-width:760px){.lb-grid{grid-template-columns:1fr}}
+  .lb-img img{width:100%;border-radius:10px;display:block;background:#000}
+  .lb-info h2{margin:2px 0 10px;font-size:18px;color:var(--rose);text-transform:none;letter-spacing:0}
+  .lb-metrics{font-size:12px;color:var(--txt);background:rgba(233,185,204,.07);
+              border-radius:8px;padding:9px 11px;line-height:1.7}
+  .lb-sec{font-size:11px;color:var(--gold);margin:16px 0 6px;letter-spacing:1px}
+  .lb-info pre{white-space:pre-wrap;word-break:break-word;font-size:11.5px;line-height:1.75;
+               color:var(--txt);opacity:.86;margin:0;max-height:44vh;overflow:auto;
+               font-family:inherit}
+  .lb-code{display:block;font-size:11.5px;color:var(--rose);background:#0b0709;
+          border:1px solid var(--line);border-radius:8px;padding:10px;word-break:break-all}
+  footer{color:var(--muted);font-size:11px;text-align:center;padding:20px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <h1>审阅画廊 · <em>Pink Christmas · XSY</em></h1>
+  <div class="sub">100 轮迭代的人工回看入口 ｜ 每张卡片 = 一轮或一个分支方案的可运行快照 + 量化指标 + 决策留痕 + 回滚命令<br>
+  双击本文件即可离线打开，无需服务器 ｜ 由 <code>python build_gallery.py</code> 从 versions/ 与 复检数据.jsonl 自动生成</div>
+  <div class="stats"><div class='stat'><b>100</b><span>目标轮次</span></div><div class='stat'><b>6</b><span>已完成主线轮</span></div><div class='stat'><b>2</b><span>分支方案</span></div><div class='stat'><b>7</b><span>视觉快照</span></div><div class='stat'><b>90</b><span>最新 FPS</span></div><div class='stat'><b>0.118%</b><span>最新过曝占比</span></div></div>
+  <div class="bar">
+    <button data-k="all" class="on">全部</button>
+    <button data-k="main">主线轮次</button>
+    <button data-k="branch">分支方案</button>
+    <input id="q" placeholder="搜索轮次 / 主题 / 手法 / 指标…">
+  </div>
+</header>
+<main>
+  <section>
+    <h2>指标曲线 · 主线</h2>
+    <div class="panel">
+      <svg viewBox='0 0 900 190' class='curve'><polyline fill='none' stroke='#e9b9cc' stroke-width='2' points='30.0,96.6 240.0,109.2 450.0,120.1 660.0,111.4 870.0,97.9'/><polyline fill='none' stroke='#d9b98a' stroke-width='2' stroke-dasharray='5 4' points='30.0,126.6 240.0,141.2 450.0,137.0 660.0,134.7 870.0,134.4'/><text x='30.0' y='182' class='axis'>R02</text><text x='240.0' y='182' class='axis'>R03</text><text x='450.0' y='182' class='axis'>R04</text><text x='660.0' y='182' class='axis'>R05</text><text x='870.0' y='182' class='axis'>R06</text></svg>
+      <div class="legend"><i style="background:#e9b9cc"></i>meanLuma（舒适区 4–12）<i style="background:#d9b98a"></i>over%（须 &lt; 0.5%）</div>
+    </div>
+  </section>
+  <section>
+    <h2>分支 A/B 对比记录</h2>
+    <div class="panel"><details class='cmp'><summary>R06-对比.json</summary><pre>{
+  &quot;branch-R06-A&quot;: {
+    &quot;round&quot;: 6,
+    &quot;tag&quot;: &quot;branch-R06-A&quot;,
+    &quot;branch&quot;: true,
+    &quot;errors&quot;: [],
+    &quot;fps&quot;: 94,
+    &quot;meanLuma&quot;: 6.29,
+    &quot;over%&quot;: 0.099,
+    &quot;bright%&quot;: 1.26,
+    &quot;sat%&quot;: 24.9
+  },
+  &quot;branch-R06-B&quot;: {
+    &quot;round&quot;: 6,
+    &quot;tag&quot;: &quot;branch-R06-B&quot;,
+    &quot;branch&quot;: true,
+    &quot;errors&quot;: [],
+    &quot;fps&quot;: 92,
+    &quot;meanLuma&quot;: 5.28,
+    &quot;over%&quot;: 0.114,
+    &quot;bright%&quot;: 1.11,
+    &quot;sat%&quot;: 27.7
+  }
+}</pre></details></div>
+  </section>
+  <section>
+    <h2>逐轮 / 逐方案快照</h2>
+    <div class="grid" id="grid"><article class='card' data-kind='main' data-search='主线 · r02 round-02 参考 ：three.js falling snow shader（ mod 垂直循环、正弦摇摆、按视深淡出）。 改动 ：独立 snowmat shadermaterial，240 片雪， p.y = mod(p.y utime aspeed, h) 5.2 循环下落，每片独立 sway ，远处 vfade 淡出； frame() 中同步 utime 。同时把 gather 曲线放缓为 t/4.5 。 复检 ： versions/round 02.png / round 02.html 已留痕；控制台零错误； fps 95 （headless edge）。 经验沉淀 ：雪是「低成本高收益」的氛围层，但必须用独立材质、不进 materials 数组，否则会被 ugather 误伤导致开场静止。 自我批评 ：程序员视角——雪的 h=13 硬编码进 shader 模板字符串，改高度需同步两处；审美家视角——雪片偏亮、偏均匀，缺少近景虚焦与远景细雪的景深分层。 下轮方向 ：治本解决「加法混合整体偏亮」——引入色调映射与曝光控制；随后补雪的景深分层。 fps 95 ｜ meanluma 5.85 ｜ over% 0.154 ｜ bright% 0.62 ｜ sat% 27.6' data-label='主线 · R02' data-metrics='FPS 95 ｜ meanLuma 5.85 ｜ over% 0.154 ｜ bright% 0.62 ｜ sat% 27.6' data-rollback='cp versions/round-02.html pink-particle-tree-3d.html' data-img='versions/round-02.png'><div class='thumb' style="background-image:url('versions/round-02.png')"></div><div class='body'><div class='head'><span class='badge main'>主线 · R02</span><span class='fps'>FPS 95</span></div><div class='metrics'>FPS 95 ｜ meanLuma 5.85 ｜ over% 0.154 ｜ bright% 0.62 ｜ sat% 27.6</div><div class='excerpt'>参考 ：three.js falling snow shader（ mod 垂直循环、正弦摇摆、按视深淡出）。 改动 ：独立 snowMat ShaderMaterial，240 片雪， p.y = mod(p.y …</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- **参考**：three.js falling snow shader（`mod` 垂直循环、正弦摇摆、按视深淡出）。
+- **改动**：独立 `snowMat` ShaderMaterial，240 片雪，`p.y = mod(p.y - uTime*aSpeed, H) - 5.2` 循环下落，每片独立 `sway`，远处 `vFade` 淡出；`frame()` 中同步 `uTime`。同时把 `gather` 曲线放缓为 `t/4.5`。
+- **复检**：`versions/round-02.png` / `round-02.html` 已留痕；控制台零错误；**FPS 95**（headless Edge）。
+- **经验沉淀**：雪是「低成本高收益」的氛围层，但必须用独立材质、不进 `materials` 数组，否则会被 `uGather` 误伤导致开场静止。
+- **自我批评**：程序员视角——雪的 `H=13` 硬编码进 shader 模板字符串，改高度需同步两处；审美家视角——雪片偏亮、偏均匀，缺少近景虚焦与远景细雪的景深分层。
+- **下轮方向**：治本解决「加法混合整体偏亮」——引入色调映射与曝光控制；随后补雪的景深分层。
+
+---</div></article>
+<article class='card' data-kind='main' data-search='主线 · r03 round-03 主题 ：色彩分级 / 治本过曝（a 组 · 光影与材质首轮） 取证（通道 a） ithome《色彩科學與色調映射》：effectcomposer 多重 pass 在线性空间运作，末端无 tone mapping 时「高光立刻死白」；aces 肩部滚降可保留暖金琥珀色阶而非烧成纯白 dmnsgn/glsl tone map ：narkowicz 2015 aces 精确系数 a=2.51,b=0.03,c=2.43,d=0.59,e=0.14 algorithmic art gallery 后期栈顺序：scene → tone mapping → contrast/saturation → gamma three.js 氛围营造教程： renderpass → unrealbloompass → outputpass 管线职责；outputpass 为 r154+ 才有， r128 需自写终端 pass 规划 ：主改进 = bloom 之后加终端 aces + 对比/饱和 shaderpass。风险 = 整体变灰/过暗；回滚点 = 移除 gradepass 三行。本轮不动任何粒子参数（单一职责）。 改动 ：新增 gradeshader / gradepass （ uexposure 0.92 / ucontrast 1.06 / usaturation 1.12 ）， max(col,0.0) 保证纯黑背景不被抬亮。 手法库新增 ：narkowicz aces filmic 肩部滚降（dmnsgn/glsl tone map）→ 已用；effectcomposer 终端色彩分级（ithome）→ 已用。 经验沉淀 ：第一次从「调 alpha 压亮度」升级为「改色彩科学管线」——前者治标（越调越暗、层次丢失），后者让高光有滚降曲线、亮部保留色阶。此后任何「太亮」反馈， 先查管线再砍 alpha 。 自我批评 程序员：r128 shaderpass 拿到的是 8 bit 已 clamp 的 ldr，aces 无法物理恢复被裁掉的 hdr 高光，收益是「观感滚降」；换 halffloat rt 成本过高，取舍合理但须写明非物理正确。 审美家：filmic 曲线天然去饱和，已用 saturation 1.12 补偿，但玫瑰色可能偏「干」；contrast 绕 0.5 也可能把纯黑抬出极淡灰 —— 本轮为重大管线改动， 追加视觉深检 。 下轮方向 ：r4 距离雾 / 深度衰减，让环绕时前后层次更真实；并复核 r3 色调观感。 fps 87 ｜ meanluma 4.69 ｜ over% 0.087 ｜ bright% 1.22 ｜ sat% 31.2' data-label='主线 · R03' data-metrics='FPS 87 ｜ meanLuma 4.69 ｜ over% 0.087 ｜ bright% 1.22 ｜ sat% 31.2' data-rollback='cp versions/round-03.html pink-particle-tree-3d.html' data-img='versions/round-03.png'><div class='thumb' style="background-image:url('versions/round-03.png')"></div><div class='body'><div class='head'><span class='badge main'>主线 · R03</span><span class='fps'>FPS 87</span></div><div class='metrics'>FPS 87 ｜ meanLuma 4.69 ｜ over% 0.087 ｜ bright% 1.22 ｜ sat% 31.2</div><div class='excerpt'>主题 ：色彩分级 / 治本过曝（A 组 · 光影与材质首轮） 取证（通道 A） iThome《色彩科學與色調映射》：EffectComposer 多重 Pass 在线性空间运作，末端无 tone mapping 时「…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=87` ｜ `meanLuma=4.69` ｜ `over%=0.087` ｜ `bright%=1.22` ｜ `sat%=31.2`
+- 快照：`versions/round-03.html` / `versions/round-03.png`
+
+**主题**：色彩分级 / 治本过曝（A 组 · 光影与材质首轮）
+
+**取证（通道 A）**
+- iThome《色彩科學與色調映射》：EffectComposer 多重 Pass 在线性空间运作，末端无 tone mapping 时「高光立刻死白」；ACES 肩部滚降可保留暖金琥珀色阶而非烧成纯白
+- `dmnsgn/glsl-tone-map`：Narkowicz 2015 ACES 精确系数 `a=2.51,b=0.03,c=2.43,d=0.59,e=0.14`
+- algorithmic-art-gallery 后期栈顺序：Scene → Tone Mapping → Contrast/Saturation → Gamma
+- three.js 氛围营造教程：`RenderPass → UnrealBloomPass → OutputPass` 管线职责；OutputPass 为 r154+ 才有，**r128 需自写终端 Pass**
+
+**规划**：主改进 = Bloom 之后加终端 ACES + 对比/饱和 ShaderPass。风险 = 整体变灰/过暗；回滚点 = 移除 `gradePass` 三行。本轮不动任何粒子参数（单一职责）。
+
+**改动**：新增 `gradeShader` / `gradePass`（`uExposure 0.92` / `uContrast 1.06` / `uSaturation 1.12`），`max(col,0.0)` 保证纯黑背景不被抬亮。
+
+**手法库新增**：Narkowicz ACES filmic 肩部滚降（dmnsgn/glsl-tone-map）→ 已用；EffectComposer 终端色彩分级（iThome）→ 已用。
+
+**经验沉淀**：第一次从「调 alpha 压亮度」升级为「改色彩科学管线」——前者治标（越调越暗、层次丢失），后者让高光有滚降曲线、亮部保留色阶。此后任何「太亮」反馈，**先查管线再砍 alpha**。
+
+**自我批评**
+- 程序员：r128 ShaderPass 拿到的是 8-bit 已 clamp 的 LDR，ACES 无法物理恢复被裁掉的 HDR 高光，收益是「观感滚降」；换 HalfFloat RT 成本过高，取舍合理但须写明非物理正确。
+- 审美家：filmic 曲线天然去饱和，已用 saturation 1.12 补偿，但玫瑰色可能偏「干」；contrast 绕 0.5 也可能把纯黑抬出极淡灰 —— 本轮为重大管线改动，**追加视觉深检**。
+
+**下轮方向**：R4 距离雾 / 深度衰减，让环绕时前后层次更真实；并复核 R3 色调观感。
+
+---</div></article>
+<article class='card' data-kind='main' data-search='主线 · r04 round-04 r3 视觉深检回填（通道 b） ：aces 治理过曝有效（ over% 0.154→0.087、 sat% 27.6→31.2、纯黑背景保持），但暴露更严重的 构图问题 ：树身下半部螺旋断成虚线、内部填充过淡，而 xsy 成了画面中最亮最实的元素 —— 主体易位。据此触发本轮插修。 变更单 chg r04 ：主体层次修复（主改进）+ 深度衰减（副改进） 影响面： vert 的 valpha 计算 + 树/带/爱心/xsy/地面 6 处参数； gradepass 不动（单一职责） 风险：整体过亮、深度雾把远景（星空/bokeh）压得过暗 回滚点： versions/round 03.html 验证方式：零 pageerror + fps ≥ 45 + over% &lt; 0.5% + 视觉深检确认「树重新成为主体」 取证 ：通道 b（r3 截图 + 量化指标）驱动；通道 a 成果（d10 mv.z 衰减、d11 近大远小、d12 视图空间基础）作为副改进证据。本轮属「内部实证驱动轮」，符合 rules v2.0 §10.5，不以搜索次数充数。 改动 （7 处，批量脚本带 count==1 唯一性断言，无静默失效） 1. vert 新增 fog = 1.0 smoothstep(7.0, 15.0, mv.z) ， valpha = mix(0.55, 1.0, fog) —— 远侧最多暗 45% 2. 锥形填充 alpha 0.05~0.18 → 0.08~0.23 3. 光带底部提亮： cg 0.50→0.58 、 cb 0.62→0.66 、alpha 高度系数 0.55→0.80 4. 爱心去紫： g 0.40~0.52→0.46~0.56 、 b 0.58~0.68→0.54~0.64 5. xsy 收敛： worldw 3.3→2.85 、alpha 0.10~0.26→0.07~0.17 6. 地面星尘 0.06~0.26 → 0.09~0.32 三重身份结论 架构师 ：改动全部落在数据参数与一处共享 shader 逻辑，未新增材质/依赖/pass，技术债不增； fog 写进 vert 会被所有粒子层共享（含星空、bokeh），是有意的一致性设计，但需留意星空被压暗是否过度 —— 列为 r5 观察项。 顶级程序员 ：7 处 patch 均带唯一性断言； smoothstep(7,15,...) 满足 edge0 &lt; edge1 合法；无新增全局变量、无 tdz 风险；aces pass 与 fog 无耦合。 产品设计师/pm ：xsy 收敛 + 树身提亮，把视觉权重还给树，符合「分享时第一眼看到的是树」。舒适度上未引入任何高频动效，符合 §10.4。 全维度质量打分（1–5） ：功能 5 ｜ 效果 4 ｜ 场景 4 ｜ 特效 4 ｜ 美感 4 ｜ 舒适度 5 ｜ 性能 5 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 5 → 最低分维度为「效果/场景/特效/美感 4」，待视觉深检确认；均 2，无需强制插修。 经验沉淀 ： 指标变好 ≠ 观感变好 。r3 的 over% 降了 44%，却因为中段提亮曲线让树变暗、主体易位。量化指标与视觉评审是互补而非替代 —— 已固化进 §10.2 质量模型（美感与效果独立打分）。 下轮方向 ：r5 雪的景深分层（复用 d11 近大远小）+ 舒适度复核；若 r4 视觉深检发现树仍偏稀，优先插修密度。r5 为第 5 轮，需按 §10.3 做 首次里程碑复盘 。 规则/知识变更 ：rules.md 升级 v2.0 （§10.1 三重身份评审制、§10.2 全维度质量模型与门禁、§10.3 变更控制与里程碑复盘、§10.4 舒适度条款、§10.5 证据与知识治理、§10.6 决策留痕格式）；新增 参考资料.md 资料索引（d01–d12）。 fps 91 ｜ meanluma 3.68 ｜ over% 0.106 ｜ bright% 0.7 ｜ sat% 31.8' data-label='主线 · R04' data-metrics='FPS 91 ｜ meanLuma 3.68 ｜ over% 0.106 ｜ bright% 0.7 ｜ sat% 31.8' data-rollback='cp versions/round-04.html pink-particle-tree-3d.html' data-img='versions/round-04.png'><div class='thumb' style="background-image:url('versions/round-04.png')"></div><div class='body'><div class='head'><span class='badge main'>主线 · R04</span><span class='fps'>FPS 91</span></div><div class='metrics'>FPS 91 ｜ meanLuma 3.68 ｜ over% 0.106 ｜ bright% 0.7 ｜ sat% 31.8</div><div class='excerpt'>R3 视觉深检回填（通道 B） ：ACES 治理过曝有效（ over% 0.154→0.087、 sat% 27.6→31.2、纯黑背景保持），但暴露更严重的 构图问题 ：树身下半部螺旋断成虚线、内部填充过淡，而 X…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=91` ｜ `meanLuma=3.68` ｜ `over%=0.106` ｜ `bright%=0.70` ｜ `sat%=31.8`
+- 快照：`versions/round-04.html` / `versions/round-04.png`
+
+**R3 视觉深检回填（通道 B）**：ACES 治理过曝有效（`over%` 0.154→0.087、`sat%` 27.6→31.2、纯黑背景保持），但暴露更严重的**构图问题**：树身下半部螺旋断成虚线、内部填充过淡，而 XSY 成了画面中最亮最实的元素 —— 主体易位。据此触发本轮插修。
+
+**变更单 CHG-R04**：主体层次修复（主改进）+ 深度衰减（副改进）
+- 影响面：`VERT` 的 vAlpha 计算 + 树/带/爱心/XSY/地面 6 处参数；`gradePass` 不动（单一职责）
+- 风险：整体过亮、深度雾把远景（星空/bokeh）压得过暗
+- 回滚点：`versions/round-03.html`
+- 验证方式：零 pageerror + FPS ≥ 45 + `over% &lt; 0.5%` + 视觉深检确认「树重新成为主体」
+
+**取证**：通道 B（R3 截图 + 量化指标）驱动；通道 A 成果（D10 `-mv.z` 衰减、D11 近大远小、D12 视图空间基础）作为副改进证据。本轮属「内部实证驱动轮」，符合 RULES v2.0 §10.5，不以搜索次数充数。
+
+**改动**（7 处，批量脚本带 `count==1` 唯一性断言，无静默失效）
+1. `VERT` 新增 `fog = 1.0 - smoothstep(7.0, 15.0, -mv.z)`，`vAlpha *= mix(0.55, 1.0, fog)` —— 远侧最多暗 45%
+2. 锥形填充 alpha `0.05~0.18 → 0.08~0.23`
+3. 光带底部提亮：`cg 0.50→0.58`、`cb 0.62→0.66`、alpha 高度系数 `0.55→0.80`
+4. 爱心去紫：`g 0.40~0.52→0.46~0.56`、`b 0.58~0.68→0.54~0.64`
+5. XSY 收敛：`worldW 3.3→2.85`、alpha `0.10~0.26→0.07~0.17`
+6. 地面星尘 `0.06~0.26 → 0.09~0.32`
+
+**三重身份结论**
+- **架构师**：改动全部落在数据参数与一处共享 shader 逻辑，未新增材质/依赖/pass，技术债不增；`fog` 写进 `VERT` 会被所有粒子层共享（含星空、bokeh），是有意的一致性设计，但需留意星空被压暗是否过度 —— 列为 R5 观察项。
+- **顶级程序员**：7 处 patch 均带唯一性断言；`smoothstep(7,15,...)` 满足 `edge0 &lt; edge1` 合法；无新增全局变量、无 TDZ 风险；ACES pass 与 fog 无耦合。
+- **产品设计师/PM**：XSY 收敛 + 树身提亮，把视觉权重还给树，符合「分享时第一眼看到的是树」。舒适度上未引入任何高频动效，符合 §10.4。
+
+**全维度质量打分（1–5）**：功能 5 ｜ 效果 4 ｜ 场景 4 ｜ 特效 4 ｜ 美感 4 ｜ 舒适度 5 ｜ 性能 5 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 5 → 最低分维度为「效果/场景/特效/美感 4」，待视觉深检确认；均 &gt; 2，无需强制插修。
+
+**经验沉淀**：**指标变好 ≠ 观感变好**。R3 的 over% 降了 44%，却因为中段提亮曲线让树变暗、主体易位。量化指标与视觉评审是互补而非替代 —— 已固化进 §10.2 质量模型（美感与效果独立打分）。
+
+**下轮方向**：R5 雪的景深分层（复用 D11 近大远小）+ 舒适度复核；若 R4 视觉深检发现树仍偏稀，优先插修密度。R5 为第 5 轮，需按 §10.3 做**首次里程碑复盘**。
+
+**规则/知识变更**：RULES.md 升级 **v2.0**（§10.1 三重身份评审制、§10.2 全维度质量模型与门禁、§10.3 变更控制与里程碑复盘、§10.4 舒适度条款、§10.5 证据与知识治理、§10.6 决策留痕格式）；新增 `参考资料.md` 资料索引（D01–D12）。
+
+
+---</div></article>
+<article class='card' data-kind='main' data-search='主线 · r05 round-05 变更单 chg r05 ：亮度回升插修（主，门禁触发）+ xsy 升级为「落款」（副，落实 §11 情感契约） 触发： 里程碑复盘 r05.md 发现 meanluma 连续两轮下滑至 3.68，跌破 §10.4 舒适下限 4 → §10.2 门禁要求下轮优先插修，不得推进新特效 影响面： vert fog 下限、gradepass exposure、buildletters 材质与 sprite、frame() 两处时序；未新增依赖 风险：回升过度导致过曝； lettermat 与 materials 遍历顺序耦合 回滚点： versions/round 04.html 取证 ：通道 a = 里程碑复盘的源码级深读（ reference src/unrealbloompass.js ，证实 bloom→aces 顺序正确、nmips=5、threshold 真实生效）；通道 b = r4 量化指标 + r4 视觉深检（树已饱满成为主体，但整体偏暗）。本轮为「内部实证驱动 + 门禁插修轮」。 改动 （6 处，批量脚本带唯一性断言） 1. fog 下限 0.55 → 0.72 （远侧最多暗 28%，原 45%） 2. uexposure 0.92 → 0.98 3. let lettersgroup, lettermat ，xsy 改用独立材质 4. xsy 新增极淡暖粉柔光 sprite（opacity 0.028~0.042，随爱心呼吸同频但更安静） 5. frame() 中 lettermat.uniforms.ugather = clamp((t 3.0)/2.2, 0, 1) —— 树成形后名字再缓缓聚拢，形成「落款」 6. nameglow opacity 随 appear 与 breath 调制 三重身份结论 首席架构师 ：本轮首次产出 里程碑复盘 r05.md ，识别 p0 技术债 t1：9 个 cdn 单点依赖、无加载失败兜底 —— 微信内若 jsdelivr 不可达会全黑且无任何提示，这比任何特效都更影响交付。已插入收口阶段作为发布前必过门禁。另登记 t2（fog 共享影响星空）、t3（lettermat 隐式顺序耦合）、t4/t5。 顶级程序员 ：6 处 patch 全带 count==1 断言； lettermat 的延迟值写在 materials 遍历 之后 是有意的覆盖顺序，已在 t3 登记为待重构债务，不做隐蔽假设；新增 sprite 复用已有 tex_soft ，无新贴图/材质类型。 产品设计师/pm ：xsy 从「画面里最亮的字」变成「最后浮现的落款」，且被树的余光轻轻托住 —— 这是对 §11.2 命名契约的第一次实质兑现。未加 merry christmas 文字（§11.3 刻意克制）。舒适度上只回调亮度，未引入任何高频动效。 全维度质量打分（1–5） ：功能 5 ｜ 效果 4 ｜ 场景 4 ｜ 特效 4 ｜ 美感 4 ｜ 舒适度 4（门禁插修后预期回升至 5）｜ 性能 5 ｜ 稳定性 5 ｜ 可维护性 4 ｜ 可交付性 4（t1 未解决前不满分）→ 最低 4 分维度：效果/场景/特效/美感/舒适度/可维护性/可交付性。 经验沉淀 ：里程碑复盘的价值在于 把连续趋势变成决策 —— 单看 r4 的 3.68 只是「有点暗」，连起来看 5.85→4.69→3.68 才确认是系统性漂移。此后每 5 轮复盘必须输出指标曲线与门禁判定，而非罗列改动。 下轮方向 ：r06 首次分支实验（§12）：雪的景深分层 a/b 方案对比后择优合并；顺带评估 t2（fog 分层）。互动按 req 003 于 r07 起分批落地。 规则/知识变更 ：rules.md v2.2（§12 分支机制）→ v2.3 （§13 互动设计契约）；req 002 / req 003 已留痕；参考资料新增 d13/d14 与 r05 源码深读记录；新增 里程碑复盘 r05.md ； _check.py 升级 html / tag 支持分支独立复检。 fps 89 ｜ meanluma 4.49 ｜ over% 0.117 ｜ bright% 0.99 ｜ sat% 30.6' data-label='主线 · R05' data-metrics='FPS 89 ｜ meanLuma 4.49 ｜ over% 0.117 ｜ bright% 0.99 ｜ sat% 30.6' data-rollback='cp versions/round-05.html pink-particle-tree-3d.html' data-img='versions/round-05.png'><div class='thumb' style="background-image:url('versions/round-05.png')"></div><div class='body'><div class='head'><span class='badge main'>主线 · R05</span><span class='fps'>FPS 89</span></div><div class='metrics'>FPS 89 ｜ meanLuma 4.49 ｜ over% 0.117 ｜ bright% 0.99 ｜ sat% 30.6</div><div class='excerpt'>变更单 CHG R05 ：亮度回升插修（主，门禁触发）+ XSY 升级为「落款」（副，落实 §11 情感契约） 触发： 里程碑复盘 R05.md 发现 meanLuma 连续两轮下滑至 3.68，跌破 §10.4 舒…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=89` ｜ `meanLuma=4.49` ｜ `over%=0.117` ｜ `bright%=0.99` ｜ `sat%=30.6`
+- 快照：`versions/round-05.html` / `versions/round-05.png`
+
+**变更单 CHG-R05**：亮度回升插修（主，门禁触发）+ XSY 升级为「落款」（副，落实 §11 情感契约）
+- 触发：`里程碑复盘-R05.md` 发现 meanLuma 连续两轮下滑至 3.68，跌破 §10.4 舒适下限 4 → §10.2 门禁要求下轮优先插修，不得推进新特效
+- 影响面：`VERT` fog 下限、gradePass exposure、buildLetters 材质与 sprite、frame() 两处时序；未新增依赖
+- 风险：回升过度导致过曝；`letterMat` 与 materials 遍历顺序耦合
+- 回滚点：`versions/round-04.html`
+
+**取证**：通道 A = 里程碑复盘的源码级深读（`reference-src/UnrealBloomPass.js`，证实 Bloom→ACES 顺序正确、nMips=5、threshold 真实生效）；通道 B = R4 量化指标 + R4 视觉深检（树已饱满成为主体，但整体偏暗）。本轮为「内部实证驱动 + 门禁插修轮」。
+
+**改动**（6 处，批量脚本带唯一性断言）
+1. fog 下限 `0.55 → 0.72`（远侧最多暗 28%，原 45%）
+2. `uExposure 0.92 → 0.98`
+3. `let lettersGroup, letterMat`，XSY 改用独立材质
+4. XSY 新增极淡暖粉柔光 sprite（opacity 0.028~0.042，随爱心呼吸同频但更安静）
+5. frame() 中 `letterMat.uniforms.uGather = clamp((t-3.0)/2.2, 0, 1)` —— 树成形后名字再缓缓聚拢，形成「落款」
+6. nameGlow opacity 随 `appear` 与 `breath` 调制
+
+**三重身份结论**
+- **首席架构师**：本轮首次产出 `里程碑复盘-R05.md`，识别 **P0 技术债 T1：9 个 CDN 单点依赖、无加载失败兜底** —— 微信内若 jsdelivr 不可达会全黑且无任何提示，这比任何特效都更影响交付。已插入收口阶段作为发布前必过门禁。另登记 T2（fog 共享影响星空）、T3（letterMat 隐式顺序耦合）、T4/T5。
+- **顶级程序员**：6 处 patch 全带 `count==1` 断言；`letterMat` 的延迟值写在 materials 遍历**之后**是有意的覆盖顺序，已在 T3 登记为待重构债务，不做隐蔽假设；新增 sprite 复用已有 `TEX_SOFT`，无新贴图/材质类型。
+- **产品设计师/PM**：XSY 从「画面里最亮的字」变成「最后浮现的落款」，且被树的余光轻轻托住 —— 这是对 §11.2 命名契约的第一次实质兑现。未加 Merry Christmas 文字（§11.3 刻意克制）。舒适度上只回调亮度，未引入任何高频动效。
+
+**全维度质量打分（1–5）**：功能 5 ｜ 效果 4 ｜ 场景 4 ｜ 特效 4 ｜ 美感 4 ｜ 舒适度 4（门禁插修后预期回升至 5）｜ 性能 5 ｜ 稳定性 5 ｜ 可维护性 4 ｜ 可交付性 4（T1 未解决前不满分）→ 最低 4 分维度：效果/场景/特效/美感/舒适度/可维护性/可交付性。
+
+**经验沉淀**：里程碑复盘的价值在于**把连续趋势变成决策** —— 单看 R4 的 3.68 只是「有点暗」，连起来看 5.85→4.69→3.68 才确认是系统性漂移。此后每 5 轮复盘必须输出指标曲线与门禁判定，而非罗列改动。
+
+**下轮方向**：R06 首次分支实验（§12）：雪的景深分层 A/B 方案对比后择优合并；顺带评估 T2（fog 分层）。互动按 REQ-003 于 R07 起分批落地。
+
+**规则/知识变更**：RULES.md v2.2（§12 分支机制）→ **v2.3**（§13 互动设计契约）；REQ-002 / REQ-003 已留痕；参考资料新增 D13/D14 与 R05 源码深读记录；新增 `里程碑复盘-R05.md`；`_check.py` 升级 `--html` / `--tag` 支持分支独立复检。
+
+
+---</div></article>
+<article class='card' data-kind='main' data-search='主线 · r06 round-06 变更单 chg r06 ：雪的景深分层（首次分支实验，§12） 基线： versions/round 05.html ；候选： branches/r06 snow dof a.html （焦点平面散景 / d13）、 branches/r06 snow dof b.html （双层雪 / d14） 风险：雪变亮抢戏、近景大光斑变成白斑；回滚点 versions/round 05.html 取证（真实全网检索） ：d13 weblove 粒子景深工作流（ blur=abs(depth ufocus) 、失焦变大变淡、软圆盘）；d14 51cto/博客园雪 shader（ gl_pointcoord + smoothstep 边缘渐隐、 pow 中心亮核、 depthwrite:false +additive）；three.js forum「snow scene with particles」的 mod 循环写法交叉验证。 分支 a/b 独立复检对比 （ branches/r06 对比.json ） 选择理由（设计总监） ：b 的电影感景深分层明显优于 a 的均匀圆点；指标上亮度增幅仅 +18%、饱和度保持 27.7（a 掉到 24.9），更符合 §3.9「不抢戏」与 §10.4 舒适度。 弃用原因（a） ：固定 ufocus 下 blur 分布集中，产生大量中等尺寸均匀圆点；若未来做「镜头拉焦」交互，可复用 a 的 ufocus 动态化思路 —— 分支保留不删除 ，符合 §12.3。 实现（b） ：雪粒子 240→420； z 1.2 判定近景 → 尺寸 2.0~3.6 大虚焦 / 远景 0.4~0.9 细雪；片元改软圆盘 1 smoothstep(0.4,0.5,d) + pow(1 d,3) 中心亮核，近景 alpha ×0.35 保证不抢戏。 三重身份结论 技术总监 ：首次验证 §12 分支机制与 _check.py html/ tag 工具链可用，两分支从同一基线派生、指标可比、败者保留；流水线无需改动即可支持后续 a/b。 顶级程序员 ：两分支均零 pageerror、fps 92/94；软圆盘用 discard 替代会更快，但 smoothstep 在 420 粒子上无压力，选可读性更好的实现。 设计总监 ：雪从「几乎看不见」变成「有空气感但不抢戏」，这是氛围层的正确存在感；r05 视觉深检提出的「雪太弱」问题闭环。 全维度打分（1–5） ：功能 5 ｜ 效果 4 ｜ 场景 5 ｜ 特效 4 ｜ 美感 4 ｜ 舒适度 5 ｜ 性能 5 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 4 → 最低 4 分（美感 / 可交付性，t1 未解）。 经验沉淀 ： 同一目标的两种技术路线，指标差异小于视觉差异 —— a/b 的 over% 只差 0.015，但观感差一个档次。分支实验的价值不在挑数字，而在把「难判优劣」的审美判断变成可回溯的对比证据。以后遇到互斥方案一律开分支。 下轮方向 ：r07 起按 req 003 落地互动（触摸涟漪 l1 → 双击绽放 l3 → 视差微动 → 长按 xsy 彩蛋）；r10 为第 10 轮里程碑。 知识/规则变更 ：参考资料 d13 标记弃用（保留复用价值）、d14 标记已用；rules §5 手法库新增「双层雪景深」条目。 fps 90 ｜ meanluma 5.73 ｜ over% 0.118 ｜ bright% 1.25 ｜ sat% 26.6' data-label='主线 · R06' data-metrics='FPS 90 ｜ meanLuma 5.73 ｜ over% 0.118 ｜ bright% 1.25 ｜ sat% 26.6' data-rollback='cp versions/round-06.html pink-particle-tree-3d.html' data-img='versions/round-06.png'><div class='thumb' style="background-image:url('versions/round-06.png')"></div><div class='body'><div class='head'><span class='badge main'>主线 · R06</span><span class='fps'>FPS 90</span></div><div class='metrics'>FPS 90 ｜ meanLuma 5.73 ｜ over% 0.118 ｜ bright% 1.25 ｜ sat% 26.6</div><div class='excerpt'>变更单 CHG R06 ：雪的景深分层（首次分支实验，§12） 基线： versions/round 05.html ；候选： branches/R06 snow dof A.html （焦点平面散景 / D13）、…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=90` ｜ `meanLuma=5.73` ｜ `over%=0.118` ｜ `bright%=1.25` ｜ `sat%=26.6`
+- 快照：`versions/round-06.html` / `versions/round-06.png`
+
+**变更单 CHG-R06**：雪的景深分层（首次分支实验，§12）
+- 基线：`versions/round-05.html`；候选：`branches/R06-snow-dof-A.html`（焦点平面散景 / D13）、`branches/R06-snow-dof-B.html`（双层雪 / D14）
+- 风险：雪变亮抢戏、近景大光斑变成白斑；回滚点 `versions/round-05.html`
+
+**取证（真实全网检索）**：D13 WEBLOVE 粒子景深工作流（`blur=abs(depth-uFocus)`、失焦变大变淡、软圆盘）；D14 51CTO/博客园雪 shader（`gl_PointCoord + smoothstep` 边缘渐隐、`pow` 中心亮核、`depthWrite:false`+Additive）；three.js forum「Snow scene with particles」的 mod 循环写法交叉验证。
+
+**分支 A/B 独立复检对比**（`branches/R06-对比.json`）
+
+| 方案 | meanLuma | over% | bright% | sat% | FPS | 视觉评审 |
+|---|---|---|---|---|---|---|
+| A 焦点散景 | 6.29 | 0.099 | 1.26 | 24.9 | 94 | 失焦圆点均匀偏硬、像灰色贴纸；亮度较基线 +40%，有抢戏倾向 |
+| **B 双层雪（胜出）** | **5.28** | **0.114** | **1.11** | **27.7** | **92** | **近景大虚焦光斑 + 远景细雪，景深分层真实；大斑极淡不抢戏，树与 XSY 仍是主体** |
+
+**选择理由（设计总监）**：B 的电影感景深分层明显优于 A 的均匀圆点；指标上亮度增幅仅 +18%、饱和度保持 27.7（A 掉到 24.9），更符合 §3.9「不抢戏」与 §10.4 舒适度。
+**弃用原因（A）**：固定 `uFocus` 下 `blur` 分布集中，产生大量中等尺寸均匀圆点；若未来做「镜头拉焦」交互，可复用 A 的 `uFocus` 动态化思路 —— **分支保留不删除**，符合 §12.3。
+
+**实现（B）**：雪粒子 240→420；`z &gt; 1.2` 判定近景 → 尺寸 `2.0~3.6` 大虚焦 / 远景 `0.4~0.9` 细雪；片元改软圆盘 `1-smoothstep(0.4,0.5,d)` + `pow(1-d,3)` 中心亮核，近景 alpha ×0.35 保证不抢戏。
+
+**三重身份结论**
+- **技术总监**：首次验证 §12 分支机制与 `_check.py --html/--tag` 工具链可用，两分支从同一基线派生、指标可比、败者保留；流水线无需改动即可支持后续 A/B。
+- **顶级程序员**：两分支均零 pageerror、FPS 92/94；软圆盘用 `discard` 替代会更快，但 `smoothstep` 在 420 粒子上无压力，选可读性更好的实现。
+- **设计总监**：雪从「几乎看不见」变成「有空气感但不抢戏」，这是氛围层的正确存在感；R05 视觉深检提出的「雪太弱」问题闭环。
+
+**全维度打分（1–5）**：功能 5 ｜ 效果 4 ｜ 场景 **5** ｜ 特效 4 ｜ 美感 4 ｜ 舒适度 5 ｜ 性能 5 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 4 → 最低 4 分（美感 / 可交付性，T1 未解）。
+
+**经验沉淀**：**同一目标的两种技术路线，指标差异小于视觉差异** —— A/B 的 over% 只差 0.015，但观感差一个档次。分支实验的价值不在挑数字，而在把「难判优劣」的审美判断变成可回溯的对比证据。以后遇到互斥方案一律开分支。
+
+**下轮方向**：R07 起按 REQ-003 落地互动（触摸涟漪 L1 → 双击绽放 L3 → 视差微动 → 长按 XSY 彩蛋）；R10 为第 10 轮里程碑。
+
+**知识/规则变更**：参考资料 D13 标记弃用（保留复用价值）、D14 标记已用；RULES §5 手法库新增「双层雪景深」条目。
+
+
+---</div></article>
+<article class='card' data-kind='branch' data-search='分支 · r06-a branch-r06-a  fps 94 ｜ meanluma 6.29 ｜ over% 0.099 ｜ bright% 1.26 ｜ sat% 24.9' data-label='分支 · R06-A' data-metrics='FPS 94 ｜ meanLuma 6.29 ｜ over% 0.099 ｜ bright% 1.26 ｜ sat% 24.9' data-rollback='cp versions/branch-R06-A.html pink-particle-tree-3d.html' data-img='versions/branch-R06-A.png'><div class='thumb' style="background-image:url('versions/branch-R06-A.png')"></div><div class='body'><div class='head'><span class='badge branch'>分支 · R06-A</span><span class='fps'>FPS 94</span></div><div class='metrics'>FPS 94 ｜ meanLuma 6.29 ｜ over% 0.099 ｜ bright% 1.26 ｜ sat% 24.9</div><div class='excerpt'></div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>（本轮暂无日志正文）</div></article>
+<article class='card' data-kind='branch' data-search='分支 · r06-b branch-r06-b  fps 92 ｜ meanluma 5.28 ｜ over% 0.114 ｜ bright% 1.11 ｜ sat% 27.7' data-label='分支 · R06-B' data-metrics='FPS 92 ｜ meanLuma 5.28 ｜ over% 0.114 ｜ bright% 1.11 ｜ sat% 27.7' data-rollback='cp versions/branch-R06-B.html pink-particle-tree-3d.html' data-img='versions/branch-R06-B.png'><div class='thumb' style="background-image:url('versions/branch-R06-B.png')"></div><div class='body'><div class='head'><span class='badge branch'>分支 · R06-B</span><span class='fps'>FPS 92</span></div><div class='metrics'>FPS 92 ｜ meanLuma 5.28 ｜ over% 0.114 ｜ bright% 1.11 ｜ sat% 27.7</div><div class='excerpt'></div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>（本轮暂无日志正文）</div></article></div>
+  </section>
+</main>
+<footer>生成时间 2026-12-03 02:03 ｜ 快照与指标为只读证据，回滚请参照 回滚手册.md ｜ RULES v2.6 §16</footer>
+
+<div id="lightbox" class="lb">
+  <div class="lb-inner">
+    <button id="lbClose" class="lb-close">&times;</button>
+    <div class="lb-grid">
+      <div class="lb-img"><img id="lbImg" src="" alt=""></div>
+      <div class="lb-info">
+        <h2 id="lbTitle"></h2>
+        <div id="lbMetrics" class="lb-metrics"></div>
+        <div class="lb-sec">决策与留痕</div>
+        <pre id="lbLog"></pre>
+        <div class="lb-sec">回滚命令（在项目根目录执行）</div>
+        <code id="lbRollback" class="lb-code"></code>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var kind='all', q='';
+  function apply(){
+    document.querySelectorAll('.card').forEach(function(c){
+      var k = kind==='all' || c.dataset.kind===kind;
+      var s = !q || (c.dataset.search||'').indexOf(q)>=0;
+      c.style.display = (k && s) ? '' : 'none';
+    });
+  }
+  document.querySelectorAll('.bar button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.bar button').forEach(function(x){x.classList.remove('on')});
+      b.classList.add('on'); kind=b.dataset.k; apply();
+    });
+  });
+  document.getElementById('q').addEventListener('input',function(e){
+    q=e.target.value.trim().toLowerCase(); apply();
+  });
+  var lb=document.getElementById('lightbox');
+  document.querySelectorAll('.card').forEach(function(c){
+    c.addEventListener('click',function(){
+      document.getElementById('lbImg').src=c.dataset.img;
+      document.getElementById('lbTitle').textContent=c.dataset.label;
+      document.getElementById('lbMetrics').textContent=c.dataset.metrics;
+      document.getElementById('lbRollback').textContent=c.dataset.rollback;
+      document.getElementById('lbLog').textContent=c.querySelector('.logfull').textContent;
+      lb.classList.add('on');
+    });
+  });
+  function close(){lb.classList.remove('on')}
+  document.getElementById('lbClose').addEventListener('click',close);
+  lb.addEventListener('click',function(e){if(e.target===lb)close()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+})();
+</script>
+</body>
+</html>
