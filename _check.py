@@ -8,6 +8,8 @@ import numpy as np
 #   --html / --tag : 分支实验用（§12）
 #   --tap / --double / --hold : 互动冒烟证据（§13.3）
 #       静态截图之外额外产出「峰值截图 + 峰值指标」，验证「点击后零报错 / 峰值过曝仍达标」
+#   ⚠ v2.8 / R16 教训：静态截图实际发生在 wait + FPS测量(≈2s) 之后（默认 wait=6000 → t≈8s），
+#     不是 wait 本身；间歇 / 相位驱动特效的活跃窗口须对齐该采样时刻，勿按 wait 估算。
 ROOT = Path("C:/Users/28641/Desktop/Christmas")
 HTML = ROOT / "pink-particle-tree-3d.html"
 VERSIONS = ROOT / "versions"

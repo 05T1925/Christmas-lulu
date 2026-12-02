@@ -1,0 +1,54 @@
+{
+  "branch-R13-A": {
+    "round": 13,
+    "tag": "branch-R13-A",
+    "branch": true,
+    "errors": [],
+    "fps": 90,
+    "meanLuma": 5.58,
+    "over%": 0.133,
+    "bright%": 1.16,
+    "sat%": 27.6
+  },
+  "branch-R13-B": {
+    "round": 13,
+    "tag": "branch-R13-B",
+    "branch": true,
+    "errors": [],
+    "fps": 94,
+    "meanLuma": 5.53,
+    "over%": 0.132,
+    "bright%": 1.19,
+    "sat%": 28.6
+  },
+  "branch-R13-A2": {
+    "round": 13,
+    "tag": "branch-R13-A2",
+    "branch": true,
+    "errors": [],
+    "fps": 86,
+    "meanLuma": 6.85,
+    "over%": 0.115,
+    "bright%": 1.48,
+    "sat%": 30.3
+  },
+  "branch-R13-B2": {
+    "round": 13,
+    "tag": "branch-R13-B2",
+    "branch": true,
+    "errors": [],
+    "fps": 99,
+    "meanLuma": 11.59,
+    "over%": 0.134,
+    "bright%": 1.63,
+    "sat%": 42.6
+  },
+  "_decision": {
+    "winner": "branch-R13-A2",
+    "loser": "branch-R13-B2",
+    "baseline": "round-12 (meanLuma 5.78)",
+    "method": "四联拼图视觉深检 + 量化指标；首轮 A/B 因预算过低不可见，按 §14 反灌水条款判未完成",
+    "reason": "A2 在纯黑底上给出刚好看得见的淡玫瑰雾（meanLuma 6.85 / over% 0.115 / sat% 30.3）；B2 把背景整体抬成灰紫底（meanLuma 11.59 / sat% 42.6），树与 XSY 对比度下降，违反 §3 纯黑基调",
+    "retained": "B2 保留为分支资产，供未来「暖夜空」方案复用"
+  }
+}

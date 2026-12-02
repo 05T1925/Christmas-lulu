@@ -87,7 +87,7 @@
   <h1>审阅画廊 · <em>Pink Christmas · XSY</em></h1>
   <div class="sub">100 轮迭代的人工回看入口 ｜ 每张卡片 = 一轮或一个分支方案的可运行快照 + 量化指标 + 决策留痕 + 回滚命令<br>
   双击本文件即可离线打开，无需服务器 ｜ 由 <code>python build_gallery.py</code> 从 versions/ 与 复检数据.jsonl 自动生成</div>
-  <div class="stats"><div class='stat'><b>100</b><span>目标轮次</span></div><div class='stat'><b>12</b><span>已完成主线轮</span></div><div class='stat'><b>2</b><span>分支方案</span></div><div class='stat'><b>13</b><span>视觉快照</span></div><div class='stat'><b>91</b><span>最新 FPS</span></div><div class='stat'><b>0.133%</b><span>最新过曝占比</span></div></div>
+  <div class="stats"><div class='stat'><b>100</b><span>目标轮次</span></div><div class='stat'><b>16</b><span>已完成主线轮</span></div><div class='stat'><b>6</b><span>分支方案</span></div><div class='stat'><b>21</b><span>视觉快照</span></div><div class='stat'><b>87</b><span>最新 FPS</span></div><div class='stat'><b>0.143%</b><span>最新过曝占比</span></div></div>
   <div class="bar">
     <button data-k="all" class="on">全部</button>
     <button data-k="main">主线轮次</button>
@@ -99,7 +99,7 @@
   <section>
     <h2>指标曲线 · 主线</h2>
     <div class="panel">
-      <svg viewBox='0 0 900 190' class='curve'><polyline fill='none' stroke='#e9b9cc' stroke-width='2' points='30.0,96.6 114.0,109.2 198.0,120.1 282.0,111.4 366.0,97.9 450.0,102.6 534.0,101.6 618.0,102.4 702.0,104.1 786.0,100.7 870.0,97.4'/><polyline fill='none' stroke='#d9b98a' stroke-width='2' stroke-dasharray='5 4' points='30.0,126.6 114.0,141.2 198.0,137.0 282.0,134.7 366.0,134.4 450.0,129.7 534.0,132.1 618.0,132.5 702.0,134.2 786.0,136.4 870.0,131.2'/><text x='30.0' y='182' class='axis'>R02</text><text x='114.0' y='182' class='axis'>R03</text><text x='198.0' y='182' class='axis'>R04</text><text x='282.0' y='182' class='axis'>R05</text><text x='366.0' y='182' class='axis'>R06</text><text x='450.0' y='182' class='axis'>R07</text><text x='534.0' y='182' class='axis'>R08</text><text x='618.0' y='182' class='axis'>R09</text><text x='702.0' y='182' class='axis'>R10</text><text x='786.0' y='182' class='axis'>R11</text><text x='870.0' y='182' class='axis'>R12</text></svg>
+      <svg viewBox='0 0 900 190' class='curve'><polyline fill='none' stroke='#e9b9cc' stroke-width='2' points='30.0,96.6 90.0,109.2 150.0,120.1 210.0,111.4 270.0,97.9 330.0,102.6 390.0,101.6 450.0,102.4 510.0,104.1 570.0,100.7 630.0,97.4 690.0,80.5 750.0,83.7 810.0,83.6 870.0,76.8'/><polyline fill='none' stroke='#d9b98a' stroke-width='2' stroke-dasharray='5 4' points='30.0,126.6 90.0,141.2 150.0,137.0 210.0,134.7 270.0,134.4 330.0,129.7 390.0,132.1 450.0,132.5 510.0,134.2 570.0,136.4 630.0,131.2 690.0,132.3 750.0,130.1 810.0,133.8 870.0,129.0'/><text x='30.0' y='182' class='axis'>R02</text><text x='90.0' y='182' class='axis'>R03</text><text x='150.0' y='182' class='axis'>R04</text><text x='210.0' y='182' class='axis'>R05</text><text x='270.0' y='182' class='axis'>R06</text><text x='330.0' y='182' class='axis'>R07</text><text x='390.0' y='182' class='axis'>R08</text><text x='450.0' y='182' class='axis'>R09</text><text x='510.0' y='182' class='axis'>R10</text><text x='570.0' y='182' class='axis'>R11</text><text x='630.0' y='182' class='axis'>R12</text><text x='690.0' y='182' class='axis'>R13</text><text x='750.0' y='182' class='axis'>R14</text><text x='810.0' y='182' class='axis'>R15</text><text x='870.0' y='182' class='axis'>R16</text></svg>
       <div class="legend"><i style="background:#e9b9cc"></i>meanLuma（舒适区 4–12）<i style="background:#d9b98a"></i>over%（须 &lt; 0.5%）</div>
     </div>
   </section>
@@ -127,6 +127,60 @@
     &quot;over%&quot;: 0.114,
     &quot;bright%&quot;: 1.11,
     &quot;sat%&quot;: 27.7
+  }
+}</pre></details>
+<details class='cmp'><summary>R13-对比.json</summary><pre>{
+  &quot;branch-R13-A&quot;: {
+    &quot;round&quot;: 13,
+    &quot;tag&quot;: &quot;branch-R13-A&quot;,
+    &quot;branch&quot;: true,
+    &quot;errors&quot;: [],
+    &quot;fps&quot;: 90,
+    &quot;meanLuma&quot;: 5.58,
+    &quot;over%&quot;: 0.133,
+    &quot;bright%&quot;: 1.16,
+    &quot;sat%&quot;: 27.6
+  },
+  &quot;branch-R13-B&quot;: {
+    &quot;round&quot;: 13,
+    &quot;tag&quot;: &quot;branch-R13-B&quot;,
+    &quot;branch&quot;: true,
+    &quot;errors&quot;: [],
+    &quot;fps&quot;: 94,
+    &quot;meanLuma&quot;: 5.53,
+    &quot;over%&quot;: 0.132,
+    &quot;bright%&quot;: 1.19,
+    &quot;sat%&quot;: 28.6
+  },
+  &quot;branch-R13-A2&quot;: {
+    &quot;round&quot;: 13,
+    &quot;tag&quot;: &quot;branch-R13-A2&quot;,
+    &quot;branch&quot;: true,
+    &quot;errors&quot;: [],
+    &quot;fps&quot;: 86,
+    &quot;meanLuma&quot;: 6.85,
+    &quot;over%&quot;: 0.115,
+    &quot;bright%&quot;: 1.48,
+    &quot;sat%&quot;: 30.3
+  },
+  &quot;branch-R13-B2&quot;: {
+    &quot;round&quot;: 13,
+    &quot;tag&quot;: &quot;branch-R13-B2&quot;,
+    &quot;branch&quot;: true,
+    &quot;errors&quot;: [],
+    &quot;fps&quot;: 99,
+    &quot;meanLuma&quot;: 11.59,
+    &quot;over%&quot;: 0.134,
+    &quot;bright%&quot;: 1.63,
+    &quot;sat%&quot;: 42.6
+  },
+  &quot;_decision&quot;: {
+    &quot;winner&quot;: &quot;branch-R13-A2&quot;,
+    &quot;loser&quot;: &quot;branch-R13-B2&quot;,
+    &quot;baseline&quot;: &quot;round-12 (meanLuma 5.78)&quot;,
+    &quot;method&quot;: &quot;四联拼图视觉深检 + 量化指标；首轮 A/B 因预算过低不可见，按 §14 反灌水条款判未完成&quot;,
+    &quot;reason&quot;: &quot;A2 在纯黑底上给出刚好看得见的淡玫瑰雾（meanLuma 6.85 / over% 0.115 / sat% 30.3）；B2 把背景整体抬成灰紫底（meanLuma 11.59 / sat% 42.6），树与 XSY 对比度下降，违反 §3 纯黑基调&quot;,
+    &quot;retained&quot;: &quot;B2 保留为分支资产，供未来「暖夜空」方案复用&quot;
   }
 }</pre></details></div>
   </section>
@@ -439,11 +493,146 @@
 
 
 ---</div></article>
+<article class='card' data-kind='main' data-search='主线 · r13 round-13 互动冒烟（ tap ）：峰值 meanluma=7.46 ｜ over%=0.124 ｜ 峰值截图 versions/round 13 peak.png 变更单 chg r13 · b 组场景叙事 ① 低透明星云底 基线： versions/round 12.html ；合并方案： 分支 a2 （全屏 clip space 平面 + 双层 fbm），弃用 b2 但保留资产 a/b 实验：共 4 个候选 branch r13 a / b / a2 / b2 ，全部真实浏览器复检，指标与决策见 branches/r13 对比.json 关键判定（视觉深检，§10.1） ：首轮 a/b 的亮度预算 0.055 / 0.045 经 aces 终端分级 + css 暗角后归零，540×960 截图与 r12 基线几乎完全一致 —— 按 §14 反灌水条款判定为「加了看不见的东西」， 不算完成 。故派生 a2/b2 调亮版重测：放宽成形阈值、抬高基色、预算提高约 5 倍。 a2 胜出 ： meanluma 6.85 （基线 5.78，+1.07）、 over% 0.115 、 sat% 30.3 、 fps 86 —— 纯黑底上一层刚好看得见的淡玫瑰雾，树的对比度未被吃掉 b2 弃用 ： meanluma 11.59 （+5.81，近翻倍）、 sat% 42.6 ，右侧出现大片紫雾把背景抬成灰底，树身与 xsy 明显发灰 → 违反 §3 纯黑背景基调 取证 ：d17（多层低频函数叠加 / smoothstep 成形 / 径向压边 / 极慢流动）；通道 b 内部实证为 4 张分支截图 + r12 基线三联/四联拼图对比。 实现 ： scenelayers 统一登记背景层 uniform； renderorder= 10 + depthtest:false + additiveblending；clip space 全屏四边形保证任意相机朝向恒定覆盖（不露边、不受 orbitcontrols 影响）。主树、后期栈、互动层零改动。 三重身份结论 技术总监 ：背景层用 2×2 全屏四边形代替大球体，顶点开销可忽略；统一 scenelayers 让后续 r14/r15 新增层无需再动 frame() 主循环，符合 §4「新增 uniform 必须同步」的可维护约束。 顶级程序员 ：4 个候选均 errors=[] ；a2 fps 86 ≥ 45 门禁通过；星云亮度远低于 bloom threshold 0.30，不进入辉光链，不会造成二次抬亮。 设计总监 ：这一轮真正的产出不是「加了一层雾」，而是 否决了 b2 。背景层的失败模式是「整体发灰」而非「过曝」， over% 完全测不出来 —— 再次印证 v2.7「指标合格 ≠ 好看」，必须看图。 全维度打分（1–5） ：功能 5 ｜ 效果 4 ｜ 场景 5 ｜ 特效 4 ｜ 美感 4 ｜ 舒适度 5 ｜ 性能 4 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 4 → 最低 4（p0 cdn 未解）。 经验沉淀 ： 背景层的亮度预算不能按「主粒子」的尺度估算 —— 加法混合后的值还要过 aces 与 css 暗角两道衰减，0.05 量级等于零；且背景层的失败是「整体发灰」， over% 无感，必须用「与基线拼图对比」判定。 下轮方向 ：r14 偶发流星（间歇 spawn，避免常驻抢戏）；r15 环绕尘环并做里程碑复盘。 知识/规则变更 ：d17 登记并标「已用（a2 胜出）/ 弃用（b2）」；建议 v2.8 固化「背景层亮度预算 + 拼图基线对比」证据条款。 fps 88 ｜ meanluma 7.34 ｜ over% 0.128 ｜ bright% 1.44 ｜ sat% 29.8' data-label='主线 · R13' data-metrics='FPS 88 ｜ meanLuma 7.34 ｜ over% 0.128 ｜ bright% 1.44 ｜ sat% 29.8' data-rollback='cp versions/round-13.html pink-particle-tree-3d.html' data-img='versions/round-13.png'><div class='thumb' style="background-image:url('versions/round-13.png')"></div><div class='body'><div class='head'><span class='badge main'>主线 · R13</span><span class='fps'>FPS 88</span></div><div class='metrics'>FPS 88 ｜ meanLuma 7.34 ｜ over% 0.128 ｜ bright% 1.44 ｜ sat% 29.8</div><div class='excerpt'>互动冒烟（ tap ）：峰值 meanLuma=7.46 ｜ over%=0.124 ｜ 峰值截图 versions/round 13 peak.png 变更单 CHG R13 · B 组场景叙事 ① 低透明星云底 …</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=88` ｜ `meanLuma=7.34` ｜ `over%=0.128` ｜ `bright%=1.44` ｜ `sat%=29.8`
+- 互动冒烟（`tap`）：峰值 `meanLuma=7.46` ｜ `over%=0.124` ｜ 峰值截图 `versions/round-13-peak.png`
+- 快照：`versions/round-13.html` / `versions/round-13.png`
+
+**变更单 CHG-R13 · B 组场景叙事 ① 低透明星云底**
+- 基线：`versions/round-12.html`；合并方案：**分支 A2**（全屏 clip-space 平面 + 双层 fbm），弃用 B2 但保留资产
+- A/B 实验：共 4 个候选 `branch-R13-A / B / A2 / B2`，全部真实浏览器复检，指标与决策见 `branches/R13-对比.json`
+
+**关键判定（视觉深检，§10.1）**：首轮 A/B 的亮度预算 `0.055 / 0.045` 经 ACES 终端分级 + CSS 暗角后归零，540×960 截图与 R12 基线几乎完全一致 —— 按 §14 反灌水条款判定为「加了看不见的东西」，**不算完成**。故派生 A2/B2 调亮版重测：放宽成形阈值、抬高基色、预算提高约 5 倍。
+- **A2 胜出**：`meanLuma 6.85`（基线 5.78，+1.07）、`over% 0.115`、`sat% 30.3`、`FPS 86` —— 纯黑底上一层刚好看得见的淡玫瑰雾，树的对比度未被吃掉
+- **B2 弃用**：`meanLuma 11.59`（+5.81，近翻倍）、`sat% 42.6`，右侧出现大片紫雾把背景抬成灰底，树身与 XSY 明显发灰 → 违反 §3 纯黑背景基调
+
+**取证**：D17（多层低频函数叠加 / `smoothstep` 成形 / 径向压边 / 极慢流动）；通道 B 内部实证为 4 张分支截图 + R12 基线三联/四联拼图对比。
+**实现**：`sceneLayers` 统一登记背景层 uniform；`renderOrder=-10` + `depthTest:false` + AdditiveBlending；clip-space 全屏四边形保证任意相机朝向恒定覆盖（不露边、不受 OrbitControls 影响）。主树、后期栈、互动层零改动。
+**三重身份结论**
+- **技术总监**：背景层用 2×2 全屏四边形代替大球体，顶点开销可忽略；统一 `sceneLayers` 让后续 R14/R15 新增层无需再动 `frame()` 主循环，符合 §4「新增 uniform 必须同步」的可维护约束。
+- **顶级程序员**：4 个候选均 `errors=[]`；A2 `FPS 86 ≥ 45` 门禁通过；星云亮度远低于 Bloom threshold 0.30，不进入辉光链，不会造成二次抬亮。
+- **设计总监**：这一轮真正的产出不是「加了一层雾」，而是**否决了 B2**。背景层的失败模式是「整体发灰」而非「过曝」，`over%` 完全测不出来 —— 再次印证 v2.7「指标合格 ≠ 好看」，必须看图。
+**全维度打分（1–5）**：功能 5 ｜ 效果 4 ｜ 场景 5 ｜ 特效 4 ｜ 美感 4 ｜ 舒适度 5 ｜ 性能 4 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 4 → 最低 4（P0 CDN 未解）。
+**经验沉淀**：**背景层的亮度预算不能按「主粒子」的尺度估算** —— 加法混合后的值还要过 ACES 与 CSS 暗角两道衰减，0.05 量级等于零；且背景层的失败是「整体发灰」，`over%` 无感，必须用「与基线拼图对比」判定。
+**下轮方向**：R14 偶发流星（间歇 spawn，避免常驻抢戏）；R15 环绕尘环并做里程碑复盘。
+**知识/规则变更**：D17 登记并标「已用（A2 胜出）/ 弃用（B2）」；建议 v2.8 固化「背景层亮度预算 + 拼图基线对比」证据条款。
+
+---</div></article>
+<article class='card' data-kind='main' data-search='主线 · r14 round-14 互动冒烟（ double ）：峰值 meanluma=7.16 ｜ over%=0.129 ｜ 峰值截图 versions/round 14 peak.png 变更单 chg r14 · b 组场景叙事 ② 偶发流星 基线： versions/round 13.html ；影响面：新增独立 three.points 流星层（ scenelayers 登记 utime），主树 / 星云 / 后期 / 互动零改动 风险：流星常驻会破坏「慢、静」基调；尾迹过亮会被 bloom 泛开、触发 over% 门禁；周期过于规律会显得机械。回滚点 versions/round 13.html 取证 ：d18（ progress 头进尾随、 gl_pointsize = (0.2+rp) 后面细前面粗、additiveblending + depthwrite:false 、周期重置做间歇）；通道 b 为 r13 指标与截图。 实现 ：160 粒子分 2 组（不同方向 / 相位）， cycle=13.0s 、 delay = agroup 8.5 ，每组只有约 1.7s 可见，其余时间 vis=0 完全隐藏； q = head atail 0.30 形成拖尾， (1 atail)^1.6 做尾端衰减，头大尾细；alpha 上限 0.42 ，柔粉白。刻意让其中一组在 t≈4.5–6.9s 出现，使 6s 复检截图能捕获「树成形后一颗流星划过」的证据。 三重身份结论 技术总监 ：全部运动在 vertex shader 由 utime 驱动，cpu 每帧只传一个 uniform（d18/d gpu 原则）； frustumculled=false 避免包围盒误剔。 顶级程序员 ： step(0.0,q) × 双重 smoothstep 保证周期外严格为 0，不会留下残影；点尺寸上限受 asize≤1.3 约束，远低于设备 gl_pointsize 上限。 设计总监 ：「偶发」是设计本体而不是性能妥协 —— 圣诞夜的天空不该一直在放烟花；两组相位错开避免可预测的节拍感。 全维度打分（1–5） ：功能 5 ｜ 效果 4 ｜ 场景 5 ｜ 特效 4 ｜ 美感 5 ｜ 舒适度 5 ｜ 性能 5 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 4 → 最低 4（p0 cdn 未解）。 经验沉淀 ： 间歇性特效的「不可见时长」和「可见形态」同等重要 ，且必须主动把出现相位对齐到复检采样窗口，否则证据会误判为「没做」。 下轮方向 ：r15 环绕轨道尘环（体积感收口）+ 里程碑复盘；随后 b 组剩余主题（上行点亮波 / 地面光池涟漪）。 知识/规则变更 ：d18 标「已用」；建议 v2.8 补「间歇特效证据采样对齐」条款。 fps 92 ｜ meanluma 7.04 ｜ over% 0.138 ｜ bright% 1.62 ｜ sat% 30.2' data-label='主线 · R14' data-metrics='FPS 92 ｜ meanLuma 7.04 ｜ over% 0.138 ｜ bright% 1.62 ｜ sat% 30.2' data-rollback='cp versions/round-14.html pink-particle-tree-3d.html' data-img='versions/round-14.png'><div class='thumb' style="background-image:url('versions/round-14.png')"></div><div class='body'><div class='head'><span class='badge main'>主线 · R14</span><span class='fps'>FPS 92</span></div><div class='metrics'>FPS 92 ｜ meanLuma 7.04 ｜ over% 0.138 ｜ bright% 1.62 ｜ sat% 30.2</div><div class='excerpt'>互动冒烟（ double ）：峰值 meanLuma=7.16 ｜ over%=0.129 ｜ 峰值截图 versions/round 14 peak.png 变更单 CHG R14 · B 组场景叙事 ② 偶发流星…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=92` ｜ `meanLuma=7.04` ｜ `over%=0.138` ｜ `bright%=1.62` ｜ `sat%=30.2`
+- 互动冒烟（`double`）：峰值 `meanLuma=7.16` ｜ `over%=0.129` ｜ 峰值截图 `versions/round-14-peak.png`
+- 快照：`versions/round-14.html` / `versions/round-14.png`
+
+**变更单 CHG-R14 · B 组场景叙事 ② 偶发流星**
+- 基线：`versions/round-13.html`；影响面：新增独立 `THREE.Points` 流星层（`sceneLayers` 登记 uTime），主树 / 星云 / 后期 / 互动零改动
+- 风险：流星常驻会破坏「慢、静」基调；尾迹过亮会被 Bloom 泛开、触发 `over%` 门禁；周期过于规律会显得机械。回滚点 `versions/round-13.html`
+
+**取证**：D18（`progress` 头进尾随、`gl_PointSize *= (0.2+rp)` 后面细前面粗、AdditiveBlending + `depthWrite:false`、周期重置做间歇）；通道 B 为 R13 指标与截图。
+**实现**：160 粒子分 2 组（不同方向 / 相位），`cycle=13.0s`、`delay = aGroup * 8.5`，每组只有约 1.7s 可见，其余时间 `vis=0` 完全隐藏；`q = head - aTail*0.30` 形成拖尾，`(1-aTail)^1.6` 做尾端衰减，头大尾细；alpha 上限 `0.42`，柔粉白。刻意让其中一组在 `t≈4.5–6.9s` 出现，使 6s 复检截图能捕获「树成形后一颗流星划过」的证据。
+**三重身份结论**
+- **技术总监**：全部运动在 vertex shader 由 `uTime` 驱动，CPU 每帧只传一个 uniform（D18/D-GPU 原则）；`frustumCulled=false` 避免包围盒误剔。
+- **顶级程序员**：`step(0.0,q)` × 双重 `smoothstep` 保证周期外严格为 0，不会留下残影；点尺寸上限受 `aSize≤1.3` 约束，远低于设备 `gl_PointSize` 上限。
+- **设计总监**：「偶发」是设计本体而不是性能妥协 —— 圣诞夜的天空不该一直在放烟花；两组相位错开避免可预测的节拍感。
+**全维度打分（1–5）**：功能 5 ｜ 效果 4 ｜ 场景 5 ｜ 特效 4 ｜ 美感 5 ｜ 舒适度 5 ｜ 性能 5 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 4 → 最低 4（P0 CDN 未解）。
+**经验沉淀**：**间歇性特效的「不可见时长」和「可见形态」同等重要**，且必须主动把出现相位对齐到复检采样窗口，否则证据会误判为「没做」。
+**下轮方向**：R15 环绕轨道尘环（体积感收口）+ 里程碑复盘；随后 B 组剩余主题（上行点亮波 / 地面光池涟漪）。
+**知识/规则变更**：D18 标「已用」；建议 v2.8 补「间歇特效证据采样对齐」条款。
+
+---</div></article>
+<article class='card' data-kind='main' data-search='主线 · r15 round-15 互动冒烟（ hold ）：峰值 meanluma=5.51 ｜ over%=0.127 ｜ 峰值截图 versions/round 15 peak.png 变更单 chg r15 · b 组场景叙事 ③ 环绕轨道尘环（里程碑轮） 基线： versions/round 14.html ；影响面：新增独立 orbitring 组（挂 scene ，不随 world 自转），复用 makepoints 自动进入 materials 统一更新；主树零改动 风险：尘环过密会与螺旋光带糊在一起、抢戏；近处点尺寸过大叠加过曝。回滚点 versions/round 14.html 取证 ：d19（ pow(random(),1.5) + sqrt 混合半径采样避免内密外疏、 min(gl_pointsize,5.0) 思路、圆形柔化、每粒子独立相位）；通道 b 为 r13/r14 指标曲线与截图。 实现 ：900 粒子， sqrt(0.62 pow(rand,1.5)+0.38) 2.35 半径分布 + ±0.13 抖动； size 0.35–0.85 （等价于把 d19 的点尺寸上限内建进数据）； alpha 0.035–0.11 ； rotation.x=0.20 倾斜成椭圆、 position.y= 1.15 落在树身下部； frame() 中独立 rotation.y = dt 0.045 缓慢公转，与 world.rotation.y += dt 0.12 形成不同速率的双层环绕。 三重身份结论 技术总监 ：遵守 §4「独立元素归属」—— 尘环不挂 world ，否则只能跟着树转、看不出公转；也不碰 camera ，只动自身组变换。 顶级程序员 ：点尺寸上界由数据保证（≤0.85），无需在共享 vert 里加 min() 影响其他 15 个粒子层，避免为「一个视觉细节」改公共着色器。 设计总监 ：尘环的作用是 补体积感 而非加亮 —— alpha 取到主粒子的 1/4，静止时几乎读不出，转动时才在树腰勾出一道暗环，符合 §11「安静、私密」。 全维度打分（1–5） ：功能 5 ｜ 效果 4 ｜ 场景 5 ｜ 特效 4 ｜ 美感 5 ｜ 舒适度 5 ｜ 性能 5 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 4 → 最低 4（p0 cdn 未解）。 经验沉淀 ： 「独立公转」必须由独立父组承载 ，与主体自转分层；共享材质能省代码，但共享变换层级会毁掉设计意图。 下轮方向 ：b 组剩余（上行点亮波 / 地面光池涟漪 / xsy 描边），随后进入 c 组收口；r20 为下一里程碑。p0（cdn 兜底）仍按 §14.5 在 e 组处理。 知识/规则变更 ：d19 标「已用」；本轮触发 里程碑复盘 r15.md 自动生成。 fps 92 ｜ meanluma 7.05 ｜ over% 0.121 ｜ bright% 1.41 ｜ sat% 31.3' data-label='主线 · R15' data-metrics='FPS 92 ｜ meanLuma 7.05 ｜ over% 0.121 ｜ bright% 1.41 ｜ sat% 31.3' data-rollback='cp versions/round-15.html pink-particle-tree-3d.html' data-img='versions/round-15.png'><div class='thumb' style="background-image:url('versions/round-15.png')"></div><div class='body'><div class='head'><span class='badge main'>主线 · R15</span><span class='fps'>FPS 92</span></div><div class='metrics'>FPS 92 ｜ meanLuma 7.05 ｜ over% 0.121 ｜ bright% 1.41 ｜ sat% 31.3</div><div class='excerpt'>互动冒烟（ hold ）：峰值 meanLuma=5.51 ｜ over%=0.127 ｜ 峰值截图 versions/round 15 peak.png 变更单 CHG R15 · B 组场景叙事 ③ 环绕轨道尘环…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=92` ｜ `meanLuma=7.05` ｜ `over%=0.121` ｜ `bright%=1.41` ｜ `sat%=31.3`
+- 互动冒烟（`hold`）：峰值 `meanLuma=5.51` ｜ `over%=0.127` ｜ 峰值截图 `versions/round-15-peak.png`
+- 快照：`versions/round-15.html` / `versions/round-15.png`
+
+**变更单 CHG-R15 · B 组场景叙事 ③ 环绕轨道尘环（里程碑轮）**
+- 基线：`versions/round-14.html`；影响面：新增独立 `orbitRing` 组（挂 `scene`，不随 `world` 自转），复用 `makePoints` 自动进入 `materials` 统一更新；主树零改动
+- 风险：尘环过密会与螺旋光带糊在一起、抢戏；近处点尺寸过大叠加过曝。回滚点 `versions/round-14.html`
+
+**取证**：D19（`pow(random(),1.5)` + `sqrt` 混合半径采样避免内密外疏、`min(gl_PointSize,5.0)` 思路、圆形柔化、每粒子独立相位）；通道 B 为 R13/R14 指标曲线与截图。
+**实现**：900 粒子，`sqrt(0.62*pow(rand,1.5)+0.38)*2.35` 半径分布 + `±0.13` 抖动；`size 0.35–0.85`（等价于把 D19 的点尺寸上限内建进数据）；`alpha 0.035–0.11`；`rotation.x=0.20` 倾斜成椭圆、`position.y=-1.15` 落在树身下部；`frame()` 中独立 `rotation.y -= dt*0.045` 缓慢公转，与 `world.rotation.y += dt*0.12` 形成不同速率的双层环绕。
+**三重身份结论**
+- **技术总监**：遵守 §4「独立元素归属」—— 尘环不挂 `world`，否则只能跟着树转、看不出公转；也不碰 `camera`，只动自身组变换。
+- **顶级程序员**：点尺寸上界由数据保证（≤0.85），无需在共享 VERT 里加 `min()` 影响其他 15 个粒子层，避免为「一个视觉细节」改公共着色器。
+- **设计总监**：尘环的作用是**补体积感**而非加亮 —— alpha 取到主粒子的 1/4，静止时几乎读不出，转动时才在树腰勾出一道暗环，符合 §11「安静、私密」。
+**全维度打分（1–5）**：功能 5 ｜ 效果 4 ｜ 场景 5 ｜ 特效 4 ｜ 美感 5 ｜ 舒适度 5 ｜ 性能 5 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 4 → 最低 4（P0 CDN 未解）。
+**经验沉淀**：**「独立公转」必须由独立父组承载**，与主体自转分层；共享材质能省代码，但共享变换层级会毁掉设计意图。
+**下轮方向**：B 组剩余（上行点亮波 / 地面光池涟漪 / XSY 描边），随后进入 C 组收口；R20 为下一里程碑。P0（CDN 兜底）仍按 §14.5 在 E 组处理。
+**知识/规则变更**：D19 标「已用」；本轮触发 `里程碑复盘-R15.md` 自动生成。
+
+---</div></article>
+<article class='card' data-kind='main' data-search='主线 · r16 round-16 互动冒烟（ tap ）：峰值 meanluma=7.58 ｜ over%=0.128 ｜ 峰值截图 versions/round 16 peak.png 变更单 chg r16 · 插修轮：b 组间歇特效与尘环的「可见性」修复 基线： versions/round 15.html ；性质： 视觉深检驱动的插修轮 （§6），不占 b 组主题额度 影响面：仅流星 / 尘环两个独立层的 7 处参数；主树、星云、后期栈、互动层零改动。回滚点 versions/round 15.html 触发（四联视觉深检，§10.1） ：r13–r15 批次门禁全绿（fps 88/92/92、 over% 全部 &lt;0.15、零报错），但 _r15_compare.png 四联拼图里 r14 流星、r15 尘环几乎读不出来 —— 又一次「指标合格 ≠ 好看」。 根因 1 · 证据采样窗口错位（新） ： _check.py 顺序是 goto → wait(6000) → fps 测量(≈2000ms) → screenshot ， 静态截图实际在 t≈8s ，不是 t≈6s 。r14 却按 t≈6s 设计相位 delay = agroup 8.5 ，组1 活跃窗口 t≈4.5–6.9s ，采样时已完全隐藏。间歇特效的「不可见时长」是设计本体，但必须对齐采样窗口，否则证据会误判为「没做」。 根因 2 · 把克制做成了看不见（r12 同源） ： va 0.42 、 alpha 0.035–0.11 、 size 0.35–0.85 过 aces 终端分级 + css 暗角后归零。 定点诊断（不靠猜） ：由 round 15.html 派生 _diag_r16.html ，在完全相同的 t=8s 条件下截 _diag_r16.png ，与 _diag_r15.png （当前主线同条件）、 round 12.png 组成三联拼图 _diag_r16_compare.png 。结果：诊断版出现一条 从右上斜向左下的淡光拖尾 ，树腰下部 椭圆尘环可辨 ，背景未发灰、无过曝白块、xsy 仍水平清晰 → 修复方案成立，才落主线。 实现（7 处定点参数） ： 流星相位 agroup 8.5 → 6.0 （活跃窗口移到 t≈7.0–9.4s ，覆盖采样时刻）；尾迹 alpha 0.42 → 0.78 、衰减指数 1.6 → 1.4 ；头尾尺寸差 0.55+0.75 x → 0.7+1.0 x 尘环粒子 900 → 1100 ；alpha 0.035–0.11 → 0.06–0.18 ；半径 2.35 → 2.10 （更贴树身，避免散开糊掉）；倾角 0.20 → 0.26 （椭圆更易读） 三重身份结论 技术总监 ：两处缺陷同根 —— 一是「证据链与实现的时间语义没对齐」，二是「亮度预算没按最终成像链路估算」。因此不只改参数，同步把结论固化为 rules v2.8 的 §2 / §5 条款，让后续 84 轮不再重犯。 顶级程序员 ：7 处 patch 均断言 count==1 ；诊断版与主线版均在真实 edge headless 下 errors=[] ；峰值门禁由 tap 冒烟实测兜底，不靠估算。 设计总监 ：修复目标是「刚好看得见」而非「加亮」—— 流星靠相位对齐与尾迹厚度、尘环靠密度与收窄半径，仍守 §13.1「震撼来自规模感而非亮度」。 全维度打分（1–5） ：功能 5 ｜ 效果 5 ｜ 场景 5 ｜ 特效 5 ｜ 美感 5 ｜ 舒适度 5 ｜ 性能 4 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 4 → 最低 4（p0 cdn 未解）。 经验沉淀 ： 证据工具的时间语义属于设计契约的一部分 —— 截图时刻 ≠ wait 参数；任何间歇 / 相位驱动的效果，必须先算出「采样时刻」再定相位，否则再好的实现也拿不到证据。第二条： 背景 / 极淡层的失败模式是「整体发灰」， over% 完全无感 ，只能靠「与基线拼图对比」判定。 下轮方向 ：b 组剩余主题（上行点亮波 / 地面光池涟漪 / xsy 描边）顺延自 r17 起；r20 为下一里程碑；总轮数 100 不变。p0（cdn 兜底）仍按 §14.5 在 e 组处理。 知识/规则变更 ：rules.md → v2.8 （§2 采样时刻条款、§5 追加 3 条手法、§6 插修轮顺延、§7 版本记录、§16 视觉深检拼图列为强制证据）；d18 / d19 标「已用」，d17 标注 a2 胜出 / b2 弃用。 fps 87 ｜ meanluma 7.68 ｜ over% 0.143 ｜ bright% 1.77 ｜ sat% 29.3' data-label='主线 · R16' data-metrics='FPS 87 ｜ meanLuma 7.68 ｜ over% 0.143 ｜ bright% 1.77 ｜ sat% 29.3' data-rollback='cp versions/round-16.html pink-particle-tree-3d.html' data-img='versions/round-16.png'><div class='thumb' style="background-image:url('versions/round-16.png')"></div><div class='body'><div class='head'><span class='badge main'>主线 · R16</span><span class='fps'>FPS 87</span></div><div class='metrics'>FPS 87 ｜ meanLuma 7.68 ｜ over% 0.143 ｜ bright% 1.77 ｜ sat% 29.3</div><div class='excerpt'>互动冒烟（ tap ）：峰值 meanLuma=7.58 ｜ over%=0.128 ｜ 峰值截图 versions/round 16 peak.png 变更单 CHG R16 · 插修轮：B 组间歇特效与尘环的「可…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=87` ｜ `meanLuma=7.68` ｜ `over%=0.143` ｜ `bright%=1.77` ｜ `sat%=29.3`
+- 互动冒烟（`tap`）：峰值 `meanLuma=7.58` ｜ `over%=0.128` ｜ 峰值截图 `versions/round-16-peak.png`
+- 快照：`versions/round-16.html` / `versions/round-16.png`
+
+**变更单 CHG-R16 · 插修轮：B 组间歇特效与尘环的「可见性」修复**
+- 基线：`versions/round-15.html`；性质：**视觉深检驱动的插修轮**（§6），不占 B 组主题额度
+- 影响面：仅流星 / 尘环两个独立层的 7 处参数；主树、星云、后期栈、互动层零改动。回滚点 `versions/round-15.html`
+
+**触发（四联视觉深检，§10.1）**：R13–R15 批次门禁全绿（FPS 88/92/92、`over%` 全部 &lt;0.15、零报错），但 `_r15_compare.png` 四联拼图里 **R14 流星、R15 尘环几乎读不出来** —— 又一次「指标合格 ≠ 好看」。
+
+**根因 1 · 证据采样窗口错位（新）**：`_check.py` 顺序是 `goto → wait(6000) → FPS 测量(≈2000ms) → screenshot`，**静态截图实际在 `t≈8s`**，不是 `t≈6s`。R14 却按 `t≈6s` 设计相位 `delay = aGroup*8.5`，组1 活跃窗口 `t≈4.5–6.9s`，采样时已完全隐藏。间歇特效的「不可见时长」是设计本体，但必须对齐采样窗口，否则证据会误判为「没做」。
+**根因 2 · 把克制做成了看不见（R12 同源）**：`vA 0.42`、`alpha 0.035–0.11`、`size 0.35–0.85` 过 ACES 终端分级 + CSS 暗角后归零。
+
+**定点诊断（不靠猜）**：由 `round-15.html` 派生 `_diag_r16.html`，在完全相同的 `t=8s` 条件下截 `_diag_r16.png`，与 `_diag_r15.png`（当前主线同条件）、`round-12.png` 组成三联拼图 `_diag_r16_compare.png`。结果：诊断版出现一条**从右上斜向左下的淡光拖尾**，树腰下部**椭圆尘环可辨**，背景未发灰、无过曝白块、XSY 仍水平清晰 → 修复方案成立，才落主线。
+
+**实现（7 处定点参数）**：
+- 流星相位 `aGroup*8.5 → *6.0`（活跃窗口移到 `t≈7.0–9.4s`，覆盖采样时刻）；尾迹 alpha `0.42 → 0.78`、衰减指数 `1.6 → 1.4`；头尾尺寸差 `0.55+0.75*x → 0.7+1.0*x`
+- 尘环粒子 `900 → 1100`；alpha `0.035–0.11 → 0.06–0.18`；半径 `2.35 → 2.10`（更贴树身，避免散开糊掉）；倾角 `0.20 → 0.26`（椭圆更易读）
+
+**三重身份结论**
+- **技术总监**：两处缺陷同根 —— 一是「证据链与实现的时间语义没对齐」，二是「亮度预算没按最终成像链路估算」。因此不只改参数，同步把结论固化为 RULES v2.8 的 §2 / §5 条款，让后续 84 轮不再重犯。
+- **顶级程序员**：7 处 patch 均断言 `count==1`；诊断版与主线版均在真实 Edge headless 下 `errors=[]`；峰值门禁由 `--tap` 冒烟实测兜底，不靠估算。
+- **设计总监**：修复目标是「刚好看得见」而非「加亮」—— 流星靠相位对齐与尾迹厚度、尘环靠密度与收窄半径，仍守 §13.1「震撼来自规模感而非亮度」。
+**全维度打分（1–5）**：功能 5 ｜ 效果 5 ｜ 场景 5 ｜ 特效 5 ｜ 美感 5 ｜ 舒适度 5 ｜ 性能 4 ｜ 稳定性 5 ｜ 可维护性 5 ｜ 可交付性 4 → 最低 4（P0 CDN 未解）。
+**经验沉淀**：**证据工具的时间语义属于设计契约的一部分** —— 截图时刻 ≠ `wait` 参数；任何间歇 / 相位驱动的效果，必须先算出「采样时刻」再定相位，否则再好的实现也拿不到证据。第二条：**背景 / 极淡层的失败模式是「整体发灰」，`over%` 完全无感**，只能靠「与基线拼图对比」判定。
+**下轮方向**：B 组剩余主题（上行点亮波 / 地面光池涟漪 / XSY 描边）顺延自 **R17** 起；R20 为下一里程碑；总轮数 100 不变。P0（CDN 兜底）仍按 §14.5 在 E 组处理。
+**知识/规则变更**：RULES.md → **v2.8**（§2 采样时刻条款、§5 追加 3 条手法、§6 插修轮顺延、§7 版本记录、§16 视觉深检拼图列为强制证据）；D18 / D19 标「已用」，D17 标注 A2 胜出 / B2 弃用。
+
+---</div></article>
 <article class='card' data-kind='branch' data-search='分支 · r06-a branch-r06-a  fps 94 ｜ meanluma 6.29 ｜ over% 0.099 ｜ bright% 1.26 ｜ sat% 24.9' data-label='分支 · R06-A' data-metrics='FPS 94 ｜ meanLuma 6.29 ｜ over% 0.099 ｜ bright% 1.26 ｜ sat% 24.9' data-rollback='cp versions/branch-R06-A.html pink-particle-tree-3d.html' data-img='versions/branch-R06-A.png'><div class='thumb' style="background-image:url('versions/branch-R06-A.png')"></div><div class='body'><div class='head'><span class='badge branch'>分支 · R06-A</span><span class='fps'>FPS 94</span></div><div class='metrics'>FPS 94 ｜ meanLuma 6.29 ｜ over% 0.099 ｜ bright% 1.26 ｜ sat% 24.9</div><div class='excerpt'></div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>（本轮暂无日志正文）</div></article>
-<article class='card' data-kind='branch' data-search='分支 · r06-b branch-r06-b  fps 92 ｜ meanluma 5.28 ｜ over% 0.114 ｜ bright% 1.11 ｜ sat% 27.7' data-label='分支 · R06-B' data-metrics='FPS 92 ｜ meanLuma 5.28 ｜ over% 0.114 ｜ bright% 1.11 ｜ sat% 27.7' data-rollback='cp versions/branch-R06-B.html pink-particle-tree-3d.html' data-img='versions/branch-R06-B.png'><div class='thumb' style="background-image:url('versions/branch-R06-B.png')"></div><div class='body'><div class='head'><span class='badge branch'>分支 · R06-B</span><span class='fps'>FPS 92</span></div><div class='metrics'>FPS 92 ｜ meanLuma 5.28 ｜ over% 0.114 ｜ bright% 1.11 ｜ sat% 27.7</div><div class='excerpt'></div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>（本轮暂无日志正文）</div></article></div>
+<article class='card' data-kind='branch' data-search='分支 · r06-b branch-r06-b  fps 92 ｜ meanluma 5.28 ｜ over% 0.114 ｜ bright% 1.11 ｜ sat% 27.7' data-label='分支 · R06-B' data-metrics='FPS 92 ｜ meanLuma 5.28 ｜ over% 0.114 ｜ bright% 1.11 ｜ sat% 27.7' data-rollback='cp versions/branch-R06-B.html pink-particle-tree-3d.html' data-img='versions/branch-R06-B.png'><div class='thumb' style="background-image:url('versions/branch-R06-B.png')"></div><div class='body'><div class='head'><span class='badge branch'>分支 · R06-B</span><span class='fps'>FPS 92</span></div><div class='metrics'>FPS 92 ｜ meanLuma 5.28 ｜ over% 0.114 ｜ bright% 1.11 ｜ sat% 27.7</div><div class='excerpt'></div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>（本轮暂无日志正文）</div></article>
+<article class='card' data-kind='branch' data-search='分支 · r13-a branch-r13-a 分支 a · 全屏 clip space 平面 + 双层 fbm 星云 基线： versions/round 12.html ；影响面：新增独立背景层（ renderorder= 10 / depthtest:false / additiveblending），主树、后期栈、互动层零改动 取证：d17（多层低频函数叠加、 smoothstep 成形、径向压边、极慢流动） 亮度预算： col cloud center 0.055 ，理论峰值约 0.022，远低于 bloom threshold 0.30 风险：fbm 噪声可能出现块状/带状伪影；全屏面片若与相机旋转不正交可能露边（本方案用 clip space 输出，规避） 对比口径：与分支 b 及 round 12 静态基线比 meanluma 抬升幅度、 over% 、视觉是否有噪点 fps 90 ｜ meanluma 5.58 ｜ over% 0.133 ｜ bright% 1.16 ｜ sat% 27.6' data-label='分支 · R13-A' data-metrics='FPS 90 ｜ meanLuma 5.58 ｜ over% 0.133 ｜ bright% 1.16 ｜ sat% 27.6' data-rollback='cp versions/branch-R13-A.html pink-particle-tree-3d.html' data-img='versions/branch-R13-A.png'><div class='thumb' style="background-image:url('versions/branch-R13-A.png')"></div><div class='body'><div class='head'><span class='badge branch'>分支 · R13-A</span><span class='fps'>FPS 90</span></div><div class='metrics'>FPS 90 ｜ meanLuma 5.58 ｜ over% 0.133 ｜ bright% 1.16 ｜ sat% 27.6</div><div class='excerpt'>分支 A · 全屏 clip space 平面 + 双层 fbm 星云 基线： versions/round 12.html ；影响面：新增独立背景层（ renderOrder= 10 / depthTest:fal…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=90` ｜ `meanLuma=5.58` ｜ `over%=0.133` ｜ `bright%=1.16` ｜ `sat%=27.6`
+- 快照：`versions/branch-R13-A.html` / `versions/branch-R13-A.png`
+
+**分支 A · 全屏 clip-space 平面 + 双层 fbm 星云**
+- 基线：`versions/round-12.html`；影响面：新增独立背景层（`renderOrder=-10` / `depthTest:false` / AdditiveBlending），主树、后期栈、互动层零改动
+- 取证：D17（多层低频函数叠加、`smoothstep` 成形、径向压边、极慢流动）
+- 亮度预算：`col * cloud * center * 0.055`，理论峰值约 0.022，远低于 Bloom threshold 0.30
+- 风险：fbm 噪声可能出现块状/带状伪影；全屏面片若与相机旋转不正交可能露边（本方案用 clip-space 输出，规避）
+- 对比口径：与分支 B 及 `round-12` 静态基线比 `meanLuma` 抬升幅度、`over%`、视觉是否有噪点
+
+---</div></article>
+<article class='card' data-kind='branch' data-search='分支 · r13-a2 branch-r13-a2 分支 a2 · 全屏 fbm 星云（视觉深检后亮度修复） 触发：首轮 a 与 round 12 基线截图几乎完全一致， 0.055 预算经 aces + css 暗角后归零，按 §14 反灌水条款判定为「加了看不见的东西」，不算完成 修复：成形阈值 smoothstep 0.42/0.78 → 0.30/0.72 ；径向压边 0.15/0.95 → 0.10/1.15 ；基色 0.32/0.40 → 0.42/0.56 ；亮度预算 0.055 → 0.30 设计意图：纯黑底上「刚好看得见」的一层雾，给出纵深而非灰底；仍远低于 bloom threshold 0.30 回滚点： branches/r13 nebula a.html （首轮保守版）、 versions/round 12.html （无星云） fps 86 ｜ meanluma 6.85 ｜ over% 0.115 ｜ bright% 1.48 ｜ sat% 30.3' data-label='分支 · R13-A2' data-metrics='FPS 86 ｜ meanLuma 6.85 ｜ over% 0.115 ｜ bright% 1.48 ｜ sat% 30.3' data-rollback='cp versions/branch-R13-A2.html pink-particle-tree-3d.html' data-img='versions/branch-R13-A2.png'><div class='thumb' style="background-image:url('versions/branch-R13-A2.png')"></div><div class='body'><div class='head'><span class='badge branch'>分支 · R13-A2</span><span class='fps'>FPS 86</span></div><div class='metrics'>FPS 86 ｜ meanLuma 6.85 ｜ over% 0.115 ｜ bright% 1.48 ｜ sat% 30.3</div><div class='excerpt'>分支 A2 · 全屏 fbm 星云（视觉深检后亮度修复） 触发：首轮 A 与 round 12 基线截图几乎完全一致， 0.055 预算经 ACES + CSS 暗角后归零，按 §14 反灌水条款判定为「加了看不见的…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=86` ｜ `meanLuma=6.85` ｜ `over%=0.115` ｜ `bright%=1.48` ｜ `sat%=30.3`
+- 快照：`versions/branch-R13-A2.html` / `versions/branch-R13-A2.png`
+
+**分支 A2 · 全屏 fbm 星云（视觉深检后亮度修复）**
+- 触发：首轮 A 与 `round-12` 基线截图几乎完全一致，`0.055` 预算经 ACES + CSS 暗角后归零，按 §14 反灌水条款判定为「加了看不见的东西」，不算完成
+- 修复：成形阈值 `smoothstep 0.42/0.78 → 0.30/0.72`；径向压边 `0.15/0.95 → 0.10/1.15`；基色 `0.32/0.40 → 0.42/0.56`；亮度预算 `0.055 → 0.30`
+- 设计意图：纯黑底上「刚好看得见」的一层雾，给出纵深而非灰底；仍远低于 Bloom threshold 0.30
+- 回滚点：`branches/R13-nebula-A.html`（首轮保守版）、`versions/round-12.html`（无星云）
+
+---</div></article>
+<article class='card' data-kind='branch' data-search='分支 · r13-b branch-r13-b 分支 b · 球体内壁 + 多层低频 sin/cos 波星云 基线： versions/round 12.html ；影响面：新增独立背景层（spheregeometry 45 / backside / additiveblending），其余零改动 取证：d17（多频 sin cos 叠加、极慢流动、任意相机朝向恒定覆盖） 亮度预算： col cloud horizon 0.045 ，理论峰值约 0.019；下半部略亮呼应地面光池 风险：球面低频波可能出现规则条纹；球体几何带来额外顶点开销； backside 深度与远裁剪面关系 对比口径：与分支 a 及 round 12 静态基线比 meanluma 抬升幅度、 over% 、视觉是否更「有纵深而无条纹」 fps 94 ｜ meanluma 5.53 ｜ over% 0.132 ｜ bright% 1.19 ｜ sat% 28.6' data-label='分支 · R13-B' data-metrics='FPS 94 ｜ meanLuma 5.53 ｜ over% 0.132 ｜ bright% 1.19 ｜ sat% 28.6' data-rollback='cp versions/branch-R13-B.html pink-particle-tree-3d.html' data-img='versions/branch-R13-B.png'><div class='thumb' style="background-image:url('versions/branch-R13-B.png')"></div><div class='body'><div class='head'><span class='badge branch'>分支 · R13-B</span><span class='fps'>FPS 94</span></div><div class='metrics'>FPS 94 ｜ meanLuma 5.53 ｜ over% 0.132 ｜ bright% 1.19 ｜ sat% 28.6</div><div class='excerpt'>分支 B · 球体内壁 + 多层低频 sin/cos 波星云 基线： versions/round 12.html ；影响面：新增独立背景层（SphereGeometry 45 / BackSide / Additi…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=94` ｜ `meanLuma=5.53` ｜ `over%=0.132` ｜ `bright%=1.19` ｜ `sat%=28.6`
+- 快照：`versions/branch-R13-B.html` / `versions/branch-R13-B.png`
+
+**分支 B · 球体内壁 + 多层低频 sin/cos 波星云**
+- 基线：`versions/round-12.html`；影响面：新增独立背景层（SphereGeometry 45 / BackSide / AdditiveBlending），其余零改动
+- 取证：D17（多频 `sin*cos` 叠加、极慢流动、任意相机朝向恒定覆盖）
+- 亮度预算：`col * cloud * horizon * 0.045`，理论峰值约 0.019；下半部略亮呼应地面光池
+- 风险：球面低频波可能出现规则条纹；球体几何带来额外顶点开销；`BackSide` 深度与远裁剪面关系
+- 对比口径：与分支 A 及 `round-12` 静态基线比 `meanLuma` 抬升幅度、`over%`、视觉是否更「有纵深而无条纹」
+
+---</div></article>
+<article class='card' data-kind='branch' data-search='分支 · r13-b2 branch-r13-b2 分支 b2 · 球面波星云（视觉深检后亮度修复） 触发：同 a2，首轮 b 截图不可见 修复：波形阈值 smoothstep 0.15/1.05 → 0.05/0.95 ；基色 0.30/0.42 → 0.40/0.54 ；亮度预算 0.045 → 0.26 风险：调亮后球面低频 sin cos 叠加可能暴露规则条纹/色带，需视觉深检判定 回滚点： branches/r13 nebula b.html 、 versions/round 12.html fps 99 ｜ meanluma 11.59 ｜ over% 0.134 ｜ bright% 1.63 ｜ sat% 42.6' data-label='分支 · R13-B2' data-metrics='FPS 99 ｜ meanLuma 11.59 ｜ over% 0.134 ｜ bright% 1.63 ｜ sat% 42.6' data-rollback='cp versions/branch-R13-B2.html pink-particle-tree-3d.html' data-img='versions/branch-R13-B2.png'><div class='thumb' style="background-image:url('versions/branch-R13-B2.png')"></div><div class='body'><div class='head'><span class='badge branch'>分支 · R13-B2</span><span class='fps'>FPS 99</span></div><div class='metrics'>FPS 99 ｜ meanLuma 11.59 ｜ over% 0.134 ｜ bright% 1.63 ｜ sat% 42.6</div><div class='excerpt'>分支 B2 · 球面波星云（视觉深检后亮度修复） 触发：同 A2，首轮 B 截图不可见 修复：波形阈值 smoothstep 0.15/1.05 → 0.05/0.95 ；基色 0.30/0.42 → 0.40/0.…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=99` ｜ `meanLuma=11.59` ｜ `over%=0.134` ｜ `bright%=1.63` ｜ `sat%=42.6`
+- 快照：`versions/branch-R13-B2.html` / `versions/branch-R13-B2.png`
+
+**分支 B2 · 球面波星云（视觉深检后亮度修复）**
+- 触发：同 A2，首轮 B 截图不可见
+- 修复：波形阈值 `smoothstep 0.15/1.05 → -0.05/0.95`；基色 `0.30/0.42 → 0.40/0.54`；亮度预算 `0.045 → 0.26`
+- 风险：调亮后球面低频 `sin*cos` 叠加可能暴露规则条纹/色带，需视觉深检判定
+- 回滚点：`branches/R13-nebula-B.html`、`versions/round-12.html`
+
+---</div></article></div>
   </section>
 </main>
-<footer>生成时间 2026-12-03 02:13 ｜ 快照与指标为只读证据，回滚请参照 回滚手册.md ｜ RULES v2.6 §16</footer>
+<footer>生成时间 2026-12-03 02:26 ｜ 快照与指标为只读证据，回滚请参照 回滚手册.md ｜ RULES v2.6 §16</footer>
 
 <div id="lightbox" class="lb">
   <div class="lb-inner">
