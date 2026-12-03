@@ -11,6 +11,7 @@
     background: #000;
     overflow: hidden;
     touch-action: none;
+    overscroll-behavior: none;   /* R30 移动端复核：微信内禁用下拉刷新/橡皮筋，保住全屏沉浸 */
     display: flex; align-items: center; justify-content: center;
   }
   #stage { display: block; }
@@ -41,11 +42,15 @@
   let stageW, stageH, DPR;
   let renderScale = 1.0;   // R21 动态分辨率倍率（只经 layout 的 DPR 生效）
   let composer = null;   // 提前声明，避免 layout() 中 TDZ 崩溃
+  let DENSITY = 1.0;   // R28 设备像素预算自适应密度（§4 提前声明，避免 TDZ）
   function layout() {
     DPR = Math.min(window.devicePixelRatio || 1, 1.75) * renderScale;   // R21 单一改动点
     let sw = window.innerWidth, sh = sw * 16 / 9;
     if (sh > window.innerHeight) { sh = window.innerHeight; sw = sh * 9 / 16; }
     stageW = sw; stageH = sh;
+    // R28 密度/性能平衡：只依赖设备原生 DPR，不随 R21 renderScale 抖动
+    const devDpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    DENSITY = (stageW * stageH * devDpr * devDpr > 1200000) ? 0.82 : 1.0;
     canvas.style.width = sw + 'px';
     canvas.style.height = sh + 'px';
     if (renderer) { renderer.setSize(sw, sh, false); renderer.setPixelRatio(DPR); }
@@ -106,7 +111,7 @@
         float n2 = fbm(uv * 2.6 - vec2(t * 0.7, t));
         float cloud = smoothstep(0.30, 0.72, n1 * 0.65 + n2 * 0.35);
         float center = 1.0 - smoothstep(0.10, 1.15, length(uv));
-        vec3 col = mix(vec3(0.42, 0.18, 0.27), vec3(0.56, 0.34, 0.40), n2);
+        vec3 col = mix(vec3(0.40, 0.21, 0.26), vec3(0.54, 0.35, 0.39), n2);   // R26 副改进：星云底去紫、略收玫瑰
         gl_FragColor = vec4(col * cloud * center * 0.30, 1.0);
       }
     `,
@@ -199,7 +204,11 @@
     varying float vAlpha;
     void main() {
       vec4 tex = texture2D(uTex, gl_PointCoord);
-      gl_FragColor = vec4(vColor, tex.a * vAlpha);
+      // R29 边缘抗锯齿（D28）：gl_PointCoord 圆形羽化，细尘由硬像素点变圆润微粒；
+      // mix 保留 30% 角部能量，十字星芒贴图不会被裁成圆点（D38）。
+      float d = length(gl_PointCoord - vec2(0.5));
+      float feather = mix(1.0, 1.0 - smoothstep(0.30, 0.50, d), 0.70);
+      gl_FragColor = vec4(vColor, tex.a * vAlpha * feather);
     }
   `;
   function makeMaterial(tex) {
@@ -241,20 +250,22 @@
   }
 
   const rand = (a, b) => a + Math.random() * (b - a);
-  // 权重配色（参考 nobody-r：62% 主色 / 18% 辅色 / 12% 香槟金 / 8% 冰白）
-  const C_MAIN = [[0.80, 0.44, 0.58], [0.86, 0.55, 0.68], [0.72, 0.38, 0.52]];
-  const C_LIGHT = [[0.92, 0.66, 0.76], [0.95, 0.74, 0.82]];
+  // R26 权重配色校准（A 方案胜出；取证 D35 线性工作流 / D36 明度阶梯 + 伙伴色）：
+  // 64% 主玫瑰 / 18% 浅粉 / 15% 哑光香槟金 / 3% 暖白。
+  // 冰白 8%→3% 且去冷蓝，主色去紫偏 dusty rose，金改为有色相的哑光金。
+  const C_MAIN = [[0.76, 0.48, 0.59], [0.82, 0.58, 0.67], [0.70, 0.42, 0.54]];
+  const C_LIGHT = [[0.88, 0.65, 0.73], [0.91, 0.71, 0.78]];
   function dustColor() {
     const r = Math.random();
-    if (r < 0.62) return C_MAIN[Math.floor(Math.random() * C_MAIN.length)];
-    if (r < 0.80) return C_LIGHT[Math.floor(Math.random() * C_LIGHT.length)];
-    if (r < 0.92) return [0.95, 0.82, 0.70];   // 香槟金
-    return [0.88, 0.90, 0.96];                  // 冰白
+    if (r < 0.64) return C_MAIN[Math.floor(Math.random() * C_MAIN.length)];
+    if (r < 0.82) return C_LIGHT[Math.floor(Math.random() * C_LIGHT.length)];
+    if (r < 0.97) return [0.86, 0.71, 0.52];   // 哑光香槟金（伙伴色）
+    return [0.93, 0.88, 0.85];                  // 暖白（极少）
   }
 
   const world = new THREE.Group();
   scene.add(world);
-  const TREE = { topY: 2.7, baseY: -1.5, maxR: 1.55, height: 4.2 };
+  const TREE = { topY: 2.60, baseY: -1.42, maxR: 1.46, height: 4.02 };   // R27 构图比例校准：主体占屏 ~70%→~65%
 
   // 星芒高光层生成器：在已有位置数组里抽少量点，覆盖十字星芒
   function addGlints(parent, srcPos, ratio, sizeRange, alphaRange) {
@@ -274,7 +285,7 @@
 
   // 1) 内部锥形填充：极淡的玫瑰尘，衬托螺旋主体（参考 FuBingKang 的双层结构）
   (function buildTree() {
-    const N = 3800;
+    const N = Math.round(3800 * DENSITY);   // R28 密度预算
     const pos = [], size = [], phase = [], col = [], alpha = [];
     for (let i = 0; i < N; i++) {
       const t = Math.pow(Math.random(), 0.85);
@@ -304,7 +315,7 @@
     return { x: Math.cos(theta) * r, y: TREE.topY - t * TREE.height, z: Math.sin(theta) * r };
   }
   (function buildBand() {
-    const N = 4600;
+    const N = Math.round(4600 * DENSITY);   // R28 密度预算
     const pos = [], size = [], phase = [], col = [], alpha = [];
     for (let i = 0; i < N; i++) {
       const u = i / N;
@@ -317,11 +328,13 @@
                p.z * w + rand(-0.02, 0.02));
       size.push(rand(0.5, 1.35));
       phase.push(rand(0, Math.PI * 2));
-      // 高度渐变：顶部暖白亮，底部玫瑰金暗
+      // R26 配色校准：顶部由「近白」(1.0,.88,.84) 收回暖粉 (.92,.74,.74)，
+      // 底部改为哑光玫瑰金 (.93,.61,.54)，让香槟金成为明确的伙伴色而非奶油白。
       const topGlow = u * 0.8 + Math.random() * 0.2;
-      const cr = 0.92 + topGlow * 0.08;
-      const cg = 0.58 + topGlow * 0.30;   // R4 底部不再暗成虚线
-      const cb = 0.66 + topGlow * 0.18;
+      const gold = 1.0 - topGlow;
+      const cr = 0.90 + topGlow * 0.02 + gold * 0.03;
+      const cg = 0.56 + topGlow * 0.18 + gold * 0.05;
+      const cb = 0.64 + topGlow * 0.10 - gold * 0.10;
       col.push(cr, cg, cb);
       alpha.push(rand(0.20, 0.46) * (0.80 + topGlow * 0.20));  // R4 抬底部亮度
     }
@@ -398,7 +411,7 @@
 
   // 5) 地面星尘原野（参考截图：树下铺满细碎闪光的尘）+ 地面微光
   (function buildGroundDust() {
-    const N = 2800;
+    const N = Math.round(2800 * DENSITY);   // R28 密度预算
     const pos = [], size = [], phase = [], col = [], alpha = [];
     for (let i = 0; i < N; i++) {
       const theta = Math.random() * Math.PI * 2;
@@ -454,7 +467,7 @@
       }
     }
     lettersGroup = new THREE.Group();
-    lettersGroup.position.set(0, -3.15, 0);
+    lettersGroup.position.set(0, -3.08, 0);   // R27 与裙摆拉开间距，落款更稳
     letterMat = makeMaterial();                    // R5 独立材质：名字最后缓缓浮现
     lettersGroup.add(makePoints(pos, size, phase, col, alpha, letterMat));
     // R19 署名描边：只采字模边缘像素（四邻域任一为空即边缘），暖白细边
@@ -470,7 +483,7 @@
             oPos.push((x - 480) * k, (180 - y) * k, rand(-0.05, 0.05));
             oSize.push(rand(0.75, 1.25));
             oPhase.push(rand(0, Math.PI * 2));
-            oCol.push(0.99, 0.87, 0.92);
+            oCol.push(0.92, 0.72, 0.80);   // R26 署名描边去白，收回暖粉细边
             oAlpha.push(rand(0.10, 0.24));
           }
         }
@@ -1183,7 +1196,7 @@
     }
     beadGeo.attributes.position.needsUpdate = true;
 
-    lettersGroup.position.y = -3.15 + Math.sin(t * 0.6) * 0.04;
+    lettersGroup.position.y = -3.08 + Math.sin(t * 0.6) * 0.04;   // R27 同步基准，避免每帧覆盖回旧值
     lettersGroup.rotation.set(0, 0, 0);   // R11 签名不随树转，落款稳稳落下
     if (lettersGroup.userData.glowMat)
       lettersGroup.userData.glowMat.opacity = (0.028 + breath * 0.014) * appear;   // R5 与爱心同频但更安静
