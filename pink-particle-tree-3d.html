@@ -41,21 +41,23 @@
   const canvas = document.getElementById('stage');
   let stageW, stageH, DPR;
   let renderScale = 1.0;   // R21 动态分辨率倍率（只经 layout 的 DPR 生效）
+  let RENDER_DPR = 1.0;   // R31 渲染分辨率倍率：与粒子点尺寸倍率 DPR 解耦（§4 提前声明）
   let composer = null;   // 提前声明，避免 layout() 中 TDZ 崩溃
   let DENSITY = 1.0;   // R28 设备像素预算自适应密度（§4 提前声明，避免 TDZ）
   function layout() {
-    DPR = Math.min(window.devicePixelRatio || 1, 1.75) * renderScale;   // R21 单一改动点
+    RENDER_DPR = Math.min(window.devicePixelRatio || 1, 1.75) * renderScale;   // R31 真实渲染倍率
     let sw = window.innerWidth, sh = sw * 16 / 9;
     if (sh > window.innerHeight) { sh = window.innerHeight; sw = sh * 9 / 16; }
     stageW = sw; stageH = sh;
+    DPR = RENDER_DPR * (stageH / 960);   // R31 粒子占屏比例在任意 9:16 视口恒定，修小屏过亮
     // R28 密度/性能平衡：只依赖设备原生 DPR，不随 R21 renderScale 抖动
     const devDpr = Math.min(window.devicePixelRatio || 1, 1.75);
     DENSITY = (stageW * stageH * devDpr * devDpr > 1200000) ? 0.82 : 1.0;
     canvas.style.width = sw + 'px';
     canvas.style.height = sh + 'px';
-    if (renderer) { renderer.setSize(sw, sh, false); renderer.setPixelRatio(DPR); }
+    if (renderer) { renderer.setSize(sw, sh, false); renderer.setPixelRatio(RENDER_DPR); }
     if (camera) { camera.aspect = sw / sh; camera.updateProjectionMatrix(); }
-    if (composer) { composer.setSize(sw, sh); composer.setPixelRatio(DPR); }
+    if (composer) { composer.setSize(sw, sh); composer.setPixelRatio(RENDER_DPR); }
   }
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
@@ -204,11 +206,7 @@
     varying float vAlpha;
     void main() {
       vec4 tex = texture2D(uTex, gl_PointCoord);
-      // R29 边缘抗锯齿（D28）：gl_PointCoord 圆形羽化，细尘由硬像素点变圆润微粒；
-      // mix 保留 30% 角部能量，十字星芒贴图不会被裁成圆点（D38）。
-      float d = length(gl_PointCoord - vec2(0.5));
-      float feather = mix(1.0, 1.0 - smoothstep(0.30, 0.50, d), 0.70);
-      gl_FragColor = vec4(vColor, tex.a * vAlpha * feather);
+      gl_FragColor = vec4(vColor, tex.a * vAlpha);   // R31 回滚 R29 羽化：高频能量 +19%、XSY 颗粒化，方案失败
     }
   `;
   function makeMaterial(tex) {
@@ -841,7 +839,7 @@
   composer.addPass(gradePass);
 
   composer.setSize(stageW, stageH);
-  composer.setPixelRatio(DPR);
+  composer.setPixelRatio(RENDER_DPR);   // R31：composer 初始化也用真实渲染倍率
 
   // ---------- R15 环绕轨道尘环：极淡椭圆环，缓慢公转（B 组里程碑 ③） ----------
   // 取证 D19：Torus 思路打散为点云；sqrt(0.62*pow(rand,1.5)+0.38) 混合半径采样避免「内密外疏」；
