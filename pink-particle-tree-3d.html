@@ -39,9 +39,10 @@
   // ---------- 舞台：9:16 竖屏，居中 ----------
   const canvas = document.getElementById('stage');
   let stageW, stageH, DPR;
+  let renderScale = 1.0;   // R21 动态分辨率倍率（只经 layout 的 DPR 生效）
   let composer = null;   // 提前声明，避免 layout() 中 TDZ 崩溃
   function layout() {
-    DPR = Math.min(window.devicePixelRatio || 1, 1.75);
+    DPR = Math.min(window.devicePixelRatio || 1, 1.75) * renderScale;   // R21 单一改动点
     let sw = window.innerWidth, sh = sw * 16 / 9;
     if (sh > window.innerHeight) { sh = window.innerHeight; sw = sh * 9 / 16; }
     stageW = sw; stageH = sh;
@@ -787,7 +788,8 @@
       tDiffuse:    { value: null },
       uExposure:   { value: 0.98 },   // R5 亮度回升至舒适区
       uContrast:   { value: 1.06 },
-      uSaturation: { value: 1.12 }
+      uSaturation: { value: 1.12 },
+      uWarm:      { value: 0.5 }    // R23 深夜→微光色温，0=冷 1=暖
     },
     vertexShader: `
       varying vec2 vUv;
@@ -801,6 +803,7 @@
       uniform float uExposure;
       uniform float uContrast;
       uniform float uSaturation;
+      uniform float uWarm;
       varying vec2 vUv;
       vec3 aces(vec3 x) {
         const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
@@ -813,6 +816,10 @@
         col = (col - 0.5) * uContrast + 0.5;              // 轻微对比
         float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
         col = mix(vec3(lum), col, uSaturation);           // 补偿 filmic 的去饱和
+        // R23 时间演进（D33）：120s 极慢循环，r/g/b 相位错开的极轻色温乘子
+        // 夜间冷蓝 → 微光暖橙；乘子紧贴 1.0，max(col,0) 保证纯黑底不被抬亮
+        vec3 temp = mix(vec3(0.945, 0.980, 1.065), vec3(1.065, 1.000, 0.935), uWarm);
+        col *= temp;
         gl_FragColor = vec4(max(col, 0.0), 1.0);          // 纯黑背景不被抬亮
       }
     `
@@ -855,7 +862,8 @@
   const IX = {
     downX: 0, downY: 0, downT: 0, moved: false, holding: false,
     ripple: 1, bloom: 0, nameScatter: 0, px: 0, py: 0,
-    lastTap: -999, holdFired: false
+    lastTap: -999, holdFired: false,
+    coolRipple: -999, coolBloom: -999, coolName: -999   // R24 三级独立冷却（D34）
   };
   const rippleGroup = new THREE.Group();
   rippleGroup.visible = false;
@@ -920,6 +928,9 @@
     return camera.position.clone().add(dir.multiplyScalar(dist));
   }
   function triggerRipple(cx, cy) {
+    const now = performance.now();
+    if (now - IX.coolRipple < 260 || bloomGroup.visible) return;  // R24 L1 独立冷却 + 高潮期状态互斥
+    IX.coolRipple = now;
     rippleGroup.position.copy(pointerToWorld(cx, cy));
     rippleGroup.lookAt(camera.position);
     IX.ripple = 0;
@@ -949,7 +960,10 @@
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp);
-  canvas.addEventListener('pointercancel', function () { IX.holding = false; });
+  canvas.addEventListener('pointercancel', function () {
+    IX.holding = false;
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }   // R24 取消手势须清待定长按
+  });
 
   // ---------- 10b) 互动层 L3：双击绽放（全场唯一「高潮」） ----------
   // §13.1 约束：峰值亮度 ≤ 常驻主体 1.2 倍、慢进慢出、不改粒子基础位置。
@@ -1010,6 +1024,9 @@
     bloomGroup.add(pts);
   })();
   function triggerBloom() {
+    const now = performance.now();
+    if (now - IX.coolBloom < 1600) return;   // R24 L3 独立冷却，防三连击两次高潮
+    IX.coolBloom = now;
     IX.bloom = 0;
     bloomGroup.visible = true;
   }
@@ -1023,6 +1040,9 @@
   // ---------- 10d) 互动层 L4：长按 XSY 专属彩蛋 ----------
   // 语义：名字粒子散开再缓缓聚回 —— 最私人、最安静的一层反馈（§11.2 落款感）。
   function triggerNameScatter() {
+    const now = performance.now();
+    if (now - IX.coolName < 2200) return;    // R24 L4 冷却与彩蛋 2s 回聚同长
+    IX.coolName = now;
     IX.nameScatter = 1;
   }
   let holdTimer = null;
@@ -1041,18 +1061,90 @@
   });
 
   // ---------- 动画 ----------
+
+  // ---------- R21 动态分辨率（取证 D31） ----------
+  // 1s 测量窗：<48 降一档 / 连续 3 窗 >57 升一档；降级后下一窗没变快则退回并冷却
+  // （识别 CPU 瓶颈，避免一路降到糊）；rawDt>0.25 的长帧（切页/编译）不计入测量。
+  // renderScale 只通过 layout() 里的 DPR 生效 —— 单一改动点，材质 uPixelRatio 自动跟随。
+  const PERF = {
+    scale: 1.0, winT: 0, winN: 0, settle: 0, good: 0, cool: 0,
+    lastFps: 0, pending: null,
+    low: (new URLSearchParams(location.search).get('perf') === 'low')
+  };
+  const SCALE_STEPS = [1.0, 0.85, 0.70, 0.55];
+  // 只读诊断钩子：?perf=low 强制最低档，用于产出「降档后画面仍可接受」的可验证证据；
+  // 默认无参数时行为完全不变，不新增任何 DOM / UI / 文字（§13.3）。
+  if (PERF.low) { PERF.scale = 0.55; renderScale = 0.55; layout(); PERF.cool = 9999; }
+
+
+  // ---------- R22 诊断相位钩子（只读 URL 参数，默认 0，行为完全不变） ----------
+  // 用于把「节律 / 时间演进」类效果在任意相位采样，产出可验证的视觉证据；
+  // 不新增 DOM / UI / 文字，符合 §13.3；无参数时 t 与原来完全一致。
+  const T0 = (function () {
+    const v = parseFloat(new URLSearchParams(location.search).get('phase'));
+    return isFinite(v) ? v : 0;
+  })();
+
+
+  // ---------- R25 参数集中（取证 D30）：只收不改，值全部保持原样 ----------
+  // 把散落在 frame() 里的节律/入场魔法数字归拢，供 D 组精修统一调节；零视觉差异。
+  const CFG = {
+    spin: 0.12, orbit: 0.045, gatherDur: 4.5,
+    signDelay: 3.0, signDur: 2.2,
+    beatPeriod: 7.0, dayPeriod: 120.0
+  };
+
   const clock = new THREE.Clock();
   function frame() {
-    const dt = Math.min(clock.getDelta(), 0.05);
-    const t = clock.elapsedTime;
+    const rawDt = clock.getDelta();          // R21 保留原始帧间隔，>0.25s 的长帧不计入测量窗
+    const dt = Math.min(rawDt, 0.05);
+    const t = clock.elapsedTime + T0;
 
-    world.rotation.y += dt * 0.12;           // 更慢的环绕，更安静
-    orbitRing.rotation.y -= dt * 0.045;   // R15 尘环独立公转，不随树自转
+    // ---- R21 动态分辨率：1s 测量窗 / 降级无效退回冷却 / 长帧排除（D31） ----
+    if (rawDt <= 0.25) {
+      if (PERF.settle > 0) PERF.settle -= dt;
+      else {
+        PERF.winT += dt; PERF.winN++;
+        if (PERF.winT >= 1.0) {
+          const f = PERF.winN / PERF.winT;
+          PERF.winT = 0; PERF.winN = 0; PERF.lastFps = f;
+          if (PERF.pending) {
+            // 降了没用 → 多半是 CPU 瓶颈，退回上一档并冷却 6 窗，避免画面白白变糊
+            if (f < PERF.pending.fps + 3) {
+              PERF.scale = PERF.pending.from;
+              renderScale = PERF.scale; layout(); PERF.cool = 6.0;
+            }
+            PERF.pending = null;
+          } else if (PERF.cool > 0) {
+            PERF.cool -= 1.0;
+          } else {
+            const i = SCALE_STEPS.indexOf(PERF.scale);
+            if (f < 48 && i < SCALE_STEPS.length - 1) {
+              PERF.pending = { from: PERF.scale, fps: f };
+              PERF.scale = SCALE_STEPS[i + 1];
+              renderScale = PERF.scale; layout();
+              PERF.settle = 1.2; PERF.good = 0;    // 等 render target 重配再量
+            } else if (f > 57 && i > 0) {
+              PERF.good++;
+              if (PERF.good >= 3) {
+                PERF.scale = SCALE_STEPS[i - 1];
+                renderScale = PERF.scale; layout();
+                PERF.settle = 1.2; PERF.good = 0;
+              }
+            } else PERF.good = 0;
+          }
+        }
+      }
+    } else { PERF.winT = 0; PERF.winN = 0; }
+
+    world.rotation.y += dt * CFG.spin;       // 更慢的环绕，更安静（R25 参数集中）
+    orbitRing.rotation.y -= dt * CFG.orbit;   // R15 尘环独立公转，不随树自转（R25）
     // 开场 4.5 秒：星云 → 圣诞树 聚合
-    const gather = Math.min(t / 4.5, 1);
+    const gather = Math.min(t / CFG.gatherDur, 1);
     for (const m of materials) m.uniforms.uGather.value = gather;
     // R5 落款：树成形后 XSY 再用 2.2s 缓缓聚拢，比主体更安静
-    if (letterMat) letterMat.uniforms.uGather.value = Math.max(0, Math.min(1, (t - 3.0) / 2.2));
+    if (letterMat) letterMat.uniforms.uGather.value =
+      Math.max(0, Math.min(1, (t - CFG.signDelay) / CFG.signDur));
     snowMat.uniforms.uTime.value = t;
     for (const m of sceneLayers) m.uniforms.uTime.value = t;
     snowMat.uniforms.uPixelRatio.value = DPR;
@@ -1066,7 +1158,15 @@
       m.uniforms.uPixelRatio.value = DPR;
     }
 
-    const breath = 0.5 + 0.5 * Math.sin(t * 1.2);
+    // R22 复合节律（D32）：与 R20 的 7s 叙事节拍同源，Lub-Dub 双峰 + 14s 慢呼吸耦合 + 轻基线
+    // 取代原来的单正弦 0.5+0.5*sin(t*1.2)：心跳两下后长休息，避免机械对称的死板
+    const cyc = (t / 7.0) % 1.0;
+    const lub = Math.max(0, 1 - Math.abs(cyc - 0.10) / 0.10);
+    const dub = Math.max(0, 1 - Math.abs(cyc - 0.30) / 0.10) * 0.6;
+    const beat = Math.min(1, Math.pow(lub + dub, 0.85));
+    const slow = 0.5 + 0.5 * Math.sin(t * (2 * Math.PI / 14));
+    const breath = 0.16 + beat * 0.68 + slow * 0.16;
+    for (const m of materials) m.uniforms.uBreath.value = 0.90 + breath * 0.10;   // R22 树身随心跳极轻呼吸
     heartMat.uniforms.uBreath.value = 0.75 + breath * 0.25;
     heartGroup.scale.setScalar((1 + breath * 0.09) * appear);
     heartGroup.lookAt(camera.position);
@@ -1123,6 +1223,9 @@
     } else {
       lettersGroup.rotation.z = 0;
     }
+
+    // R23 深夜→微光：120s 周期，正弦缓变无突变；T0 钩子可直接采样两端相位
+    gradePass.uniforms.uWarm.value = 0.5 + 0.5 * Math.sin(t * (2 * Math.PI / 120) - Math.PI / 2);
 
     controls.update();
     composer.render();
