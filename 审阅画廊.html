@@ -87,7 +87,7 @@
   <h1>审阅画廊 · <em>Pink Christmas · XSY</em></h1>
   <div class="sub">100 轮迭代的人工回看入口 ｜ 每张卡片 = 一轮或一个分支方案的可运行快照 + 量化指标 + 决策留痕 + 回滚命令<br>
   双击本文件即可离线打开，无需服务器 ｜ 由 <code>python build_gallery.py</code> 从 versions/ 与 复检数据.jsonl 自动生成</div>
-  <div class="stats"><div class='stat'><b>100</b><span>目标轮次</span></div><div class='stat'><b>16</b><span>已完成主线轮</span></div><div class='stat'><b>6</b><span>分支方案</span></div><div class='stat'><b>21</b><span>视觉快照</span></div><div class='stat'><b>87</b><span>最新 FPS</span></div><div class='stat'><b>0.143%</b><span>最新过曝占比</span></div></div>
+  <div class="stats"><div class='stat'><b>100</b><span>目标轮次</span></div><div class='stat'><b>20</b><span>已完成主线轮</span></div><div class='stat'><b>6</b><span>分支方案</span></div><div class='stat'><b>25</b><span>视觉快照</span></div><div class='stat'><b>70</b><span>最新 FPS</span></div><div class='stat'><b>0.132%</b><span>最新过曝占比</span></div></div>
   <div class="bar">
     <button data-k="all" class="on">全部</button>
     <button data-k="main">主线轮次</button>
@@ -99,7 +99,7 @@
   <section>
     <h2>指标曲线 · 主线</h2>
     <div class="panel">
-      <svg viewBox='0 0 900 190' class='curve'><polyline fill='none' stroke='#e9b9cc' stroke-width='2' points='30.0,96.6 90.0,109.2 150.0,120.1 210.0,111.4 270.0,97.9 330.0,102.6 390.0,101.6 450.0,102.4 510.0,104.1 570.0,100.7 630.0,97.4 690.0,80.5 750.0,83.7 810.0,83.6 870.0,76.8'/><polyline fill='none' stroke='#d9b98a' stroke-width='2' stroke-dasharray='5 4' points='30.0,126.6 90.0,141.2 150.0,137.0 210.0,134.7 270.0,134.4 330.0,129.7 390.0,132.1 450.0,132.5 510.0,134.2 570.0,136.4 630.0,131.2 690.0,132.3 750.0,130.1 810.0,133.8 870.0,129.0'/><text x='30.0' y='182' class='axis'>R02</text><text x='90.0' y='182' class='axis'>R03</text><text x='150.0' y='182' class='axis'>R04</text><text x='210.0' y='182' class='axis'>R05</text><text x='270.0' y='182' class='axis'>R06</text><text x='330.0' y='182' class='axis'>R07</text><text x='390.0' y='182' class='axis'>R08</text><text x='450.0' y='182' class='axis'>R09</text><text x='510.0' y='182' class='axis'>R10</text><text x='570.0' y='182' class='axis'>R11</text><text x='630.0' y='182' class='axis'>R12</text><text x='690.0' y='182' class='axis'>R13</text><text x='750.0' y='182' class='axis'>R14</text><text x='810.0' y='182' class='axis'>R15</text><text x='870.0' y='182' class='axis'>R16</text></svg>
+      <svg viewBox='0 0 900 190' class='curve'><polyline fill='none' stroke='#e9b9cc' stroke-width='2' points='30.0,96.6 76.7,109.2 123.3,120.1 170.0,111.4 216.7,97.9 263.3,102.6 310.0,101.6 356.7,102.4 403.3,104.1 450.0,100.7 496.7,97.4 543.3,80.5 590.0,83.7 636.7,83.6 683.3,76.8 730.0,78.9 776.7,77.8 823.3,68.6 870.0,72.0'/><polyline fill='none' stroke='#d9b98a' stroke-width='2' stroke-dasharray='5 4' points='30.0,126.6 76.7,141.2 123.3,137.0 170.0,134.7 216.7,134.4 263.3,129.7 310.0,132.1 356.7,132.5 403.3,134.2 450.0,136.4 496.7,131.2 543.3,132.3 590.0,130.1 636.7,133.8 683.3,129.0 730.0,131.8 776.7,132.9 823.3,132.5 870.0,131.4'/><text x='30.0' y='182' class='axis'>R02</text><text x='76.7' y='182' class='axis'>R03</text><text x='123.3' y='182' class='axis'>R04</text><text x='170.0' y='182' class='axis'>R05</text><text x='216.7' y='182' class='axis'>R06</text><text x='263.3' y='182' class='axis'>R07</text><text x='310.0' y='182' class='axis'>R08</text><text x='356.7' y='182' class='axis'>R09</text><text x='403.3' y='182' class='axis'>R10</text><text x='450.0' y='182' class='axis'>R11</text><text x='496.7' y='182' class='axis'>R12</text><text x='543.3' y='182' class='axis'>R13</text><text x='590.0' y='182' class='axis'>R14</text><text x='636.7' y='182' class='axis'>R15</text><text x='683.3' y='182' class='axis'>R16</text><text x='730.0' y='182' class='axis'>R17</text><text x='776.7' y='182' class='axis'>R18</text><text x='823.3' y='182' class='axis'>R19</text><text x='870.0' y='182' class='axis'>R20</text></svg>
       <div class="legend"><i style="background:#e9b9cc"></i>meanLuma（舒适区 4–12）<i style="background:#d9b98a"></i>over%（须 &lt; 0.5%）</div>
     </div>
   </section>
@@ -586,6 +586,90 @@
 **知识/规则变更**：RULES.md → **v2.8**（§2 采样时刻条款、§5 追加 3 条手法、§6 插修轮顺延、§7 版本记录、§16 视觉深检拼图列为强制证据）；D18 / D19 标「已用」，D17 标注 A2 胜出 / B2 弃用。
 
 ---</div></article>
+<article class='card' data-kind='main' data-search='主线 · r17 round-17 互动冒烟（ tap ）：峰值 meanluma=7.61 ｜ over%=0.127 ｜ 峰值截图 versions/round 17 peak.png r17 · 螺旋上行点亮波 设计意图：每 7s 一道暖金扫光沿 5 圈螺旋自树底爬到树顶，波带内粒子抬亮 + 微抖闪，给静态场景一个「呼吸节拍器」级别的叙事事件（克制：周期长、亮度低于主体） 实现：独立 shadermaterial 层（900 粒子，位置取 helixpoint 同路径），高斯波带 exp( d d 110) + 前沿/尾迹不对称 + cycfade 出入柔化；零改动既有粒子与后期栈 采样对齐：周期 7s，截图时刻 t≈8s 处于波上升段，确保静态证据可捕获（v2.8 §2 教训） 亮度预算：alpha 峰值约 0.6 1.1≈0.66 但仅波带少量粒子同时可见，远低于 bloom threshold 0.30 的持续面积 自检预期：meanluma 小幅抬升但不翻倍；over% 不变 回滚点：versions/round 16.html fps 165 ｜ meanluma 7.49 ｜ over% 0.13 ｜ bright% 1.53 ｜ sat% 30.4' data-label='主线 · R17' data-metrics='FPS 165 ｜ meanLuma 7.49 ｜ over% 0.13 ｜ bright% 1.53 ｜ sat% 30.4' data-rollback='cp versions/round-17.html pink-particle-tree-3d.html' data-img='versions/round-17.png'><div class='thumb' style="background-image:url('versions/round-17.png')"></div><div class='body'><div class='head'><span class='badge main'>主线 · R17</span><span class='fps'>FPS 165</span></div><div class='metrics'>FPS 165 ｜ meanLuma 7.49 ｜ over% 0.13 ｜ bright% 1.53 ｜ sat% 30.4</div><div class='excerpt'>互动冒烟（ tap ）：峰值 meanLuma=7.61 ｜ over%=0.127 ｜ 峰值截图 versions/round 17 peak.png R17 · 螺旋上行点亮波 设计意图：每 7s 一道暖金扫光沿…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=165` ｜ `meanLuma=7.49` ｜ `over%=0.130` ｜ `bright%=1.53` ｜ `sat%=30.4`
+- 互动冒烟（`tap`）：峰值 `meanLuma=7.61` ｜ `over%=0.127` ｜ 峰值截图 `versions/round-17-peak.png`
+- 快照：`versions/round-17.html` / `versions/round-17.png`
+
+**R17 · 螺旋上行点亮波**
+- 设计意图：每 7s 一道暖金扫光沿 5 圈螺旋自树底爬到树顶，波带内粒子抬亮 + 微抖闪，给静态场景一个「呼吸节拍器」级别的叙事事件（克制：周期长、亮度低于主体）
+- 实现：独立 ShaderMaterial 层（900 粒子，位置取 helixPoint 同路径），高斯波带 `exp(-d*d*110)` + 前沿/尾迹不对称 + `cycFade` 出入柔化；零改动既有粒子与后期栈
+- 采样对齐：周期 7s，截图时刻 t≈8s 处于波上升段，确保静态证据可捕获（v2.8 §2 教训）
+- 亮度预算：alpha 峰值约 0.6*1.1≈0.66 但仅波带少量粒子同时可见，远低于 Bloom threshold 0.30 的持续面积
+- 自检预期：meanLuma 小幅抬升但不翻倍；over% 不变
+- 回滚点：versions/round-16.html
+
+---</div></article>
+<article class='card' data-kind='main' data-search='主线 · r18 round-18 互动冒烟（ tap ）：峰值 meanluma=7.65 ｜ over%=0.143 ｜ 峰值截图 versions/round 18 peak.png r18 · 地面光池涟漪 设计意图：树下玫瑰光池每 6s 泛起一圈缓缓外扩的柔环再消隐，与 r17 上行波形成「上 下」对偶节奏；俯视椭圆（z×0.78）匹配相机透视 实现：独立 shadermaterial 层（420 粒子），半径 0.35 + cyc 3.3 + ajit 随周期线性外扩， smoothstep 出入柔化 + 角度方向 7 频闪烁错落；零改动 ground sprite 采样对齐：周期 6s，t≈8s 处于环中段半径，静态证据可捕获 亮度预算：峰值 alpha≈0.42 且环粒子稀疏，避免把地面抬灰 自检预期：底部亮区轻增，meanluma 微升；over% 不变 回滚点：versions/round 17.html fps 162 ｜ meanluma 7.59 ｜ over% 0.125 ｜ bright% 1.73 ｜ sat% 30.2' data-label='主线 · R18' data-metrics='FPS 162 ｜ meanLuma 7.59 ｜ over% 0.125 ｜ bright% 1.73 ｜ sat% 30.2' data-rollback='cp versions/round-18.html pink-particle-tree-3d.html' data-img='versions/round-18.png'><div class='thumb' style="background-image:url('versions/round-18.png')"></div><div class='body'><div class='head'><span class='badge main'>主线 · R18</span><span class='fps'>FPS 162</span></div><div class='metrics'>FPS 162 ｜ meanLuma 7.59 ｜ over% 0.125 ｜ bright% 1.73 ｜ sat% 30.2</div><div class='excerpt'>互动冒烟（ tap ）：峰值 meanLuma=7.65 ｜ over%=0.143 ｜ 峰值截图 versions/round 18 peak.png R18 · 地面光池涟漪 设计意图：树下玫瑰光池每 6s 泛起…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=162` ｜ `meanLuma=7.59` ｜ `over%=0.125` ｜ `bright%=1.73` ｜ `sat%=30.2`
+- 互动冒烟（`tap`）：峰值 `meanLuma=7.65` ｜ `over%=0.143` ｜ 峰值截图 `versions/round-18-peak.png`
+- 快照：`versions/round-18.html` / `versions/round-18.png`
+
+**R18 · 地面光池涟漪**
+- 设计意图：树下玫瑰光池每 6s 泛起一圈缓缓外扩的柔环再消隐，与 R17 上行波形成「上-下」对偶节奏；俯视椭圆（z×0.78）匹配相机透视
+- 实现：独立 ShaderMaterial 层（420 粒子），半径 `0.35 + cyc*3.3 + aJit` 随周期线性外扩，`smoothstep` 出入柔化 + 角度方向 7 频闪烁错落；零改动 ground sprite
+- 采样对齐：周期 6s，t≈8s 处于环中段半径，静态证据可捕获
+- 亮度预算：峰值 alpha≈0.42 且环粒子稀疏，避免把地面抬灰
+- 自检预期：底部亮区轻增，meanLuma 微升；over% 不变
+- 回滚点：versions/round-17.html
+
+---</div></article>
+<article class='card' data-kind='main' data-search='主线 · r19 round-19 互动冒烟（ hold ）：峰值 meanluma=6.39 ｜ over%=0.130 ｜ 峰值截图 versions/round 19 peak.png r19 · xsy 署名字模边缘描边 设计意图：xsy 只靠低 alpha 填充在远距/小屏易读性不足；在字模边缘（四邻域任一为空）补一层暖白细边，让「落款」有清晰的轮廓骨架而不整体提亮 实现：复用 buildletters 已有的 canvas 像素栅格做 4 邻域边缘检测，边缘点略大（0.75 1.25）、暖白色（0.99/0.87/0.92）、alpha 0.10 0.24；共用 lettermat，入场延迟与长按散开彩蛋节奏完全一致 零风险：只新增 points 层，不改既有填充层参数；长按彩蛋（ugather 压低）对描边层同样生效 自检预期：署名可辨度提升，meanluma 仅微升 回滚点：versions/round 18.html 用户提示（2026 12 03） ：科技交互演示画面，电脑屏幕交互特效，圣诞主题。金色圣诞树、彩灯装饰球、merry christmas 字样；握拳→圣诞树，张开手掌→炸裂为闪烁光点，ok 手势→光点中弹出带橙色边框的人像/宠物照片，再次握拳→粒子汇聚重组圣诞树，循环动画；手部实时识别联动，粒子流光质感，暖色调，氛围感浓厚，干净简约 ui。 定位 ：独立演示项目（不并入主线粉色树——两者调性、受众、约束完全不同：主线是私人礼物、禁文字、纯黑安静；演示是面向「电脑屏幕」的暖金氛围交互秀）。新文件 gesture gold tree.html 。 取证 ：d20–d26（mediapipe hands 接入、手势判定算法、四个同类开源仓库的交互/降级/防抖/性能策略）。 验收 ：真实浏览器零报错 + fps + 四状态截图（无摄像头自动演示模式下也要成立）。 用户提示（2026 12 03） ：github 搜索 christmas tree 有很多可参考的开源项目，或做其他类似关键词搜索。 执行 ：webfetch 深读 4 仓 + 2 组关键词检索，覆盖 blackboxo / jqk512 / newlxj / timo8848 / kenxiao1 / catwithtudou / rick peng li / anvaka/atree ；用户截图中的 filao519/christmastree 与 moleclemeng020425/christmas tree 现均 404（已删/私有），以同构仓库 jqk512/christmastree 替代取证并如实记录。 登记 ：d20–d27 全部入 参考资料.md ，状态/用法/关联轮次齐备。 落地 ：①req 007 演示直接采用 d22–d26 的状态机/降级/防抖/懒加载策略；②r20 主线节拍整合（设计闭环）；③d24 离线 libs 方案作为主线 p0 cdn 债务的 e 组候选方案。 fps 106 ｜ meanluma 8.44 ｜ over% 0.127 ｜ bright% 2.02 ｜ sat% 29.4' data-label='主线 · R19' data-metrics='FPS 106 ｜ meanLuma 8.44 ｜ over% 0.127 ｜ bright% 2.02 ｜ sat% 29.4' data-rollback='cp versions/round-19.html pink-particle-tree-3d.html' data-img='versions/round-19.png'><div class='thumb' style="background-image:url('versions/round-19.png')"></div><div class='body'><div class='head'><span class='badge main'>主线 · R19</span><span class='fps'>FPS 106</span></div><div class='metrics'>FPS 106 ｜ meanLuma 8.44 ｜ over% 0.127 ｜ bright% 2.02 ｜ sat% 29.4</div><div class='excerpt'>互动冒烟（ hold ）：峰值 meanLuma=6.39 ｜ over%=0.130 ｜ 峰值截图 versions/round 19 peak.png R19 · XSY 署名字模边缘描边 设计意图：XSY 只靠…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=106` ｜ `meanLuma=8.44` ｜ `over%=0.127` ｜ `bright%=2.02` ｜ `sat%=29.4`
+- 互动冒烟（`hold`）：峰值 `meanLuma=6.39` ｜ `over%=0.130` ｜ 峰值截图 `versions/round-19-peak.png`
+- 快照：`versions/round-19.html` / `versions/round-19.png`
+
+**R19 · XSY 署名字模边缘描边**
+- 设计意图：XSY 只靠低 alpha 填充在远距/小屏易读性不足；在字模边缘（四邻域任一为空）补一层暖白细边，让「落款」有清晰的轮廓骨架而不整体提亮
+- 实现：复用 buildLetters 已有的 canvas 像素栅格做 4-邻域边缘检测，边缘点略大（0.75-1.25）、暖白色（0.99/0.87/0.92）、alpha 0.10-0.24；共用 letterMat，入场延迟与长按散开彩蛋节奏完全一致
+- 零风险：只新增 points 层，不改既有填充层参数；长按彩蛋（uGather 压低）对描边层同样生效
+- 自检预期：署名可辨度提升，meanLuma 仅微升
+- 回滚点：versions/round-18.html
+
+---
+
+## REQ-007 · 新方向：科技交互演示（金树 + 手势联动）
+
+- **用户提示（2026-12-03）**：科技交互演示画面，电脑屏幕交互特效，圣诞主题。金色圣诞树、彩灯装饰球、MERRY CHRISTMAS 字样；握拳→圣诞树，张开手掌→炸裂为闪烁光点，OK 手势→光点中弹出带橙色边框的人像/宠物照片，再次握拳→粒子汇聚重组圣诞树，循环动画；手部实时识别联动，粒子流光质感，暖色调，氛围感浓厚，干净简约 UI。
+- **定位**：独立演示项目（不并入主线粉色树——两者调性、受众、约束完全不同：主线是私人礼物、禁文字、纯黑安静；演示是面向「电脑屏幕」的暖金氛围交互秀）。新文件 `gesture-gold-tree.html`。
+- **取证**：D20–D26（MediaPipe Hands 接入、手势判定算法、四个同类开源仓库的交互/降级/防抖/性能策略）。
+- **验收**：真实浏览器零报错 + FPS + 四状态截图（无摄像头自动演示模式下也要成立）。
+
+## REQ-008 · 开源参考批次（用户指定 GitHub 搜索 + 类似关键词检索）
+
+- **用户提示（2026-12-03）**：GitHub 搜索 `christmas-tree` 有很多可参考的开源项目，或做其他类似关键词搜索。
+- **执行**：WebFetch 深读 4 仓 + 2 组关键词检索，覆盖 `blackboxo` / `jqk512` / `newlxj` / `Timo8848` / `KenXiao1` / `catwithtudou` / `rick-peng-li` / `anvaka/atree`；用户截图中的 `FilaO519/ChristmasTree` 与 `moleclemeng020425/christmas-tree` 现均 404（已删/私有），以同构仓库 `jqk512/ChristmasTree` 替代取证并如实记录。
+- **登记**：D20–D27 全部入 `参考资料.md`，状态/用法/关联轮次齐备。
+- **落地**：①REQ-007 演示直接采用 D22–D26 的状态机/降级/防抖/懒加载策略；②R20 主线节拍整合（设计闭环）；③D24 离线 libs 方案作为主线 P0 CDN 债务的 E 组候选方案。
+
+---</div></article>
+<article class='card' data-kind='main' data-search='主线 · r20 round-20 互动冒烟（ tap ）：峰值 meanluma=8.27 ｜ over%=0.138 ｜ 峰值截图 versions/round 20 peak.png r20 · 节拍整合：上行波与地面涟漪同源叙事（b 组收尾 ⑥） 设计意图：r17（7s 上行点亮波）与 r18（6s 地面涟漪）原为两个独立周期，42s 才重合一次、上下节奏互不呼应。本轮把涟漪改为与波同源的 7s 节拍，且相位偏移 0.85： 波爬到树顶的瞬间，地面光池才泛起回应涟漪 ，形成「光升顶 → 大地回应」的完整叙事句读 实现： cyc = fract(wavecyc 0.85) （glsl fract 对负数同样正确回绕）；涟漪可见段 cyc 0–0.95 ≈ 6.65s，比原 6s 略慢更安静，随后 0.13 周期空档再等下一道波 采样对齐：t≈8s 时 wavecyc≈0.143 → 涟漪 cyc≈0.29 中段可见，静态证据可捕获 取证吸收：d27（anvaka/atree）弧长均匀分布佐证主线 helix 采样合理性；d22 双坐标 lerp 与主线 ugather 同构互证 回滚点：versions/round 19.html 触发（两次「指标全绿但视觉不成立」的复演） 1. _check_gesture.py 首轮先测 1.5s fps 再截首图 → 实际 t≈5s，自动演示 4.0s 已切到 scatter， ① tree 格拍到满屏散点、完全没有树 ；与 r14 流星采样错位是同一根因，只是发生在独立演示侧。 2. 视觉判读发现 merry christmas 两端被裁成 ierry christma ：1400px 画布装不下 arial black 900/148px 整词， filltext 居中溢出。 该缺陷零 console 报错、零指标异常 ，只有拼图能发现。 定点修复（不靠猜） 文字栅格： measuretext 量宽 → 超 1280px 按比例自适应字号，保证任何字体回退下完整居中。 证据链：首图提前到 wait=2500 且 先截后测 fps ；自动演示 tree 段 4.0s → 5.0s 双保险； ?demo=1 自动循环验证改到 5.8s 判 scatter。 复检结果： errors=[] 、 fps=165 、四态状态机全部成立、 auto_mode_tag=scatter / scatter ；四态拼图确认金树 / 完整文字 / 星云 / 橙框照片 / 重组均成立，无过曝发灰。 规则变更 ：§2 新增两条（独立演示采样时刻、文字栅格视觉验收，含「独立证据目录不得污染主线指标/画廊」）；§5 手法库 +5 条；§16.4 明确独立交付物同样适用拼图强制且不计入 100 轮进度；§7 版本记录 v2.9。 取证沉淀 ：req 008 完成 4 仓 webfetch 深读 + 4 组关键词检索 → d20–d30 共 11 条入 参考资料.md （含两仓 404 的如实记录与同构替代）；d24 离线 libs 方案登记为主线 p0 cdn 债务的 e 组候选。 进度 ：主线 20/100（tag r20 待推送）；独立演示 gesture gold tree.html 已交付但不计入主线轮数。 fps 70 ｜ meanluma 8.12 ｜ over% 0.132 ｜ bright% 1.96 ｜ sat% 29.2' data-label='主线 · R20' data-metrics='FPS 70 ｜ meanLuma 8.12 ｜ over% 0.132 ｜ bright% 1.96 ｜ sat% 29.2' data-rollback='cp versions/round-20.html pink-particle-tree-3d.html' data-img='versions/round-20.png'><div class='thumb' style="background-image:url('versions/round-20.png')"></div><div class='body'><div class='head'><span class='badge main'>主线 · R20</span><span class='fps'>FPS 70</span></div><div class='metrics'>FPS 70 ｜ meanLuma 8.12 ｜ over% 0.132 ｜ bright% 1.96 ｜ sat% 29.2</div><div class='excerpt'>互动冒烟（ tap ）：峰值 meanLuma=8.27 ｜ over%=0.138 ｜ 峰值截图 versions/round 20 peak.png R20 · 节拍整合：上行波与地面涟漪同源叙事（B 组收尾 ⑥…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=70` ｜ `meanLuma=8.12` ｜ `over%=0.132` ｜ `bright%=1.96` ｜ `sat%=29.2`
+- 互动冒烟（`tap`）：峰值 `meanLuma=8.27` ｜ `over%=0.138` ｜ 峰值截图 `versions/round-20-peak.png`
+- 快照：`versions/round-20.html` / `versions/round-20.png`
+
+**R20 · 节拍整合：上行波与地面涟漪同源叙事（B 组收尾 ⑥）**
+- 设计意图：R17（7s 上行点亮波）与 R18（6s 地面涟漪）原为两个独立周期，42s 才重合一次、上下节奏互不呼应。本轮把涟漪改为与波同源的 7s 节拍，且相位偏移 0.85：**波爬到树顶的瞬间，地面光池才泛起回应涟漪**，形成「光升顶 → 大地回应」的完整叙事句读
+- 实现：`cyc = fract(waveCyc - 0.85)`（GLSL fract 对负数同样正确回绕）；涟漪可见段 cyc 0–0.95 ≈ 6.65s，比原 6s 略慢更安静，随后 0.13 周期空档再等下一道波
+- 采样对齐：t≈8s 时 waveCyc≈0.143 → 涟漪 cyc≈0.29 中段可见，静态证据可捕获
+- 取证吸收：D27（anvaka/atree）弧长均匀分布佐证主线 helix 采样合理性；D22 双坐标 Lerp 与主线 uGather 同构互证
+- 回滚点：versions/round-19.html
+
+
+---
+
+## 治理复盘 · v2.9 规则自迭代（R20 批次 + REQ-007 收尾）
+
+**触发（两次「指标全绿但视觉不成立」的复演）**
+1. `_check_gesture.py` 首轮先测 1.5s FPS 再截首图 → 实际 t≈5s，自动演示 4.0s 已切到 SCATTER，**① TREE 格拍到满屏散点、完全没有树**；与 R14 流星采样错位是同一根因，只是发生在独立演示侧。
+2. 视觉判读发现 `MERRY CHRISTMAS` 两端被裁成 `IERRY CHRISTMA`：1400px 画布装不下 Arial Black 900/148px 整词，`fillText` 居中溢出。**该缺陷零 console 报错、零指标异常**，只有拼图能发现。
+
+**定点修复（不靠猜）**
+- 文字栅格：`measureText` 量宽 → 超 1280px 按比例自适应字号，保证任何字体回退下完整居中。
+- 证据链：首图提前到 `wait=2500` 且**先截后测 FPS**；自动演示 TREE 段 4.0s → 5.0s 双保险；`?demo=1` 自动循环验证改到 5.8s 判 SCATTER。
+- 复检结果：`errors=[]`、`FPS=165`、四态状态机全部成立、`auto_mode_tag=SCATTER / SCATTER`；四态拼图确认金树 / 完整文字 / 星云 / 橙框照片 / 重组均成立，无过曝发灰。
+
+**规则变更**：§2 新增两条（独立演示采样时刻、文字栅格视觉验收，含「独立证据目录不得污染主线指标/画廊」）；§5 手法库 +5 条；§16.4 明确独立交付物同样适用拼图强制且不计入 100 轮进度；§7 版本记录 v2.9。
+
+**取证沉淀**：REQ-008 完成 4 仓 WebFetch 深读 + 4 组关键词检索 → D20–D30 共 11 条入 `参考资料.md`（含两仓 404 的如实记录与同构替代）；D24 离线 libs 方案登记为主线 P0 CDN 债务的 E 组候选。
+
+**进度**：主线 20/100（tag `r20` 待推送）；独立演示 `gesture-gold-tree.html` 已交付但不计入主线轮数。</div></article>
 <article class='card' data-kind='branch' data-search='分支 · r06-a branch-r06-a  fps 94 ｜ meanluma 6.29 ｜ over% 0.099 ｜ bright% 1.26 ｜ sat% 24.9' data-label='分支 · R06-A' data-metrics='FPS 94 ｜ meanLuma 6.29 ｜ over% 0.099 ｜ bright% 1.26 ｜ sat% 24.9' data-rollback='cp versions/branch-R06-A.html pink-particle-tree-3d.html' data-img='versions/branch-R06-A.png'><div class='thumb' style="background-image:url('versions/branch-R06-A.png')"></div><div class='body'><div class='head'><span class='badge branch'>分支 · R06-A</span><span class='fps'>FPS 94</span></div><div class='metrics'>FPS 94 ｜ meanLuma 6.29 ｜ over% 0.099 ｜ bright% 1.26 ｜ sat% 24.9</div><div class='excerpt'></div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>（本轮暂无日志正文）</div></article>
 <article class='card' data-kind='branch' data-search='分支 · r06-b branch-r06-b  fps 92 ｜ meanluma 5.28 ｜ over% 0.114 ｜ bright% 1.11 ｜ sat% 27.7' data-label='分支 · R06-B' data-metrics='FPS 92 ｜ meanLuma 5.28 ｜ over% 0.114 ｜ bright% 1.11 ｜ sat% 27.7' data-rollback='cp versions/branch-R06-B.html pink-particle-tree-3d.html' data-img='versions/branch-R06-B.png'><div class='thumb' style="background-image:url('versions/branch-R06-B.png')"></div><div class='body'><div class='head'><span class='badge branch'>分支 · R06-B</span><span class='fps'>FPS 92</span></div><div class='metrics'>FPS 92 ｜ meanLuma 5.28 ｜ over% 0.114 ｜ bright% 1.11 ｜ sat% 27.7</div><div class='excerpt'></div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>（本轮暂无日志正文）</div></article>
 <article class='card' data-kind='branch' data-search='分支 · r13-a branch-r13-a 分支 a · 全屏 clip space 平面 + 双层 fbm 星云 基线： versions/round 12.html ；影响面：新增独立背景层（ renderorder= 10 / depthtest:false / additiveblending），主树、后期栈、互动层零改动 取证：d17（多层低频函数叠加、 smoothstep 成形、径向压边、极慢流动） 亮度预算： col cloud center 0.055 ，理论峰值约 0.022，远低于 bloom threshold 0.30 风险：fbm 噪声可能出现块状/带状伪影；全屏面片若与相机旋转不正交可能露边（本方案用 clip space 输出，规避） 对比口径：与分支 b 及 round 12 静态基线比 meanluma 抬升幅度、 over% 、视觉是否有噪点 fps 90 ｜ meanluma 5.58 ｜ over% 0.133 ｜ bright% 1.16 ｜ sat% 27.6' data-label='分支 · R13-A' data-metrics='FPS 90 ｜ meanLuma 5.58 ｜ over% 0.133 ｜ bright% 1.16 ｜ sat% 27.6' data-rollback='cp versions/branch-R13-A.html pink-particle-tree-3d.html' data-img='versions/branch-R13-A.png'><div class='thumb' style="background-image:url('versions/branch-R13-A.png')"></div><div class='body'><div class='head'><span class='badge branch'>分支 · R13-A</span><span class='fps'>FPS 90</span></div><div class='metrics'>FPS 90 ｜ meanLuma 5.58 ｜ over% 0.133 ｜ bright% 1.16 ｜ sat% 27.6</div><div class='excerpt'>分支 A · 全屏 clip space 平面 + 双层 fbm 星云 基线： versions/round 12.html ；影响面：新增独立背景层（ renderOrder= 10 / depthTest:fal…</div><div class='foot'><span class='ok'>零报错</span><span class='hint'>点击查看大图与留痕 →</span></div></div><div class='logfull' hidden>- 指标：`errors=无` ｜ `FPS=90` ｜ `meanLuma=5.58` ｜ `over%=0.133` ｜ `bright%=1.16` ｜ `sat%=27.6`
@@ -632,7 +716,7 @@
 ---</div></article></div>
   </section>
 </main>
-<footer>生成时间 2026-12-03 02:26 ｜ 快照与指标为只读证据，回滚请参照 回滚手册.md ｜ RULES v2.6 §16</footer>
+<footer>生成时间 2026-12-03 10:15 ｜ 快照与指标为只读证据，回滚请参照 回滚手册.md ｜ RULES v2.6 §16</footer>
 
 <div id="lightbox" class="lb">
   <div class="lb-inner">

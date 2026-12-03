@@ -1,0 +1,41 @@
+[
+ {
+  "round": 17,
+  "patches": [
+   [
+    "  // ---------- 后期：柔和辉光（只有最亮的像素才泛光） ----------",
+    "  // ---------- R17 螺旋上行点亮波：一道光沿螺旋自下而上点亮（B 组 ④） ----------\n  // 设计：独立层零改动既有粒子；wavePos = mod(uTime/7, 1) 每 7s 自树底扫到树顶，\n  //       粒子只在波带附近可见（高斯带 + smoothstep 出入），点亮时亮度抬升 + 抖闪。\n  // 采样时刻约定（§2）：静态截图在 t≈8s，8 mod 7 = 1 → 波在树底上升段，可被证据捕获。\n  const waveMat = new THREE.ShaderMaterial({\n    uniforms: { uTime: { value: 0 }, uPixelRatio: { value: DPR }, uTex: { value: TEX_DUST } },\n    vertexShader: `\n      attribute float aSize;\n      attribute float aPhase;\n      attribute float aU;\n      uniform float uTime;\n      uniform float uPixelRatio;\n      varying float vA;\n      void main() {\n        float cyc = mod(uTime / 7.0, 1.0);\n        float wavePos = cyc * 1.25 - 0.10;              // 底(u=1) → 顶(u=0) 方向\n        float d = aU - wavePos;                          // aU：粒子所在高度(1=底)\n        float band = exp(-d * d * 110.0);\n        float lead = step(0.0, d) * 0.55;                // 尾迹比前沿淡\n        float cycFade = smoothstep(0.0, 0.08, cyc) * (1.0 - smoothstep(0.80, 0.97, cyc));\n        vec3 p = position;\n        p.x += sin(uTime * 0.9 + aPhase * 9.0) * 0.03 * band;\n        p.y += cos(uTime * 0.7 + aPhase * 7.0) * 0.03 * band;\n        vec4 mv = modelViewMatrix * vec4(p, 1.0);\n        gl_PointSize = aSize * uPixelRatio * (95.0 / -mv.z) * (0.7 + band * 0.9);\n        float tw = 0.8 + 0.2 * sin(uTime * 6.0 + aPhase * 20.0);\n        vA = band * (0.55 + lead) * cycFade * tw;\n        gl_Position = projectionMatrix * mv;\n      }\n    `,\n    fragmentShader: `\n      uniform sampler2D uTex;\n      varying float vA;\n      void main() {\n        vec4 t = texture2D(uTex, gl_PointCoord);\n        gl_FragColor = vec4(1.0, 0.86, 0.72, t.a * vA * 0.6);   // 暖金扫光\n      }\n    `,\n    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending\n  });\n  (function buildWave() {\n    const N = 900;\n    const pos = [], size = [], phase = [], uArr = [];\n    for (let i = 0; i < N; i++) {\n      const u = Math.random();                       // 1=底 0=顶（与 helixPoint 一致）\n      const p = helixPoint(u);\n      const w = 0.94 + Math.random() * 0.12;\n      pos.push(p.x * w + rand(-0.02, 0.02), p.y + rand(-0.04, 0.04), p.z * w + rand(-0.02, 0.02));\n      size.push(rand(0.5, 1.4));\n      phase.push(rand(0, Math.PI * 2));\n      uArr.push(u);\n    }\n    const g = new THREE.BufferGeometry();\n    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));\n    g.setAttribute('aSize', new THREE.Float32BufferAttribute(size, 1));\n    g.setAttribute('aPhase', new THREE.Float32BufferAttribute(phase, 1));\n    g.setAttribute('aU', new THREE.Float32BufferAttribute(uArr, 1));\n    const pts = new THREE.Points(g, waveMat);\n    pts.frustumCulled = false;\n    world.add(pts);\n    sceneLayers.push(waveMat);\n  })();\n\n  // ---------- 后期：柔和辉光（只有最亮的像素才泛光） ----------"
+   ]
+  ],
+  "note": "**R17 · 螺旋上行点亮波**\n- 设计意图：每 7s 一道暖金扫光沿 5 圈螺旋自树底爬到树顶，波带内粒子抬亮 + 微抖闪，给静态场景一个「呼吸节拍器」级别的叙事事件（克制：周期长、亮度低于主体）\n- 实现：独立 ShaderMaterial 层（900 粒子，位置取 helixPoint 同路径），高斯波带 `exp(-d*d*110)` + 前沿/尾迹不对称 + `cycFade` 出入柔化；零改动既有粒子与后期栈\n- 采样对齐：周期 7s，截图时刻 t≈8s 处于波上升段，确保静态证据可捕获（v2.8 §2 教训）\n- 亮度预算：alpha 峰值约 0.6*1.1≈0.66 但仅波带少量粒子同时可见，远低于 Bloom threshold 0.30 的持续面积\n- 自检预期：meanLuma 小幅抬升但不翻倍；over% 不变\n- 回滚点：versions/round-16.html",
+  "check_args": [
+   "--tap"
+  ]
+ },
+ {
+  "round": 18,
+  "patches": [
+   [
+    "  // ---------- 后期：柔和辉光（只有最亮的像素才泛光） ----------",
+    "  // ---------- R18 地面光池涟漪：光池上缓缓扩开的柔环（B 组 ⑤） ----------\n  // 设计：地面 Sprite 光池之上，每 6s 一圈粒子环自树底向外扩散后消隐，\n  //       呈俯视椭圆（y 压扁）匹配透视；独立层，不碰 ground sprite 与地面星尘。\n  // 采样对齐：周期 6s，t≈8s 时 cyc≈0.33，环半径中段，可被证据捕获。\n  const poolMat = new THREE.ShaderMaterial({\n    uniforms: { uTime: { value: 0 }, uPixelRatio: { value: DPR }, uTex: { value: TEX_DUST } },\n    vertexShader: `\n      attribute float aSize;\n      attribute float aPhase;\n      attribute float aJit;\n      uniform float uTime;\n      uniform float uPixelRatio;\n      varying float vA;\n      void main() {\n        float cyc = mod(uTime / 6.0, 1.0);\n        float r = 0.35 + cyc * 3.3 + aJit * 0.12;\n        vec3 p = vec3(cos(aPhase) * r, -2.36, sin(aPhase) * r * 0.78);\n        p.y += sin(uTime * 0.5 + aPhase * 5.0) * 0.015;\n        vec4 mv = modelViewMatrix * vec4(p, 1.0);\n        gl_PointSize = aSize * uPixelRatio * (95.0 / -mv.z) * (1.0 - cyc * 0.35);\n        float ring = smoothstep(0.0, 0.10, cyc) * (1.0 - smoothstep(0.68, 0.95, cyc));\n        vA = ring * (0.5 + 0.5 * sin(aPhase * 7.0 + uTime * 0.9));\n        gl_Position = projectionMatrix * mv;\n      }\n    `,\n    fragmentShader: `\n      uniform sampler2D uTex;\n      varying float vA;\n      void main() {\n        vec4 t = texture2D(uTex, gl_PointCoord);\n        gl_FragColor = vec4(0.96, 0.72, 0.80, t.a * vA * 0.42);   // 淡玫瑰光池涟漪\n      }\n    `,\n    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending\n  });\n  (function buildPool() {\n    const N = 420;\n    const pos = [], size = [], phase = [], jit = [];\n    for (let i = 0; i < N; i++) {\n      pos.push(0, 0, 0);                       // 真实位置由 shader 按角度/半径计算\n      size.push(rand(0.5, 1.1));\n      phase.push((i / N) * Math.PI * 2 + rand(-0.08, 0.08));\n      jit.push(Math.random());\n    }\n    const g = new THREE.BufferGeometry();\n    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));\n    g.setAttribute('aSize', new THREE.Float32BufferAttribute(size, 1));\n    g.setAttribute('aPhase', new THREE.Float32BufferAttribute(phase, 1));\n    g.setAttribute('aJit', new THREE.Float32BufferAttribute(jit, 1));\n    const pts = new THREE.Points(g, poolMat);\n    pts.frustumCulled = false;\n    world.add(pts);\n    sceneLayers.push(poolMat);\n  })();\n\n  // ---------- 后期：柔和辉光（只有最亮的像素才泛光） ----------"
+   ]
+  ],
+  "note": "**R18 · 地面光池涟漪**\n- 设计意图：树下玫瑰光池每 6s 泛起一圈缓缓外扩的柔环再消隐，与 R17 上行波形成「上-下」对偶节奏；俯视椭圆（z×0.78）匹配相机透视\n- 实现：独立 ShaderMaterial 层（420 粒子），半径 `0.35 + cyc*3.3 + aJit` 随周期线性外扩，`smoothstep` 出入柔化 + 角度方向 7 频闪烁错落；零改动 ground sprite\n- 采样对齐：周期 6s，t≈8s 处于环中段半径，静态证据可捕获\n- 亮度预算：峰值 alpha≈0.42 且环粒子稀疏，避免把地面抬灰\n- 自检预期：底部亮区轻增，meanLuma 微升；over% 不变\n- 回滚点：versions/round-17.html",
+  "check_args": [
+   "--tap"
+  ]
+ },
+ {
+  "round": 19,
+  "patches": [
+   [
+    "    lettersGroup.add(makePoints(pos, size, phase, col, alpha, letterMat));",
+    "    lettersGroup.add(makePoints(pos, size, phase, col, alpha, letterMat));\n    // R19 署名描边：只采字模边缘像素（四邻域任一为空即边缘），暖白细边\n    //       提升远距/小屏可辨度，共用 letterMat 保持同一入场/长按彩蛋节奏。\n    const oPos = [], oSize = [], oPhase = [], oCol = [], oAlpha = [];\n    const at = (x, y) => (x < 0 || x >= 960 || y < 0 || y >= 360) ? 0 : data[(y * 960 + x) * 4 + 3];\n    for (let y = 0; y < 360; y += step) {\n      for (let x = 0; x < 960; x += step) {\n        if (at(x, y) > 128) {\n          const edge = at(x - step, y) <= 128 || at(x + step, y) <= 128 ||\n                       at(x, y - step) <= 128 || at(x, y + step) <= 128;\n          if (edge) {\n            oPos.push((x - 480) * k, (180 - y) * k, rand(-0.05, 0.05));\n            oSize.push(rand(0.75, 1.25));\n            oPhase.push(rand(0, Math.PI * 2));\n            oCol.push(0.99, 0.87, 0.92);\n            oAlpha.push(rand(0.10, 0.24));\n          }\n        }\n      }\n    }\n    lettersGroup.add(makePoints(oPos, oSize, oPhase, oCol, oAlpha, letterMat));"
+   ]
+  ],
+  "note": "**R19 · XSY 署名字模边缘描边**\n- 设计意图：XSY 只靠低 alpha 填充在远距/小屏易读性不足；在字模边缘（四邻域任一为空）补一层暖白细边，让「落款」有清晰的轮廓骨架而不整体提亮\n- 实现：复用 buildLetters 已有的 canvas 像素栅格做 4-邻域边缘检测，边缘点略大（0.75-1.25）、暖白色（0.99/0.87/0.92）、alpha 0.10-0.24；共用 letterMat，入场延迟与长按散开彩蛋节奏完全一致\n- 零风险：只新增 points 层，不改既有填充层参数；长按彩蛋（uGather 压低）对描边层同样生效\n- 自检预期：署名可辨度提升，meanLuma 仅微升\n- 回滚点：versions/round-18.html",
+  "check_args": [
+   "--hold"
+  ]
+ }
+]
