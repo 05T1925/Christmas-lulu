@@ -2,12 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Pink Christmas · XSY</title>
 <style>
   html, body {
     margin: 0; padding: 0;
     width: 100%; height: 100%;
+    height: 100dvh;   /* R33 微信地址栏伸缩：dvh 跟随可视高度，老浏览器回退 100% */
     background: #000;
     overflow: hidden;
     touch-action: none;
@@ -15,6 +16,7 @@
     display: flex; align-items: center; justify-content: center;
   }
   #stage { display: block; }
+  #fallback { display: none; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; }   /* R32 仅 CDN 全断时启用 */
   /* 电影感暗角：边缘压暗，视线聚焦树身 */
   #vignette {
     position: fixed; inset: 0; pointer-events: none;
@@ -24,6 +26,7 @@
 </head>
 <body>
 <canvas id="stage"></canvas>
+<canvas id="fallback"></canvas>
 <div id="vignette"></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -36,7 +39,7 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/MaskPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script>
-(function () {
+function boot() {
   // ---------- 舞台：9:16 竖屏，居中 ----------
   const canvas = document.getElementById('stage');
   let stageW, stageH, DPR;
@@ -67,6 +70,7 @@
   camera.position.set(0, 0.4, 10.5);
   layout();
   window.addEventListener('resize', layout);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', layout);   // R33 微信 WebView 地址栏伸缩时同步重算 9:16
 
   const controls = new THREE.OrbitControls(camera, canvas);
   controls.target.set(0, -0.3, 0);
@@ -1105,11 +1109,26 @@
     beatPeriod: 7.0, dayPeriod: 120.0
   };
 
+  // ---------- R34 减弱动效偏好（WCAG 2.3.3） + 后台暂停 ----------
+  const MOTION_Q = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let reduceMotion = MOTION_Q.matches;
+  if (MOTION_Q.addEventListener) MOTION_Q.addEventListener('change', function (e) { reduceMotion = e.matches; });
+  let simT = T0;   // R34 自累积时钟：后台恢复不跳变，?phase= 诊断钩子仍有效
+  // R35 切后台时若正处于长按待定 / 按住状态，恢复后须清干净，避免「幽灵手势」与冷却卡死
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) {
+      IX.holding = false; IX.moved = false; IX.holdFired = false;
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+    }
+  });
   const clock = new THREE.Clock();
   function frame() {
     const rawDt = clock.getDelta();          // R21 保留原始帧间隔，>0.25s 的长帧不计入测量窗
     const dt = Math.min(rawDt, 0.05);
-    const t = clock.elapsedTime + T0;
+    if (document.hidden) { requestAnimationFrame(frame); return; }   // R34 后台暂停：省电、不空转
+    const simDt = reduceMotion ? 0 : dt;   // R34 冻结常驻演进，互动 dt 不受影响
+    simT += simDt;
+    const t = reduceMotion ? 8.0 : simT;   // R34 静态代表帧：树已聚合、XSY 已落款
 
     // ---- R21 动态分辨率：1s 测量窗 / 降级无效退回冷却 / 长帧排除（D31） ----
     if (rawDt <= 0.25) {
@@ -1148,8 +1167,8 @@
       }
     } else { PERF.winT = 0; PERF.winN = 0; }
 
-    world.rotation.y += dt * CFG.spin;       // 更慢的环绕，更安静（R25 参数集中）
-    orbitRing.rotation.y -= dt * CFG.orbit;   // R15 尘环独立公转，不随树自转（R25）
+    world.rotation.y += simDt * CFG.spin;       // 更慢的环绕，更安静（R25 参数集中）
+    orbitRing.rotation.y -= simDt * CFG.orbit;   // R15 尘环独立公转，不随树自转（R25）
     // 开场 4.5 秒：星云 → 圣诞树 聚合
     const gather = Math.min(t / CFG.gatherDur, 1);
     for (const m of materials) m.uniforms.uGather.value = gather;
@@ -1185,7 +1204,7 @@
 
     for (let i = 0; i < BEAD_N; i++) {
       const b = beads[i];
-      b.u += b.speed * dt;
+      b.u += b.speed * simDt;
       if (b.u > 1) b.u -= 1;
       const p = helixPoint(b.u);
       beadPos[i * 3] = p.x;
@@ -1243,6 +1262,85 @@
     requestAnimationFrame(frame);
   }
   frame();
+}
+</script>
+<script>
+(function () {
+  // R32 · P0 CDN 兜底（D41）：主源 jsdelivr 全部失败时，按依赖顺序从 unpkg 串行补载；
+  // 仍失败则绘制纯 2D 静态粒子树占位，保证「打开不再一片黑」。正常路径零变化。
+  var MODULES = [
+    'build/three.min.js',
+    'examples/js/controls/OrbitControls.js',
+    'examples/js/shaders/CopyShader.js',
+    'examples/js/shaders/LuminosityHighPassShader.js',
+    'examples/js/postprocessing/Pass.js',
+    'examples/js/postprocessing/EffectComposer.js',
+    'examples/js/postprocessing/RenderPass.js',
+    'examples/js/postprocessing/ShaderPass.js',
+    'examples/js/postprocessing/MaskPass.js',
+    'examples/js/postprocessing/UnrealBloomPass.js'
+  ];
+  function ready() {
+    return !!(window.THREE && THREE.OrbitControls && THREE.CopyShader &&
+      THREE.LuminosityHighPassShader && THREE.EffectComposer && THREE.RenderPass &&
+      THREE.ShaderPass && THREE.MaskPass && THREE.UnrealBloomPass);
+  }
+  function still() {
+    var el = document.getElementById('fallback');
+    el.style.display = 'block';
+    var c = el.getContext('2d');
+    var w = el.width = window.innerWidth, h = el.height = window.innerHeight;
+    c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
+    var cx = w / 2, top = h * 0.14, bot = h * 0.80, half = Math.min(w * 0.34, h * 0.28);
+    // R36 提亮：原 1600 点 / 1.3px / alpha 0.08–0.24 实测 meanLuma 仅 0.196，肉眼近乎全黑；
+    // 改为密粒子 + 整数像素 + 5 圈螺旋光带，让「树」在 CDN 全断时一眼可辨，仍远低于主画面亮度。
+    for (var i = 0; i < 4200; i++) {
+      var u = Math.random(), y = top + (bot - top) * u;
+      var r = half * u * (0.90 + Math.random() * 0.10);
+      var ang = u * Math.PI * 10 + Math.random() * 0.40;
+      var x = cx + Math.cos(ang) * r * 0.50;
+      var a = (0.22 + Math.random() * 0.26).toFixed(3);
+      c.fillStyle = 'rgba(214,162,180,' + a + ')';
+      c.fillRect(Math.round(x), Math.round(y + Math.sin(ang) * r * 0.12), 2, 2);
+    }
+    for (var k = 0; k < 5; k++) {
+      var v0 = k / 5, v1 = (k + 0.82) / 5;
+      for (var j = 0; j < 260; j++) {
+        var s = v0 + (v1 - v0) * (j / 260);
+        var yy = top + (bot - top) * s;
+        var rr = half * s * 0.86;
+        var aa = s * Math.PI * 2.0 + k * 0.4;
+        c.fillStyle = 'rgba(228,180,194,0.34)';
+        c.fillRect(Math.round(cx + Math.cos(aa) * rr * 0.5),
+                   Math.round(yy + Math.sin(aa) * rr * 0.12), 2, 2);
+      }
+    }
+    c.fillStyle = 'rgba(232,182,198,0.58)';
+    c.beginPath(); c.arc(cx - 5, top - 12, 5, 0, 6.284); c.arc(cx + 5, top - 12, 5, 0, 6.284); c.fill();
+    c.beginPath(); c.moveTo(cx - 10, top - 9); c.lineTo(cx, top + 4); c.lineTo(cx + 10, top - 9); c.fill();
+    for (var g = 0; g < 420; g++) {
+      c.fillStyle = 'rgba(206,158,176,0.20)';
+      c.fillRect(Math.round(cx + (Math.random() - 0.5) * w * 0.86),
+                 Math.round(bot + Math.random() * h * 0.10), 2, 2);
+    }
+  }
+  function loadSeq(urls, i, done) {
+    if (i >= urls.length) { done(); return; }
+    var s = document.createElement('script');
+    s.src = urls[i]; s.async = false;
+    var timer = setTimeout(function () { s.remove(); loadSeq(urls, i + 1, done); }, 4000);
+    s.onload = function () { clearTimeout(timer); loadSeq(urls, i + 1, done); };
+    s.onerror = function () { clearTimeout(timer); s.remove(); loadSeq(urls, i + 1, done); };
+    document.head.appendChild(s);
+  }
+  function start() {
+    if (ready()) { boot(); return; }
+    loadSeq(MODULES.map(function (m) { return 'https://unpkg.com/three@0.128.0/' + m; }), 0, function () {
+      if (ready()) boot(); else still();
+    });
+  }
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
 </script>
 </body>
