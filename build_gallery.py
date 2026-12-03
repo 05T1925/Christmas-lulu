@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-审阅画廊生成器 · RULES v2.6 §16
+审阅画廊生成器 · RULES v2.14 §16
 扫描 versions/ 快照、复检数据.jsonl、迭代日志.md、branches/ 对比，
 生成纯静态、离线可双击打开的 审阅画廊.html。
 
@@ -134,12 +134,25 @@ def stats_html():
         ("100", "目标轮次"),
         ("%d" % done, "已完成主线轮"),
         ("%d" % len(branches), "分支方案"),
-        ("%d" % len([p for p in VER.glob("*.png") if not p.stem.endswith("-peak")]), "视觉快照"),
+        ("%d" % len([p for p in VER.glob("*.png")
+                     if not p.stem.endswith("-peak") and not p.stem.startswith("_")]), "视觉快照"),
         (str(last.get("fps", "-")), "最新 FPS"),
         (str(last.get("over%", "-")) + "%", "最新过曝占比"),
     ]
     return "".join(
         "<div class='stat'><b>%s</b><span>%s</span></div>" % (v, k) for v, k in cells)
+
+
+def era_label(rnd, is_branch):
+    """R67 · 字体世代标注：人工回看时区分旧方块字 / 连笔过渡 / 书法级签名，
+    避免把 R01–R36 的历史快照误读成现行方案（versions/ 快照按契约原样保留）。"""
+    if is_branch:
+        return "分支方案（不占主线）", "branch"
+    if rnd <= 36:
+        return "历史方块字（R37 已废弃）", "legacy"
+    if rnd <= 40:
+        return "程序化连笔过渡", "transit"
+    return "书法级签名（R41 起）", "calli"
 
 
 def cards_html():
@@ -159,6 +172,7 @@ def cards_html():
         is_branch = bool(r.get("branch")) or tag.startswith("branch-")
         kind = "branch" if is_branch else "main"
         label = ("分支 · %s" % tag.replace("branch-", "")) if is_branch else ("主线 · R%02d" % rnd)
+        era_txt, era_cls = era_label(rnd, is_branch)
         log = log_for(tag)
         plain = digest(log)
         excerpt = plain[:108] + ("…" if len(plain) > 108 else "")
@@ -168,13 +182,14 @@ def cards_html():
         rollback = "cp versions/%s.html pink-particle-tree-3d.html" % tag
         errs = r.get("errors") or []
         badge = "<span class='ok'>零报错</span>" if not errs else ("<span class='bad'>%d 报错</span>" % len(errs))
-        search = " ".join([label, tag, plain, metrics]).lower()
+        search = " ".join([label, tag, plain, metrics, era_txt]).lower()
         img = "versions/" + p.name
         out.append(
             "<article class='card' data-kind='" + kind + "'"
             + " data-search='" + H.escape(search, quote=True) + "'"
             + " data-label='" + H.escape(label, quote=True) + "'"
             + " data-metrics='" + H.escape(metrics, quote=True) + "'"
+            + " data-era='" + H.escape(era_txt, quote=True) + "'"
             + " data-rollback='" + H.escape(rollback, quote=True) + "'"
             + " data-img='" + H.escape(img, quote=True) + "'>"
             + "<div class='thumb' style=\"background-image:url('" + img + "')\"></div>"
@@ -182,7 +197,9 @@ def cards_html():
             + "<span class='fps'>FPS " + str(r.get("fps", "-")) + "</span></div>"
             + "<div class='metrics'>" + metrics + "</div>"
             + "<div class='excerpt'>" + H.escape(excerpt) + "</div>"
-            + "<div class='foot'>" + badge + "<span class='hint'>点击查看大图与留痕 →</span></div></div>"
+            + "<div class='foot'>" + badge
+            + "<span class='era " + era_cls + "'>" + H.escape(era_txt) + "</span>"
+            + "<span class='hint'>点击查看大图与留痕 →</span></div></div>"
             + "<div class='logfull' hidden>" + H.escape(log or "（本轮暂无日志正文）") + "</div>"
             + "</article>")
     return "\n".join(out) if out else "<p class='muted'>versions/ 中暂无带指标的快照。</p>"
@@ -254,9 +271,14 @@ TEMPLATE = r"""<!DOCTYPE html>
   .metrics{font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.6}
   .excerpt{font-size:11.5px;line-height:1.65;color:var(--txt);opacity:.8;
            margin-top:8px;min-height:38px}
-  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;
-        border-top:1px solid var(--line);padding-top:8px;font-size:10px}
+  .foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;
+        margin-top:10px;border-top:1px solid var(--line);padding-top:8px;font-size:10px}
   .ok{color:#9ecfae}.bad{color:#e08b8b}.hint{color:var(--muted)}
+  .era{font-size:10px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+  .era.legacy{color:#c9a3a3;border-color:rgba(201,163,163,.32)}
+  .era.transit{color:var(--gold);border-color:rgba(217,185,138,.32)}
+  .era.calli{color:var(--rose);border-color:rgba(233,185,204,.38)}
+  .era.branch{color:var(--muted)}
   .muted{color:var(--muted);font-size:12px}
   .cmp{margin-bottom:8px;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
   .cmp summary{cursor:pointer;font-size:12px;color:var(--gold)}
@@ -314,7 +336,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div class="grid" id="grid">__CARDS__</div>
   </section>
 </main>
-<footer>生成时间 __UPDATED__ ｜ 快照与指标为只读证据，回滚请参照 回滚手册.md ｜ RULES v2.6 §16</footer>
+<footer>生成时间 __UPDATED__ ｜ 快照与指标为只读证据，回滚请参照 回滚手册.md ｜ RULES v2.14 §16（含 R67 字体世代标注）</footer>
 
 <div id="lightbox" class="lb">
   <div class="lb-inner">
@@ -381,7 +403,8 @@ def main():
            .replace("__CARDS__", cards_html())
            .replace("__UPDATED__", time.strftime("%Y-%m-%d %H:%M")))
     io.open(OUT, "w", encoding="utf-8").write(doc)
-    n = len([p for p in VER.glob("*.png") if not p.stem.endswith("-peak")])
+    n = len([p for p in VER.glob("*.png")
+             if not p.stem.endswith("-peak") and not p.stem.startswith("_")])
     print("审阅画廊.html OK | 快照 %d 张 | 指标 %d 行 | %.1f KB"
           % (n, len(ROWS), len(doc.encode("utf-8")) / 1024))
 
