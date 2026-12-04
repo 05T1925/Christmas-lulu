@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Pink Christmas · XSY</title>
+  <!-- R133 · 单文件发布：零外部字体 / 零图片 / 零 SDF 运行库；内联脚本不含脚本闭合字面量 -->
 <style>
   html, body {
     margin: 0; padding: 0;
@@ -20,7 +21,7 @@
   /* 电影感暗角：边缘压暗，视线聚焦树身 */
   #vignette {
     position: fixed; inset: 0; pointer-events: none;
-    background: radial-gradient(ellipse at 50% 44%, rgba(0,0,0,0) 46%, rgba(0,0,0,0.75) 100%);
+    background: radial-gradient(ellipse at 50% 44%, rgba(0,0,0,0) 48%, rgba(0,0,0,0.72) 100%);
   }
 </style>
 </head>
@@ -55,7 +56,7 @@ function boot() {
     DPR = RENDER_DPR * (stageH / 960);   // R31 粒子占屏比例在任意 9:16 视口恒定，修小屏过亮
     // R28 密度/性能平衡：只依赖设备原生 DPR，不随 R21 renderScale 抖动
     const devDpr = Math.min(window.devicePixelRatio || 1, 1.75);
-    DENSITY = (stageW * stageH * devDpr * devDpr > 1200000) ? 0.82 : 1.0;
+    DENSITY = (stageW * stageH * devDpr * devDpr > 1250000) ? 0.80 : 1.0;
     canvas.style.width = sw + 'px';
     canvas.style.height = sh + 'px';
     if (renderer) { renderer.setSize(sw, sh, false); renderer.setPixelRatio(RENDER_DPR); }
@@ -66,21 +67,22 @@ function boot() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
   renderer.setClearColor(0x000000, 1);
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(45, 9 / 16, 0.1, 100);
-  camera.position.set(0, 0.4, 10.5);
+  const camera = new THREE.PerspectiveCamera(44, 9 / 16, 0.1, 100);
+  camera.position.set(0, 0.4, 10.4);
   layout();
   window.addEventListener('resize', layout);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', layout);   // R33 微信 WebView 地址栏伸缩时同步重算 9:16
+  window.addEventListener('orientationchange', layout);   // R113 · D68 同源：横竖屏切换后重算舞台
 
   const controls = new THREE.OrbitControls(camera, canvas);
   controls.target.set(0, -0.3, 0);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.06;
+  controls.dampingFactor = 0.055;
   controls.enablePan = false;
-  controls.minDistance = 6;
+  controls.minDistance = 6.2;
   controls.maxDistance = 16;
   controls.minPolarAngle = Math.PI * 0.18;
-  controls.maxPolarAngle = Math.PI * 0.72;
+  controls.maxPolarAngle = Math.PI * 0.71;
 
   // ---------- R13-A 星云底：全屏 clip-space 平面 + 双层 fbm（极淡） ----------
   // 取证 D17：星云是「多层低频函数叠加」而非一张贴图；smoothstep 成形 + 径向 center 压边，
@@ -107,7 +109,7 @@ function boot() {
       }
       float fbm(vec2 p) {
         float v = 0.0, a = 0.5;
-        for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.0 + vec2(3.1, 7.4); a *= 0.5; }
+        for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.0 + vec2(3.1, 7.4); a *= 0.48; }
         return v;
       }
       void main() {
@@ -115,8 +117,8 @@ function boot() {
         float t = uTime * 0.012;
         float n1 = fbm(uv * 1.7 + vec2(t, -t * 0.6));
         float n2 = fbm(uv * 2.6 - vec2(t * 0.7, t));
-        float cloud = smoothstep(0.30, 0.72, n1 * 0.65 + n2 * 0.35);
-        float center = 1.0 - smoothstep(0.10, 1.15, length(uv));
+        float cloud = smoothstep(0.32, 0.74, n1 * 0.65 + n2 * 0.35);
+        float center = 1.0 - smoothstep(0.12, 1.18, length(uv));
         vec3 col = mix(vec3(0.40, 0.21, 0.26), vec3(0.54, 0.35, 0.39), n2);   // R26 副改进：星云底去紫、略收玫瑰
         gl_FragColor = vec4(col * cloud * center * 0.30, 1.0);
       }
@@ -141,7 +143,7 @@ function boot() {
     g.fillRect(0, 0, 64, 64);
     return new THREE.CanvasTexture(c);
   }
-  const TEX_DUST = makeTex([[0, 0.9], [0.18, 0.45], [0.45, 0.07], [1, 0]]);  // 细颗粒，不糊
+  const TEX_DUST = makeTex([[0, 0.9], [0.16, 0.45], [0.42, 0.07], [1, 0]]);  // 细颗粒，不糊
   const TEX_SOFT = makeTex([[0, 0.5], [0.4, 0.18], [1, 0]]);               // 柔光/ bokeh
   // 十字星芒贴图：中心亮点 + 四方向细光芒（用于少量高光粒子）
   const TEX_GLINT = (function () {
@@ -190,15 +192,15 @@ function boot() {
       vec3 p = mix(aScatter, position, local);
       // 中途向外鼓出弧线，避免直线滑行
       float arc = sin(local * 3.14159);
-      p += normalize(aScatter + 0.0001) * arc * 0.6;
-      p.x += sin(uTime * 0.35 + aPhase) * 0.018 * local;
+      p += normalize(aScatter + 0.0001) * arc * 0.55;
+      p.x += sin(uTime * 0.35 + aPhase) * 0.016 * local;
       p.y += cos(uTime * 0.26 + aPhase * 1.31) * 0.018 * local;
       p.z += sin(uTime * 0.30 + aPhase * 0.77) * 0.018 * local;
       vec4 mv = modelViewMatrix * vec4(p, 1.0);
       gl_PointSize = aSize * uPixelRatio * (95.0 / -mv.z) * (0.7 + 0.3 * local);
       float tw = 0.78 + 0.22 * sin(uTime * (0.3 + fract(aPhase) * 0.8) + aPhase * 7.0);
       // R4 深度衰减：依据 -mv.z 让远侧粒子最多暗到 55%，环绕时前后层次更真实
-      float fog = 1.0 - smoothstep(7.0, 15.0, -mv.z);
+      float fog = 1.0 - smoothstep(7.5, 15.0, -mv.z);
       vAlpha = aAlpha * tw * uBreath * (0.25 + 0.75 * local) * mix(0.72, 1.0, fog);   // R5 亮度回升
       vColor = aColor;
       gl_Position = projectionMatrix * mv;
@@ -251,12 +253,13 @@ function boot() {
     return pts;
   }
 
-  const rand = (a, b) => a + Math.random() * (b - a);
+    // R99 · D67 参数范围校验：入参须 a<=b，反向区间直接抛错（开发期可诊断）。
+  const rand = (a, b) => { if (a > b) throw new RangeError('rand: a>b'); return a + Math.random() * (b - a); };
   // R26 权重配色校准（A 方案胜出；取证 D35 线性工作流 / D36 明度阶梯 + 伙伴色）：
   // 64% 主玫瑰 / 18% 浅粉 / 15% 哑光香槟金 / 3% 暖白。
   // 冰白 8%→3% 且去冷蓝，主色去紫偏 dusty rose，金改为有色相的哑光金。
   const C_MAIN = [[0.76, 0.48, 0.59], [0.82, 0.58, 0.67], [0.70, 0.42, 0.54]];
-  const C_LIGHT = [[0.88, 0.65, 0.73], [0.91, 0.71, 0.78]];
+  const C_LIGHT = [[0.88, 0.64, 0.72], [0.91, 0.70, 0.77]];
   function dustColor() {
     const r = Math.random();
     if (r < 0.64) return C_MAIN[Math.floor(Math.random() * C_MAIN.length)];
@@ -287,7 +290,7 @@ function boot() {
 
   // 1) 内部锥形填充：极淡的玫瑰尘，衬托螺旋主体（参考 FuBingKang 的双层结构）
   (function buildTree() {
-    const N = Math.round(3800 * DENSITY);   // R28 密度预算
+    const N = Math.round(3700 * DENSITY);   // R28 密度预算
     const pos = [], size = [], phase = [], col = [], alpha = [];
     for (let i = 0; i < N; i++) {
       const t = Math.pow(Math.random(), 0.85);
@@ -304,7 +307,7 @@ function boot() {
       alpha.push(rand(0.08, 0.23));   // R4 内部填充提亮
     }
     world.add(makePoints(pos, size, phase, col, alpha));
-    addGlints(world, pos, 0.004, [3, 5], [0.15, 0.35]);
+    addGlints(world, pos, 0.0035, [3, 5], [0.15, 0.35]);
   })();
 
   // 2) 螺旋光带：细、淡、若有若无
@@ -317,13 +320,13 @@ function boot() {
     return { x: Math.cos(theta) * r, y: TREE.topY - t * TREE.height, z: Math.sin(theta) * r };
   }
   (function buildBand() {
-    const N = Math.round(4600 * DENSITY);   // R28 密度预算
+    const N = Math.round(4500 * DENSITY);   // R28 密度预算
     const pos = [], size = [], phase = [], col = [], alpha = [];
     for (let i = 0; i < N; i++) {
       const u = i / N;
       const p = helixPoint(u);
       // 带宽随机扰动，形成"光带"而不是一根线
-      const w = 0.9 + Math.random() * 0.22;
+      const w = 0.9 + Math.random() * 0.20;
       const thetaJit = rand(-0.05, 0.05);
       pos.push(p.x * w + rand(-0.02, 0.02) + thetaJit * 0.1,
                p.y + rand(-0.05, 0.05),
@@ -334,7 +337,7 @@ function boot() {
       // 底部改为哑光玫瑰金 (.93,.61,.54)，让香槟金成为明确的伙伴色而非奶油白。
       const topGlow = u * 0.8 + Math.random() * 0.2;
       const gold = 1.0 - topGlow;
-      const cr = 0.90 + topGlow * 0.02 + gold * 0.03;
+      const cr = 0.90 + topGlow * 0.02 + gold * 0.025;
       const cg = 0.56 + topGlow * 0.18 + gold * 0.05;
       const cb = 0.64 + topGlow * 0.10 - gold * 0.10;
       col.push(cr, cg, cb);
@@ -345,7 +348,7 @@ function boot() {
   })();
 
   // 流动亮珠：小而克制
-  const BEAD_N = 26;
+  const BEAD_N = 24;
   const beads = [];
   const beadPos = new Float32Array(BEAD_N * 3);
   const beadGeo = new THREE.BufferGeometry();
@@ -366,7 +369,7 @@ function boot() {
   world.add(heartGroup);
   const heartMat = makeMaterial();
   (function buildHeart() {
-    const N = 460;
+    const N = 440;
     const pos = [], size = [], phase = [], col = [], alpha = [];
     for (let i = 0; i < N; i++) {
       const a = Math.random() * Math.PI * 2;
@@ -381,7 +384,7 @@ function boot() {
       alpha.push(rand(0.22, 0.5));
     }
     heartGroup.add(makePoints(pos, size, phase, col, alpha, heartMat));
-    addGlints(heartGroup, pos, 0.015, [2.5, 4], [0.15, 0.3]);
+    addGlints(heartGroup, pos, 0.014, [2.5, 4], [0.15, 0.3]);
   })();
   const haloMat = new THREE.SpriteMaterial({
     map: TEX_SOFT, color: 0xd8739a, transparent: true,
@@ -397,7 +400,7 @@ function boot() {
     const pos = [], size = [], phase = [], col = [], alpha = [];
     for (let i = 0; i < N; i++) {
       const t = Math.random();
-      const y = TREE.baseY - Math.pow(t, 1.3) * 0.85;
+      const y = TREE.baseY - Math.pow(t, 1.3) * 0.82;
       const spread = TREE.maxR * (1 + Math.pow(t, 1.1) * 0.95);
       const theta = Math.random() * Math.PI * 2;
       const r = spread * Math.pow(Math.random(), 0.35);
@@ -413,11 +416,11 @@ function boot() {
 
   // 5) 地面星尘原野（参考截图：树下铺满细碎闪光的尘）+ 地面微光
   (function buildGroundDust() {
-    const N = Math.round(2800 * DENSITY);   // R28 密度预算
+    const N = Math.round(2750 * DENSITY);   // R28 密度预算
     const pos = [], size = [], phase = [], col = [], alpha = [];
     for (let i = 0; i < N; i++) {
       const theta = Math.random() * Math.PI * 2;
-      const r = Math.sqrt(Math.random()) * 4.4;
+      const r = Math.sqrt(Math.random()) * 4.3;
       pos.push(Math.cos(theta) * r, -2.38 + rand(0, 0.06), Math.sin(theta) * r);
       size.push(rand(0.4, 1.0));
       phase.push(rand(0, Math.PI * 2));
@@ -438,176 +441,73 @@ function boot() {
   ground.scale.set(7, 2.0, 1);
   world.add(ground);
 
-  // 6) XSY：书法级程序化签名（R41）
-  //    R37 已废弃 Arial Black 900 + fillText 位图采样（D48 反例：方正实体、无笔锋、不耐看）。
-  //    R41 再废弃 R37 的「等宽 monoline」：真实笔压曲线(顿起提收)、分笔画压感、
-  //    侧锋墨芯、按弧长噪声的飞白笔毛、按笔画的断笔、路径级手写抖动、
-  //    entry stroke / 牵丝 / 降部 / 唯一花饰 / 稳定右倾 / 首字母更重。
-  //    取证 D53–D58 全部实读源码；零外部字体依赖（守 P0），aPhase 笔画顺序通道不变。
+  // 6) XSY：R36 方块字（R71 按用户决定回退）
+  //    R41–R70 的书法级 / 连笔签名方案，用户实看后判定「更丑」，要求「变回原来的样子」。
+  //    本轮整段回退到 R36 的 canvas 位图采样实现（Arial Black 900 + fillText + getImageData
+  //    + 四邻域描边）。字体形态自本轮起**冻结**，R71–R140 不再对字形做主题轮。
+  //    书法方案并未删除：快照 / 分支 / 证据完整保留在 versions/、审阅画廊与迭代日志，
+  //    可随时按 §12 / §16 回滚；D53–D61 的开源取证同样保留为历史资产（取证诚实性）。
   let lettersGroup, letterMat;   // R5 署名独立材质，独立入场节奏
   (function buildLetters() {
-    // 笔画：[p0,p1,p2,p3, baseW, kind]；kind 决定笔压曲线（D55 quill shodo_profile）
-    // 构图（D58 签名设计）：X 首字母字形更大、S/Y 收在统一 x-height、Y 带降部、
-    // 起笔 entry stroke、笔间牵丝 joined letterforms、只保留一处收尾花饰（One Flourish）。
-    const STROKES = [
-      // entry stroke：从左下轻挑入 X（游丝，极细）
-      [[-1.62,-0.50],[-1.52,-0.34],[-1.44,-0.20],[-1.36,-0.40], 0.004, 'RISE'],
-      // X 左撇（上→下，钉头鼠尾：起顿长尾）
-      [[-1.36, 0.44],[-1.30, 0.14],[-1.20,-0.14],[-1.10,-0.40], 0.020, 'NAIL'],
-      // X 右捺（下→上，撇式弹射出锋）
-      [[-1.36,-0.40],[-1.18,-0.10],[-0.96, 0.16],[-0.74, 0.44], 0.019, 'SWEEP'],
-      // X→S 牵丝（joined letterforms）
-      [[-0.74, 0.44],[-0.62, 0.40],[-0.50, 0.34],[-0.42, 0.30], 0.003, 'HAIR'],
-      // S 上弧（兰叶描：中段鼓）
-      [[-0.42, 0.30],[-0.26, 0.40],[ 0.06, 0.40],[ 0.18, 0.24], 0.017, 'LAN'],
-      // S 中折（横/竖：顿起稳收）
-      [[ 0.18, 0.24],[ 0.14, 0.10],[-0.20, 0.12],[-0.24,-0.04], 0.016, 'TOME'],
-      // S 下弧
-      [[-0.24,-0.04],[-0.28,-0.22],[ 0.04,-0.36],[ 0.24,-0.28], 0.015, 'LAN'],
-      // S→Y 牵丝上挑
-      [[ 0.24,-0.28],[ 0.30,-0.16],[ 0.32, 0.02],[ 0.36, 0.30], 0.004, 'HAIR'],
-      // Y 左臂（撇式出锋）
-      [[ 0.36, 0.30],[ 0.50, 0.18],[ 0.62, 0.04],[ 0.70,-0.06], 0.017, 'SWEEP'],
-      // Y 右臂
-      [[ 1.02, 0.32],[ 0.92, 0.18],[ 0.80, 0.04],[ 0.70,-0.06], 0.016, 'TOME'],
-      // Y 竖尾 + 左勾降部（钩：深按蓄势后左下飞出，descender）
-      [[ 0.70,-0.06],[ 0.68,-0.28],[ 0.60,-0.52],[ 0.34,-0.58], 0.020, 'HOOK'],
-      // 唯一花饰：底部细长上挑（更淡，One Flourish Not Five）
-      [[ 0.34,-0.58],[ 0.66,-0.68],[ 1.04,-0.62],[ 1.22,-0.30], 0.006, 'RISE']
-    ];
-    const bez = (a, b, c, d, t) => {
-      const u = 1 - t;
-      return u*u*u*a + 3*u*u*t*b + 3*u*t*t*c + t*t*t*d;
-    };
-    const sstep = (a, b, x) => {
-      const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-      return t * t * (3 - 2 * t);
-    };
-    // D54 笔压基线：起笔 55%→1（前 12% 顿），收笔降到约 30%（提）
-    const pressBase = t => (t < 0.12 ? 0.50 + t * 3.9 : 1) *
-      (1 - Math.pow(Math.max(0, t - 0.12) / 0.88, 2.4) * 0.64);
-    // D55 分笔画压感（DOT/LEFT_SWEEP/RIGHT_SWEEP/HOOK/RISE/TOME 的本项目三字母映射）
-    const press = (t, kind) => {
-      const entry = 0.30 * (1 - sstep(0, 0.10, t));
-      let p;
-      switch (kind) {
-        case 'LAN':   p = 0.62 + 0.62 * Math.pow(Math.sin(Math.PI * t), 0.7); break;  // 兰叶描
-        case 'NAIL':  p = (1.05 + entry) * (1 - 0.82 * sstep(0.18, 1, t)); break;   // 钉头鼠尾
-        case 'SWEEP': p = (0.92 + entry) * (1 - 0.88 * sstep(0.30, 1, t)); break;   // 撇
-        case 'HOOK':  p = (0.95 + entry) * (1 - 0.80 * sstep(0.86, 1, t)); break;   // 钩
-        case 'RISE':  p = 1.05 * (1 - 0.78 * sstep(0.12, 1, t)); break;             // 上挑
-        case 'HAIR':  p = 0.26; break;                                               // 牵丝
-        default:      p = 0.85 + entry + 0.20 * sstep(0.90, 1, t);                   // 横/竖
-      }
-      return Math.max(0.14, p * pressBase(t));
-    };
-    // D53 perfect-freehand taper：起 t*(2-t)、收 (t-1)^3+1，并设 MIN_RADIUS 下界
-    const taper = t => {
-      const a = Math.min(1, t / 0.10), b = Math.min(1, (1 - t) / 0.14);
-      return Math.max(0.20, Math.min(a * (2 - a), b * (2 - b)));
-    };
-    // D46：先离散为折线求弧长，再按弧长均匀重采样，避免 t 均匀造成疏密不均
-    const poly = [];
-    let totalLen = 0;
-    for (let si = 0; si < STROKES.length; si++) {
-      const s = STROKES[si], pts = [];
-      const N = 36;
-      let prev = null, segLen = 0;
-      for (let j = 0; j <= N; j++) {
-        const t = j / N;
-        const x = bez(s[0][0], s[1][0], s[2][0], s[3][0], t);
-        const y = bez(s[0][1], s[1][1], s[2][1], s[3][1], t);
-        if (prev) segLen += Math.hypot(x - prev[0], y - prev[1]);
-        pts.push([x, y, segLen, t]);
-        prev = [x, y];
-      }
-      poly.push({ s, pts, len: segLen, base: totalLen, seed: si * 7.13 });
-      totalLen += segLen;
-    }
+    const c = document.createElement('canvas');
+    c.width = 960; c.height = 360;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff';
+    g.font = '900 300px "Arial Black", Arial, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('XSY', 480, 190);
+    const data = g.getImageData(0, 0, 960, 360).data;
     const pos = [], size = [], phase = [], col = [], alpha = [];
-    const hPos = [], hSize = [], hPhase = [], hCol = [], hAlpha = [];
-    const SHEAR = 0.19;        // 稳定右倾约 9.6°（D58 steady slant）
-    const BASE_TILT = -0.028;  // 基线微倾：签名不机械水平
-    const DRY = 0.48;          // 飞白强度（R43 调参）
-    const TIP = 0.55;          // 侧锋偏移（R44 调参）
-    const X_SCALE = 1.12;       // 首字母笔画权重（R45 调参）
-    const NC = 4;              // 横截面笔毛分缕数（D57 每缕一条连续折线）
-    const hash = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
-    const pushDot = (P, S, Ph, C, A, x, y, u, a, sz, ink) => {
-      P.push(x + y * SHEAR, y + BASE_TILT * x, rand(-0.03, 0.03));
-      S.push(sz * rand(0.75, 1.25));
-      // D45：以笔画进度 u 驱动 aPhase → VERT 的 seed=fract(aPhase*0.159) 沿笔画顺序
-      Ph.push(u * 6.4 + rand(-0.08, 0.08));
-      const gold = Math.pow(Math.sin(u * Math.PI), 1.15);
-      C.push(0.82 + gold * 0.10, 0.48 + gold * 0.26, 0.62 - gold * 0.12);
-      A.push(a * ink);          // D54 侧锋：墨芯浓、淡边淡，靠横截面 ink 实现
-    };
-    for (const seg of poly) {
-      const { s, pts, len, base, seed } = seg;
-      const kind = s[5], bw = s[4];
-      const n = Math.max(14, Math.round(len / 0.007));
-      const isFlourish = (kind === 'RISE' && s[0][0] > 0.3);
-      const fade = isFlourish ? 0.42 : 1.0;
-      // D54 断笔按笔画而非按点：每笔 0–2 个断口，避免「缝线感」
-      const nb = Math.floor(hash(seed + 3.7) * 1.8);
-      const breaks = [];
-      for (let b = 0; b < nb; b++) breaks.push(0.55 + 0.35 * hash(seed + 11.3 + b * 2.7));
-      for (let j = 0; j < n; j++) {
-        const target = len * j / (n - 1);
-        let k = 1;
-        while (k < pts.length - 1 && pts[k][2] < target) k++;
-        const p0 = pts[k - 1], p1 = pts[k];
-        const f = p1[2] > p0[2] ? (target - p0[2]) / (p1[2] - p0[2]) : 0;
-        let x = p0[0] + (p1[0] - p0[0]) * f;
-        let y = p0[1] + (p1[1] - p0[1]) * f;
-        const t = p0[3] + (p1[3] - p0[3]) * f;
-        const tx = p1[0] - p0[0], ty = p1[1] - p0[1];
-        const tl = Math.hypot(tx, ty) || 1;
-        const nx = -ty / tl, ny = tx / tl;
-        const arc = base + target;
-        // D58 手写抖动：路径级低频扰动（按弧长，非逐点随机），每笔固定 seed
-        const wob = 0.0045 * Math.sin(arc * 11.0 + seed) + 0.0022 * Math.sin(arc * 23.0 + seed * 1.7);
-        x += nx * wob; y += ny * wob;
-        // D58 首字母笔画更重，S/Y 收在统一 x-height
-        const ls = x < -0.70 ? X_SCALE : 0.86;
-        const w = bw * press(t, kind) * taper(t) * ls;
-        const u = arc / totalLen;
-        let broken = false;
-        for (const bb of breaks) if (Math.abs(t - bb) < 0.012) broken = true;
-        if (broken) continue;
-        // D55 dry：飞白集中笔尾；D57 每缕独立慢噪声、按弧长采样避免竹节
-        const dryT = DRY * sstep(0.45, 1, t);
-        for (let q = 0; q < NC; q++) {
-          const sc = (q / (NC - 1)) * 2 - 1;
-          const core = 1 - Math.abs(sc);
-          const side = 1 + TIP * sc * 0.55;
-          const ink = Math.max(0.15, core * side);
-          const nz = 0.5 + 0.5 * Math.sin(arc * Math.PI * 2 / 0.22 + q * 2.1 + seed);
-          if (dryT > 0 && nz < dryT * 0.48) continue;   // 笔毛断墨，露黑底 = 飞白
-          const off = sc * w + rand(-0.002, 0.002);
-          pushDot(pos, size, phase, col, alpha,
-                  x + nx * off, y + ny * off, u, rand(0.21, 0.36) * fade, 1.0, ink);
-        }
-        if (j % 2 === 0) {
-          const off = rand(-1, 1) * w * 2.0;
-          pushDot(hPos, hSize, hPhase, hCol, hAlpha,
-                  x + nx * off, y + ny * off, u, rand(0.05, 0.105) * fade, 1.45, 1.0);
+    const step = 4, worldW = 2.85, k = worldW / 960;   // R4 收敛字号
+    for (let y = 0; y < 360; y += step) {
+      for (let x = 0; x < 960; x += step) {
+        if (data[(y * 960 + x) * 4 + 3] > 128) {
+          const px = (x - 480) * k;
+          const py = (180 - y) * k;
+          for (let l = 0; l < 2; l++) {
+            pos.push(px + rand(-0.004, 0.004), py, rand(-0.04, 0.04));
+            size.push(rand(0.5, 1.0));
+            phase.push(rand(0, Math.PI * 2));
+            const w = Math.random();
+            col.push(0.85, 0.48 + w * 0.14, 0.62 + w * 0.12);
+            alpha.push(rand(0.07, 0.17));   // R4 压低字样亮度，避免抢戏
+          }
         }
       }
     }
     lettersGroup = new THREE.Group();
     lettersGroup.position.set(0, -3.08, 0);   // R27 与裙摆拉开间距，落款更稳
     letterMat = makeMaterial();                    // R5 独立材质：名字最后缓缓浮现
-    lettersGroup.add(makePoints(hPos, hSize, hPhase, hCol, hAlpha, letterMat));
     lettersGroup.add(makePoints(pos, size, phase, col, alpha, letterMat));
-    addGlints(lettersGroup, pos, 0.008, [2.0, 3.6], [0.10, 0.22]);
+    // R19 署名描边：只采字模边缘像素（四邻域任一为空即边缘），暖白细边
+    //       提升远距/小屏可辨度，共用 letterMat 保持同一入场/长按彩蛋节奏。
+    const oPos = [], oSize = [], oPhase = [], oCol = [], oAlpha = [];
+    const at = (x, y) => (x < 0 || x >= 960 || y < 0 || y >= 360) ? 0 : data[(y * 960 + x) * 4 + 3];
+    for (let y = 0; y < 360; y += step) {
+      for (let x = 0; x < 960; x += step) {
+        if (at(x, y) > 128) {
+          const edge = at(x - step, y) <= 128 || at(x + step, y) <= 128 ||
+                       at(x, y - step) <= 128 || at(x, y + step) <= 128;
+          if (edge) {
+            oPos.push((x - 480) * k, (180 - y) * k, rand(-0.05, 0.05));
+            oSize.push(rand(0.75, 1.25));
+            oPhase.push(rand(0, Math.PI * 2));
+            oCol.push(0.92, 0.72, 0.80);   // R26 署名描边去白，收回暖粉细边
+            oAlpha.push(rand(0.10, 0.24));
+          }
+        }
+      }
+    }
+    lettersGroup.add(makePoints(oPos, oSize, oPhase, oCol, oAlpha, letterMat));
+    addGlints(lettersGroup, pos, 0.008, [2.5, 4.5], [0.12, 0.28]);
     // R5 署名被树的余光轻轻托住：极淡暖粉柔光，绝不抢戏
     const nameGlowMat = new THREE.SpriteMaterial({
       map: TEX_SOFT, color: 0xd98bad, transparent: true,
-      opacity: 0.030, blending: THREE.AdditiveBlending, depthWrite: false
+      opacity: 0.035, blending: THREE.AdditiveBlending, depthWrite: false
     });
     const nameGlow = new THREE.Sprite(nameGlowMat);
-    nameGlow.scale.set(3.2, 0.85, 1);   // R37 适配签名宽高比（旧 3.0×1.1 对应方块字）
+    nameGlow.scale.set(3.0, 1.1, 1);
     lettersGroup.add(nameGlow);
     lettersGroup.userData.glowMat = nameGlowMat;
     scene.add(lettersGroup);   // R11 署名脱离自转层级，始终正面
@@ -635,7 +535,7 @@ function boot() {
 
   // 8) 前景虚焦 bokeh：大而极淡的光斑，增加空气感与景深
   (function buildBokeh() {
-    const N = 60;
+    const N = 58;
     const pos = [], size = [], phase = [], col = [], alpha = [];
     for (let i = 0; i < N; i++) {
       const theta = Math.random() * Math.PI * 2;
@@ -645,21 +545,21 @@ function boot() {
       phase.push(rand(0, Math.PI * 2));
       const c = dustColor();
       col.push(c[0], c[1], c[2]);
-      alpha.push(rand(0.015, 0.04));
+      alpha.push(rand(0.015, 0.038));
     }
     scene.add(makePoints(pos, size, phase, col, alpha, makeMaterial(TEX_SOFT)));
   })();
 
   // 9) 飘雪：mod 垂直循环 + 每片独立摇摆 + 远处淡出（大气纵深）
   const snowMat = (function buildSnow() {
-    const N = 420, H = 13;
+    const N = 400, H = 13;   // R138 · 雪片预算复核，长时观看更安静
     const pos = [], size = [], phase = [], speed = [];
     for (let i = 0; i < N; i++) {
       pos.push(rand(-6.5, 6.5), rand(0, H), rand(-4.5, 4.5));
       const near = pos[pos.length - 1] > 1.2;
       size.push(near ? rand(2.0, 3.6) : rand(0.4, 0.9));   // 近景大虚焦 / 远景细雪
       phase.push(Math.random());
-      speed.push(rand(0.18, 0.5));
+      speed.push(rand(0.18, 0.48));
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -680,11 +580,13 @@ function boot() {
           vec3 p = position;
           vNear = step(1.2, p.z);
           p.y = mod(p.y - uTime * aSpeed, ${H.toFixed(1)}) - 5.2;
-          float sway = sin(uTime * (0.5 + aPhase) + aPhase * 30.0);
-          p.x += sway * (0.6 - aSpeed * 0.5);
+          float sway = sin(uTime * (0.48 + aPhase) + aPhase * 30.0);
+          // R93 · D68 双频慢阵风：7s / 18s 两个慢周期叠加，风不突变。
+          float gust = sin(uTime / 7.0) * 0.05 + sin(uTime / 18.0) * 0.03;
+          p.x += sway * (0.6 - aSpeed * 0.5) + gust * (0.6 + aPhase);
           p.z += cos(uTime * (0.4 + aPhase * 0.8) + aPhase * 18.0) * 0.35;
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
-          vFade = clamp((-mv.z - 6.0) / 14.0, 0.0, 1.0);
+          vFade = clamp((-mv.z - 6.2) / 14.0, 0.0, 1.0);
           gl_PointSize = aSize * uPixelRatio * (95.0 / -mv.z);
           gl_Position = projectionMatrix * mv;
         }
@@ -740,7 +642,7 @@ function boot() {
         uniform float uPixelRatio;
         varying float vA;
         void main() {
-          float cycle = 13.0;
+          float cycle = 14.0;
           float lt = mod(uTime + aGroup * 6.0, cycle);
           float head = lt / 1.7;
           float q = head - aTail * 0.30;
@@ -790,7 +692,7 @@ function boot() {
         float cyc = mod(uTime / 7.0, 1.0);
         float wavePos = cyc * 1.25 - 0.10;              // 底(u=1) → 顶(u=0) 方向
         float d = aU - wavePos;                          // aU：粒子所在高度(1=底)
-        float band = exp(-d * d * 110.0);
+        float band = exp(-d * d * 105.0);
         float lead = step(0.0, d) * 0.55;                // 尾迹比前沿淡
         float cycFade = smoothstep(0.0, 0.08, cyc) * (1.0 - smoothstep(0.80, 0.97, cyc));
         vec3 p = position;
@@ -852,7 +754,7 @@ function boot() {
       void main() {
         float waveCyc = mod(uTime / 7.0, 1.0);
         float cyc = fract(waveCyc - 0.85);   // R20 节拍整合：与上行点亮波同源 7s，波至顶时地面泛起回应
-        float r = 0.35 + cyc * 3.3 + aJit * 0.12;
+        float r = 0.35 + cyc * 3.2 + aJit * 0.11;
         vec3 p = vec3(cos(aPhase) * r, -2.36, sin(aPhase) * r * 0.78);
         p.y += sin(uTime * 0.5 + aPhase * 5.0) * 0.015;
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
@@ -897,21 +799,21 @@ function boot() {
   composer.addPass(new THREE.RenderPass(scene, camera));
   const bloom = new THREE.UnrealBloomPass(
     new THREE.Vector2(stageW, stageH),
-    0.55,   // strength：弱-中，配合细颗粒刚好出柔光
-    0.65,   // radius：与参考项目一致的柔光晕
-    0.30    // threshold：只有亮点参与
+    0.54,   // strength：弱-中，配合细颗粒刚好出柔光
+    0.63,   // radius：与参考项目一致的柔光晕
+    0.31    // threshold：只有亮点参与
   );
   composer.addPass(bloom);
 
-  // R3 色彩分级：终端 ACES filmic 曲线 + 对比/饱和微调
+  // R3 色彩分级：终端 ACES filmic 曲线 + 对比/饱和微调（R136 复核：r128 无 OutputPass，终端分级必需）
   // 依据：EffectComposer 无 OutputPass 时线性数据直出屏幕，加法混合高光撞 1.0 变死白。
   // Narkowicz 2015 ACES 近似的「肩部滚降」把纯白压回暖白，保留高光色阶而非烧成白片。
   const gradeShader = {
     uniforms: {
       tDiffuse:    { value: null },
-      uExposure:   { value: 0.98 },   // R5 亮度回升至舒适区
-      uContrast:   { value: 1.06 },
-      uSaturation: { value: 1.12 },
+      uExposure:   { value: 0.97 },   // R5 亮度回升至舒适区
+      uContrast:   { value: 1.05 },
+      uSaturation: { value: 1.10 },
       uWarm:      { value: 0.5 }    // R23 深夜→微光色温，0=冷 1=暖
     },
     vertexShader: `
@@ -941,7 +843,7 @@ function boot() {
         col = mix(vec3(lum), col, uSaturation);           // 补偿 filmic 的去饱和
         // R23 时间演进（D33）：120s 极慢循环，r/g/b 相位错开的极轻色温乘子
         // 夜间冷蓝 → 微光暖橙；乘子紧贴 1.0，max(col,0) 保证纯黑底不被抬亮
-        vec3 temp = mix(vec3(0.945, 0.980, 1.065), vec3(1.065, 1.000, 0.935), uWarm);
+        vec3 temp = mix(vec3(0.948, 0.980, 1.060), vec3(1.060, 1.000, 0.940), uWarm);
         col *= temp;
         gl_FragColor = vec4(max(col, 0.0), 1.0);          // 纯黑背景不被抬亮
       }
@@ -958,14 +860,14 @@ function boot() {
   //        size 收敛在 0.35–0.85 避免近处叠加过曝；alpha 0.035–0.11，只补体积感不抢主体。
   // 挂在 scene 下独立 rotation.y 公转（§4 独立元素归属），不随 world 自转，也不动 camera。
   const orbitRing = new THREE.Group();
-  orbitRing.rotation.x = 0.26;
-  orbitRing.position.y = -1.15;
+  orbitRing.rotation.x = 0.25;
+  orbitRing.position.y = -1.13;
   (function buildOrbitRing() {
     const N = 1100;
     const pos = [], size = [], phase = [], col = [], alpha = [];
     for (let i = 0; i < N; i++) {
       const a = Math.random() * Math.PI * 2;
-      const rr = Math.sqrt(0.62 * Math.pow(Math.random(), 1.5) + 0.38) * 2.10;
+      const rr = Math.sqrt(0.62 * Math.pow(Math.random(), 1.5) + 0.38) * 2.08;
       const j = rand(-0.13, 0.13);
       pos.push(Math.cos(a) * (rr + j), rand(-0.10, 0.10), Math.sin(a) * (rr + j) * 0.72);
       size.push(rand(0.35, 0.85));
@@ -1019,7 +921,7 @@ function boot() {
       varying float vA;
       void main() {
         vec4 t = texture2D(uTex, gl_PointCoord);
-        gl_FragColor = vec4(0.95, 0.70, 0.81, t.a * vA * 0.55);
+        gl_FragColor = vec4(0.95, 0.70, 0.81, t.a * vA * 0.52);
       }
     `,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
@@ -1052,16 +954,28 @@ function boot() {
   }
   function triggerRipple(cx, cy) {
     const now = performance.now();
-    if (now - IX.coolRipple < 260 || bloomGroup.visible) return;  // R24 L1 独立冷却 + 高潮期状态互斥
+    if (now - IX.coolRipple < 250 || bloomGroup.visible) return;  // R24 L1 独立冷却 + 高潮期状态互斥（R109 收紧）
     IX.coolRipple = now;
     rippleGroup.position.copy(pointerToWorld(cx, cy));
     rippleGroup.lookAt(camera.position);
     IX.ripple = 0;
     rippleGroup.visible = true;
   }
+  // R102 · D67：触摸设备 pointerup 不可靠，非 mouse 指针用短超时主动释放 holding，
+  // 避免「幽灵手势」让互动状态永久悬挂（与 R35 visibilitychange 清理同源）。
+  let pointerIdleTimeout = null;
+  function releasePointerIdle() {
+    if (pointerIdleTimeout) { clearTimeout(pointerIdleTimeout); pointerIdleTimeout = null; }
+  }
   function onDown(e) {
+    releasePointerIdle();
     IX.downX = e.clientX; IX.downY = e.clientY; IX.downT = performance.now();
     IX.moved = false; IX.holding = true; IX.holdFired = false;
+    if (e.pointerType && e.pointerType !== 'mouse') {
+      pointerIdleTimeout = setTimeout(function () {
+        IX.holding = false; pointerIdleTimeout = null;
+      }, 1200);
+    }
   }
   function onMove(e) {
     if (IX.holding && Math.hypot(e.clientX - IX.downX, e.clientY - IX.downY) > 8) IX.moved = true;
@@ -1069,6 +983,7 @@ function boot() {
     IX.py = (e.clientY / window.innerHeight) * 2 - 1;
   }
   function onUp(e) {
+    releasePointerIdle();
     IX.holding = false;
     if (IX.moved || IX.holdFired || performance.now() - IX.downT > 400) return;
     const now = performance.now();
@@ -1084,6 +999,7 @@ function boot() {
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('pointercancel', function () {
+    releasePointerIdle();
     IX.holding = false;
     if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }   // R24 取消手势须清待定长按
   });
@@ -1107,7 +1023,7 @@ function boot() {
       varying float vA;
       void main() {
         float s = aSeed;
-        float rise = uBloom * (1.1 + s * 2.2);
+        float rise = uBloom * (1.1 + s * 2.1);
         vec3 p = position;
         p.y += rise;
         p.x += sin(s * 31.0 + uTime * 0.5) * uBloom * 0.22;
@@ -1148,7 +1064,7 @@ function boot() {
   })();
   function triggerBloom() {
     const now = performance.now();
-    if (now - IX.coolBloom < 1600) return;   // R24 L3 独立冷却，防三连击两次高潮
+    if (now - IX.coolBloom < 1500) return;   // R24 L3 独立冷却，防三连击两次高潮
     IX.coolBloom = now;
     IX.bloom = 0;
     bloomGroup.visible = true;
@@ -1157,7 +1073,7 @@ function boot() {
   // ---------- 10c) 互动层 L2 补强：指针视差微动 ----------
   // 取证 D15 延伸：不改 camera 基础位置（避免与 OrbitControls 累积漂移），
   //       只给 controls.target 一个极小的「绝对基准 + 偏移」，由 damping 自然跟随。
-  const PARALLAX = { baseX: 0, baseY: -0.3, ampX: 0.085, ampY: 0.055 };
+  const PARALLAX = { baseX: 0, baseY: -0.3, ampX: 0.080, ampY: 0.055 };
   let pxSmooth = 0, pySmooth = 0;
 
   // ---------- 10d) 互动层 L4：长按 XSY 专属彩蛋 ----------
@@ -1177,13 +1093,14 @@ function boot() {
         IX.holdFired = true;
         triggerNameScatter();
       }
-    }, 520);
+    }, 500);
   });
   canvas.addEventListener('pointerup', function () {
     if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
   });
 
   // ---------- 动画 ----------
+  // R140 终局封版：R71–R140 字形全程冻结（R36 方块字），本批仅改非字体参数。
 
   // ---------- R21 动态分辨率（取证 D31） ----------
   // 1s 测量窗：<48 降一档 / 连续 3 窗 >57 升一档；降级后下一窗没变快则退回并冷却
@@ -1194,7 +1111,7 @@ function boot() {
     lastFps: 0, pending: null,
     low: (new URLSearchParams(location.search).get('perf') === 'low')
   };
-  const SCALE_STEPS = [1.0, 0.85, 0.70, 0.55];
+  const SCALE_STEPS = [1.0, 0.85, 0.70, 0.55];   // R126 · 档位复核：四档覆盖 1.0→0.55，最低档仍可辨（D31）
   // 只读诊断钩子：?perf=low 强制最低档，用于产出「降档后画面仍可接受」的可验证证据；
   // 默认无参数时行为完全不变，不新增任何 DOM / UI / 文字（§13.3）。
   if (PERF.low) { PERF.scale = 0.55; renderScale = 0.55; layout(); PERF.cool = 9999; }
@@ -1212,7 +1129,7 @@ function boot() {
   // ---------- R25 参数集中（取证 D30）：只收不改，值全部保持原样 ----------
   // 把散落在 frame() 里的节律/入场魔法数字归拢，供 D 组精修统一调节；零视觉差异。
   const CFG = {
-    spin: 0.12, orbit: 0.045, gatherDur: 4.5,
+    spin: 0.115, orbit: 0.045, gatherDur: 4.2,
     signDelay: 3.0, signDur: 3.4,   // R39 书写入场放慢：签名沿笔画依次点亮，2.2s 太快看不清
     beatPeriod: 7.0, dayPeriod: 120.0
   };
@@ -1232,7 +1149,7 @@ function boot() {
   const clock = new THREE.Clock();
   function frame() {
     const rawDt = clock.getDelta();          // R21 保留原始帧间隔，>0.25s 的长帧不计入测量窗
-    const dt = Math.min(rawDt, 0.05);
+    const dt = Math.min(rawDt, 0.045);   // R106 · D68 同源：长帧钳制收紧，切页回前台不跳变
     if (document.hidden) { requestAnimationFrame(frame); return; }   // R34 后台暂停：省电、不空转
     const simDt = reduceMotion ? 0 : dt;   // R34 冻结常驻演进，互动 dt 不受影响
     simT += simDt;
@@ -1300,13 +1217,13 @@ function boot() {
     // 取代原来的单正弦 0.5+0.5*sin(t*1.2)：心跳两下后长休息，避免机械对称的死板
     const cyc = (t / 7.0) % 1.0;
     const lub = Math.max(0, 1 - Math.abs(cyc - 0.10) / 0.10);
-    const dub = Math.max(0, 1 - Math.abs(cyc - 0.30) / 0.10) * 0.6;
+    const dub = Math.max(0, 1 - Math.abs(cyc - 0.30) / 0.10) * 0.58;
     const beat = Math.min(1, Math.pow(lub + dub, 0.85));
     const slow = 0.5 + 0.5 * Math.sin(t * (2 * Math.PI / 14));
-    const breath = 0.16 + beat * 0.68 + slow * 0.16;
+    const breath = 0.16 + beat * 0.66 + slow * 0.18;
     for (const m of materials) m.uniforms.uBreath.value = 0.90 + breath * 0.10;   // R22 树身随心跳极轻呼吸
     heartMat.uniforms.uBreath.value = 0.75 + breath * 0.25;
-    heartGroup.scale.setScalar((1 + breath * 0.09) * appear);
+    heartGroup.scale.setScalar((1 + breath * 0.085) * appear);
     heartGroup.lookAt(camera.position);
     haloMat.opacity = (0.08 + breath * 0.08) * appear;
 
@@ -1356,7 +1273,7 @@ function boot() {
     if (IX.nameScatter > 0) {
       IX.nameScatter = Math.max(0, IX.nameScatter - dt / 2.0);
       const k = Math.sin((1 - IX.nameScatter) * Math.PI);
-      letterMat.uniforms.uGather.value *= (1 - k * 0.82);
+      letterMat.uniforms.uGather.value *= (1 - k * 0.80);
       lettersGroup.rotation.z = k * 0.05;
     } else {
       lettersGroup.rotation.z = 0;
@@ -1389,50 +1306,31 @@ function boot() {
     'examples/js/postprocessing/UnrealBloomPass.js'
   ];
 
-  // R51 · 2D 降级书法签名：与主线同源的 12 条贝塞尔笔画（缩放到画布宽度），
-  // 按弧长均匀重采样、法向铺细粒子，带起粗收细笔锋与唯一花饰；零外部字体依赖。
+  // R71 · 2D 降级方块字签名：与主线同源（R36 位图采样），零外部字体依赖。
+  //    CDN 全断时仍画出可辨的 XSY；书法化降级方案随主线一并回退，归档于 versions/。
   function drawSignature2D(c, w, h, bright) {
-    if (bright === undefined) bright = 1.0;   // R51 三参数调用时避免 a=NaN / 无效色
-    var S = [
-      [[-1.62,-0.50],[-1.52,-0.34],[-1.44,-0.20],[-1.36,-0.40], 0.004],
-      [[-1.36, 0.44],[-1.30, 0.14],[-1.20,-0.14],[-1.10,-0.40], 0.020],
-      [[-1.36,-0.40],[-1.18,-0.10],[-0.96, 0.16],[-0.74, 0.44], 0.019],
-      [[-0.74, 0.44],[-0.62, 0.40],[-0.50, 0.34],[-0.42, 0.30], 0.003],
-      [[-0.42, 0.30],[-0.26, 0.40],[ 0.06, 0.40],[ 0.18, 0.24], 0.017],
-      [[ 0.18, 0.24],[ 0.14, 0.10],[-0.20, 0.12],[-0.24,-0.04], 0.016],
-      [[-0.24,-0.04],[-0.28,-0.22],[ 0.04,-0.36],[ 0.24,-0.28], 0.015],
-      [[ 0.24,-0.28],[ 0.30,-0.16],[ 0.32, 0.02],[ 0.36, 0.30], 0.004],
-      [[ 0.36, 0.30],[ 0.50, 0.18],[ 0.62, 0.04],[ 0.70,-0.06], 0.017],
-      [[ 1.02, 0.32],[ 0.92, 0.18],[ 0.80, 0.04],[ 0.70,-0.06], 0.016],
-      [[ 0.70,-0.06],[ 0.68,-0.28],[ 0.60,-0.52],[ 0.34,-0.58], 0.020],
-      [[ 0.34,-0.58],[ 0.66,-0.68],[ 1.04,-0.62],[ 1.22,-0.30], 0.006]
-    ];
-    var sc = Math.min(w * 0.135, h * 0.070);
-    var ox = w / 2, oy = h * 0.905, shear = 0.19;
-    c.save();
-    for (var si = 0; si < S.length; si++) {
-      var s = S[si], N = 40;
-      for (var j = 0; j < N; j++) {
-        var t = j / (N - 1), u = 1 - t;
-        var c0 = u*u*u, c1 = 3*u*u*t, c2 = 3*u*t*t, c3 = t*t*t;
-        var x = c0*s[0][0] + c1*s[1][0] + c2*s[2][0] + c3*s[3][0];
-        var y = c0*s[0][1] + c1*s[1][1] + c2*s[2][1] + c3*s[3][1];
-        var press = Math.max(0.18, (0.55 + t * 3.75) * (1 - Math.pow(Math.max(0, t - 0.12) / 0.88, 2.4) * 0.70));
-        var wd = s[4] * press * sc;
-        var isFl = (si === S.length - 1), fade = isFl ? 0.42 : 1.0;
-        // 飞白：笔尾按弧长慢噪声断墨（D57 每缕连续，按笔画断笔）
-        var dry = 0.48 * Math.max(0, Math.min(1, (t - 0.45) / 0.55));
-        var nz = 0.5 + 0.5 * Math.sin((si * 1.7 + t * 6.0) * Math.PI * 2);
-        if (dry > 0 && nz < dry * 0.48) continue;
-        var px = ox + (x + y * shear) * sc;
-        var py = oy - y * sc;
-        var a = (0.30 + 0.26 * Math.sin(t * Math.PI)) * fade * bright;
-        c.fillStyle = 'rgba(232,182,198,' + a.toFixed(3) + ')';
-        var r = Math.max(0.9, wd * 1.6);
-        c.beginPath(); c.arc(px, py, r, 0, 6.284); c.fill();
+    if (bright === undefined) bright = 1.0;
+    var oc = document.createElement('canvas');
+    oc.width = 480; oc.height = 180;
+    var g = oc.getContext('2d');
+    g.fillStyle = '#fff';
+    g.font = '900 150px "Arial Black", Arial, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('XSY', 240, 95);
+    var d = g.getImageData(0, 0, 480, 180).data;
+    var k = Math.min(w * 0.27, h * 0.16) / 480;
+    var ox = w / 2, oy = h * 0.905;
+    for (var y = 0; y < 180; y += 2) {
+      for (var x = 0; x < 480; x += 2) {
+        if (d[(y * 480 + x) * 4 + 3] > 128) {
+          var px = ox + (x - 240) * k;
+          var py = oy - (y - 90) * k;
+          var a = (0.10 + Math.random() * 0.14) * bright;
+          c.fillStyle = 'rgba(232,182,198,' + a.toFixed(3) + ')';
+          c.fillRect(Math.round(px), Math.round(py), 2, 2);
+        }
       }
     }
-    c.restore();
   }
 
   function ready() {
@@ -1449,7 +1347,7 @@ function boot() {
     var cx = w / 2, top = h * 0.14, bot = h * 0.80, half = Math.min(w * 0.34, h * 0.28);
     // R36 提亮：原 1600 点 / 1.3px / alpha 0.08–0.24 实测 meanLuma 仅 0.196，肉眼近乎全黑；
     // 改为密粒子 + 整数像素 + 5 圈螺旋光带，让「树」在 CDN 全断时一眼可辨，仍远低于主画面亮度。
-    for (var i = 0; i < 4200; i++) {
+    for (var i = 0; i < 4300; i++) {
       var u = Math.random(), y = top + (bot - top) * u;
       var r = half * u * (0.90 + Math.random() * 0.10);
       var ang = u * Math.PI * 10 + Math.random() * 0.40;
@@ -1478,15 +1376,15 @@ function boot() {
       c.fillRect(Math.round(cx + (Math.random() - 0.5) * w * 0.86),
                  Math.round(bot + Math.random() * h * 0.10), 2, 2);
     }
-    // R51 · 降级路径同样用书法签名（杜绝方块字回潮）：CDN 全断时 2D canvas 沿贝塞尔
-    // 铺细粒子，带起粗收细笔锋与唯一花饰；零外部字体依赖，与主线同源手法（D53–D58）。
-    drawSignature2D(c, w, h, 0.92);
+    // R72 · 降级签名与主线同源：CDN 全断时 2D canvas 用 R36 位图采样方块字点阵
+    // 铺粒子，零外部字体依赖。R71 已回退方块字，本轮修正遗留的书法措辞（取证诚实性）。
+    drawSignature2D(c, w, h, 0.90);
   }
   function loadSeq(urls, i, done) {
     if (i >= urls.length) { done(); return; }
     var s = document.createElement('script');
     s.src = urls[i]; s.async = false;
-    var timer = setTimeout(function () { s.remove(); loadSeq(urls, i + 1, done); }, 4000);
+    var timer = setTimeout(function () { s.remove(); loadSeq(urls, i + 1, done); }, 3800);   // R118 · 兜底等待略收紧，仍留 3.8s 给慢网
     s.onload = function () { clearTimeout(timer); loadSeq(urls, i + 1, done); };
     s.onerror = function () { clearTimeout(timer); s.remove(); loadSeq(urls, i + 1, done); };
     document.head.appendChild(s);

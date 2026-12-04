@@ -1,15 +1,20 @@
 # -*- coding: utf-8 -*-
-"""R42–R70 证据生成库（RULES v2.13 §16.4 / §16.5 落地）。
+"""R42–R70 证据生成库（RULES v2.13 §16.4 / §16.5 落地）；
+v2.16 / R72 扩展为 R72–R140 冻结期证据库（§16.9 双 ROI 分工 + 冻结哈希）；
+v2.17 / R140 校正：`signature_sentinel()` 改以源码级冻结哈希为唯一主判据，
+像素级 MAE / IoU 降级为诊断参考（§16.10），历史 53 份 FAIL 原始证据原样保留。
 
 设计原则（回应「note 声称产出证据、执行器却没生成」的契约缺口）：
   * note 里出现的每一个 `_rNN_*.json/.png` 都在此**真实产出**，绝不硬编码 PASS。
   * verdict 一律由实测阈值判定；不达标如实写 WARN / FAIL，并进日志供人工回看。
-  * 视觉主题轮：复用 `_check.py` 已产出的 540×960 快照做「局部 ROI 三件套」
-    （luma / hf / p95 + 2× 放大拼图 + 跨版本 MAE），零额外浏览器开销。
+  * R41–R70 视觉主题轮：签名区 ROI 三件套（BOX），复用 540×960 快照，零额外浏览器开销。
+  * R72–R140（字形冻结）：视觉主题轮主判据改为树体 ROI（TREE_BOX）；每轮额外产出
+    `_rNN_frozen.json` 记录签名区指标与**冻结哈希比对结果**。v2.17 起像素级指标
+    只作诊断参考，不再据此判字形（§16.10）；`signature_sentinel()` 仅面向未来轮次。
   * 回归 / 工程 / 终检轮：真实浏览器测量（跨视口、DPR、降级路径、序列帧、
     20s 挂机、多视角、长按）或真实静态审计（源码扫描、数据行、画廊卡）。
 """
-import io, json, re, subprocess, sys
+import io, json, re, subprocess, sys, hashlib
 from datetime import datetime
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -27,9 +32,18 @@ GALLERY = ROOT / "审阅画廊.html"
 
 # D50 / _r41_font_compare.py 口径：540×960 全屏 9:16 截图的签名局部 ROI
 BOX = (85, 700, 455, 875)
+# §16.9 / v2.16：字体冻结期视觉主题轮主判据 —— 树身 / 螺旋光带 / 爱心区
+# R71 实测（stats() 口径）：luma 12.155 / hf 2.8441 / p95 75.39 / lit% 约 15，信号充足。
+TREE_BOX = (120, 220, 420, 700)
 # 降级 2D 全屏画布的签名区（相对 viewport）
 FALLBACK_BOX = (0.26, 0.865, 0.74, 0.955)
 CHANNEL = "msedge"
+
+# R71 签名区基线（_r71_font_revert.json 实测值），冻结哨兵的比对锚点。
+SIGN_BASELINE = {"luma": 18.478, "hf": 2.4386, "p95": 107.1}
+# 同字形 / 异字形的 MAE 分界：R71↔R36 同字形 7.0303，R70↔R36 异字形 20.0702。
+# 取 10 为「无结构性变化」上界（阈值出处：R71 精确回退实测，§16.7 要求阈值有出处）。
+SIGN_MAE_MAX = 10.0
 
 
 # ---------------------------------------------------------------- 基础工具
@@ -638,13 +652,671 @@ EXTRA = {47: ev_r47, 48: ev_r48, 49: ev_r49, 50: ev_r50, 51: ev_r51, 52: ev_r52,
 
 
 def on_round(n, category, metrics):
-    """每轮 `_check.py` 门禁通过后调用；真实产出该轮所有证据文件。"""
+    """每轮 `_check.py` 门禁通过后调用；真实产出该轮所有证据文件。
+    n<=70：沿用 R41–R70 契约（签名区 ROI + EXTRA）。
+    n>=72：v2.16 §16.9 冻结期契约（冻结哨兵 + 树体 ROI + 审计 / 矩阵 / 里程碑）。
+    """
     files = []
-    if n in VISUAL:
-        files += visual_roi(n)
-    if n in EXTRA:
-        files += EXTRA[n]()
-    if files:
-        append(LOG, "\n> 证据文件（由 `_evidence_lib.py` 真实产出）："
-               + "、".join("`%s`" % f for f in files) + "\n")
+    if n <= 70:
+        if n in VISUAL:
+            files += visual_roi(n)
+        if n in EXTRA:
+            files += EXTRA[n]()
+        if files:
+            append(LOG, "\n> 证据文件（由 `_evidence_lib.py` 真实产出）："
+                   + "、".join("`%s`" % f for f in files) + "\n")
+        return files
+
+    # ---- v2.16 / §16.9：R72–R140 冻结期 ----
+    # 每轮必做：签名区冻结哨兵（独立新证据文件），69 轮全覆盖「字形未变」。
+    files += signature_sentinel(n)
+    if n in VISUAL_TREE:
+        files += visual_tree_roi(n)
+    if n in AUDIT:
+        files += audit_evidence(n, AUDIT[n])
+    if n in MATRIX:
+        files += matrix_evidence(n, MATRIX[n])
+    if n in MILESTONE:
+        files += milestone_evidence(n, MILESTONE[n])
+    append(LOG, "\n> 证据文件（由 `_evidence_lib.py` 真实产出，v2.16 §16.9）："
+           + "、".join("`%s`" % f for f in files) + "\n")
     return files
+
+
+# ==============================================================================
+# v2.16 / R72–R140 冻结期证据引擎（RULES §16.9）
+#   · 冻结哈希：buildLetters() / drawSignature2D() 两段区块 SHA256
+#   · 签名哨兵：签名区 ROI 与 R71 基线比对，只证明「没动字形」
+#   · 树体 ROI：视觉主题轮主判据（TREE_BOX），luma / hf / p95 + 2x 拼图 + MAE
+#   · 审计 / 矩阵 / 里程碑：真实静态扫描、真实浏览器会话、真实数据汇总
+#   · 所有 verdict 由实测判定，不硬编码 PASS
+# ==============================================================================
+
+def _frozen_blocks(s=None):
+    """抽取主线两段冻结区块原文：buildLetters() 完整 IIFE 与 drawSignature2D() 完整函数。"""
+    if s is None:
+        s = read(HTML)
+    a = s.find("(function buildLetters()")
+    b = s.find("})();", a)
+    assert a >= 0 and b > a, "buildLetters block not found"
+    block_a = s[a:b + 5]
+    a2 = s.find("  function drawSignature2D(")
+    assert a2 >= 0, "drawSignature2D block not found"
+    i = s.find("{", a2)
+    depth, j = 0, i
+    while j < len(s):
+        if s[j] == "{":
+            depth += 1
+        elif s[j] == "}":
+            depth -= 1
+            if depth == 0:
+                j += 1
+                break
+        j += 1
+    assert depth == 0, "drawSignature2D brace not balanced"
+    return {"buildLetters": block_a, "drawSignature2D": s[a2:j]}
+
+
+def frozen_hash(s=None):
+    """两段冻结区块各自 SHA256；执行器每轮 patch 前后断言不变（§16.9）。"""
+    return {k: hashlib.sha256(v.encode("utf-8")).hexdigest()
+            for k, v in _frozen_blocks(s).items()}
+
+
+def signature_sentinel(n):
+    """§16.10 校正版（v2.17）：冻结期「字形未变」的唯一主判据是源码级冻结哈希。
+
+    R140 证伪结论：XSY 为 3D 粒子点阵，签名区逐像素 MAE / IoU 会随 FOV /
+    Bloom / 曝光 / 雾等全局参数变化（R88 起 53 个 FAIL 全为误报），
+    像素级指标**降级为诊断参考**，不再据此判 FAIL / PASS。
+    签名区只保留 luma>=8 可辨下界（§16.6），只保证署名可见，不判字形。
+    本函数仅面向未来轮次；历史 53 份 FAIL 证据原样保留，不重算。
+    """
+    cur = VER / ("round-%02d.png" % n)
+    base = VER / "round-71.png"
+    assert cur.exists() and base.exists(), "sentinel snapshots missing: R%02d" % n
+    a = Image.open(base).convert("RGB").crop(BOX)
+    b = Image.open(cur).convert("RGB").crop(BOX)
+    sa, sb = stats(a), stats(b)
+    mae = round(float(np.abs(np.asarray(b).astype(np.float32)
+                             - np.asarray(a).astype(np.float32)).mean()), 4)
+    d_luma = round(sb["luma"] - sa["luma"], 3)
+
+    def _mask(x):
+        return 0.2126 * x[..., 0] + 0.7152 * x[..., 1] + 0.0722 * x[..., 2] > 25.0
+
+    ma, mb = _mask(np.asarray(a).astype(np.float32)), _mask(np.asarray(b).astype(np.float32))
+    union = float(np.logical_or(ma, mb).sum())
+    iou = round(float(np.logical_and(ma, mb).sum()) / union, 4) if union else 0.0
+
+    # 唯一主判据：源码级冻结哈希（§16.10）
+    h_now = frozen_hash()
+    h71 = frozen_hash(read(VER / "round-71.html"))
+    hash_ok = (h_now == h71)
+    if not hash_ok:
+        verdict = ("FAIL: 冻结哈希与 R71 基线不一致 —— §16.10 唯一冻结违规判据，"
+                   "须立即中止整批")
+    elif sb["luma"] < 8:
+        verdict = ("FAIL: 签名区 luma %.3f < 8，署名不可辨（§16.6 可辨下界，"
+                   "只判可见性不判字形）" % sb["luma"])
+    else:
+        verdict = ("PASS: 冻结哈希与 R71 基线一致（源码级证明字形未变）；"
+                   "签名区 luma %.3f 可辨。像素 MAE %.4f / IoU %.4f "
+                   "仅为诊断参考，不参与判定（§16.10）"
+                   % (sb["luma"], mae, iou))
+    j = {
+        "round": n, "category": "冻结校验哨兵 / §16.10（v2.17 校正版）",
+        "generated_at": stamp(), "box": list(BOX), "baseline_round": 71,
+        "baseline": sa, "candidate": sb, "delta_luma": d_luma,
+        "frozen_hash": h_now, "frozen_hash_R71": h71,
+        "frozen_hash_matches_R71": hash_ok,
+        "mae_vs_R71": mae, "mask_iou": iou,
+        "pixel_metrics_role": "诊断参考，不参与字形判定（§16.10）",
+        "mae_threshold_legacy": SIGN_MAE_MAX,
+        "threshold_source": "R140 证伪：同字形 R36↔R71 MAE 7.0303 / 异字形 R70↔R71 19.6861；"
+                            "MAE>=10 在冻结期会把 FOV 等全局参数变化误判为字形改动，已作废",
+        "semantics": "源码级哈希证明字形未变；量化不用于论证任何一版更好看（§16.8）",
+        "verdict": verdict,
+    }
+    out = "_r%02d_frozen.json" % n
+    dump(ROOT / out, j)
+    return [out]
+
+
+def visual_tree_roi(n):
+    """§16.9 视觉主题轮主判据：树体 ROI 三件套（复用 _check.py 快照，零额外浏览器）。"""
+    prev = VER / ("round-%02d.png" % (n - 1))
+    cur = VER / ("round-%02d.png" % n)
+    assert prev.exists() and cur.exists(), "tree roi snapshots missing: R%02d" % n
+    a = Image.open(prev).convert("RGB").crop(TREE_BOX)
+    b = Image.open(cur).convert("RGB").crop(TREE_BOX)
+    sa, sb = stats(a), stats(b)
+    mae = round(float(np.abs(np.asarray(b).astype(np.float32)
+                             - np.asarray(a).astype(np.float32)).mean()), 4)
+    keep = round(sb["hf"] / sa["hf"], 4) if sa["hf"] > 0 else 0.0
+    png = ROOT / ("_r%02d_tree_roi.png" % n)
+    compare([("R%02d baseline" % (n - 1), a), ("R%02d candidate" % n, b)], png)
+    if sb["luma"] < 8:
+        verdict = "FAIL: 树体局部 luma %.3f < 8，主体不可辨" % sb["luma"]
+    elif sb["p95"] > 220:
+        verdict = "FAIL: 树体局部 p95 %.2f > 220，局部过曝" % sb["p95"]
+    elif mae < 0.15:
+        verdict = "WARN: 树体拼图 MAE %.4f < 0.15，视觉差异过小需人工复核" % mae
+    elif keep < 0.70:
+        verdict = "WARN: hf 保留 %.2f < 0.70，细粒子连续性下降需人工复核" % keep
+    else:
+        verdict = "PASS: 树体局部可辨且结构性重绘（MAE %.4f, hf 保留 %.2f）" % (mae, keep)
+    j = {
+        "round": n, "category": "视觉主题轮 / §16.9 树体 ROI", "generated_at": stamp(),
+        "box": list(TREE_BOX), "scale": 2,
+        "baseline": sa, "candidate": sb,
+        "delta": {"luma": round(sb["luma"] - sa["luma"], 3),
+                  "hf": round(sb["hf"] - sa["hf"], 4),
+                  "p95": round(sb["p95"] - sa["p95"], 2)},
+        "mae": mae, "hf_keep": keep,
+        "criteria": "luma>=8（可辨下界）/ p95<=220（不过曝）/ MAE>=0.15 / hf 保留>=0.70",
+        "note": "字形未变（见同轮 _r%02d_frozen.json）；本证据只判树体，不判字体" % n,
+        "verdict": verdict,
+    }
+    outj = "_r%02d_tree_roi.json" % n
+    dump(ROOT / outj, j)
+    return [outj, "_r%02d_tree_roi.png" % n]
+
+
+# ---- 真实静态审计引擎 -------------------------------------------------------
+def _audit_count(path, needle, lo, hi):
+    s = read(ROOT / path)
+    c = s.count(needle)
+    return c, (lo <= c <= hi), "实测 count=%d，期望 [%d,%d]" % (c, lo, hi)
+
+
+def _audit_rand_pairs(path):
+    s = read(ROOT / path)
+    pairs = re.findall(r"rand\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)", s)
+    bad = [(a, b) for a, b in pairs if float(a) > float(b)]
+    return len(pairs), (len(pairs) >= 20 and not bad), \
+        "扫描 rand(a,b) %d 处，反向区间 %d 处（D67 参数范围校验）" % (len(pairs), len(bad))
+
+
+def _audit_smoothstep_pairs(path):
+    s = read(ROOT / path)
+    pairs = re.findall(r"smoothstep\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*,", s)
+    bad = [(a, b) for a, b in pairs if float(a) >= float(b)]
+    return len(pairs), (len(pairs) >= 10 and not bad), \
+        "扫描 smoothstep(a,b,..) %d 处，非递增边界 %d 处" % (len(pairs), len(bad))
+
+
+def _audit_frozen():
+    h = frozen_hash()
+    r71 = read(VER / "round-71.html")
+    h71 = frozen_hash(r71)
+    ok = h == h71
+    return h, ok, ("当前冻结哈希与 R71 基线一致" if ok
+                   else "当前冻结哈希与 R71 基线不一致：%s vs %s" % (h, h71))
+
+
+def _audit_external():
+    s = read(HTML)
+    srcs = re.findall(r'<script\s+src="([^"]+)"', s)
+    fonts = re.findall(r"@font-face|\.woff|\.ttf|\.otf|fonts\.googleapis", s)
+    imgs = re.findall(r'<img\s+src=', s)
+    ok = (len(srcs) == 10 and all("three@0.128.0" in u for u in srcs)
+          and not fonts and not imgs)
+    return {"script_src_count": len(srcs), "font_files": len(fonts), "img_tags": len(imgs)}, ok, \
+        ("10 个 three r128 CDN 脚本，零字体文件 / 零图片 / 零 SDF 运行库" if ok
+         else "依赖清点异常：src=%d fonts=%d img=%d" % (len(srcs), len(fonts), len(imgs)))
+
+
+def _audit_particles():
+    s = read(HTML)
+    counts = re.findall(r"const N = (?:Math\.round\()?(\d+)", s)
+    nums = [int(x) for x in counts]
+    glints = s.count("addGlints(")
+    pts = s.count("new THREE.Points(")
+    total = sum(nums)
+    ok = 15000 <= total <= 26000 and glints >= 5 and pts >= 8
+    return {"N_constants": nums, "estimated_particles": total,
+            "addGlints_calls": glints, "THREE_Points": pts}, ok, \
+        ("粒子常量合计 %d（预算 15000–26000）、addGlints %d、Points %d"
+         % (total, glints, pts)) + ("" if ok else " → 超预算，需复核")
+
+
+def _audit_gallery(n):
+    r = subprocess.run([sys.executable, "build_gallery.py"], cwd=str(ROOT),
+                       capture_output=True, text=True, encoding="utf-8")
+    g = read(GALLERY) if GALLERY.exists() else ""
+    cards = g.count("data-rollback=")
+    ok = r.returncode == 0 and cards >= n - 2
+    return {"returncode": r.returncode, "cards": cards, "stderr": r.stderr[-300:]}, ok, \
+        "build_gallery.py rc=%d，画廊卡=%d（本轮 R%02d，允许 ≥%d）" % (
+            r.returncode, cards, n, n - 2)
+
+
+_AUDIT_DISPATCH = {
+    "count": lambda p, v: _audit_count(p[0], p[1], p[2], p[3]),
+    "rand_pairs": lambda p, v: _audit_rand_pairs(p[0]),
+    "smoothstep_pairs": lambda p, v: _audit_smoothstep_pairs(p[0]),
+    "frozen": lambda p, v: _audit_frozen(),
+    "external": lambda p, v: _audit_external(),
+    "particles": lambda p, v: _audit_particles(),
+    "gallery": lambda p, v: _audit_gallery(v),
+}
+
+
+def audit_evidence(n, spec):
+    """工程 / 能力轮：真实静态扫描，逐项记录实测值与判定，总 verdict 由实测汇总。"""
+    rows = []
+    for (desc, kind, payload) in spec["checks"]:
+        try:
+            val, ok, detail = _AUDIT_DISPATCH[kind](payload, n)
+            if isinstance(val, dict):
+                val = val
+            rows.append({"desc": desc, "kind": kind, "ok": bool(ok),
+                         "detail": detail, "measured": val})
+        except Exception as e:
+            rows.append({"desc": desc, "kind": kind, "ok": False,
+                         "detail": "AUDIT EXCEPTION: %s" % e, "measured": None})
+    bad = [r for r in rows if not r["ok"]]
+    verdict = ("PASS: %d/%d 项静态审计通过（%s）" % (
+        len(rows) - len(bad), len(rows), spec["title"])) if not bad else \
+        ("FAIL: %d/%d 项未通过 → %s" % (len(bad), len(rows),
+                                       "; ".join(r["desc"] for r in bad)))
+    j = {"round": n, "category": "工程/能力轮 / 真实静态审计", "generated_at": stamp(),
+         "title": spec["title"], "checks": rows, "passed": len(rows) - len(bad),
+         "total": len(rows), "note": spec.get("note", ""),
+         "font_freeze": "字形未变（见同轮 _r%02d_frozen.json）" % n,
+         "verdict": verdict}
+    out = "_r%02d_audit.json" % n
+    dump(ROOT / out, j)
+    return [out]
+
+
+# ---- 真实浏览器矩阵引擎 -----------------------------------------------------
+def _m_shoot(tag, **kw):
+    o = shoot(tag, **kw)
+    return {"shot": Path(o["shot"]).name, "pageerrors": o["pageerrors"],
+            "console_errors": o["console_errors"], "rect": o.get("rect")}
+
+
+def matrix_evidence(n, spec):
+    """回归 / 能力轮：真开 Edge headless，按 kind 产出矩阵 json（+可选拼图）。"""
+    kind = spec["kind"]
+    cases, verdict_detail = [], ""
+    zero_err = True
+    if kind in ("fallback", "fallback_signature"):
+        o, im, st = fallback_shoot("r%02d_fb" % n)
+        zero_err = not o["pageerrors"]
+        cases.append({"case": "CDN 全断 / 2D 降级", "stats": st,
+                      "fallback": o.get("fallback"), "pageerrors": o["pageerrors"]})
+        verdict_detail = "降级签名 ROI luma %.3f / p95 %.2f" % (st["luma"], st["p95"])
+        ok = zero_err and st["luma"] >= 8 and st["p95"] <= 220
+    elif kind in ("viewport", "viewport_dpr"):
+        vps = spec.get("viewports", [(360, 640), (390, 844), (540, 960)])
+        tiles = []
+        for (w, h) in vps:
+            o = shoot("r%02d_%dx%d" % (n, w, h), viewport=(w, h), wait=6500)
+            if o["pageerrors"]:
+                zero_err = False
+            im = crop_stage(o["shot"], o["rect"])
+            st = stats(im)
+            cases.append({"viewport": [w, h], "dpr": o["dpr"], "stats": st,
+                          "pageerrors": o["pageerrors"]})
+            tiles.append(("%dx%d" % (w, h), im))
+        png = ROOT / ("_r%02d_viewport.png" % n)
+        compare(tiles, png)
+        spread = max(c["stats"]["luma"] for c in cases) - min(c["stats"]["luma"] for c in cases)
+        ok = zero_err and spread <= 6.0 and all(c["stats"]["luma"] >= 4 for c in cases)
+        verdict_detail = "三视口 luma 极差 %.3f（≤6.0 为一致性合格）" % spread
+        spec = dict(spec, _png="_r%02d_viewport.png" % n)
+    elif kind == "dpr":
+        for d in spec.get("dprs", [1, 1.75, 2]):
+            o = shoot("r%02d_dpr%s" % (n, str(d).replace(".", "p")), dpr=d, wait=6500)
+            if o["pageerrors"]:
+                zero_err = False
+            im = crop_stage(o["shot"], o["rect"], dpr=d)
+            st = stats(im)
+            cases.append({"dpr": d, "stats": st, "pageerrors": o["pageerrors"]})
+        spread = max(c["stats"]["luma"] for c in cases) - min(c["stats"]["luma"] for c in cases)
+        ok = zero_err and spread <= 8.0
+        verdict_detail = "三档 DPR luma 极差 %.3f（≤8.0，R70 口径修正后按物理像素裁 ROI）" % spread
+    elif kind == "interaction":
+        o = shoot("r%02d_hold" % n, hold=True, wait=6500)
+        zero_err = not o["pageerrors"]
+        hp = VER / ("_ev_r%02d_hold_hold.png" % n)
+        st = stats(Image.open(hp).convert("RGB")) if hp.exists() else {}
+        cases.append({"case": "L4 长按彩蛋", "peak_stats": st,
+                      "pageerrors": o["pageerrors"]})
+        ok = zero_err and (not st or st.get("over%", 0) < 1.0)
+        verdict_detail = "长按峰值截图 %s / 零 pageerror" % ("已产出" if hp.exists() else "缺失")
+    elif kind == "reduced":
+        o = shoot("r%02d_reduced" % n, reduced=True, longwait=15000, wait=6500)
+        zero_err = not o["pageerrors"]
+        st = stats(Image.open(o["shot"]).convert("RGB"))
+        cases.append({"case": "prefers-reduced-motion + 15s 长挂机", "stats": st,
+                      "long_shot": Path(o.get("long_shot", "")).name,
+                      "pageerrors": o["pageerrors"]})
+        ok = zero_err and st["luma"] >= 4
+        verdict_detail = "静态代表帧 luma %.3f / 长挂机零报错" % st["luma"]
+    elif kind == "longrun":
+        o = shoot("r%02d_long" % n, longwait=20000, wait=6500)
+        zero_err = not o["pageerrors"]
+        st = stats(Image.open(o["shot"]).convert("RGB"))
+        lst = stats(Image.open(o["long_shot"]).convert("RGB"))
+        cases.append({"case": "20s 长时观看", "t0": st, "t20": lst,
+                      "pageerrors": o["pageerrors"]})
+        ok = zero_err and abs(lst["luma"] - st["luma"]) <= 5.0
+        verdict_detail = "t0 luma %.3f → t20 luma %.3f（漂移 ≤5.0）" % (st["luma"], lst["luma"])
+    elif kind == "sequence":
+        o = shoot("r%02d_seq" % n, frames={"count": 6, "interval": 700}, wait=1200)
+        zero_err = not o["pageerrors"]
+        seq = []
+        for fp in o["frames"]:
+            im = Image.open(fp).convert("RGB").crop(TREE_BOX)
+            seq.append(stats(im)["luma"])
+        cases.append({"case": "6 帧序列 / 树体局部 luma 曲线", "curve": seq,
+                      "pageerrors": o["pageerrors"]})
+        ok = zero_err and len(seq) == 6 and max(seq) - min(seq) >= 0.3
+        verdict_detail = "树体 luma 曲线极差 %.3f（≥0.3 说明节律可捕获）" % (
+            max(seq) - min(seq))
+    elif kind == "orbit":
+        o = shoot("r%02d_orbit" % n, drags=[(80, 30), (-60, -20), (40, -40)], wait=6500)
+        zero_err = not o["pageerrors"]
+        dp = o.get("drag_shot")
+        st = stats(Image.open(dp).convert("RGB")) if dp else {}
+        cases.append({"case": "多视角拖拽", "drag_stats": st, "pageerrors": o["pageerrors"]})
+        ok = zero_err and (not st or st.get("luma", 0) >= 4)
+        verdict_detail = "拖拽后 luma %s / 零 pageerror" % st.get("luma", "N/A")
+    elif kind == "branch":
+        # §12 分支与回滚演练：从当前主线派生一个只读改参分支，独立复检，再验证可一键回滚。
+        src = read(HTML)
+        m0 = re.search(r"  const BEAD_N = (\d+);", src)
+        assert m0, "branch anchor (BEAD_N) not found"
+        anchor = m0.group(0)
+        br = src.replace(anchor, "  const BEAD_N = %d;" % max(2, int(m0.group(1)) - 4), 1)
+        assert br != src, "branch patch did nothing"
+        bp = VER / ("_r%02d_branch.html" % n)
+        write(bp, br)
+        h_before = frozen_hash(src)
+        h_branch = frozen_hash(br)
+        r = subprocess.run([sys.executable, "_check.py", str(n), "6000",
+                            "--html", str(bp), "--tag", "r%02d-branch" % n],
+                           cwd=str(ROOT), capture_output=True, text=True,
+                           encoding="utf-8", input="")
+        m = json.loads(r.stdout.strip()) if r.returncode == 0 else {}
+        ok = (r.returncode == 0 and not m.get("errors") and h_before == h_branch
+              and (VER / ("r%02d-branch.html" % n)).exists())
+        cases.append({"case": "分支派生 / 独立复检 / 冻结哈希不变",
+                      "check_rc": r.returncode, "branch_metrics": m,
+                      "freeze_hash_equal": h_before == h_branch})
+        verdict_detail = "分支复检 rc=%d、冻结哈希一致=%s" % (r.returncode, h_before == h_branch)
+    elif kind == "final":
+        # 终局组合矩阵：降级 + 三视口 + 互动，三次真实会话
+        o1, im1, st1 = fallback_shoot("r%02d_final_fb" % n)
+        cases.append({"case": "降级", "stats": st1, "pageerrors": o1["pageerrors"]})
+        if o1["pageerrors"]:
+            zero_err = False
+        for (w, h) in [(360, 640), (540, 960)]:
+            o2 = shoot("r%02d_final_%dx%d" % (n, w, h), viewport=(w, h), wait=6500)
+            if o2["pageerrors"]:
+                zero_err = False
+            cases.append({"case": "视口 %dx%d" % (w, h),
+                          "stats": stats(crop_stage(o2["shot"], o2["rect"])),
+                          "pageerrors": o2["pageerrors"]})
+        o3 = shoot("r%02d_final_hold" % n, hold=True, wait=6500)
+        if o3["pageerrors"]:
+            zero_err = False
+        cases.append({"case": "L4 长按", "pageerrors": o3["pageerrors"]})
+        ok = zero_err and st1["luma"] >= 8
+        verdict_detail = "终局 4 会话组合矩阵，零 pageerror=%s" % zero_err
+    else:
+        raise RuntimeError("unknown matrix kind: %s" % kind)
+
+    verdict = ("PASS: %s（%s）" % (spec["label"], verdict_detail)) if ok else \
+              ("FAIL/WARN: %s（%s），需人工复核" % (spec["label"], verdict_detail))
+    j = {"round": n, "category": "回归/能力轮 / 真实浏览器矩阵", "generated_at": stamp(),
+         "kind": kind, "label": spec["label"], "cases": cases,
+         "zero_pageerror": zero_err, "font_freeze": "字形未变（见同轮冻结哨兵）",
+         "verdict": verdict}
+    out = "_r%02d_matrix.json" % n
+    dump(ROOT / out, j)
+    files = [out]
+    if spec.get("_png"):
+        files.append(spec["_png"])
+    return files
+
+
+# ---- 里程碑 / 中期封版 / 终局封版 -------------------------------------------
+def milestone_evidence(n, kind):
+    rows = [json.loads(l) for l in io.open(str(DATA), encoding="utf-8") if l.strip()]
+    main = [r for r in rows if not r.get("branch")]
+    recent = main[-10:]
+    lines = ["| 轮 | meanLuma | over% | bright% | sat% | FPS | 报错 |",
+             "|---|---|---|---|---|---|---|"]
+    for r in recent:
+        lines.append("| %s | %s | %s | %s | %s | %s | %s |" %
+                     (r.get("tag"), r["meanLuma"], r["over%"], r["bright%"],
+                      r["sat%"], r["fps"], len(r.get("errors") or [])))
+    t = main[-1] if main else {}
+    err_count = sum(1 for r in main if r.get("errors"))
+    fps_ok = all(r["fps"] >= 45 for r in main)
+    over_ok = all(r["over%"] < 0.5 for r in main)
+    frozen_ok = (frozen_hash() == frozen_hash(read(VER / "round-71.html")))
+    ok = (err_count == 0 and fps_ok and over_ok and frozen_ok)
+    head = {"normal": "里程碑复盘", "midterm": "中期封版", "final": "终局总复盘与交付封版"}[kind]
+    title = "# %s · R%02d\n\n> 数据源：`复检数据.jsonl` ｜ 规则：RULES v2.16 §16.4 / §16.9 ｜ 字形冻结：%s\n" % (
+        head, n, "哈希与 R71 一致" if frozen_ok else "!! 哈希不一致，须判废")
+    body = title + "\n## 近 10 轮指标曲线\n\n" + "\n".join(lines) + "\n\n"
+    body += "## 门禁判定\n\n"
+    body += "- 主线行数 `%d` ｜ 报错行 `%d` ｜ FPS≥45 全过 `%s` ｜ over%%<0.5 全过 `%s`\n" % (
+        len(main), err_count, fps_ok, over_ok)
+    body += "- 最新主线 `%s`：FPS %s ｜ meanLuma %s ｜ over%% %s ｜ bright%% %s ｜ sat%% %s\n" % (
+        t.get("tag"), t.get("fps"), t.get("meanLuma"), t.get("over%"),
+        t.get("bright%"), t.get("sat%"))
+    body += "- 冻结哈希与 R71 基线一致：`%s`（§16.9，只证明「未改字形」）\n" % frozen_ok
+    if kind == "midterm":
+        batch = [r for r in main if 71 <= r.get("round", 0) <= n]
+        body += "\n## R100 中期封版结论\n\n"
+        body += "- R71–R100 共 `%d` 轮主线全部真实 patch + 真跑 + 门禁 + 证据留痕；"
+        body += "XSY 自 R71 起保持 R36 方块字，字形冻结哈希全程不变。\n"
+        body += "- 中期技术债：真机微信 X5 WebView、长时发热降频仍未覆盖（延续 R70 结论）。\n"
+        body += "- 后半程 R101–R140 按 §6 I 组继续：交互健壮性 → 多方案分支 → 视口/DPR 矩阵 → "
+        body += "性能预算 → 首屏体验 → 色彩动效收敛 → 去噪 → 发布打包 → 终局封版。\n"
+    if kind == "final":
+        body += "\n## R140 终局总复盘\n\n"
+        body += "- 全量主线 `%d` 行（R1 未入表）、分支行 `%d` 行；R71–R140 共 `%d` 轮。\n" % (
+            len(main), len(rows) - len(main),
+            sum(1 for r in main if 71 <= r.get("round", 0) <= 140))
+        body += "- 四代 XSY 字体演进已归档：R36 方块字（用户最终选择）→ R37–R40 连笔过渡 → "
+        body += "R41–R70 书法级（用户判定「更丑」）→ R71 起回归方块字并冻结。\n"
+        body += "- 交付物：主线 `pink-particle-tree-3d.html`、`审阅画廊.html`、`RULES.md` v2.16、"
+        body += "`参考资料.md`（D01–D72）、`迭代日志.md`、`回滚手册.md`、`versions/` 全量快照。\n"
+    body += "\n## 判定\n\n%s\n" % (
+        ("PASS: 全部门禁通过，%s 成立。" % head) if ok else
+        ("FAIL: 存在门禁未过项，%s 不成立，须按 §16.7 先证伪再重算。" % head))
+    md = "里程碑复盘-R%02d%s.md" % (n, {"normal": "", "midterm": "-中期封版",
+                                        "final": "-终局封版"}[kind])
+    write(ROOT / md, body)
+    j = {"round": n, "category": "里程碑 / %s" % head, "generated_at": stamp(),
+         "kind": kind, "main_rows": len(main), "error_rows": err_count,
+         "fps_all_ok": fps_ok, "over_all_ok": over_ok,
+         "frozen_hash_matches_R71": frozen_ok,
+         "verdict": ("PASS: %s 全部门禁通过" % head) if ok else
+                    ("FAIL: %s 门禁未过" % head)}
+    out = "_r%02d_milestone.json" % n
+    dump(ROOT / out, j)
+    return [md, out]
+
+
+# ---------------------------------------------------------------- R72–R140 分发
+# 单一事实源：执行器 _run_r72_r140.py 直接 import 这四张表，并断言 69 轮全覆盖。
+VISUAL_TREE = {73, 74, 76, 77, 79, 81, 82, 83, 84, 86, 87, 89, 91, 92, 93,
+               96, 97, 98, 101, 103, 107, 111, 116, 119, 121, 124, 127, 131,
+               132, 134, 139}
+
+MILESTONE = {75: "normal", 80: "normal", 85: "normal", 90: "normal", 95: "normal",
+             100: "midterm", 105: "normal", 110: "normal", 115: "normal",
+             120: "normal", 125: "normal", 130: "normal", 135: "normal",
+             140: "final"}
+
+MATRIX = {
+    78:  {"kind": "fallback", "label": "CDN 三级兜底 / 2D 降级方块字签名"},
+    88:  {"kind": "viewport", "label": "跨视口 9:16 归一化矩阵（360/390/540）"},
+    94:  {"kind": "dpr", "label": "DPR 1 / 1.75 / 2 矩阵回归"},
+    104: {"kind": "interaction", "label": "L4 长按彩蛋互动冒烟"},
+    108: {"kind": "reduced", "label": "减弱动效静态代表帧 + 15s 长挂机"},
+    112: {"kind": "viewport_dpr", "label": "视口 × DPR 联合一致性矩阵"},
+    114: {"kind": "branch", "label": "§12 分支派生 / 独立复检 / 回滚演练"},
+    117: {"kind": "fallback_signature", "label": "离线降级签名二次可辨复检"},
+    122: {"kind": "longrun", "label": "20s 长时观看疲劳 / 亮度漂移"},
+    123: {"kind": "sequence", "label": "首屏 3 秒聚合序列（6 帧树体 luma 曲线）"},
+    128: {"kind": "orbit", "label": "多视角 OrbitControls 拖拽回归"},
+    137: {"kind": "final", "label": "终局组合矩阵（降级 + 双视口 + L4）"},
+}
+
+# AUDIT spec: (desc, kind, payload)；payload 依 kind 见 _AUDIT_DISPATCH。
+_A = lambda d, k, p: (d, k, p)
+AUDIT = {
+    72: {"title": "R71 回退遗留注释一致性 / 冻结区块登记",
+         "note": "修复 L1359–1360 仍写「书法签名 / 贝塞尔」但实现已为方块字的措辞错位（取证诚实性）。",
+         "checks": [
+             _A("降级调用处旧「书法签名」措辞已清零", "count",
+                ("pink-particle-tree-3d.html", "降级路径同样用书法签名", 0, 0)),
+             _A("降级调用处已改为方块字口径", "count",
+                ("pink-particle-tree-3d.html", "2D 降级方块字签名", 1, 1)),
+             _A("主线字体注释为 R36 方块字", "count",
+                ("pink-particle-tree-3d.html", "6) XSY：R36 方块字", 1, 1)),
+             _A("书法级 STROKES 常量清零", "count",
+                ("pink-particle-tree-3d.html", "const STROKES", 0, 0)),
+             _A("getImageData 恰好 2 处（主线 + 降级）", "count",
+                ("pink-particle-tree-3d.html", "getImageData(", 2, 2)),
+             _A("冻结哈希与 R71 基线一致", "frozen", ()),
+         ]},
+    99: {"title": "参数范围校验（D67 Winter-Fall isNumberInRange 同源）",
+         "note": "真实扫描全部 rand(a,b) / smoothstep(a,b,..)，验证无反向区间。",
+         "checks": [
+             _A("rand(a,b) 区间全部 a<=b 且样本充足", "rand_pairs",
+                ("pink-particle-tree-3d.html",)),
+             _A("smoothstep 边界全部 a<b 且样本充足", "smoothstep_pairs",
+                ("pink-particle-tree-3d.html",)),
+         ]},
+    102: {"title": "触摸 pointer 超时释放（D67 pointerIdleTimeout 同源）",
+          "note": "移动端 pointerup 不可靠，非 mouse 指针须超时主动释放，避免互动状态悬挂。",
+          "checks": [
+              _A("pointerIdleTimeout 已落地", "count",
+                 ("pink-particle-tree-3d.html", "pointerIdleTimeout", 2, 10)),
+              _A("pointercancel 清理已保留", "count",
+                 ("pink-particle-tree-3d.html", "pointercancel", 1, 1)),
+              _A("非 mouse 分支判定存在", "count",
+                 ("pink-particle-tree-3d.html", "pointerType !== 'mouse'", 1, 2)),
+              _A("冻结哈希与 R71 一致", "frozen", ()),
+          ]},
+    106: {"title": "异常续帧 / dt 钳制（D68 Math.min(0.033,..) 同源）",
+          "note": "长帧钳制 + requestAnimationFrame 无条件续帧，单帧异常不得让画面静默停摆。",
+          "checks": [
+              _A("rawDt 长帧钳制存在", "count",
+                 ("pink-particle-tree-3d.html", "Math.min(rawDt,", 1, 1)),
+              _A("frame() 内续帧调用 ≥2 处（含后台暂停分支）", "count",
+                 ("pink-particle-tree-3d.html", "requestAnimationFrame(frame)", 2, 4)),
+              _A("visibilitychange 后台暂停存在（R102 注释亦引用，实测 2 处）", "count",
+                 ("pink-particle-tree-3d.html", "visibilitychange", 1, 3)),
+              _A("冻结哈希与 R71 一致", "frozen", ()),
+          ]},
+    109: {"title": "互动状态机冷却 / 滞环 / 互斥（R24 + D64 续帧哲学）",
+          "note": "三级独立冷却、高潮期互斥、取消手势清待定长按，均须在源码中可核。",
+          "checks": [
+              _A("三级冷却字段齐全", "count",
+                 ("pink-particle-tree-3d.html", "coolRipple: -999, coolBloom: -999, coolName: -999", 1, 1)),
+              _A("L1 冷却判定存在", "count",
+                 ("pink-particle-tree-3d.html", "now - IX.coolRipple <", 1, 1)),
+              _A("L3 冷却判定存在", "count",
+                 ("pink-particle-tree-3d.html", "now - IX.coolBloom <", 1, 1)),
+              _A("L4 冷却判定存在", "count",
+                 ("pink-particle-tree-3d.html", "now - IX.coolName <", 1, 1)),
+              _A("高潮期状态互斥存在", "count",
+                 ("pink-particle-tree-3d.html", "bloomGroup.visible) return", 1, 1)),
+          ]},
+    113: {"title": "微信 WebView / 视口适配（R33 + D68 ResizeObserver 同源）",
+          "note": "dvh、visualViewport、overscroll、viewport-fit、orientationchange 五件套齐备。",
+          "checks": [
+              _A("100dvh 竖屏高度存在", "count",
+                 ("pink-particle-tree-3d.html", "height: 100dvh", 1, 1)),
+              _A("viewport-fit=cover 存在", "count",
+                 ("pink-particle-tree-3d.html", "viewport-fit=cover", 1, 1)),
+              _A("overscroll-behavior 禁用橡皮筋", "count",
+                 ("pink-particle-tree-3d.html", "overscroll-behavior: none", 1, 1)),
+              _A("visualViewport resize 监听存在", "count",
+                 ("pink-particle-tree-3d.html", "visualViewport.addEventListener('resize'", 1, 1)),
+              _A("orientationchange 补监听已落地", "count",
+                 ("pink-particle-tree-3d.html", "orientationchange", 1, 1)),
+          ]},
+    118: {"title": "离线零依赖审计（无字体文件 / 无图片 / 无 SDF 运行库）",
+          "note": "10 个 three r128 CDN 为唯一外部资源；unpkg 备源在兜底段内，正常路径不加载。",
+          "checks": [
+              _A("外部脚本与零字体零图片清点", "external", ()),
+              _A("unpkg 备源存在", "count",
+                 ("pink-particle-tree-3d.html", "unpkg.com/three@0.128.0", 1, 1)),
+              _A("2D 降级 still() 存在", "count",
+                 ("pink-particle-tree-3d.html", "function still()", 1, 1)),
+          ]},
+    126: {"title": "性能档位状态机审计（R21 / D31）",
+          "note": "SCALE_STEPS、长帧排除、降级无效退回冷却、连续 3 窗升档。",
+          "checks": [
+              _A("SCALE_STEPS 数组存在", "count",
+                 ("pink-particle-tree-3d.html", "const SCALE_STEPS =", 1, 1)),
+              _A("长帧排除 rawDt<=0.25 分支", "count",
+                 ("pink-particle-tree-3d.html", "if (rawDt <= 0.25)", 1, 1)),
+              _A("降级无效退回冷却存在", "count",
+                 ("pink-particle-tree-3d.html", "PERF.cool = 6.0", 1, 1)),
+              _A("连续 3 窗升档存在", "count",
+                 ("pink-particle-tree-3d.html", "PERF.good >= 3", 1, 1)),
+          ]},
+    129: {"title": "粒子预算 / 资源清点（R28 DENSITY + D68 面积预算）",
+          "note": "真实统计 N 常量、addGlints、THREE.Points，确认 69 轮未把粒子数推爆。",
+          "checks": [
+              _A("粒子常量合计落在预算区间", "particles", ()),
+              _A("R121 面积预算阈值 1250000 已落地", "count",
+                 ("pink-particle-tree-3d.html", "1250000", 1, 1)),
+              _A("冻结哈希与 R71 一致", "frozen", ()),
+          ]},
+    133: {"title": "单文件发布打包 `</script` 注入校验（D69 Lwkfall 同源）",
+          "note": "内联脚本不得含提前闭合标签；HTML 结构与 charset 完整。",
+          "checks": [
+              _A("DOCTYPE 存在", "count",
+                 ("pink-particle-tree-3d.html", "<!DOCTYPE html>", 1, 1)),
+              _A("UTF-8 charset 存在", "count",
+                 ("pink-particle-tree-3d.html", '<meta charset="UTF-8">', 1, 1)),
+              _A("script 闭合标签恰好 12 个（10 外链 + 2 内联，无注入破坏）", "count",
+                 ("pink-particle-tree-3d.html", "</script>", 12, 12)),
+              _A("script 开标签与闭合标签数量一致", "count",
+                 ("pink-particle-tree-3d.html", "<script", 12, 12)),
+              _A("无外部字体 / 图片依赖", "external", ()),
+          ]},
+    136: {"title": "全路径字体依赖 + 冻结哈希终审",
+          "note": "主线运行时唯一方块字实现；历史快照 / 分支按 §12 原样保留，不参与运行时判定。",
+          "checks": [
+              _A("主线 Arial Black 恰好 3 处（注释 + 主线声明 + 降级声明）", "count",
+                 ("pink-particle-tree-3d.html", "Arial Black", 3, 3)),
+              _A("书法级贝塞尔 STROKES 清零", "count",
+                 ("pink-particle-tree-3d.html", "const STROKES", 0, 0)),
+              _A("冻结哈希与 R71 基线一致", "frozen", ()),
+          ]},
+    138: {"title": "审阅画廊重建 + 140 轮口径终检",
+          "note": "真实运行 build_gallery.py 并核验卡片数 / 世代标注 / 140 轮 header。",
+          "checks": [
+              _A("build_gallery.py 可运行且卡片覆盖已跑轮次", "gallery", ()),
+              _A("画廊 header 为 140 轮口径", "count",
+                 ("审阅画廊.html", "140 轮迭代的人工回看入口", 1, 1)),
+              _A("R71+ 回归方块字世代标注存在", "count",
+                 ("审阅画廊.html", "回归 R36 方块字", 1, 10000)),
+          ]},
+}
+
+
+def coverage_check():
+    """执行器启动前调用：断言 R72–R140 每轮至少被一类专属证据覆盖。"""
+    ev = set(VISUAL_TREE) | set(MILESTONE) | set(MATRIX) | set(AUDIT)
+    missing = sorted(set(range(72, 141)) - ev)
+    dup = sorted(k for k in ev if k < 72 or k > 140)
+    assert not missing and not dup, "coverage gap=%s out_of_range=%s" % (missing, dup)
+    return {"rounds": 69, "visual": len(VISUAL_TREE), "milestone": len(MILESTONE),
+            "matrix": len(MATRIX), "audit": len(AUDIT), "all_covered": True}

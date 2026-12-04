@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-审阅画廊生成器 · RULES v2.14 §16
+审阅画廊生成器 · RULES v2.15 §16
 扫描 versions/ 快照、复检数据.jsonl、迭代日志.md、branches/ 对比，
 生成纯静态、离线可双击打开的 审阅画廊.html。
 
@@ -144,15 +144,18 @@ def stats_html():
 
 
 def era_label(rnd, is_branch):
-    """R67 · 字体世代标注：人工回看时区分旧方块字 / 连笔过渡 / 书法级签名，
-    避免把 R01–R36 的历史快照误读成现行方案（versions/ 快照按契约原样保留）。"""
+    """R67 建立 / R71 修订 · 字体世代标注：区分旧方块字 / 连笔过渡 /
+    书法级（已归档）/ 回归方块字（形态冻结），避免人工回看误读旧帧。
+    versions/ 快照按契约原样保留（RULES v2.15 §16.8）。"""
     if is_branch:
         return "分支方案（不占主线）", "branch"
     if rnd <= 36:
         return "历史方块字（R37 已废弃）", "legacy"
     if rnd <= 40:
         return "程序化连笔过渡", "transit"
-    return "书法级签名（R41 起）", "calli"
+    if rnd <= 70:
+        return "书法级签名（已归档 / R71 回退）", "calli"
+    return "回归 R36 方块字（用户决定 / 形态冻结）", "revert"
 
 
 def cards_html():
@@ -278,6 +281,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   .era.legacy{color:#c9a3a3;border-color:rgba(201,163,163,.32)}
   .era.transit{color:var(--gold);border-color:rgba(217,185,138,.32)}
   .era.calli{color:var(--rose);border-color:rgba(233,185,204,.38)}
+  .era.revert{color:#d9b98a;border-color:rgba(217,185,138,.42)}
   .era.branch{color:var(--muted)}
   .muted{color:var(--muted);font-size:12px}
   .cmp{margin-bottom:8px;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
@@ -309,7 +313,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <body>
 <header>
   <h1>审阅画廊 · <em>Pink Christmas · XSY</em></h1>
-  <div class="sub">100 轮迭代的人工回看入口 ｜ 每张卡片 = 一轮或一个分支方案的可运行快照 + 量化指标 + 决策留痕 + 回滚命令<br>
+  <div class="sub">140 轮迭代的人工回看入口 ｜ 每张卡片 = 一轮或一个分支方案的可运行快照 + 量化指标 + 决策留痕 + 回滚命令<br>
   双击本文件即可离线打开，无需服务器 ｜ 由 <code>python build_gallery.py</code> 从 versions/ 与 复检数据.jsonl 自动生成</div>
   <div class="stats">__STATS__</div>
   <div class="bar">
@@ -336,7 +340,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div class="grid" id="grid">__CARDS__</div>
   </section>
 </main>
-<footer>生成时间 __UPDATED__ ｜ 快照与指标为只读证据，回滚请参照 回滚手册.md ｜ RULES v2.14 §16（含 R67 字体世代标注）</footer>
+<footer>生成时间 __UPDATED__ ｜ 快照与指标为只读证据，回滚请参照 回滚手册.md ｜ RULES v2.15 §16（含 R67 字体世代标注）</footer>
 
 <div id="lightbox" class="lb">
   <div class="lb-inner">
