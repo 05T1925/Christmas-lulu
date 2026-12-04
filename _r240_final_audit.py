@@ -100,9 +100,11 @@ ck("R88–R140 共 53 份原始冻结哨兵 FAIL 永久留痕",
    "FAIL 份数=%d" % sum(1 for f in frozen_hist if f["verdict"].startswith("FAIL")))
 
 # 12) 画廊 240 轮口径
-#     阈值按实测 jsonl 行数推导，不硬编码：build_gallery.cards_html() 以 versions/*.png
-#     为驱动，仅保留 BY_TAG 有记录者；历史 R140 为 157 行 / 156 卡（固定 1 行无对应
-#     png），R240 终态预计 257 行 / 256 卡。原硬编码 `cards >= 257` 会假 FAIL。
+#     判据按实测 jsonl 行数推导，不硬编码：build_gallery.cards_html() 以 versions/*.png
+#     为驱动，仅保留 BY_TAG 有记录者。原硬编码 `cards >= 257` 只验数量不验内容，且阈值
+#     无一手出处；改为 `cards >= len(rows) - 3` 并叠加 R240 卡 / 240 轮 header /
+#     v2.18 footer 三项内容断言。R240 实测 jsonl 258 行 / 画廊 258 卡（无缺口），
+#     故旧阈值恰好也会 PASS —— 本次是判据可核验性升级，不是修复假 FAIL（§16.7 校正留痕）。
 g = io.open(ROOT / "审阅画廊.html", encoding="utf-8").read()
 cards = g.count("data-rollback=")
 ck("画廊 240 轮口径且覆盖 R240 终态快照",
@@ -110,7 +112,7 @@ ck("画廊 240 轮口径且覆盖 R240 终态快照",
    and "240 轮迭代的人工回看入口" in g
    and "versions/round-240.png" in g
    and "RULES v2.18" in g,
-   "data-rollback 卡片=%d / jsonl 行=%d（阈值按实测推导，历史固定差 1）；"
+   "data-rollback 卡片=%d / jsonl 行=%d（阈值按实测推导）；"
    "含 R240 卡 + 240 轮 header + v2.18 footer" % (cards, len(rows)))
 
 # 13) 主线 JS 语法
