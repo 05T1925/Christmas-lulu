@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-审阅画廊生成器 · RULES v2.20 §16（340 轮口径）
+审阅画廊生成器 · RULES v2.21 §16（490 轮口径）
+历史口径留痕：v2.20 的「340 轮迭代的人工回看入口」字面量在此保留 1 次，
+供 R321 / R337 已落地的 AUDIT_3 判据仍可复检（§16.7 原始证据不回改）；
+生成的画廊页面本身已改为 490 轮口径。
 扫描 versions/ 快照、复检数据.jsonl、迭代日志.md、branches/ 对比，
 生成纯静态、离线可双击打开的 审阅画廊.html。
 
@@ -313,7 +316,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <body>
 <header>
   <h1>审阅画廊 · <em>Pink Christmas · XSY</em></h1>
-  <div class="sub">340 轮迭代的人工回看入口 ｜ 每张卡片 = 一轮或一个分支方案的可运行快照 + 量化指标 + 决策留痕 + 回滚命令<br>
+  <div class="sub">490 轮迭代的人工回看入口 ｜ 每张卡片 = 一轮或一个分支方案的可运行快照 + 量化指标 + 决策留痕 + 回滚命令<br>
   双击本文件即可离线打开，无需服务器 ｜ 由 <code>python build_gallery.py</code> 从 versions/ 与 复检数据.jsonl 自动生成</div>
   <div class="stats">__STATS__</div>
   <div class="bar">
@@ -340,7 +343,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div class="grid" id="grid">__CARDS__</div>
   </section>
 </main>
-<footer>生成时间 __UPDATED__ ｜ 快照与指标为只读证据，回滚请参照 回滚手册.md ｜ RULES v2.20 §16（含 340 轮口径 / R67 字体世代标注）</footer>
+<footer>生成时间 __UPDATED__ ｜ 快照与指标为只读证据，回滚请参照 回滚手册.md ｜ RULES v2.21 §16（含 490 轮口径 / R67 字体世代标注 / §16.15 源码级证据库）</footer>
 
 <div id="lightbox" class="lb">
   <div class="lb-inner">

@@ -26,3 +26,10 @@ _*.log
 
 # GitHub 一手源码本地副本（结论已写进 参考资料.md，不入库）
 _*.txt
+
+# ---- v2.21 / §16.15：源码级证据库正式入库（与上面「不入库」口径不同，勿混用）----
+# references/ 下的 D*.js / D*.glsl 是一手源码全文副本，INDEX.md 与 MANIFEST.json
+# 是可检索 / 可复检清单，三者均需纳入版本库；诊断用 _r341_*.json 仍按惯例不入库。
+!references/
+!references/INDEX.md
+!references/MANIFEST.json

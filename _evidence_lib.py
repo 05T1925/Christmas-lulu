@@ -667,6 +667,26 @@ def on_round(n, category, metrics):
                    + "、".join("`%s`" % f for f in files) + "\n")
         return files
 
+    # ---- v2.21 / §16.15：R341–R490 源码级取证期（独立分发表，优先于 v2.19 分支） ----
+    if n >= 341:
+        files += signature_sentinel(n)
+        if n in VISUAL_TREE_4:
+            files += visual_tree_roi(n)
+            files += visual_far_roi(n)
+        if n in EXPANSION_4:
+            files += expansion_evidence(n)
+        if n in AUDIT_4:
+            files += audit_evidence(n, AUDIT_4[n])
+        if n in MATRIX_4:
+            files += matrix_evidence(n, MATRIX_4[n])
+        if n in MILESTONE_4:
+            files += milestone_evidence(n, MILESTONE_4[n])
+        if n in SOURCE_4:
+            files += source_evidence(n)
+        append(LOG, "\n> 证据文件（由 `_evidence_lib.py` 真实产出，v2.21 §16.15）："
+               + "、".join("`%s`" % f for f in files) + "\n")
+        return files
+
     # ---- v2.19 / §16.12：R241–R340 画面空间扩充期（独立分发表） ----
     if n >= 241:
         files += signature_sentinel(n)
@@ -925,6 +945,34 @@ def _audit_gallery(n):
             r.returncode, cards, n, n - 2)
 
 
+def _audit_runtime(key, expected):
+    """§16.14 / v2.20-c：判据检查**运行时常量**，不数源码字面量（避免自指计数）。"""
+    table = {"LUMA_GATE": LUMA_GATE, "EXT_BEGIN": EXT_BEGIN, "EXT_END": EXT_END}
+    val = table.get(key)
+    try:
+        ok = val is not None and float(val) == float(expected)
+    except (TypeError, ValueError):
+        ok = val is not None and str(val) == str(expected)
+    return {"key": key, "measured": val, "expected": expected}, ok, \
+        "运行时常量 %s=%s，期望 %s" % (key, val, expected)
+
+
+def _audit_source_manifest(dummy=None):
+    """§16.15：重算 references/ 全部副本的 SHA256 + Git blob SHA1。"""
+    try:
+        import _r341_source_evidence as SE
+        ok, rows = SE.verify_all()
+        man = SE.load_manifest()
+        return ({"copies": len(rows), "verified": sum(1 for r in rows if r["ok"]),
+                 "high_value": sum(1 for r in rows if r.get("value") == "high" and r["ok"]),
+                 "bytes": man["total_bytes"],
+                 "failed": [r for r in rows if not r["ok"]]}, ok,
+                "源码副本 %d/%d 份哈希重算一致（§16.15 唯一事实源）" %
+                (sum(1 for r in rows if r["ok"]), len(rows)))
+    except Exception as e:
+        return {"error": str(e)}, False, "源码证据复检异常：%s" % e
+
+
 _AUDIT_DISPATCH = {
     "count": lambda p, v: _audit_count(p[0], p[1], p[2], p[3]),
     "rand_pairs": lambda p, v: _audit_rand_pairs(p[0]),
@@ -933,6 +981,9 @@ _AUDIT_DISPATCH = {
     "external": lambda p, v: _audit_external(),
     "particles": lambda p, v: _audit_particles(),
     "gallery": lambda p, v: _audit_gallery(v),
+    # v2.21 / §16.15 新增（历史 dispatch 项一行未改）
+    "runtime": lambda p, v: _audit_runtime(p[0], p[1]),
+    "source_manifest": lambda p, v: _audit_source_manifest(p),
 }
 
 
@@ -1120,6 +1171,8 @@ def matrix_evidence(n, spec):
 
 # ---- 里程碑 / 中期封版 / 终局封版 -------------------------------------------
 def milestone_evidence(n, kind):
+    if n >= 341:
+        return _milestone_v221(n, kind)
     if n >= 241:
         return _milestone_v219(n, kind)
     rows = [json.loads(l) for l in io.open(str(DATA), encoding="utf-8") if l.strip()]
@@ -1381,6 +1434,18 @@ def coverage_check(lo=72, hi=140):
     默认 lo=72 / hi=140 保持 R72–R140 历史执行器行为不变；
     v2.18 的 `_run_r141_r240.py` 调用 `coverage_check(141, 240)`。
     """
+    if lo >= 341:
+        V, M, X, A = VISUAL_TREE_4, MILESTONE_4, MATRIX_4, AUDIT_4
+        ev = set(V) | set(M) | set(X) | set(A) | set(SOURCE_4) | set(EXPANSION_4)
+        label = "R341–R490 / §16.15"
+        missing = sorted(set(range(lo, hi + 1)) - ev)
+        dup = sorted(k for k in ev if k < lo or k > hi)
+        assert not missing and not dup, "coverage %s gap=%s out_of_range=%s" % (
+            label, missing, dup)
+        return {"range": [lo, hi], "rounds": hi - lo + 1, "visual": len(V),
+                "milestone": len(M), "matrix": len(X), "audit": len(A),
+                "source": len(SOURCE_4), "expansion": len(EXPANSION_4),
+                "all_covered": True}
     if lo >= 241:
         V, M, X, A = VISUAL_TREE_3, MILESTONE_3, MATRIX_3, AUDIT_3
         ev = set(V) | set(M) | set(X) | set(A) | set(EXPANSION_3)
@@ -1907,3 +1972,300 @@ EXPANSION_3 = {241, 260, 280, 300, 320, 340}
 
 VISUAL_TREE_3 = (set(range(241, 341)) - set(MILESTONE_3) - set(MATRIX_3)
                  - set(AUDIT_3) - set(EXPANSION_3))
+
+
+# ==============================================================================
+# v2.21 / §16.15：R341–R490 源码级取证期（150 轮）
+# ------------------------------------------------------------------------------
+# · 与 R241–R340 同构的分发表，但新增 SOURCE_4：每 10 轮由 _r341_source_evidence.py
+#   重算 references/ 全部一手副本的 SHA256 + Git blob SHA1，产出 _rNNN_source.json，
+#   把「证据库可复检」从文档口号变成每轮真实执行的断言。
+# · AUDIT_4 的源码片段判据全部以 references/ 磁盘副本为事实源（§16.7 同构），
+#   不用「数 _evidence_lib.py 自身字面量」的自指计数（§16.14 已证伪）。
+# · VISUAL_TREE_4 用差集计算，保证 150 轮零缺口、零越界。
+# ==============================================================================
+
+def source_evidence(n):
+    """§16.15：本轮重算源码证据库全部副本哈希，返回真实产出的证据文件列表。"""
+    import _r341_source_evidence as SE
+    return SE.source_audit(n)
+
+
+def _milestone_v221(n, kind):
+    """R341–R490 里程碑（历史 milestone_evidence / _milestone_v219 零改动）。"""
+    rows = [json.loads(l) for l in io.open(str(DATA), encoding="utf-8") if l.strip()]
+    main = [r for r in rows if not r.get("branch")]
+    recent = main[-10:]
+    lines = ["| 轮 | meanLuma | over% | bright% | sat% | FPS | 报错 |",
+             "|---|---|---|---|---|---|---|"]
+    for r in recent:
+        lines.append("| %s | %s | %s | %s | %s | %s | %s |" %
+                     (r.get("tag"), r["meanLuma"], r["over%"], r["bright%"],
+                      r["sat%"], r["fps"], len(r.get("errors") or [])))
+    t = main[-1] if main else {}
+    err_count = sum(1 for r in main if r.get("errors"))
+    fps_ok = all(r["fps"] >= 45 for r in main)
+    over_ok = all(r["over%"] < 0.5 for r in main)
+    frozen_ok = (frozen_hash() == frozen_hash(read(VER / "round-71.html")))
+    gate_detail = bright_gate(t) if t else (False, {})
+    gate_ok = gate_detail[0]
+    ok = (err_count == 0 and fps_ok and over_ok and frozen_ok and gate_ok)
+    head = {"normal": "里程碑复盘", "midterm": "中期封版",
+            "final": "终局总复盘与交付封版"}[kind]
+    title = ("# %s · R%03d\n\n> 数据源：`复检数据.jsonl` ｜ 规则：RULES v2.21 §16.15 / §16.4 / §16.9 / §16.12"
+             " ｜ 字形冻结：%s\n" %
+             (head, n, "哈希与 R71 一致" if frozen_ok else "!! 哈希不一致，须判废"))
+    body = title + "\n## 近 10 轮指标曲线\n\n" + "\n".join(lines) + "\n\n"
+    body += "## 门禁判定\n\n"
+    body += "- 主线行数 `%d` ｜ 报错行 `%d` ｜ FPS≥45 全过 `%s` ｜ over%%<0.5 全过 `%s`\n" % (
+        len(main), err_count, fps_ok, over_ok)
+    body += "- 最新主线 `%s`：FPS %s ｜ meanLuma %s ｜ over%% %s ｜ bright%% %s ｜ sat%% %s\n" % (
+        t.get("tag"), t.get("fps"), t.get("meanLuma"), t.get("over%"),
+        t.get("bright%"), t.get("sat%"))
+    body += "- §16.12 亮度增幅门禁：`%s`（倍率 %s，上限 1.55，R240 基线 5.65）\n" % (
+        gate_ok, gate_detail[1].get("ratio", "-") if isinstance(gate_detail[1], dict) else "-")
+    body += "- 冻结哈希与 R71 基线一致：`%s`（§16.10 源码级唯一主判据）\n" % frozen_ok
+    body += "- §16.15 源码证据库：`references/` 一手副本 + `INDEX.md` + `MANIFEST.json`，"
+    body += "由 `_rNNN_source.json` 逐轮重算 SHA256 / Git blob SHA1（唯一事实源为磁盘副本）。\n"
+    if kind == "midterm":
+        batch = [r for r in main if 341 <= r.get("round", 0) <= n]
+        body += "\n## R400 中期封版结论（v2.21）\n\n"
+        body += "- R341–R400 共 `%d` 轮主线全部真实 patch + 真跑 + 门禁 + 证据留痕；" % len(batch)
+        body += "XSY 自 R71 起保持 R36 方块字，冻结哈希全程不变（§16.10）。\n"
+        body += "- 本批为**源码级取证与复用期**：证据粒度由「仓库名 / 摘要」升级为"
+        body += "`references/` 具体源文件全文副本（D90–D119，18 份 / 425,691 bytes / 16 份高价值），"
+        body += "双通道 SHA 交叉校验，14 条失败留痕不抹除。\n"
+        body += "- R341 首批复用：D91 `mulberry32` + D98 seeded props → 主线确定性随机，"
+        body += "根治 §16.13 点名的跨运行像素漂移；D90 `curtain()` 双频下缘 + D94 lower hem → "
+        body += "修 R340 人工回看留痕的「穹顶水平直边」。冻结区块字符零改动。\n"
+        body += "- 中期技术债：真机微信 X5 WebView、长时发热降频仍未覆盖"
+        body += "（延续 R70 / R140 / R240 / R340 结论）。\n"
+        body += "- 后半程 R401–R490 按 §6 L 组继续：D92/D95 调色板、D93 粒子池、"
+        body += "D97/D110 能量守恒 bokeh、D111 相机低通、D99/D119 渲染顺序对照 → "
+        body += "参数收敛 → R490 终局封版。\n"
+    if kind == "final":
+        body += "\n## R490 终局总复盘（v2.21）\n\n"
+        body += "- 全量主线 `%d` 行（R1 未入表）、分支行 `%d` 行；" % (
+            len(main), len(rows) - len(main))
+        body += "R341–R490 共 `%d` 轮，迭代总目标由 340 扩到 **490 轮**。\n" % (
+            sum(1 for r in main if 341 <= r.get("round", 0) <= 490))
+        body += "- 本批把取证粒度落到**具体源文件全文**：`robinduckett/boo-mas/src/sky.js` 为范式，"
+        body += "D90–D119 共 18 份一手副本正式入库，`api.github.com` blob SHA 与本地"
+        body += "`sha1(\"blob <len>\\0\"+body)` 交叉校验，本地 SHA256 固化到 MANIFEST；"
+        body += "`total=0` / 404 / 限流 403 / 代理 502 / 低价值命中全部如实留痕。\n"
+        body += "- 复用只作用于非字体、非树体主体层；四代 XSY 字体演进已归档，"
+        body += "R36 方块字（用户最终选择）自 R71 起**冻结到 R490**。\n"
+        body += "- §16.12 亮度增幅门禁全程生效，保证「丰富」不滑向「刺眼」；"
+        body += "§16.13 结构级判据、§16.14 运行时常量判据延续。\n"
+        body += "- 交付物：主线 `pink-particle-tree-3d.html`、`审阅画廊.html`（490 轮口径）、"
+        body += "`RULES.md` v2.21、`参考资料.md`（D01–D119）、`迭代日志.md`、"
+        body += "`回滚手册.md`（§12）、`references/` 证据库、`versions/` 全量快照。\n"
+        body += "- **一键撤销**：若人工回看判定本批方向不符，"
+        body += "`cp versions/round-340.html pink-particle-tree-3d.html` 完整回退整批（§12）。\n"
+    body += "\n## 判定\n\n%s\n" % (
+        ("PASS: 全部门禁通过，%s 成立。" % head) if ok else
+        ("FAIL: 存在门禁未过项，%s 不成立，须按 §16.7 先证伪再重算。" % head))
+    md = "里程碑复盘-R%03d%s.md" % (n, {"normal": "", "midterm": "-中期封版",
+                                        "final": "-终局封版"}[kind])
+    write(ROOT / md, body)
+    j = {"round": n, "category": "里程碑 / %s" % head, "generated_at": stamp(),
+         "kind": kind, "main_rows": len(main), "error_rows": err_count,
+         "fps_all_ok": fps_ok, "over_all_ok": over_ok,
+         "frozen_hash_matches_R71": frozen_ok, "bright_gate_ok": gate_ok,
+         "source_evidence_contract": "RULES v2.21 / §16.15",
+         "verdict": ("PASS: %s 全部门禁通过" % head) if ok else
+                    ("FAIL: %s 门禁未过" % head)}
+    out = "_r%03d_milestone.json" % n
+    dump(ROOT / out, j)
+    return [md, out]
+
+
+# --------------------------------------------------- R341–R490 分发表（单一事实源）
+MILESTONE_4 = {
+    345: "normal", 350: "normal", 355: "normal", 360: "normal",
+    365: "normal", 370: "normal", 375: "normal", 380: "normal",
+    385: "normal", 390: "normal", 395: "normal", 400: "midterm",
+    405: "normal", 410: "normal", 415: "normal", 420: "normal",
+    425: "normal", 430: "normal", 435: "normal", 440: "normal",
+    445: "normal", 450: "normal", 455: "normal", 460: "normal",
+    465: "normal", 470: "normal", 475: "normal", 480: "normal",
+    485: "normal", 490: "final",
+}
+
+MATRIX_4 = {
+    343: {"kind": "fallback", "label": "CDN 全断 / 2D 降级静默等价（确定性随机后回归）"},
+    353: {"kind": "viewport", "label": "跨视口 9:16 归一化矩阵（360/390/540）"},
+    363: {"kind": "dpr", "label": "DPR 1 / 1.75 / 2 矩阵回归（hem 穹顶点尺寸）"},
+    373: {"kind": "interaction", "label": "L4 长按彩蛋互动冒烟（确定性随机不抢手势）"},
+    383: {"kind": "reduced", "label": "减弱动效静态代表帧 + 15s 长挂机"},
+    393: {"kind": "longrun", "label": "20s 长时观看疲劳 / 亮度漂移（确定性布局）"},
+    403: {"kind": "orbit", "label": "放宽后 OrbitControls 拖拽 / 极角范围回归"},
+    413: {"kind": "sequence", "label": "首屏 3 秒聚合序列（确定性后逐帧一致性）"},
+    423: {"kind": "branch", "label": "§12 分支派生 / 独立复检 / 回滚演练"},
+    433: {"kind": "fallback_signature", "label": "离线降级签名二次可辨复检（seeded）"},
+    443: {"kind": "viewport_dpr", "label": "视口 × DPR 联合一致性矩阵"},
+    483: {"kind": "final", "label": "终局组合矩阵（降级 + 双视口 + L4 + 探索）"},
+}
+
+# AUDIT_4 全部以 references/ 磁盘副本或运行时常量为事实源（§16.7 / §16.14 同构）。
+AUDIT_4 = {
+    341: {"title": "R341 源码复用首批落地审计（D91/D98 + D90/D94）",
+          "note": "确定性随机 + 穹顶 hem 下缘；冻结区块字符零改动。",
+          "checks": [
+              _A("D91 mulberry32 已移植进主线", "count",
+                 ("pink-particle-tree-3d.html", "mulberry32", 1, 2)),
+              _A("D94 hem 色带已进穹顶 shader", "count",
+                 ("pink-particle-tree-3d.html", "hemBand", 1, 20)),
+              _A("D91 副本含 mulberry32 原文", "count",
+                 ("references/D91__robinduckett-boo-mas__utils.js",
+                  "export function mulberry32", 1, 1)),
+              _A("D90 副本含 curtain() 原文", "count",
+                 ("references/D90__robinduckett-boo-mas__sky.js", "float curtain(", 1, 1)),
+              _A("冻结哈希与 R71 基线一致", "frozen", ()),
+              _A("外部依赖仍为 10 个 three r128 CDN", "external", ()),
+          ]},
+    349: {"title": "确定性随机边界与冻结区块审计",
+          "note": "全局覆盖 Math.random 不改冻结区块任何字符，故冻结哈希不变。",
+          "checks": [
+              _A("Math.random 覆盖语句唯一", "count",
+                 ("pink-particle-tree-3d.html", "Math.random =", 1, 1)),
+              _A("固定种子字面量存在", "count",
+                 ("pink-particle-tree-3d.html", "0x58535921", 1, 1)),
+              _A("LUMA_GATE 运行时常量 = 1.55", "runtime", ("LUMA_GATE", 1.55)),
+              _A("冻结哈希与 R71 基线一致", "frozen", ()),
+          ]},
+    359: {"title": "源码证据库 SHA 复检（§16.15 唯一事实源）",
+          "note": "以磁盘副本重算，不采信任何一次运行报告的 HIT/MISS 字样。",
+          "checks": [
+              _A("18 份副本哈希全部重算一致", "source_manifest", ()),
+              _A("MANIFEST 记录 18 份副本", "count",
+                 ("references/MANIFEST.json", '"copies": 18', 1, 1)),
+              _A("冻结哈希与 R71 基线一致", "frozen", ()),
+          ]},
+    369: {"title": "D94 lower hem 下缘 shader 审计",
+          "note": "修 R340 人工回看留痕的穹顶水平直边。",
+          "checks": [
+              _A("shader smoothstep 边界全部递增", "smoothstep_pairs",
+                 ("pink-particle-tree-3d.html",)),
+              _A("hemBand 色带在主线生效", "count",
+                 ("pink-particle-tree-3d.html", "hemBand", 2, 20)),
+              _A("D94 副本含 uAlphaBase 原文", "count",
+                 ("references/D94__Legerdo-threejs-vfx__Curtain.js",
+                  "uniform float uAlphaBase;", 1, 1)),
+              _A("冻结哈希与 R71 基线一致", "frozen", ()),
+          ]},
+    379: {"title": "粒子预算与外部依赖清点",
+          "note": "源码复用不新增粒子常量 / script 标签 / 字体 / 图片。",
+          "checks": [
+              _A("粒子常量在预算内", "particles", ()),
+              _A("外部依赖清点", "external", ()),
+              _A("冻结哈希与 R71 基线一致", "frozen", ()),
+          ]},
+    389: {"title": "D92/D95 调色板源码片段审计",
+          "note": "nightParams / PALETTES 为低饱和樱桃粉分层调色提供依据。",
+          "checks": [
+              _A("D92 副本含 nightParams 原文", "count",
+                 ("references/D92__robinduckett-boo-mas__config.js",
+                  "export function nightParams", 1, 1)),
+              _A("D95 副本含 PALETTES 原文", "count",
+                 ("references/D95__makefunstuff-strata-test__aurora.js",
+                  "export const PALETTES", 1, 1)),
+              _A("冻结哈希与 R71 基线一致", "frozen", ()),
+          ]},
+    399: {"title": "R400 中期封版前证据齐备审计",
+          "note": "源码库 / 亮度门禁 / 冻结哈希 / 依赖四联。",
+          "checks": [
+              _A("18 份副本哈希全部重算一致", "source_manifest", ()),
+              _A("LUMA_GATE 运行时常量 = 1.55", "runtime", ("LUMA_GATE", 1.55)),
+              _A("冻结哈希与 R71 基线一致", "frozen", ()),
+              _A("外部依赖清点", "external", ()),
+          ]},
+    409: {"title": "D97/D110 bokeh 能量守恒源码片段审计",
+          "note": "coc / maxblur 为近景大 bokeh 不抬亮过曝提供依据。",
+          "checks": [
+              _A("D97 副本含 coc 公式原文", "count",
+                 ("references/D97__kstost-cokacmotion__main.js",
+                  "float coc = min(uAperture", 1, 1)),
+              _A("D110 副本含 maxblur 原文", "count",
+                 ("references/D110__mrdoob-three.js__BokehPass.js", "const maxblur", 1, 1)),
+              _A("冻结哈希与 R71 基线一致", "frozen", ()),
+          ]},
+    419: {"title": "D93 粒子池 / D98 seeded props 源码片段审计",
+          "note": "setDrawRange 增量预算与 glowSprite 确定性道具。",
+          "checks": [
+              _A("D93 副本含 setDrawRange 原文", "count",
+                 ("references/D93__robinduckett-boo-mas__fx.js", "setDrawRange(", 1, 10)),
+              _A("D98 副本含 glowSprite 原文", "count",
+                 ("references/D98__LemonFace0309-charles-skills__space.js",
+                  "glowSprite", 1, 100)),
+              _A("冻结哈希与 R71 基线一致", "frozen", ()),
+          ]},
+    429: {"title": "D99/D119 渲染顺序与 ACES 源码片段审计",
+          "note": "frame() 钩子顺序与终端 gradeShader 分级对照原典。",
+          "checks": [
+              _A("D119 副本含 ACESFilmicToneMapping 原文", "count",
+                 ("references/D119__mrdoob-three.js__tonemapping_pars_fragment.glsl.js",
+                  "ACESFilmicToneMapping", 1, 5)),
+              _A("D99 主循环副本非空", "count",
+                 ("references/D99__robinduckett-boo-mas__main.js", "function", 1, 1000)),
+              _A("冻结哈希与 R71 基线一致", "frozen", ()),
+          ]},
+    439: {"title": "冻结哈希 / 源码库 / 骨架标记三联审计",
+          "note": "EXT 骨架标记用运行时常量判定，避免自指计数。",
+          "checks": [
+              _A("18 份副本哈希全部重算一致", "source_manifest", ()),
+              _A("EXT_BEGIN 运行时标记一致", "runtime", ("EXT_BEGIN", EXT_BEGIN)),
+              _A("冻结哈希与 R71 基线一致", "frozen", ()),
+          ]},
+    449: {"title": "shader 边界与粒子预算回归审计",
+          "note": "150 轮参数收敛期间 shader / 粒子常量不被误改。",
+          "checks": [
+              _A("shader smoothstep 边界全部递增", "smoothstep_pairs",
+                 ("pink-particle-tree-3d.html",)),
+              _A("粒子常量在预算内", "particles", ()),
+              _A("冻结哈希与 R71 基线一致", "frozen", ()),
+          ]},
+    459: {"title": "外部字体 / 图片零依赖审计",
+          "note": "源码复用零新增运行时外部依赖。",
+          "checks": [
+              _A("外部依赖清点", "external", ()),
+              _A("主线无 @font-face", "count",
+                 ("pink-particle-tree-3d.html", "@font-face", 0, 0)),
+              _A("冻结哈希与 R71 基线一致", "frozen", ()),
+          ]},
+    469: {"title": "源码证据库与索引一致性审计",
+          "note": "INDEX.md 可检索，MANIFEST.json 可复检。",
+          "checks": [
+              _A("18 份副本哈希全部重算一致", "source_manifest", ()),
+              _A("INDEX.md 含 D90 登记", "count",
+                 ("references/INDEX.md", "D90", 1, 100)),
+              _A("冻结哈希与 R71 基线一致", "frozen", ()),
+          ]},
+    479: {"title": "终局前冻结哈希与运行时常量审计",
+          "note": "为 R490 终局封版做最后一致性校验。",
+          "checks": [
+              _A("LUMA_GATE 运行时常量 = 1.55", "runtime", ("LUMA_GATE", 1.55)),
+              _A("冻结哈希与 R71 基线一致", "frozen", ()),
+              _A("外部依赖清点", "external", ()),
+          ]},
+    489: {"title": "R490 终局前源码复用证据齐备审计",
+          "note": "确认 D91/D94 复用痕迹、源码库、冻结哈希、亮度门禁均在位。",
+          "checks": [
+              _A("18 份副本哈希全部重算一致", "source_manifest", ()),
+              _A("D91 mulberry32 仍在主线", "count",
+                 ("pink-particle-tree-3d.html", "mulberry32", 1, 2)),
+              _A("D94 hemBand 仍在主线", "count",
+                 ("pink-particle-tree-3d.html", "hemBand", 1, 20)),
+              _A("冻结哈希与 R71 基线一致", "frozen", ()),
+              _A("LUMA_GATE 运行时常量 = 1.55", "runtime", ("LUMA_GATE", 1.55)),
+          ]},
+}
+
+# 每 10 轮重算一次源码证据库（§16.15 唯一事实源），R341 首轮即执行。
+SOURCE_4 = {341, 351, 361, 371, 381, 391, 401, 411, 421, 431, 441, 451, 461, 471, 481}
+
+# 三带纵深代表轮（避开 R341 结构性改动轮，避免确定性布局改动干扰诊断口径）。
+EXPANSION_4 = {350, 380, 410, 440, 470, 490}
+
+VISUAL_TREE_4 = (set(range(341, 491)) - set(MILESTONE_4) - set(MATRIX_4)
+                 - set(AUDIT_4) - set(SOURCE_4) - set(EXPANSION_4))
