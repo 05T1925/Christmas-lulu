@@ -84,10 +84,10 @@ function boot() {
   controls.enableDamping = true;
   controls.dampingFactor = 0.055;
   controls.enablePan = false;
-  controls.minDistance = 6.2;
-  controls.maxDistance = 16;
-  controls.minPolarAngle = Math.PI * 0.18;
-  controls.maxPolarAngle = Math.PI * 0.71;
+  controls.minDistance = 5.4;   // R301 · D85 相机探索范围放宽
+  controls.maxDistance = 19;   // R301 · D85 相机探索范围放宽
+  controls.minPolarAngle = Math.PI * 0.14;   // R301 · D85
+  controls.maxPolarAngle = Math.PI * 0.78;   // R301 · D85
 
   // ---------- R13-A 星云底：全屏 clip-space 平面 + 双层 fbm（极淡） ----------
   // 取证 D17：星云是「多层低频函数叠加」而非一张贴图；smoothstep 成形 + 径向 center 压边，
@@ -276,6 +276,362 @@ function boot() {
   const world = new THREE.Group();
   scene.add(world);
   const TREE = { topY: 2.60, baseY: -1.42, maxR: 1.46, height: 4.02 };   // R27 构图比例校准：主体占屏 ~70%→~65%
+  // ===== EXT-SCENE BEGIN =====
+  // R241 · RULES v2.19 / §16.12 画面空间扩充期：dormant 扩展骨架（所有层 gain=0）
+  // 借鉴 D80（far 组随相机 / 极光穹顶 / setDrawRange 增量预算）、D81（Fibonacci 球 / 多倾角轨道）、
+  //       D82（递进 z 纵深门廊）、D83（球面点阵 / 环境尘）、D84（开口锥体积光柱）、
+  //       D85（探索后 6s 回中）、D86（景深分层）、D87（fallback 层隔离）、D88（可配置八度噪声）。
+  // 契约：gain<=0 时 extFrame() 置 visible=false，R241 相对 R240 亮度零增幅；
+  //       不新增 script 标签 / 外部依赖 / 字体，不触碰两段 XSY 冻结区块。
+  const EXT = {
+    gDome:          1.0200,   // P01
+    domeTop:        0.3180,   // P02
+    domeHorizon:    0.3720,   // P03
+    auroraAmp:      0.5050,   // P04
+    auroraSpeed:    0.0205,   // P05
+    curtainW:       0.4250,   // P06
+    gStar1:         0.6600,   // P07
+    gStar2:         0.4800,   // P08
+    gStar3:         0.4200,   // P09
+    sCap:           940.0000,   // P10
+    starBudget:     0.6700,   // P11
+    starSize:       1.0800,   // P12
+    starSpin:       0.0060,   // P13
+    starAlpha:      0.5050,   // P14
+    gPortal:        0.3600,   // P15
+    pz1:            -6.2000,   // P16
+    pz2:            -12.7000,   // P17
+    pz3:            -19.7000,   // P18
+    portalAlpha:    0.4050,   // P19
+    portalSpin:     0.0050,   // P20
+    portalSoft:     0.5400,   // P21
+    portalR:        3.5200,   // P22
+    gRing:          0.3000,   // P23
+    r1Tilt:         0.2000,   // P24
+    r1Speed:        0.0108,   // P25
+    ringAlpha:      0.3900,   // P26
+    ringDust:       0.6050,   // P27
+    ringR:          4.2800,   // P28
+    gBeam:          0.3900,   // P29
+    beamY:          5.6000,   // P30
+    beamWidth:      2.0500,   // P31
+    beamAlpha:      0.4350,   // P32
+    beamFalloff:    1.0300,   // P33
+    beamAngle:      2.0500,   // P34
+    gNear:          0.4500,   // P35
+    nearSize:       8.3000,   // P36
+    nearAlpha:      0.3050,   // P37
+    nearZ:          7.0000,   // P38
+    nearDrift:      0.0215,   // P39
+    nearTwinkle:    0.1900,   // P40
+    nearY:          -1.7000,   // P41
+    nearSpread:     3.3500,   // P42
+    idleGain:       0.3000,   // P43
+    idleMs:         6.3000,   // P44
+    idlePull:       0.6400,   // P45
+    farFollow:      0.9960,   // P46
+    gazeReturn:     0.0620,   // P47
+    lastTouch:      0.0000,   // P48
+    gainCeil:       0.9700,   // P49
+    drawRangeStep:  0.0460,   // P50
+    finalDome:      0.9900,   // P51
+    finalStars:     0.9900,   // P52
+    finalNear:      0.9900,   // P53
+    finalPortal:    0.9900,   // P54
+    finalRing:      0.9950,   // P55
+    finalBeam:      0.9950,   // P56
+  };
+
+  // PORTAL_Z：递进光门三层 z 分档（D82），值取 EXT.pz1/pz2/pz3；往里看还有东西 = 探索感
+  // EXT_RINGS：多倾角轨道（D81/D83），三层倾角 / 速度各异，打破单一平面
+  // EXT_BEAM：开口锥体积光柱（D84），距离 + 视角双衰减，落在上部远景带
+  // EXT_IDLE：探索后 6s 缓慢回中（D85），dormant 时 idleGain=0 不改任何相机状态
+  const extGA = 2.399963;   // D81 Fibonacci 黄金角，三层球面星野唯一常数
+
+  // ---------- 共用点材质：AdditiveBlending + uGain 线性驱动，alpha=1 时 src.rgb 直接累加 ----------
+  function extPointMaterial() {
+    return new THREE.ShaderMaterial({
+      uniforms: { uGain: { value: 0 }, uTime: { value: 0 }, uPx: { value: 1 } },
+      vertexShader: `
+        attribute float aSize; attribute float aAlpha; attribute vec3 aColor;
+        uniform float uTime; uniform float uGain; uniform float uPx;
+        varying vec3 vCol; varying float vA;
+        void main() {
+          vCol = aColor;
+          float tw = 0.82 + 0.18 * sin(uTime * 0.7 + aSize * 13.0);
+          vA = aAlpha * uGain * tw;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = clamp(aSize * uPx * (95.0 / max(-mv.z, 2.2)), 1.0, 40.0);
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: `
+        varying vec3 vCol; varying float vA;
+        void main() {
+          float d = length(gl_PointCoord - 0.5);
+          float a = 1.0 - smoothstep(0.0, 0.5, d);
+          gl_FragColor = vec4(vCol * a * a * vA, 1.0);
+        }`,
+      transparent: true, blending: THREE.AdditiveBlending,
+      depthWrite: false, depthTest: false
+    });
+  }
+
+  function extGeometry(pos, sz, al, cl) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('aSize', new THREE.Float32BufferAttribute(sz, 1));
+    g.setAttribute('aAlpha', new THREE.Float32BufferAttribute(al, 1));
+    g.setAttribute('aColor', new THREE.Float32BufferAttribute(cl, 3));
+    return g;
+  }
+
+  // ---------- 远景组：随相机走，探索时远景不穿帮（D80） ----------
+  const extFar = new THREE.Group();
+  extFar.frustumCulled = false;
+  scene.add(extFar);
+
+  const domeMat = new THREE.ShaderMaterial({
+    uniforms: { uGain: { value: 0 }, uTime: { value: 0 },
+                uTop: { value: 0.3 }, uHorizon: { value: 0.35 },
+                uAmp: { value: 0.5 }, uSpeed: { value: 0.02 },
+                uWidth: { value: 0.42 } },
+    vertexShader: `
+      varying vec3 vDir;
+      void main() { vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `
+      uniform float uGain; uniform float uTime; uniform float uTop;
+      uniform float uHorizon; uniform float uAmp; uniform float uSpeed; uniform float uWidth;
+      varying vec3 vDir;
+      float eh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float en(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(eh(i), eh(i + vec2(1.0, 0.0)), f.x),
+                   mix(eh(i + vec2(0.0, 1.0)), eh(i + vec2(1.0, 1.0)), f.x), f.y); }
+      void main() {
+        float up = clamp(vDir.y * 0.5 + 0.5, 0.0, 1.0);
+        float curtain = 0.0, amp = uAmp;
+        vec2 q = vec2(atan(vDir.z, vDir.x) * 1.6, vDir.y * 3.0);
+        for (int k = 0; k < 3; k++) {
+          curtain += amp * en(q + vec2(uTime * uSpeed, uTime * uSpeed * 0.5));
+          q *= 2.0; amp *= 0.5;
+        }
+        float band = 1.0 - smoothstep(0.0, uWidth, abs(vDir.y - 0.55));
+        float fade = (uHorizon + uTop * curtain) * band * (0.35 + 0.65 * up);
+        vec3 col = mix(vec3(0.30, 0.19, 0.25), vec3(0.44, 0.28, 0.34), up);
+        gl_FragColor = vec4(col * fade * uGain, 1.0);
+      }`,
+    side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending,
+    depthWrite: false, depthTest: false, fog: false
+  });
+  const domeMesh = new THREE.Mesh(new THREE.SphereGeometry(60, 32, 20), domeMat);
+  domeMesh.renderOrder = -20;
+  domeMesh.frustumCulled = false;
+  extFar.add(domeMesh);
+
+  // ---------- 视锥映射（R241 校准分支实测证伪后修正） ----------
+  // 初版用「全球面 + 绝对大半径」分布，实测在 9:16 / FOV44 下绝大多数点被裁出视锥，
+  // 画面几乎不变。改为把屏幕方向 (u,v ∈ -1..1) + 距相机深度 d 映射为视锥内坐标：
+  //   半宽系数 EXT_H = tan(22°)*0.5625 ≈ 0.227，EXT_V = tan(22°) ≈ 0.404。
+  // extRel：相对相机（extFar 子对象，随相机走）；extAbs：绝对世界（固定层，探索时产生视差）。
+  const EXT_H = 0.227, EXT_V = 0.404;
+  function extRel(u, v, d) { return [u * d * EXT_H, v * d * EXT_V, -d]; }
+  function extAbs(u, v, d) {
+    return [u * d * EXT_H, 0.4 - 0.067 * d + v * d * EXT_V, 10.4 - d];
+  }
+
+  // ---------- 三层视锥内星野（D80/D81/D83） ----------
+  // D81 Fibonacci 黄金角作相位抖动（唯一常量见 extGA）；三层深度 26/38/52 制造纵深视差。
+  function extStarShell(n, depth, tilt, sizeLo, alphaLo) {
+    const pos = [], sz = [], al = [], cl = [];
+    for (let i = 0; i < n; i++) {
+      const u = (((i * 0.317) % 1) - 0.5) * 2;
+      const v = (((i * 0.619) % 1) - 0.5) * 2;
+      const ph = Math.sin(i * extGA) * 0.02;
+      const q = extRel(u + ph, v + Math.sin(tilt) * 0.10, depth);
+      pos.push(q[0], q[1], q[2]);
+      sz.push(sizeLo + 1.1 * ((i * 0.618) % 1));
+      al.push((alphaLo + 0.22 * ((i * 0.379) % 1)) * EXT.starAlpha);
+      cl.push(0.86, 0.68, 0.75);
+    }
+    return extGeometry(pos, sz, al, cl);
+  }
+  const starGeos = [extStarShell(900, 26, 0.10, 0.6, 0.16),
+                    extStarShell(900, 38, 0.34, 0.8, 0.12),
+                    extStarShell(900, 52, 0.62, 1.0, 0.09)];
+  const starMats = [extPointMaterial(), extPointMaterial(), extPointMaterial()];
+  const starObjs = [];
+  for (let i = 0; i < 3; i++) {
+    const o = new THREE.Points(starGeos[i], starMats[i]);
+    o.frustumCulled = false; o.renderOrder = -15 + i;
+    extFar.add(o); starObjs.push(o);
+  }
+
+  // ---------- 递进纵深光门（D82）：三层 z 递减排布的柔和光环 ----------
+  const portalZs = [EXT.pz1, EXT.pz2, EXT.pz3];
+  const portalGeos = [], portalMats = [], portalObjs = [];
+  const portalGroup = new THREE.Group();
+  scene.add(portalGroup);
+  for (let j = 0; j < 3; j++) {
+    const pos = [], sz = [], al = [], cl = [];
+    const n = 420, d = 10.4 - portalZs[j];
+    const R = EXT.portalR * 0.16 * (1 + j * 0.10);
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2;
+      const wob = 0.02 * Math.sin(a * 7.0 + j);
+      const q = extAbs(Math.cos(a) * (R + wob),
+                       Math.sin(a) * (R + wob) * 0.78 + 0.05, d);
+      pos.push(q[0], q[1], q[2]);
+      sz.push(0.9 + 0.7 * ((i * 0.271) % 1));
+      al.push((0.12 + 0.14 * ((i * 0.523) % 1)) * EXT.portalAlpha);
+      cl.push(0.62, 0.38, 0.46);
+    }
+    const g = extGeometry(pos, sz, al, cl);
+    const m = extPointMaterial();
+    const o = new THREE.Points(g, m);
+    o.frustumCulled = false; o.renderOrder = -12 + j;
+    portalGroup.add(o);
+    portalGeos.push(g); portalMats.push(m); portalObjs.push(o);
+  }
+
+  // ---------- 多倾角轨道（D81/D83）：三层不同倾角 / 速度的环境尘环 ----------
+  // 同三层星野：放进 extFar 随相机、用 extRel 把点铺在 9:16 视锥内；
+  // 自转绕相机原点进行，探索 / 环绕时不会把整圈尘环甩出画面。
+  const ringObjs = [], ringMats = [];
+  const ringGroup = new THREE.Group();
+  extFar.add(ringGroup);
+  for (let j = 0; j < 3; j++) {
+    const pos = [], sz = [], al = [], cl = [];
+    const n = 520, d = 12.0 + j * 4.0;
+    const rad = (0.55 + j * 0.16) * (EXT.ringR / 4.2);
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2;
+      const u = Math.cos(a) * rad;
+      const v = Math.sin(a) * rad * 0.90 + Math.sin(a * 3.0 + j) * 0.03;
+      const q = extRel(u, v, d);
+      pos.push(q[0], q[1], q[2]);
+      sz.push(0.7 + 0.9 * ((i * 0.447) % 1));
+      al.push((0.10 + 0.16 * ((i * 0.733) % 1)) * EXT.ringAlpha);
+      cl.push(0.78, 0.54, 0.62);
+    }
+    const m = extPointMaterial();
+    const o = new THREE.Points(extGeometry(pos, sz, al, cl), m);
+    o.frustumCulled = false; o.renderOrder = -9 + j;
+    ringGroup.add(o); ringObjs.push(o); ringMats.push(m);
+  }
+
+  // ---------- 开口锥体积光柱（D84）：距离 + 视角双衰减，落在上部远景带 ----------
+  const beamMat = new THREE.ShaderMaterial({
+    uniforms: { uGain: { value: 0 }, uTime: { value: 0 },
+                uFall: { value: 1.0 }, uAng: { value: 2.0 } },
+    vertexShader: `
+      varying vec3 vN; varying float vY;
+      void main() { vN = normalize(normalMatrix * normal); vY = uv.y;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `
+      uniform float uGain; uniform float uTime; uniform float uFall; uniform float uAng;
+      varying vec3 vN; varying float vY;
+      void main() {
+        float ang = pow(max(dot(normalize(vN), vec3(0.0, 0.0, 1.0)), 0.0), uAng);
+        float dist = 1.0 - smoothstep(0.0, uFall, vY);
+        float flick = 0.92 + 0.08 * sin(uTime * 0.6 + vY * 9.0);
+        gl_FragColor = vec4(vec3(0.52, 0.33, 0.39) * ang * dist * flick * uGain, 1.0);
+      }`,
+    transparent: true, blending: THREE.AdditiveBlending,
+    depthWrite: false, depthTest: false, side: THREE.DoubleSide
+  });
+  const beamMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.1, 2.0, 5.0, 32, 10, true), beamMat);
+  beamMesh.position.set(0, EXT.beamY, -7.0);
+  beamMesh.frustumCulled = false; beamMesh.renderOrder = -6;
+  scene.add(beamMesh);
+
+  // ---------- 近景景深尘（D86）：大 bokeh、极低 alpha，落在下部近景带 ----------
+  // 用 extAbs 把「屏幕方向 + 距相机深度」映射到 9:16 视锥内：v 锁定为负 → 落在下带。
+  // 旧版用绝对世界坐标（x±6.7 / z≈7），在 FOV44 下几乎整片被裁出画面，下带不显影。
+  const nearPos = [], nearSz = [], nearAl = [], nearCl = [];
+  for (let i = 0; i < 320; i++) {
+    const u = (((i * 0.317) % 1) - 0.5) * 2 * (EXT.nearSpread / 3.2);
+    const v = -0.55 - 0.45 * ((i * 0.619) % 1);
+    const d = (10.4 - EXT.nearZ) + (((i * 0.173) % 1) - 0.5) * 1.2;
+    const q = extAbs(u, v, d);
+    nearPos.push(q[0], q[1] + (EXT.nearY + 1.6), q[2]);
+    nearSz.push(EXT.nearSize * (0.5 + 0.8 * ((i * 0.811) % 1)));
+    nearAl.push((0.05 + 0.10 * ((i * 0.293) % 1)) * EXT.nearAlpha * 3.0);
+    nearCl.push(0.90, 0.66, 0.74);
+  }
+  const nearMat = extPointMaterial();
+  const nearObj = new THREE.Points(
+    extGeometry(nearPos, nearSz, nearAl, nearCl), nearMat);
+  nearObj.frustumCulled = false; nearObj.renderOrder = -4;
+  scene.add(nearObj);
+
+  // ---------- 探索后缓慢回中（D85）：dormant 时 idleGain=0，零相机副作用 ----------
+  window.addEventListener('pointerdown', function () { EXT.lastTouch = simT; }, { passive: true });
+
+  // ---------- 逐帧更新：所有层 gain<=0 时 visible=false（R241 零 draw call / 零增幅） ----------
+  function extFrame(t, simDt) {
+    extFar.position.copy(camera.position);
+    extFar.position.multiplyScalar(EXT.farFollow);
+    const cap = Math.min(EXT.gainCeil, 1.0);
+    domeMat.uniforms.uGain.value = EXT.gDome * EXT.finalDome * cap * 0.35;
+    domeMat.uniforms.uTime.value = t;
+    domeMat.uniforms.uTop.value = EXT.domeTop;
+    domeMat.uniforms.uHorizon.value = EXT.domeHorizon;
+    domeMat.uniforms.uAmp.value = EXT.auroraAmp;
+    domeMat.uniforms.uSpeed.value = EXT.auroraSpeed;
+    domeMat.uniforms.uWidth.value = EXT.curtainW;
+    domeMesh.visible = EXT.gDome > 0;
+
+    const sg = [EXT.gStar1, EXT.gStar2, EXT.gStar3];
+    for (let i = 0; i < 3; i++) {
+      starMats[i].uniforms.uGain.value = sg[i] * EXT.finalStars * cap;
+      starMats[i].uniforms.uTime.value = t;
+      starMats[i].uniforms.uPx.value = DPR * EXT.starSize;
+      starObjs[i].visible = sg[i] > 0;
+      starGeos[i].setDrawRange(0, Math.min(EXT.sCap,
+        Math.round(900 * (EXT.starBudget + EXT.drawRangeStep))));
+    }
+    starObjs[0].rotation.y += simDt * EXT.starSpin;
+    starObjs[1].rotation.y -= simDt * EXT.starSpin * 0.6;
+
+    portalGroup.rotation.y += simDt * EXT.portalSpin;
+    for (let j = 0; j < 3; j++) {
+      portalMats[j].uniforms.uGain.value = EXT.gPortal * EXT.finalPortal * cap;
+      portalMats[j].uniforms.uTime.value = t;
+      portalMats[j].uniforms.uPx.value = DPR * EXT.portalSoft;
+      portalObjs[j].visible = EXT.gPortal > 0;
+      portalObjs[j].position.z = EXT.gazeReturn;
+    }
+
+    for (let j = 0; j < 3; j++) {
+      ringMats[j].uniforms.uGain.value = EXT.gRing * EXT.finalRing * cap;
+      ringMats[j].uniforms.uTime.value = t;
+      ringMats[j].uniforms.uPx.value = DPR * EXT.ringDust;
+      ringObjs[j].visible = EXT.gRing > 0;
+      ringObjs[j].rotation.z += simDt * EXT.r1Speed * (1 + j * 0.7);
+      ringObjs[j].rotation.x = EXT.r1Tilt * (1 + j * 0.85);
+    }
+
+    beamMat.uniforms.uGain.value = EXT.gBeam * EXT.finalBeam * cap * EXT.beamAlpha;
+    beamMat.uniforms.uTime.value = t;
+    beamMat.uniforms.uFall.value = EXT.beamFalloff;
+    beamMat.uniforms.uAng.value = EXT.beamAngle;
+    beamMesh.visible = EXT.gBeam > 0;
+    beamMesh.scale.x = beamMesh.scale.z = EXT.beamWidth / 2.0;
+
+    nearMat.uniforms.uGain.value = EXT.gNear * EXT.finalNear * cap;
+    nearMat.uniforms.uTime.value = t * EXT.nearTwinkle;
+    nearMat.uniforms.uPx.value = DPR;
+    nearObj.visible = EXT.gNear > 0;
+    nearObj.position.y = Math.sin(t * EXT.nearDrift) * 0.18;
+
+    if (EXT.idleGain > 0 && t - EXT.lastTouch > EXT.idleMs) {
+      pxSmooth *= 1 - Math.min(1, simDt * EXT.idlePull);
+      pySmooth *= 1 - Math.min(1, simDt * EXT.idlePull);
+    }
+  }
+  // ===== EXT-SCENE END =====
+
 
   // 星芒高光层生成器：在已有位置数组里抽少量点，覆盖十字星芒
   function addGlints(parent, srcPos, ratio, sizeRange, alphaRange) {
@@ -1110,6 +1466,7 @@ function boot() {
   // R140 终局封版：R71–R140 字形全程冻结（R36 方块字），本批仅改非字体参数。
   // R239 · v2.18 终局前全路径审计留痕：冻结 / 依赖 / 240 轮画廊口径 / smoothstep 边界全部复核。
   // R240 终局封版：R141–R240 共 100 轮冻结期收敛完成，XSY 全程 R36 方块字（用户指定，冻结到 240）。
+  // R340 · v2.19 扩充期收口留痕：R340 终局总复盘与交付封版
 
   // ---------- R21 动态分辨率（取证 D31） ----------
   // 1s 测量窗：<48 降一档 / 连续 3 窗 >57 升一档；降级后下一窗没变快则退回并冷却
@@ -1281,6 +1638,7 @@ function boot() {
     pySmooth += (IX.py - pySmooth) * Math.min(1, dt * 2.2);
     controls.target.set(PARALLAX.baseX + pxSmooth * PARALLAX.ampX,
                         PARALLAX.baseY - pySmooth * PARALLAX.ampY, 0);
+    extFrame(t, simDt);   // R241 · v2.19 扩充层逐帧更新（低通之后 / controls.update 之前；dormant 时零 draw call）
 
     // L4 名字散开再聚回：临时压低署名聚合度，2s 慢回，不改基础位置
     if (IX.nameScatter > 0) {

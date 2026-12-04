@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-审阅画廊生成器 · RULES v2.19 §16（340 轮口径）
+审阅画廊生成器 · RULES v2.20 §16（340 轮口径）
 扫描 versions/ 快照、复检数据.jsonl、迭代日志.md、branches/ 对比，
 生成纯静态、离线可双击打开的 审阅画廊.html。
 
@@ -340,7 +340,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div class="grid" id="grid">__CARDS__</div>
   </section>
 </main>
-<footer>生成时间 __UPDATED__ ｜ 快照与指标为只读证据，回滚请参照 回滚手册.md ｜ RULES v2.19 §16（含 340 轮口径 / R67 字体世代标注）</footer>
+<footer>生成时间 __UPDATED__ ｜ 快照与指标为只读证据，回滚请参照 回滚手册.md ｜ RULES v2.20 §16（含 340 轮口径 / R67 字体世代标注）</footer>
 
 <div id="lightbox" class="lb">
   <div class="lb-inner">

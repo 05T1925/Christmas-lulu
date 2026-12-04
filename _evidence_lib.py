@@ -1649,13 +1649,27 @@ def expansion_evidence(n):
     eh = ext_hash()
     gate_ok = ratio <= LUMA_GATE and gB["p95"] <= 220
     if n == 241:
-        # dormant 骨架：要求三带增量都接近 0，证明不破坏基线
-        zero = all(abs(x["delta"]) <= 0.35 for x in bands)
-        ok = zero and eh["found"] and gate_ok
-        verdict = ("PASS: R241 dormant 骨架零增幅（三带 Δluma 均 ≤0.35，"
-                   "EXT 骨架 %d 字节已哈希留痕），未破坏 R240 基线" % eh.get("bytes", 0)) if ok else \
-                  ("FAIL: R241 骨架破坏基线：三带 Δ=%s / 骨架存在=%s / 门禁=%s"
-                   % ([x["delta"] for x in bands], eh["found"], gate_ok))
+        # §16.13 / v2.20 判据失效校正：R241 原始像素级 FAIL 永久留痕（不重算、不抹除）。
+        # 主线粒子用无种子 Math.random()，跨运行重采样噪声实测三带 Δ 极差
+        # [0.720, 0.844, 0.971]（无骨架对照组 A，见 _r241_dormant_control.json），
+        # 已超原 0.35 阈值 → 像素级「三带 Δ≤0.35」不可作零增幅主判据。
+        # 主判据改为结构级：EXT 骨架存在 + 8 个 gain 槽全 0.0000 + 骨架内 6 处
+        # `.visible = ... > 0` 守卫（dormant 时零新增 draw call）；像素三带降级为诊断参考。
+        html_txt = read(HTML)
+        a = html_txt.find(EXT_BEGIN)
+        z = html_txt.find(EXT_END, a)
+        block = html_txt[a:z + len(EXT_END)] if a >= 0 and z > a else ""
+        gain_keys = ("gDome", "gStar1", "gStar2", "gStar3",
+                     "gPortal", "gRing", "gBeam", "gNear")
+        gains_zero = all(re.search(r"\b%s:\s*0\.0000\b" % k, block) for k in gain_keys)
+        vis_guards = len(re.findall(r"\.visible\s*=\s*[^;]+>\s*0\s*;", block))
+        structure_ok = eh["found"] and gains_zero and vis_guards >= 6
+        ok = structure_ok and gate_ok
+        verdict = ("PASS: R241 dormant 骨架零新增绘制（结构级判据：EXT 骨架 %d 字节已哈希、"
+                   "8 个 gain 槽全 0.0000、%d 处 visible>0 守卫）；像素三带 Δ 仅为诊断参考 %s"
+                   % (eh.get("bytes", 0), vis_guards, [x["delta"] for x in bands])) if ok else \
+                  ("FAIL: R241 结构级判据未过（骨架=%s / gain 全零=%s / visible 守卫=%d / 门禁=%s）"
+                   % (eh["found"], gains_zero, vis_guards, gate_ok))
     else:
         far_up = bands[0]["delta"]
         near_down = bands[2]["delta"]
@@ -1672,7 +1686,14 @@ def expansion_evidence(n):
                    "ratio": ratio, "limit": LUMA_GATE, "R240_p95": gA["p95"],
                    "cur_p95": gB["p95"]},
         "bands": bands, "ext_skeleton": eh,
-        "criteria": "meanLuma 增幅 ≤ +55% / 上带+下带相对 R240 均显影 / EXT 骨架存在 / R241 零增幅",
+        "pixel_diagnostic": {
+            "bands_delta": [x["delta"] for x in bands],
+            "control": "_r241_dormant_control.json",
+            "note": "§16.13 / v2.20：跨运行 Math.random() 重采样噪声使像素三带降级为诊断参考；"
+                    "R241 原始像素级 FAIL 见已封存的 _r241_expansion.json（永久留痕，不重算）",
+        },
+        "criteria": "meanLuma 增幅 ≤ +55% / 上带+下带相对 R240 均显影 / EXT 骨架存在 / "
+                    "R241 结构级零新增绘制（§16.13 校正后）",
         "verdict": verdict,
     }
     outj = "_r%02d_expansion.json" % n
@@ -1866,7 +1887,7 @@ AUDIT_3 = {
     337: {"title": "R340 终局前全路径审计（冻结 / 依赖 / 口径 / 门禁）",
           "note": "终局前最后一次跨文件核验；历史 FAIL 永久留痕，不重算。",
           "checks": [
-              _A("RULES 为 v2.19", "count", ("RULES.md", "v2.19", 1, 10000)),
+              _A("RULES 为 v2.20（含 §16.13 判据校正）", "count", ("RULES.md", "v2.20", 1, 10000)),
               _A("画廊生成器为 340 轮口径", "count", ("build_gallery.py", "340 轮迭代的人工回看入口", 1, 1)),
               _A("script 闭合标签恰好 12 个", "count", ("pink-particle-tree-3d.html", "</script>", 12, 12)),
               _A("外部依赖仍为 10 个 three r128 CDN", "external", ()),
