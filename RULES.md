@@ -239,6 +239,7 @@
 | v2.20-c | R340 终检首轮 21/22：#7「12 个 AUDIT 轮全 PASS」因 `count('LUMA_GATE = 1.55')` 判据**自指计数**失败（实测 3 = 1 运行时定义 + 2 判据自身 needle；去掉自指后恰为 1），非门禁缺失；运行时 `EV.LUMA_GATE` 唯一且 100 轮倍率 0.9363–1.2301 零越界。按 §16.7 证伪后，主判据改为运行时常量 + 全批门禁实测，字面量计数降为诊断参考；`_r321_audit.json` / `_r339_audit.json` 原始 FAIL 永久留痕不重算。新增 §16.14 | §7 追加行 / §16.14 / `_r340_audit_control.json` / `_r340_audit_criterion_correction.json` |
 | v2.21 | 用户「像 `boo-mas/src/sky.js` 一样搜集证据、材料…复用借鉴、学习收纳，优化完善项目；接着完成好这一大轮工作后，继续进行 150 轮优化」；取证粒度从仓库名升级为**具体源文件全文副本**。三通道实测：指定路径 10/10 HIT 且 Git blob SHA 与 API 全一致、广泛检索 4/10 HIT（限流 403 / `total=0` 留痕）、降级直取遇代理 502；跨运行 HIT/MISS 抖动促使改为「以磁盘副本为唯一事实源」 | §6 新增 **L 组（R341–R490）** 与 490 轮目标扩展说明；新增 **§16.15 源码级取证契约**（入库字段 / 双通道 SHA 校验 / 唯一事实源 / 失败留痕 / 复用三态 / 授权边界）；`references/` 18 份副本 / 425,691 字节 / 16 份高价值正式入库，`INDEX.md` + `MANIFEST.json` 可复检；`.gitignore` 增白名单注释区分旧 `_*.txt` 口径；`_r341_sources.py` / `_r341_wide_search.py` / `_r341_direct_sources.py` / `_r341_finalize_sources.py` / `_r341_source_evidence.py` 落地；`参考资料.md` 登记 D90–D119 一手片段；`build_gallery.py` / `回滚手册.md` 改 490 轮口径；§7 记版本 |
 | v2.21-b | R341 确定性对照实验首版两次 `INCONCLUSIVE` 均被证伪为**判据 / 工具口径问题**：`page.close()` 触发的卸载期 `composer.dispose` 缺陷 + `pageerror` lambda 闭包共享循环变量误报，均非「确定性随机未生效」；据此把卸载期生命周期判据与 `_check.py` 运行期门禁分离 | 新增 **§16.16**；对照实验改 `browser.close()` 同口径后 PASS（无种子 MAE `4.0292` → 固定种子 `0.2047`，降幅 `94.92%`，两组零报错）；R342 按 D99 修复 `pagehide` 释放 `renderTarget1/2` 并保留新版 `dispose()` 兼容分支，`_r342_dispose_regression.py` 主动 `page.close()` 回归零报错；`迭代日志.md` / `参考资料.md` 留痕两次 INCONCLUSIVE 根因与复用状态回填；§7 追加行 / 头部保持 v2.21 |
+| v2.21-c | R361 后台真跑因 `Page.goto: Timeout 30000ms exceeded` 中断；`_r361_goto_probe.py` 对同一份主线 3/3 加载成功（9.447 / 10.834 / 11.413s，中位 10.834s）证伪内容问题，确认为远程 CDN 瞬时网络抖动；`run_round()` 写盘先于复检造成「patch 已落盘 / 台账停 R360」不一致 | §16.16 追加「运行期导航抖动」为第三条独立路径；`_run_r341_r490.py` 增仅针对瞬时导航错误的 1 次重试 + 留痕（门禁 / patch 失败绝不重试）；续跑前回退到 `versions/round-360.html` 消除不一致；`_r361_goto_probe.json` / 迭代日志 R361 段留痕；§7 追加行 / 头部保持 v2.21 |
 
 
 ---
@@ -929,3 +930,12 @@ git 仓库只存**自有产物与沉淀**；第三方开源仓库仅作为被忽
   R342 `page.close()` 零报错，两版 `browser.close()` 均零报错。
 - **版本**：不升主版本号，§7 追加 `v2.21-b` 行，头部保持 `v2.21`；
   原始两次 `INCONCLUSIVE` 的根因与修正在 `迭代日志.md` 如实留痕，不抹除。
+- **运行期导航抖动（R361 / v2.21-c）**：R343–R360 真跑全过后，R361 `_check.py` 因
+  `Page.goto: Timeout 30000ms exceeded`（`wait_until="load"`）中断；主线 10 个远程
+  three r128 CDN 的加载耗时受网络抖动影响。`_r361_goto_probe.py` 对同一份 R361 主线
+  连做 3 次独立 goto，3/3 成功、中位 `10.834s`、零超 30s，**证伪「内容导致超时」**。
+  据此 `_run_r341_r490.py` 增「仅对 `Page.goto` / `TimeoutError` / `Target closed` /
+  `net::ERR` 瞬时错误原样重试 1 次并留痕」的容错，门禁与 patch 失败绝不重试。
+  导航抖动、运行期门禁、卸载期生命周期为**三条独立路径**，互不替代。
+  续跑前先 `cp versions/round-360.html pink-particle-tree-3d.html` 消除「patch 已落盘 /
+  台账未记」的不一致状态（§16.4 断点续跑契约）。

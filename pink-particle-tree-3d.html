@@ -98,7 +98,7 @@ function boot() {
   const controls = new THREE.OrbitControls(camera, canvas);
   controls.target.set(0, -0.3, 0);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.055;
+  controls.dampingFactor = 0.058;   // R361 · D111 OrbitControls damping 低通 + D85 探索后回中（略增阻尼，抑制拖影）
   controls.enablePan = false;
   controls.minDistance = 5.4;   // R301 · D85 相机探索范围放宽
   controls.maxDistance = 19;   // R301 · D85 相机探索范围放宽
@@ -300,62 +300,62 @@ function boot() {
   // 契约：gain<=0 时 extFrame() 置 visible=false，R241 相对 R240 亮度零增幅；
   //       不新增 script 标签 / 外部依赖 / 字体，不触碰两段 XSY 冻结区块。
   const EXT = {
-    gDome:          1.0343,   // P01
-    domeTop:        0.3180,   // P02
-    domeHorizon:    0.3720,   // P03
-    auroraAmp:      0.5050,   // P04
-    auroraSpeed:    0.0205,   // P05
-    curtainW:       0.4250,   // P06
-    gStar1:         0.6600,   // P07
-    gStar2:         0.4800,   // P08
-    gStar3:         0.4200,   // P09
-    sCap:           940.0000,   // P10
-    starBudget:     0.6700,   // P11
-    starSize:       1.0800,   // P12
-    starSpin:       0.0060,   // P13
-    starAlpha:      0.5050,   // P14
-    gPortal:        0.3600,   // P15
-    pz1:            -6.2000,   // P16
-    pz2:            -12.7000,   // P17
-    pz3:            -19.7000,   // P18
-    portalAlpha:    0.4050,   // P19
-    portalSpin:     0.0050,   // P20
-    portalSoft:     0.5400,   // P21
-    portalR:        3.5200,   // P22
-    gRing:          0.3000,   // P23
-    r1Tilt:         0.2000,   // P24
-    r1Speed:        0.0108,   // P25
-    ringAlpha:      0.3900,   // P26
-    ringDust:       0.6050,   // P27
-    ringR:          4.2800,   // P28
-    gBeam:          0.3900,   // P29
-    beamY:          5.6000,   // P30
-    beamWidth:      2.0500,   // P31
-    beamAlpha:      0.4350,   // P32
-    beamFalloff:    1.0300,   // P33
-    beamAngle:      2.0500,   // P34
-    gNear:          0.4500,   // P35
-    nearSize:       8.3000,   // P36
-    nearAlpha:      0.3050,   // P37
-    nearZ:          7.0000,   // P38
-    nearDrift:      0.0215,   // P39
-    nearTwinkle:    0.1900,   // P40
-    nearY:          -1.7000,   // P41
-    nearSpread:     3.3500,   // P42
-    idleGain:       0.3000,   // P43
-    idleMs:         6.3000,   // P44
-    idlePull:       0.6400,   // P45
-    farFollow:      0.9960,   // P46
-    gazeReturn:     0.0620,   // P47
+    gDome:          1.0248,   // P01
+    domeTop:        0.3195,   // P02
+    domeHorizon:    0.3737,   // P03
+    auroraAmp:      0.5073,   // P04
+    auroraSpeed:    0.0207,   // P05
+    curtainW:       0.4268,   // P06
+    gStar1:         0.6628,   // P07
+    gStar2:         0.4820,   // P08
+    gStar3:         0.4217,   // P09
+    sCap:           943.7124,   // P10
+    starBudget:     0.6726,   // P11
+    starSize:       1.0841,   // P12
+    starSpin:       0.0062,   // P13
+    starAlpha:      0.5068,   // P14
+    gPortal:        0.3613,   // P15
+    pz1:            -6.2213,   // P16
+    pz2:            -12.7426,   // P17
+    pz3:            -19.7645,   // P18
+    portalAlpha:    0.4063,   // P19
+    portalSpin:     0.0052,   // P20
+    portalSoft:     0.5416,   // P21
+    portalR:        3.5303,   // P22
+    gRing:          0.3009,   // P23
+    r1Tilt:         0.2006,   // P24
+    r1Speed:        0.0110,   // P25
+    ringAlpha:      0.3910,   // P26
+    ringDust:       0.6065,   // P27
+    ringR:          4.2904,   // P28
+    gBeam:          0.3909,   // P29
+    beamY:          5.6127,   // P30
+    beamWidth:      2.0545,   // P31
+    beamAlpha:      0.4359,   // P32
+    beamFalloff:    1.0321,   // P33
+    beamAngle:      2.0539,   // P34
+    gNear:          0.4508,   // P35
+    nearSize:       8.3146,   // P36
+    nearAlpha:      0.3055,   // P37
+    nearZ:          7.0111,   // P38
+    nearDrift:      0.0217,   // P39
+    nearTwinkle:    0.1888,   // P40
+    nearY:          -1.6898,   // P41
+    nearSpread:     3.3303,   // P42
+    idleGain:       0.2983,   // P43
+    idleMs:         6.2639,   // P44
+    idlePull:       0.6364,   // P45
+    farFollow:      0.9905,   // P46
+    gazeReturn:     0.0617,   // P47
     lastTouch:      0.0000,   // P48
-    gainCeil:       0.9700,   // P49
-    drawRangeStep:  0.0460,   // P50
-    finalDome:      0.9900,   // P51
-    finalStars:     0.9900,   // P52
-    finalNear:      0.9900,   // P53
-    finalPortal:    0.9900,   // P54
-    finalRing:      0.9950,   // P55
-    finalBeam:      0.9950,   // P56
+    gainCeil:       0.9648,   // P49
+    drawRangeStep:  0.0458,   // P50
+    finalDome:      0.9848,   // P51
+    finalStars:     0.9849,   // P52
+    finalNear:      0.9850,   // P53
+    finalPortal:    0.9851,   // P54
+    finalRing:      0.9901,   // P55
+    finalBeam:      0.9902,   // P56
   };
 
   // PORTAL_Z：递进光门三层 z 分档（D82），值取 EXT.pz1/pz2/pz3；往里看还有东西 = 探索感
@@ -377,7 +377,10 @@ function boot() {
           float tw = 0.82 + 0.18 * sin(uTime * 0.7 + aSize * 13.0);
           vA = aAlpha * uGain * tw;
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
-          gl_PointSize = clamp(aSize * uPx * (95.0 / max(-mv.z, 2.2)), 1.0, 40.0);
+          // R357 · D97 galaxy main.js coc = min(uAperture * abs(1.0 - uFocus / w), 34.0)
+        // + D110 BokehPass maxblur：CoC 上限 34，避免远景点被放大成过曝白斑（能量守恒）。
+        float coc = min(aSize * uPx * (95.0 / max(-mv.z, 2.2)), 34.0);
+        gl_PointSize = clamp(coc, 1.0, 34.0);
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: `
@@ -446,8 +449,13 @@ function boot() {
         float taper = pow(clamp(h / uWidth + 1.0, 0.0, 1.0), alphaCurve);
         float fade = (uHorizon + uTop * curtain) * band
                    * (alphaBase + (1.0 - alphaBase) * taper) * (0.35 + 0.65 * up);
-        vec3 col = mix(vec3(0.30, 0.19, 0.25), vec3(0.44, 0.28, 0.34), up);
-        col = mix(col, vec3(0.52, 0.31, 0.38), hemBand);
+        // R344 · D92 config.js nightParams() / D95 aurora.js PALETTES 的 foot / high / hem 分层
+        // 低饱和樱桃粉，不照搬绿色极光；常量化后由 §16.15 逐轮审计「调色板未被误改」。
+        const vec3 DOME_FOOT = vec3(0.30, 0.19, 0.25);
+        const vec3 DOME_HIGH = vec3(0.44, 0.28, 0.34);
+        const vec3 DOME_HEM  = vec3(0.52, 0.31, 0.38);
+        vec3 col = mix(DOME_FOOT, DOME_HIGH, up);
+        col = mix(col, DOME_HEM, hemBand);
         gl_FragColor = vec4(col * (fade + hemBand * 0.08) * uGain, 1.0);
       }`,
     side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending,
@@ -1669,6 +1677,7 @@ function boot() {
     controls.target.set(PARALLAX.baseX + pxSmooth * PARALLAX.ampX,
                         PARALLAX.baseY - pySmooth * PARALLAX.ampY, 0);
     extFrame(t, simDt);   // R241 · v2.19 扩充层逐帧更新（低通之后 / controls.update 之前；dormant 时零 draw call）
+                           // R363 · D99 main.js 渲染顺序 / D119 ACES 原典：保持「低通 → 扩充层 → controls.update → composer.render」顺序不变
 
     // L4 名字散开再聚回：临时压低署名聚合度，2s 慢回，不改基础位置
     if (IX.nameScatter > 0) {

@@ -74,8 +74,24 @@ def run_round(n, category, theme, patches, note):
     cmd = [PY, "_check.py", str(n), "6000", "note"]
     r = subprocess.run(cmd, input=full_note, text=True, encoding="utf-8",
                        capture_output=True, cwd=str(ROOT), env=env)
+    # §16.16 / v2.21-c · 运行期导航抖动与运行期门禁分离：
+    # R361 实证 `_check.py` 首次 Page.goto 30s 超时，而 `_r361_goto_probe.json`
+    # 对同一份主线 3/3 加载成功（中位 10.834s），证伪为远程 three r128 CDN 瞬时网络抖动。
+    # 仅对导航 / 会话级瞬时错误原样重试 1 次并留痕；门禁类失败与 patch 唯一匹配失败
+    # 绝不重试（它们发生在更早阶段或由 GATE FAIL 显式抛出），避免掩盖真实问题。
     if r.returncode != 0:
-        raise RuntimeError("R%03d _check.py failed: %s" % (n, r.stderr[-900:]))
+        transient = any(k in (r.stderr or "") for k in
+                        ("Page.goto", "TimeoutError", "Target closed", "net::ERR",
+                         "Timeout 30000ms exceeded"))
+        if transient:
+            append(LOG, "\n> **R%03d 运行期导航抖动（v2.21-c / §16.16）**：`_check.py` 首次 "
+                   "`Page.goto` 超时（远程 three r128 CDN 瞬时抖动）；同一份主线经 "
+                   "`_r361_goto_probe.json` 证伪可正常加载（3/3 成功 / 中位 10.834s）。"
+                   "补丁与门禁口径不变，原样重试 1 次。\n" % n)
+            r = subprocess.run(cmd, input=full_note, text=True, encoding="utf-8",
+                               capture_output=True, cwd=str(ROOT), env=env)
+        if r.returncode != 0:
+            raise RuntimeError("R%03d _check.py failed: %s" % (n, r.stderr[-900:]))
     m = json.loads(r.stdout.strip())
     if m["errors"] or m["fps"] < 45 or m["over%"] >= 0.5:
         raise RuntimeError("R%03d GATE FAIL: %s" % (n, json.dumps(m, ensure_ascii=False)))
