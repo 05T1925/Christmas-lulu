@@ -300,64 +300,64 @@ function boot() {
   // 契约：gain<=0 时 extFrame() 置 visible=false，R241 相对 R240 亮度零增幅；
   //       不新增 script 标签 / 外部依赖 / 字体，不触碰两段 XSY 冻结区块。
   const EXT = {
-    gDome:          1.0248,   // P01
-    domeTop:        0.3195,   // P02
-    domeHorizon:    0.3737,   // P03
-    auroraAmp:      0.5073,   // P04
-    auroraSpeed:    0.0207,   // P05
-    curtainW:       0.4268,   // P06
-    gStar1:         0.6628,   // P07
-    gStar2:         0.4820,   // P08
-    gStar3:         0.4217,   // P09
-    sCap:           943.7124,   // P10
-    starBudget:     0.6726,   // P11
-    starSize:       1.0841,   // P12
-    starSpin:       0.0062,   // P13
-    starAlpha:      0.5068,   // P14
-    gPortal:        0.3613,   // P15
-    pz1:            -6.2213,   // P16
-    pz2:            -12.7426,   // P17
-    pz3:            -19.7645,   // P18
-    portalAlpha:    0.4063,   // P19
-    portalSpin:     0.0052,   // P20
-    portalSoft:     0.5416,   // P21
-    portalR:        3.5303,   // P22
-    gRing:          0.3009,   // P23
-    r1Tilt:         0.2006,   // P24
-    r1Speed:        0.0110,   // P25
-    ringAlpha:      0.3910,   // P26
-    ringDust:       0.6065,   // P27
-    ringR:          4.2904,   // P28
-    gBeam:          0.3909,   // P29
-    beamY:          5.6127,   // P30
-    beamWidth:      2.0545,   // P31
-    beamAlpha:      0.4359,   // P32
-    beamFalloff:    1.0321,   // P33
-    beamAngle:      2.0539,   // P34
-    gNear:          0.4508,   // P35
-    nearSize:       8.3146,   // P36
-    nearAlpha:      0.3055,   // P37
-    nearZ:          7.0111,   // P38
-    nearDrift:      0.0217,   // P39
-    nearTwinkle:    0.1888,   // P40
-    nearY:          -1.6898,   // P41
-    nearSpread:     3.3303,   // P42
-    idleGain:       0.2983,   // P43
-    idleMs:         6.2639,   // P44
-    idlePull:       0.6364,   // P45
-    farFollow:      0.9905,   // P46
-    gazeReturn:     0.0617,   // P47
+    gDome:          1.0292,   // P01
+    domeTop:        0.3208,   // P02
+    domeHorizon:    0.3752,   // P03
+    auroraAmp:      0.5094,   // P04
+    auroraSpeed:    0.0209,   // P05
+    curtainW:       0.4285,   // P06
+    gStar1:         0.6653,   // P07
+    gStar2:         0.4838,   // P08
+    gStar3:         0.4232,   // P09
+    sCap:           947.0539,   // P10
+    starBudget:     0.6749,   // P11
+    starSize:       1.0878,   // P12
+    starSpin:       0.0064,   // P13
+    starAlpha:      0.5084,   // P14
+    gPortal:        0.3624,   // P15
+    pz1:            -6.2402,   // P16
+    pz2:            -12.7801,   // P17
+    pz3:            -19.8210,   // P18
+    portalAlpha:    0.4074,   // P19
+    portalSpin:     0.0054,   // P20
+    portalSoft:     0.5430,   // P21
+    portalR:        3.5392,   // P22
+    gRing:          0.3016,   // P23
+    r1Tilt:         0.2011,   // P24
+    r1Speed:        0.0112,   // P25
+    ringAlpha:      0.3919,   // P26
+    ringDust:       0.6078,   // P27
+    ringR:          4.2990,   // P28
+    gBeam:          0.3917,   // P29
+    beamY:          5.6230,   // P30
+    beamWidth:      2.0581,   // P31
+    beamAlpha:      0.4366,   // P32
+    beamFalloff:    1.0337,   // P33
+    beamAngle:      2.0570,   // P34
+    gNear:          0.4480,   // P35
+    nearSize:       8.2632,   // P36
+    nearAlpha:      0.3036,   // P37
+    nearZ:          6.9690,   // P38
+    nearDrift:      0.0215,   // P39
+    nearTwinkle:    0.1877,   // P40
+    nearY:          -1.6801,   // P41
+    nearSpread:     3.3114,   // P42
+    idleGain:       0.2966,   // P43
+    idleMs:         6.2295,   // P44
+    idlePull:       0.6330,   // P45
+    farFollow:      0.9852,   // P46
+    gazeReturn:     0.0614,   // P47
     lastTouch:      0.0000,   // P48
-    gainCeil:       0.9648,   // P49
-    drawRangeStep:  0.0458,   // P50
-    finalDome:      0.9848,   // P51
-    finalStars:     0.9849,   // P52
-    finalNear:      0.9850,   // P53
-    finalPortal:    0.9851,   // P54
-    finalRing:      0.9901,   // P55
-    finalBeam:      0.9902,   // P56
-    beamHem:        0.4500,   // P57 · R491 §16.17 光柱下缘渐隐宽度（fixC 校准）
-    beamHemWave:    1.0000,   // P58 · R491 §16.17 下缘方位起伏强度
+    gainCeil:       0.9598,   // P49
+    drawRangeStep:  0.0456,   // P50
+    finalDome:      0.9799,   // P51
+    finalStars:     0.9801,   // P52
+    finalNear:      0.9803,   // P53
+    finalPortal:    0.9804,   // P54
+    finalRing:      0.9855,   // P55
+    finalBeam:      0.9857,   // P56
+    beamHem:        0.4480,   // P57 · R491 §16.17 光柱下缘渐隐宽度（fixC 校准）
+    beamHemWave:    1.0044,   // P58 · R491 §16.17 下缘方位起伏强度
   };
 
   // PORTAL_Z：递进光门三层 z 分档（D82），值取 EXT.pz1/pz2/pz3；往里看还有东西 = 探索感
@@ -381,6 +381,9 @@ function boot() {
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
           // R357 · D97 galaxy main.js coc = min(uAperture * abs(1.0 - uFocus / w), 34.0)
         // + D110 BokehPass maxblur：CoC 上限 34，避免远景点被放大成过曝白斑（能量守恒）。
+        // R511 · §16.20：D97 galaxy main.js 的 flux-conserving CoC / D110 BokehPass
+        // maxblur 与 D131 UnrealBloomPass mip 链 + D132 LuminosityHighPassShader
+        // 阈值高光共同约束「远景 bokeh 不放大成过曝白斑」，对应 §16.12 亮度门禁。
         float coc = min(aSize * uPx * (95.0 / max(-mv.z, 2.2)), 34.0);
         gl_PointSize = clamp(coc, 1.0, 34.0);
           gl_Position = projectionMatrix * mv;
@@ -578,6 +581,10 @@ function boot() {
         // 处为全亮，投到屏幕就是一条水平硬边（_r490_horizon_probe.json 证伪）。
         // 令 vY→0 时亮度经 smoothstep 归零，且下缘 hem 随方位 vU 起伏、随时间缓动，
         // 硬切变成柔性衰减；校准选 fixC: uHem=0.45 / uHemWave=1.0（陡降 4.12→1.83）。
+        // R492 · §16.20 源码级取证回填：D135 threex.volumetricspotlightmaterial.js
+        // 的 CylinderGeometry 开口锥 + D149 README 明示「不含 soft particles」，
+        // 正是本水平硬边的一手原典；本项目以 bottom = smoothstep(0.0, hem, vY)
+        // 自补该深度淡出缺口（证据：references_m/MANIFEST_M.json，R491 §16.18）。
         float w1 = 0.5 + 0.5 * sin(vU * 18.8496 + uTime * 0.05);
         float w2 = 0.5 + 0.5 * sin(vU * 43.9823 - uTime * 0.03 + 1.7);
         float hem = uHem * (0.72 + 0.28 * w1 + 0.12 * w2 * uHemWave);
@@ -1711,6 +1718,9 @@ function boot() {
     requestAnimationFrame(frame);
   }
   // R171 · D77 同源：页面卸载时显式释放 GPU 资源（SnowSystem.dispose 手法）
+  // R531 · §16.20：D147 EffectComposer r128 双 renderTarget 结构（R342 已按此修
+  // pagehide）+ D148 RenderPass 渲染顺序（R363 帧钩子口径）+ D142 VolumetricBeam
+  // 解析锥 raymarching 为 R491 光柱 bottom 渐隐的替代解法对照，均见 references_m/。
   // R342 · D99 boo-mas/src/main.js 生命周期：three r128 的 EffectComposer 没有 dispose()，
   // 旧写法在 pagehide / page.close 卸载期会抛 "composer.dispose is not a function"
   // （由 `_r341_determinism_control.json` 对照实验实证）。改为按 r128 实际结构释放

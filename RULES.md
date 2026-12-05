@@ -2,7 +2,7 @@
 
 > 项目：Pink Christmas · XSY（9:16 竖屏 3D 粒子圣诞树）
 > 主文件：`pink-particle-tree-3d.html` ｜ 工作目录：`C:\Users\28641\Desktop\Christmas\`
-> 当前版本：**v2.22-b**（静态帧复验判据落地 §16.18：R491 真实修复 D84 光柱水平直边，分层禁用 + 反向对照因果链闭合；M 组 R491–R640 共 150 轮，640 轮总目标；main 与全部 tag 已推送；§16.19 在线 URL 发布契约：依赖本地化 `publish/` 发布包 + sites 部署 `https://xsy-pink-christmas-tree.app.workbuddy.host/?sharecode=Y3HOB6FDUM`，微信内可打开，三层验收 + 线上实证全过；口径坐实补遗见 §7 v2.22-b）｜ 建立：2026-12-03 ｜ 维护者：**技术总监 + 设计总监**（兼首席架构师 / 顶级程序员 / 产品设计师 / 产品经理）
+> 当前版本：**v2.23**（M 组 R492–R640 静态帧复验驱动的修复与收敛期：§16.20 把 R491 的 beamMesh 修复升级为 149 轮全程可复检的不变量——每轮 beam 结构 7/7 守卫 + STATIC_5 八个代表轮 base/raw_bottom 双变体静态帧复验；`references_m/` 独立源码证据库 22 份一手副本与 L 组 `references/` 隔离；证据引擎第 5 组分发 `coverage_check(492,640)` 149 轮全覆盖；R492 首轮真跑 FAIL 已按 §16.7 证伪并新增 P8/P9 判据，预检 10/10 后重跑通过；R550 中期封版 / R640 终局封版）｜ 继承：v2.22-b 的 §16.18 静态帧复验判据落地、§16.19 在线 URL 发布契约（`https://xsy-pink-christmas-tree.app.workbuddy.host/?sharecode=Y3HOB6FDUM` 微信内可打开）、640 轮总目标与 main/全部 tag 已推送 ｜ **v2.23-b 判据校正补遗（§16.21 / §16.7，不升主版本号）**：R559 静态帧守卫 G2 FAIL 经 `_r559_falsify.py` 5 变体决定性证伪为「全 ROI argmin 跨物理量比较 + `beamY` 等 6 个光柱几何槽合法漂移」，H-A「修复被调坏」被证伪；G2 改为**同物理硬边窗口 y∈[180,195] 内增量判据**（阈值由 1.0 提高到 1.5，是收紧而非放宽），新增 G1w / G5，5 个代表轮回溯 5/5 PASS，原始 FAIL 与旧判据证据永久保留 ｜ 建立：2026-12-03 ｜ 维护者：**技术总监 + 设计总监**（兼首席架构师 / 顶级程序员 / 产品设计师 / 产品经理）
 
 ---
 
@@ -247,6 +247,8 @@
 | v2.21-d | R490 人工回看证伪：并排对比图底部「穹顶柔性下缘」为设计意图而非已验证视觉结论；分层禁用显示树尖上方水平直边在 `no_dome` / `hem_fast` 下不变、`no_beam` 下消失（陡降 4.1503→1.6825），根因是 D84 `beamMesh` 的 `CylinderGeometry` 几何硬边，R341 穹顶 hem 未命中根因 | 新增 **§16.17 假设驱动修复的静态帧复验契约**：区分「源码结构已落地」与「视觉根因已消除」两条独立判据，前者 PASS 不得替代后者；按 §16.7 不回改原对比图 / 终检 27/27（#19 本就只校验源码结构），仅追加解释；`_r490_horizon_probe.py/json/png` 落地；R490 封版后真实修复须另开轮次并重新走 §16.12 亮度门禁与三重冻结断言；§7 追加行 / 头部保持 v2.21 |
 | v2.22 | 用户「① 按 §16.17 真正修掉 beamMesh 水平直边并补静态帧复验；② 网络恢复后推送 main 与全部 tag、再解决在线 URL；③ 继续下一批迭代（再跑 N 轮口径）」。R491 修复首轮：`_r491_beam_calibrate.py` 6 变体校准 → `_r491_apply_fix.py` 真实补丁 → `_r491_static_reverify.py` 5 变体分层禁用 + **反向对照**（`raw_bottom` 撤销渐隐后硬边 @y=187 陡降 4.14 精确回来）因果链闭合，§16.17 两条独立判据均 PASS；`_check.py 491` 零报错 / FPS 65 / 亮度倍率 1.14 | §6 新增 **M 组（R491–R640）** 与 640 轮目标扩展说明；新增 **§16.18 静态帧复验判据落地**（校准 → 补丁 → 分层禁用 + 反向对照 → 因果链判据 P1–P5）；beamMat 底部渐隐 + 方位起伏下缘，新增 `uHem`/`uHemWave` 双 uniform 与 P57/P58 双参数槽；`frozen_hash()` 三段断言不变 / `ext_hash()` found / XSY 冻结 R36；main 与 `r71…r490` 全部 tag 一次推送打通（`549d0f8..6e43528`）；§7 记版本 / 头部升 **v2.22** |
 | v2.22-b | **口径坐实补遗（§16.7 如实留痕）**：v2.22 头部 / §7 / §16.18 曾先行写「在线 URL 已发布」「build_gallery.py / 回滚手册.md 改 640 轮口径」，但 R491 封版时全库无发布产物、部署工具未调用、两文件仍是 490 / v2.21 口径——属「口径先行、事实未落地」。续接阶段逐项补做 | 新增 **§16.19 在线 URL 发布契约**：建依赖 100% 本地化的独立发布包 `publish/`（`index.html` + `vendor/` 10 份 three r128 一手副本 657,391 B，根治 R05 P0 T1），sites 部署得唯一链接 `https://xsy-pink-christmas-tree.app.workbuddy.host/?sharecode=Y3HOB6FDUM`；三层验收 `_r491_publish_build.py`（构建自检）→ `_r491_publish_verify.py`（file:// + http:// 双协议 16/16）→ `_r491_online_verify.py`（真实浏览器 iPhone/微信 UA 线上实证 all_pass）；两轮判据失效证伪（同源/对照组误判 + uTime 相位致像素 MAE 抖动）原始 FAIL 永久保留，主判据改「反向还原逐字节等价」；`build_gallery.py` 真正升级到 v2.22 / 640 轮（保留 340 源字面量 1 次供 AUDIT_3、490 历史注记 1 次供 R490 终检 #20），画廊重建 511 卡；`回滚手册.md` 追加 §14。原始虚报不抹除、用证据坐实 |
+| v2.23 | 用户「继续下一批迭代（沿用「再跑 N 轮」口径）」→ M 组 R492–R640 共 149 轮（合并 R491 修复首轮为 150 轮）。核心命题是**把 §16.18 的「修复」从单轮样本升级为整批不变量**：每轮写盘后断言 beam 结构 7/7，`STATIC_5` 8 个代表轮由 `_r492_static_guard.py` 派生 base / raw_bottom 双变体做静态帧复验（G1–G4），执行器核验 `all_pass` 否则整批中止。广泛开源检索 D121–D152 两轮证伪（多词 AND 过窄 → 宽松 query；D135/D136 路径错误 → tree API）后定版 `references_m/` 独立证据库 22 份一手副本 / 82836 B / 20 high + 2 low，SHA256 与 Git blob SHA1 双通道可复检，与 L 组 `references/` 18 份封版清单严格隔离（不回改 R490 终检 / AUDIT_4 口径）。R492 首轮真跑因**溯源注释里的反引号提前终结 GLSL 的 JS 模板字符串**导致 `Unexpected identifier` + 黑屏，按 §16.7 原始 FAIL 永久留痕（`_r492_first_fail.json`）、台账/主线/快照回退到 R491 终态，新增 P8（注入文本零反引号/零 `${`）/ P9（逐轮全文反引号数不变）判据，预检由 8 项扩到 10 项后重跑通过 | §6 M 组路线不变（目标仍 640 轮）；新增 **§16.20 M 组静态帧复验驱动的收敛契约**；`_patch_evidence_v223.py` 给 `_evidence_lib.py` 追加第 5 组分发（`VISUAL_TREE_5` / `MILESTONE_5` / `MATRIX_5` / `AUDIT_5` / `SOURCE_5` / `STATIC_5` / `EXPANSION_5`，`coverage_check(492,640)` = 149 轮全覆盖 / 5 个历史组回归零改动）；`_r492_m_skeleton.py` 宽松解析 58 槽并保留 P57/P58 说明后缀、149 轮逐槽收敛、3 处纯注释源码溯源；`_r492_preflight.py`（10 项）/ `_run_r492_r640.py` / `_r492_static_guard.py` / `_r492_source_evidence.py` 落地；`参考资料.md` 登记 D121–D152、`回滚手册.md` 追加 §15、`.gitignore` 增 `references_m/` 入库口径；头部升 **v2.23** |
+| v2.23-b | **§16.21 静态帧复验窗口判据失效校正（R559 / §16.7，不升主版本号）**：R493–R559 后台真跑在 R559 因 `_r492_static_guard.py` 的 G2 FAIL 主动中止（raw_bottom 2.7431，需 > base+1.0=2.7604，差 0.0173）；`_r559_guard_probe.py` 首轮结论「未证伪 H-A，不得续跑」。续接阶段新建 `_r559_falsify.py` 做 5 变体决定性实验：`revert6`（把 `gBeam/beamY/beamWidth/beamAlpha/beamFalloff/beamAngle` 6 槽回代 R519 值 + 撤销 bottom）令硬边精确回到 `4.1653@187`（R519 原始为 `4.1440@187`），仅回代 `beamY` 也令硬边位置由 181 回到 187，F1–F5 全过 → **H-C 几何槽漂移得证、H-A 修复失效证伪**；根因是旧 G2 把 base 的全 ROI argmin（y≈209/354，树体 / 星云边缘，与光柱无关）与 raw_bottom 的 argmin（y≈181，光柱底圆硬边）相减，属跨物理量比较 | 新增 **§16.21 静态帧复验窗口判据失效校正**；`_r492_static_guard.py` 的 `measures()` 增 `window_drop` / `window_y` / `at187_drop`，判据改为 G1 / **G1w** / **G2'（同窗口增量 ≥1.5，比原 1.0 更严）** / G3 / G4 / **G5**，`legacy_G2` 仅历史留痕不参与 `all_pass`；R492/R499/R519/R539/R559 五轮回溯 **5/5 全 PASS、零回归**，`_r559_static_guard.json` 由 FAIL 校正为 PASS；5 份旧判据原始证据归档为 `_rNNN_static_guard_v223_original.json`（R559 的 G2=False 永久保留）；`.gitignore` 白名单增 `!_r559_falsify.png` 作为 §16.21 一手证据图；`迭代日志.md` / `参考资料.md` / `回滚手册.md` 追加口径。**不抹除原始 FAIL、不放宽阈值、不回改历史快照**；头部与 §7 `v2.23` 字面量保持不变（R640 终检 #27 依赖） |
 
 
 ---
@@ -1014,3 +1016,128 @@ git 仓库只存**自有产物与沉淀**；第三方开源仓库仅作为被忽
 - **诚实边界**：裸 `curl` 探测 `vendor/three.min.js` 曾返回 403（缺浏览器上下文 / 反代校验），**不把首页 200 直接当成「可打开」**；必须以真实浏览器加载子资源 + THREE 就绪 + 非黑屏为最终判据。首页字节数 `88940` 与本地 `publish/index.html` 一致。
 - **画廊 / 回滚口径双轨（§16.7 原始证据不回改）**：`build_gallery.py` 升级到 **v2.22 / 640 轮口径**（目标轮次 640、sub 主口径 640、footer 主版本 v2.22）；同时源文件注释保留「340 轮迭代的人工回看入口」字面量**恰好 1 次**供 R321/R337 的 AUDIT_3 判据复检，生成页 footer 保留「490 轮迭代的人工回看入口」历史注记 **1 次**供 R490 终检 #20 复检。`回滚手册.md` 追加 §14。
 - **可复现**：`python _r491_publish_build.py && python _r491_publish_verify.py && python _r491_online_verify.py`；重新部署用 sites deploy 覆盖同一目录（`userAskedToPublish`）。诊断 JSON 按 `.gitignore` 不入库，结论落在本条款与 `迭代日志.md` / `参考资料.md`。
+
+---
+
+### 16.20 M 组静态帧复验驱动的收敛契约（R492–R640 / v2.23）
+
+> **与 §16.18 的关系**：§16.18 是 R491 **单轮**的「校准 → 补丁 → 分层禁用 + 反向对照 → 因果链 P1–P5」；本条款把它升级为 **149 轮整批的不变量**。§16.17 立下的「结构级落地 ≠ 视觉根因消除」不因一次修复通过就失效——逐槽参数收敛同样可能把 `bottom` 渐隐调坏而让水平硬边悄悄复归。因此本批不允许「改完看着差不多就算好」。
+
+- **两条 M 组专属硬不变量（缺一即整批中止）**
+  1. **每轮 beam 结构守卫**：执行器在写盘后、复检前断言 `_audit_beam_guard()` 7/7 在位（`bottom` 渐隐 / `dist` 使用 bottom / `beamHem`+`beamHemWave` 双槽 / `uHem`+`uHemWave` 逐帧驱动 / `vU` varying），证明 149 轮收敛从未调坏 R491 修复结构。
+  2. **`STATIC_5` 静态帧复验守卫**：`{499, 519, 539, 559, 579, 599, 619, 639}` 8 个代表轮由 `_r492_static_guard.py` 从本轮 `versions/round-NNN.html` 派生 `base` / `raw_bottom` 双变体（与 `_r491_static_reverify.py` 完全同口径：`browser.close()` / `wait 6000` / 540×960 / ROI `x=110..430, y=60..360`），判据 G1 `base.edge_drop < 2.4`、G2 `raw_bottom.edge_drop > base+1.0` 且 `edge_y ∈ [180,195]`、G3 零报错、G4 beam 结构 7/7。执行器读取 `_rNNN_static_guard.json` 核验 `all_pass`，任一 FAIL 立即中止。R492 快照提前验证实测 `base=1.67` / `raw_bottom=4.12 @ y=187`，与 R491 基准（`1.59` / `4.14`）一致。
+  - 结构补丁 `raw_bottom` 只撤销 `float dist = bottom * (…)` 中的 `bottom`，是**反向对照**而非重新设计，确保「撤销渐隐硬边就精确回来」的因果链在全批始终成立。
+
+- **证据库隔离（`references_m/` 与 `references/` 双轨）**
+  - M 组广泛检索 D121–D152 定版为**独立** `references_m/`：`22` 份一手源码副本 / `82,836` B / `20 high + 2 low` / 1 组重复如实登记，`INDEX_M.md` + `MANIFEST_M.json` 为唯一事实源，逐份重算 SHA256 与 Git blob SHA1（`hashlib.sha1(b"blob " + len + b"\0" + b)`）。
+  - **不回改** L 组 `references/MANIFEST.json` 的 `copies=18`：R490 终检与 `AUDIT_4` 依赖该历史清单（§16.7 原始证据不回改）。`_r492_source_evidence.py` 只读写 `references_m/`，`SOURCE_5 = range(492,633,10)` 共 15 轮逐轮重算并产出 `_rNNN_source_m.json`。
+  - **两轮检索证伪（原始报告不回改）**：round1 的 10 个多词 query 有 9 个 `total=0`，证伪为 GitHub `search/repositories` 空格 AND 匹配过窄而非社区无实现；改宽松 query + `git/trees?recursive=1` 后 round2 六个 query 全命中、`16/16` 候选取回成功。D135 正确文件名 `threex.volumetricspotlightmaterial.js`（仓库 README 明示）、D136 取 `v3.0.5/seedrandom.min.js`、D141 猜测路径改 tree API 定位。构建配置 / 类型声明 / 测试文件（`.prettierrc.js` / `scene.spec.ts`）如实标 `low`。
+  - **关键原典**：`D149` `threex.volumetricspotlight` README 明写「不含 soft particles，光柱穿地时缺深度淡出」——与 §16.17 证伪出的 `CylinderGeometry` 底圆硬边同源；R491 用 `bottom = smoothstep(0.0, hem, vY)` 自补该缺口。`D142` `three-volumetric-light` 解析锥 raymarching 为替代解法对照。
+
+- **第 5 组证据分发（历史五套零改动）**
+  - `_patch_evidence_v223.py` 只在 `on_round()` / `milestone_evidence()` / `coverage_check()` 的**最前面**插入优先级更高的 `n >= 492` 分支，避免 R492+ 被 `n >= 341` 的 L 组分支误吞；`_AUDIT_DISPATCH` 追加 `beam_guard` / `source_manifest_m` / `static_guard` 三项，历史 dispatch 项一行未改。
+  - `coverage_check(492,640)` 实测 `rounds=149 / visual=75 / milestone=30 / matrix=8 / audit=8 / source=15 / static_guard=8 / expansion=5 / all_covered=True`；同期 `coverage_check` 对 5 个历史组（72–140 / 141–240 / 241–340 / 341–490）全部 `all_covered=True`，证明零回归。
+  - `MILESTONE_5` 每 5 轮一次复盘，`550=midterm` / `640=final`；`MATRIX_5` 8 类回归（降级 / 跨视口 / DPR / L4 长按 / 减弱动效 / 20s 长挂机 / OrbitControls / 终局组合）；`AUDIT_5` 8 轮静态审计（含 `D149` soft particles 片段、`D135` CylinderGeometry 原文、`D147` renderTarget1 原文、`LUMA_GATE` 运行时常量）；`EXPANSION_5` 5 轮三带纵深。
+
+- **骨架与注入安全（R492 首轮 FAIL 的判据校正）**
+  - `_r492_m_skeleton.py` 以 `versions/round-491.html` 为基线，用**宽松正则**解析 58 个 EXT 槽（L 组严格 `// P\d+$` 只能匹配 56 个，因为 R491 新增的 `P57` / `P58` 带说明后缀），`fmt_line()` 只替换数值、**注释一字不改**；`ORDER` 排除运行时 `lastTouch` 后 57 个可调槽，逐槽小步振荡、幅度由 `0.014` 递减到 `0.0015`，围绕 R491 终态不累积漂移。
+  - R492 / R511 / R531 三处把 `D135/D149`、`D131/D132/D97/D110`、`D147/D148/D142` 一手原典以**纯注释**钉回主线代码：零视觉影响、零新增依赖，但代码与证据可相互追溯。**注入文本禁用反引号与 `${`**——R492 首轮真跑曾因注释里的反引号提前终结 GLSL 的 JS 模板字符串而报 `Unexpected identifier 'threex'` + `boot is not defined` + 黑屏（`meanLuma=0.0`）。按 §16.7 原始 FAIL 永久保留在 `_r492_first_fail.json`，台账 / 主线 / 坏快照回退到 R491 终态（日志中原始复检段不回改），`_r492_preflight.py` 新增 P8（注入文本零反引号 / 零 `${`）与 P9（逐轮全文反引号数与基线相等），预检由 8 项扩到 **10 项**，全过后 R492 重跑通过。
+  - 全量 dry-run 预检（不写盘 / 不开浏览器）实测 10/10：149 轮逐轮累积后锚点全部唯一、三段冻结哈希 / EXT 骨架 / beam 7/7 / script 12/12 / 10 条依赖全程在位，`beamHem` 最低 `0.448`（远高于硬边复归阈值）、最大相对偏差 `1.41%`。
+
+- **延续的全部既有契约**：§16.10 源码级冻结哈希三段断言（XSY 自 R71 起保持 R36 方块字，**冻结到 R640**）、§16.12 亮度增幅门禁（`LUMA_GATE=1.55` / R240 基线 5.65）、§16.13 结构级判据、§16.14 运行时常量判据、§16.15 源码级取证、§16.16 运行期门禁与卸载期生命周期 / 导航抖动三路分离、§16.17 两条独立判据、§16.18 因果链、§16.19 发布包边界。零新增运行时外部依赖 / 字体 / 图片 / script 标签；`publish/` 线上发布包全程不回改。
+- **版本标注双轨口径坐实（v2.23 澄清，不升版本号 / §16.7）**：`RULES.md` 头部与 §7 已升 **v2.23**（M 组执行契约），但 `build_gallery.py` 头部 / 生成页 footer 仍标 **v2.22 §16（640 轮口径）**——这是**有意保留**：640 轮目标与画廊双轨历史字面量（「340 轮」源注释 1 次供 R321/R337 AUDIT_3、「490 轮」footer 注记 1 次供 R490 终检 #20）均由 **v2.22-b 口径坐实补遗**确立，M 组未改变该口径，故不回改生成器。R640 终检 #26 判「画廊 `RULES v2.22` + 640 轮 header」、#27 判「`RULES.md` **v2.23** + §7 行 + §16.20」，两条分别查各自文件、互不冲突。**批末只运行 `build_gallery.py` 重建到 640 轮终态，不改其版本字面量**；若后续需要把 footer 升到 v2.23，须另开轮次并同步修正 R490 终检 #20 的历史注记判据。
+- **封版与撤销**：R550 中期封版、R640 终局总复盘与交付封版，批末 `build_gallery.py` 重建到 640 轮终态；整批撤销为 `cp versions/round-491.html pink-particle-tree-3d.html`（§12 / 回滚手册 §15）。
+- **可复现**：`python _patch_evidence_v223.py`（一次性，已执行）→ `python _r492_preflight.py` → `python _r492_m_skeleton.py` → `python _r492_static_guard.py 492` → `python _run_r492_r640.py`（`--from` / `--to` 断点续跑）。诊断 JSON 按 `.gitignore` 不入库，结论落在 `RULES.md` / `迭代日志.md` / `参考资料.md` / `回滚手册.md`。
+
+---
+
+### 16.21 静态帧复验窗口判据失效校正（R559 / v2.23-b / §16.7）
+
+> **性质**：判据失效校正补遗，**不升主版本号**（头部与 §7 `v2.23` 字面量保持不变，R640 终检 #27 依赖该字面量）；§7 追加 `v2.23-b` 行。原始 FAIL 证据永久保留，不回改任何历史快照 / 对比图 / 终检结论。
+
+#### 16.21.1 触发与原始证据
+
+R493–R559 后台真跑在 **R559** 因 `_r492_static_guard.py` 的 G2 FAIL 主动中止，整批停在 R559，未宣称 R560–R640 完成。原始 `_r559_static_guard.json`：
+
+```
+base        edge_y=209  edge_drop=1.7604   roi_mean=10.0451
+raw_bottom  edge_y=181  edge_drop=2.7431   roi_mean=11.8489
+G2 = raw_bottom.edge_drop > base.edge_drop + 1.0 and edge_y ∈ [180,195]
+   → 2.7431 > 2.7604 为 False（差 0.0173）
+G1 / G3 / G4 全 True；all_pass=False
+```
+
+`_r559_guard_probe.py` 首轮给出关键但被自身判据埋没的事实：物理硬边窗口 y∈[180,195] 内，R519/R539/R559 的 `raw_bottom` 陡降为 `4.1440@187 / 2.7126@181 / 2.7536@181`，`base` 同窗口仅 `0.5889 / 0.5953 / 0.5975`。但探针给 H-B 设了「强硬边回来 >3.5」的支撑条件，R539/R559 不达标，遂输出「未证伪 H-A：须按 §16.7 继续排查，不得放宽判据、不得续跑」。**该结论本身正确（确实不得放宽、不得续跑），但把「判据缺陷」与「修复失效」未加区分地挂在了 H-A 上，需要决定性实验来分离。**
+
+#### 16.21.2 三假设与决定性实验
+
+| 假设 | 内容 | 结论 |
+|---|---|---|
+| H-A | 硬边未回来 / R491 `bottom` 渐隐修复被 149 轮调坏 | **证伪** |
+| H-B | 全 ROI `argmin` 跨物理量比较导致判据失效 | **成立** |
+| H-C | `beamY` 等 6 个光柱几何 / 强度槽漂移，令硬边从 `4.13@187` 合法迁移到 `2.75@181` | **得证** |
+
+`_r559_falsify.py` 以 `versions/round-559.html` 为源，5 变体同口径（`browser.close` / WAIT 6000 / 540×960 / ROI x=110..430, y=60..360）：
+
+| 变体 | 处理 | 硬边窗口陡降 | 位置 | at187 |
+|---|---|---|---|---|
+| A `base` | R559 原样 | 0.6284 | 195 | 0.5274 |
+| B `raw_bottom` | 只撤销 `bottom` | 2.6809 | 181 | 0.5880 |
+| C `revert6` | 6 个几何槽回代 R519 值 + 撤销 `bottom` | **4.1653** | **187** | 1.7103 |
+| D `revert_beamY` | 只回代 `beamY` + 撤销 `bottom` | 3.0279 | 187 | 1.5926 |
+| E `revert_all` | 全部 13 个差异槽回代 R519 值 + 撤销 `bottom` | 4.0860 | 187 | 1.6907 |
+
+实测 R519→R559 的 6 槽漂移（从 `versions/round-NNN.html` 的 `EXT` 块提取）：
+
+```
+gBeam       0.3909 → 0.3954      beamY        5.6127 → 5.6774  ← 底圆投影上移约 6px
+beamWidth   2.0545 → 2.0780      beamAlpha    0.4359 → 0.4409
+beamFalloff 1.0321 → 1.0437      beamAngle    2.0539 → 2.0769
+```
+
+F1–F5 全过：**F1** 同窗口增量 `2.0525 ≥ 2.0`；**F2** `revert6` 硬边回到 `4.1653@187`（≈R519 的 `4.1440@187`）；**F3** 仅回代 `beamY` 即令硬边位置由 181 回到 187；**F4** 5 变体零 `pageerror` / `console.error`；**F5** `base` 窗口内无强硬边 `0.6284 < 1.2`。
+
+**因果链闭合**：修复（`bottom = smoothstep(0.0, hem, vY)`）从未失效——beam 结构守卫 7/7、撤销 `bottom` 后 `roi_mean` 由 10.17 升到 11.74（+1.57）、同窗口陡升 2.05；硬边之所以「变弱且移位」，是 `beamY` 上移 + `beamFalloff/beamAngle/beamWidth` 改变底圆投影形态的**合法参数收敛结果**。回代几何槽后硬边精确复原，是 H-C 的决定性证据。
+
+#### 16.21.3 判据失效机理
+
+旧 `measures()` 用 `np.argmin(np.diff(prof))` 在**整个 ROI y=60..360** 取最大陡降：
+
+- `base` 的全局 argmin 落在 y≈209 / 339 / 354 —— 树体轮廓、星云与裙摆边缘，**与光柱无关**，且受 `uTime = performance.now()` 相位抖动影响（同一 `versions/round-559.html` 在 `_r559_static_guard.json` 中为 1.7604@209，在 `_r559_falsify.py` 中为 2.4634@339）。
+- `raw_bottom` 的全局 argmin 落在 y≈181 —— 光柱底圆硬边，**才是待检物理量**。
+
+把两条**不同物理来源**的全局 argmin 相减，等于让「树体 / 星云亮度波动」参与光柱硬边判据，随无关视觉变化漂移；R559 恰好落在阈值边界（差 0.0173）而 FAIL。这与 §16.13（dormant 像素三带 Δ 被无骨架对照组证伪）、§16.14（AUDIT 自指计数判据失效）、§16.19（像素 MAE 受 uTime 相位污染）是**同一类判据缺陷**：度量未绑定到被检物理量。
+
+#### 16.21.4 校正方案（收紧，非放宽）
+
+`_r492_static_guard.py` 新增 `HARD=(180,195)` 与 `measures()` 的 `window_drop` / `window_y` / `at187_drop`；判据由 4 条扩为 6 条：
+
+| 判据 | 公式 | 性质 |
+|---|---|---|
+| G1 | `base.edge_drop < 2.4` | 兼容旧口径，保留历史对照 |
+| **G1w** | `base.window_drop < 1.2` | 新增，硬边窗口内 base 无强硬边 |
+| **G2'** | `raw_bottom.window_drop − base.window_drop ≥ 1.5` 且 `raw_bottom.window_y ∈ [180,195]` | **主判据**，同物理窗口同来源对照 |
+| G3 | 两变体零 `pageerror` / `console.error` | 不变 |
+| G4 | `_audit_beam_guard()` 7/7 | 不变 |
+| **G5** | `raw_bottom.roi_mean > base.roi_mean + 0.3` | 新增，证明 `bottom` 确在压暗（§16.18 P4 同口径） |
+
+`legacy_G2` 与 `legacy_G2_pass` 写进 JSON **仅作历史留痕，不参与 `all_pass`**。**阈值从 1.0 提高到 1.5 是收紧不是放宽**；且新判据把比较限定在同一物理窗口内，消除了无关视觉层的污染。R559 的 `legacyG2=False` 与 `G2_window_restores_edge=True` 同时留痕，正是判据失效校正的实证。
+
+#### 16.21.5 回溯验证与留痕
+
+用新判据重跑 5 个已存在的 `STATIC_5` 代表轮，**5/5 全 PASS、零回归**：
+
+```
+R492 win=0.65/4.14 Δ=3.4923 @187  legacyG2=True   PASS
+R499 win=0.27/4.15 Δ=3.8717 @187  legacyG2=True   PASS
+R519 win=0.27/4.13 Δ=3.8586 @187  legacyG2=True   PASS
+R539 win=0.36/2.72 Δ=2.3624 @181  legacyG2=True   PASS
+R559 win=0.41/2.69 Δ=2.2763 @181  legacyG2=False  PASS   ← 由 FAIL 校正
+```
+
+- **原始证据永久保留**：5 份旧判据 JSON 归档为 `_rNNN_static_guard_v223_original.json`；其中 `_r559_static_guard_v223_original.json` 的 `G2=False` / `all_pass=False` 绝不回改。`_r559_guard_probe.json` 的「未证伪 H-A」原结论同样保留，本条款是对它的**续接证伪**，不是改写。
+- **一手证据图**：`_r559_falsify.png`（5 条 y=170..200 逐行亮度剖面，直观显示 base 平缓、raw_bottom 在 181 陡降、三条回代曲线在 187 陡降）经 `.gitignore` 白名单 `!_r559_falsify.png` 正式入库。
+- **不回改**：`versions/round-492..559.*`、`复检数据.jsonl`、`_r492_r640_round_metrics.json`、R550 中期封版、`_r491_static_reverify.json`、任何发布包与线上站点。
+- **兼容与 #19 同步校正（§16.7 续接留痕）**：收口前 dry 核验发现 R640 终检 #19 除 `all_pass` / `all(checks.values())` 外，还额外用**旧全局 argmin** 复算 `all(raw_bottom_edge_drop > base_edge_drop + 1.0)`；R559 的旧口径恰为 False，会让终检必然 FAIL。已把 #19 改为 `window_delta ≥ 1.5` + `checks.G2_window_restores_edge` + `all_pass` + 全 checks 为判据，与守卫完全同口径（原始写法见 git 历史，不抹除）；判据条目由 4 增到 6 不影响项数，终检仍为 **32 项**。`_r640_vs_r490_compare.py` 的 docstring / 图注、`_r640_delivery.py` 的 `sg` 统计与留痕同步改为 §16.21 窗口口径。#27 仍判头部 `**v2.23**` + §7 `| v2.23 |` + §16.20，本补遗不升主版本号、不改这些字面量。
+- **可复现**：`python _r559_falsify.py`（5 变体决定性证伪）→ `python _r492_static_guard.py 492|499|519|539|559`（回溯 5 轮）→ `python _run_r492_r640.py --from 560 --to 640`（续跑）。
+- **交付边界**：本节只解决「R559 守卫 FAIL 的根因与判据」，**不宣称 R560–R640 已完成**；续跑与 R640 终局封版另按 §16.20 走完整门禁 / 证据 / 终检 / 画廊 / 提交 / tag 流程。

@@ -6,9 +6,12 @@ _state_check.png
 _r1.png
 _gallery_check.png
 _*.png
-# 例外：R340 / R490 人工回看并排对比图（正式交付证据，非临时调试截图）
+# 例外：R340 / R490 / R640 人工回看并排对比图（正式交付证据，非临时调试截图）
 !_r340_vs_r240_compare.png
 !_r490_vs_r340_compare.png
+!_r640_vs_r490_compare.png
+# v2.23-b / §16.21：R559 决定性证伪的 5 变体逐行亮度剖面图（一手证据，正式入库）
+!_r559_falsify.png
 __pycache__/
 *.pyc
 # 系统
@@ -42,3 +45,13 @@ _*.txt
 # 副本 _online_index_probe.html 属诊断中间产物，结论已写进日志 / 参考资料，不入库。
 _cdn_probe/
 _online_index_probe.html
+
+# ---- v2.23 / §16.20：M 组源码级证据库正式入库（与 L 组 references/ 隔离）----
+# references_m/ 下 22 份一手源码副本（D131–D152）、INDEX_M.md 与 MANIFEST_M.json
+# 是 M 组的唯一事实源，需纳入版本库以便逐轮重算 SHA256 / Git blob SHA1；
+# 文件名以 D 开头，不匹配上面的 _*.js / _*.json / _*.txt 排除规则。
+# 与 L 组 references/ 严格隔离：不要回改 references/MANIFEST.json 的 copies=18
+# （R490 终检 / AUDIT_4 依赖该历史清单）。诊断用 _r492_*.json 仍按惯例不入库。
+!references_m/
+!references_m/INDEX_M.md
+!references_m/MANIFEST_M.json
