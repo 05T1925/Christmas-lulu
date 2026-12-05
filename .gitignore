@@ -12,13 +12,6 @@ _*.png
 !_r640_vs_r490_compare.png
 # v2.23-b / §16.21：R559 决定性证伪的 5 变体逐行亮度剖面图（一手证据，正式入库）
 !_r559_falsify.png
-
-# ---- §16.7 最终收尾封卷：首轮 FAIL 原始证据正式入库（不抹除）----
-# _r640_wrapup_audit_round1_failed.json / .txt 是封卷核验首轮 13/16 的一手
-# FAIL 证据，用于复检 W1 / W8 / W10 三项判据失效校正；与其余诊断用
-# _*.json / _*.txt 不同，这两份必须纳入版本库以便跨克隆追溯。
-!_r640_wrapup_audit_round1_failed.json
-!_r640_wrapup_audit_round1_failed.txt
 __pycache__/
 *.pyc
 # 系统
@@ -62,3 +55,12 @@ _online_index_probe.html
 !references_m/
 !references_m/INDEX_M.md
 !references_m/MANIFEST_M.json
+
+# ---- §16.7 最终收尾封卷：首轮 FAIL 原始证据正式入库（不抹除）----
+# 必须放在所有 _*.json / _*.txt 排除规则之后：gitignore 按「最后一条匹配的
+# 规则」生效，首轮曾误放在 !_r559_falsify.png 之后、被后面的 _*.json 重新
+# 排除，导致两份归档未入库（补遗提交校正，原始 13/16 FAIL 不抹除）。
+# 这两份是封卷核验首轮 13/16 的一手证据，用于复检 W1 / W8 / W10 三项判据
+# 失效校正；与其余诊断用 _*.json / _*.txt 不同，须纳入版本库以便跨克隆追溯。
+!_r640_wrapup_audit_round1_failed.json
+!_r640_wrapup_audit_round1_failed.txt

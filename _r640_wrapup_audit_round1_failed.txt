@@ -1,0 +1,19 @@
+FAIL  W1 工作区零残留且本地 HEAD 与远端 main 同步                               status=1 行 | HEAD=2678484d | remote=2678484d
+OK    W2 关键 tag r491 / r550 / r640 均在远端                           命中=['r491', 'r550', 'r640'] | 远端 tag 行=47
+OK    W3 主线台账 2..640 连续、零重复、零门禁违规                                 总行=660 | 主线=639 | 连续=True | 违规=无
+OK    W4 R640 终检 32/32 与 §16.21 审计 25/25 结论在位                     final=32/32 | criterion=25/25
+OK    W5 R640 快照 / 双复盘齐全，主线与 round-640 逐字节一致                      缺失=无 | byte_equal=True | 92236 B
+OK    W6 审阅画廊 660 卡且与台账行数一致                                       cards=660 | jsonl=660 | 2327045 B
+OK    W7 8 个 STATIC_5 静态帧守卫全 PASS（§16.21 窗口判据）                    FAIL=无 | R499 Δ3.87 / R519 Δ3.86 / R539 Δ2.36 / R559 Δ2.28 / R579 Δ2.24 / R599 Δ3.11 / R619 Δ3.11 / R639 Δ3.18
+FAIL  W8 冻结哈希 / ext_hash / beam 守卫三重断言当前仍成立                       frozen_equal=False | ext_found=True | beam=7/7
+OK    W9 149 轮 round_metrics 亮度/FPS/over%/pageerror 零越界           rounds=149 | bad=无 | FPS 61..129 | LUMA_GATE=1.55
+FAIL  W10 发布包零外网 CDN / 10 vendor src / 10 份文件 / SHA256 清单         jsdelivr=0 unpkg=0 | src=10 | files=10 | manifest=0 | 88940 B
+OK    W11 §16.19 本地双协议验收 16/16 与反向还原等价                            all_pass=True | byte_equiv={'publish_bytes': 88940, 'main_bytes': 89425, 'reversed_equals_main': True, 'reversed_sha256': '06372f5e23252de9fd2bee24c3e73af2e0856c27aba8cf9e49b8d2ad2b5352cd', 'main_sha256': '06372f5e23252de9fd2bee24c3e73af2e0856c27aba8cf9e49b8d2ad2b5352cd', 'note': '反向还原后与主线逐字节相同 = 发布包未改动任何渲染/场景/参数代码'} | cdn_eliminated={'main': 10, 'pub_file': 0, 'pub_http': 0} | checks=16
+OK    W12 线上实证 all_pass（真实浏览器 iPhone / 微信 UA）                     all_pass=True | home=200 | vendor=10 | 4xx=[] | three=True | fallback=none
+OK    W13 L / M 双证据库隔离（18 / 22 份，各自 truth_source）                 L=18 B=425691 | M=22 B=82836 | isolated=True
+OK    W14 三帧人工回看证据 consistent 且图片字节一致                             consistent=True | json_bytes=823464 | disk_bytes=823464
+OK    W15 RULES v2.23 + §16.19/20/21 与三份交付文档口径齐全                  rules_literals=True | docs=True
+OK    W16 #80 边界：M 组未回改 publish/，线上仍对应 R491 发布包                   publish_last=R491 / v2.22-b 交付封版：beamMesh 水平直边真实修复(§16. | M组改动=无 | URL留痕=True
+
+WRAPUP: 13/16 HAS FAIL
+FAIL：封卷核验存在未过项，须按 §16.7 留痕排查
