@@ -356,6 +356,8 @@ function boot() {
     finalPortal:    0.9851,   // P54
     finalRing:      0.9901,   // P55
     finalBeam:      0.9902,   // P56
+    beamHem:        0.4500,   // P57 · R491 §16.17 光柱下缘渐隐宽度（fixC 校准）
+    beamHemWave:    1.0000,   // P58 · R491 §16.17 下缘方位起伏强度
   };
 
   // PORTAL_Z：递进光门三层 z 分档（D82），值取 EXT.pz1/pz2/pz3；往里看还有东西 = 探索感
@@ -560,17 +562,27 @@ function boot() {
   // ---------- 开口锥体积光柱（D84）：距离 + 视角双衰减，落在上部远景带 ----------
   const beamMat = new THREE.ShaderMaterial({
     uniforms: { uGain: { value: 0 }, uTime: { value: 0 },
-                uFall: { value: 1.0 }, uAng: { value: 2.0 } },
+                uFall: { value: 1.0 }, uAng: { value: 2.0 },
+                uHem: { value: 0.45 }, uHemWave: { value: 1.0 } },
     vertexShader: `
-      varying vec3 vN; varying float vY;
-      void main() { vN = normalize(normalMatrix * normal); vY = uv.y;
+      varying vec3 vN; varying float vY; varying float vU;
+      void main() { vN = normalize(normalMatrix * normal); vY = uv.y; vU = uv.x;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `
       uniform float uGain; uniform float uTime; uniform float uFall; uniform float uAng;
-      varying vec3 vN; varying float vY;
+      uniform float uHem; uniform float uHemWave;
+      varying vec3 vN; varying float vY; varying float vU;
       void main() {
         float ang = pow(max(dot(normalize(vN), vec3(0.0, 0.0, 1.0)), 0.0), uAng);
-        float dist = 1.0 - smoothstep(0.0, uFall, vY);
+        // R491 · §16.17：底部渐隐窗口 + 方位多频起伏下缘。原写法 dist 在 vY=0(圆柱底圆)
+        // 处为全亮，投到屏幕就是一条水平硬边（_r490_horizon_probe.json 证伪）。
+        // 令 vY→0 时亮度经 smoothstep 归零，且下缘 hem 随方位 vU 起伏、随时间缓动，
+        // 硬切变成柔性衰减；校准选 fixC: uHem=0.45 / uHemWave=1.0（陡降 4.12→1.83）。
+        float w1 = 0.5 + 0.5 * sin(vU * 18.8496 + uTime * 0.05);
+        float w2 = 0.5 + 0.5 * sin(vU * 43.9823 - uTime * 0.03 + 1.7);
+        float hem = uHem * (0.72 + 0.28 * w1 + 0.12 * w2 * uHemWave);
+        float bottom = smoothstep(0.0, max(hem, 0.002), vY);
+        float dist = bottom * (1.0 - smoothstep(0.0, uFall, vY));
         float flick = 0.92 + 0.08 * sin(uTime * 0.6 + vY * 9.0);
         gl_FragColor = vec4(vec3(0.52, 0.33, 0.39) * ang * dist * flick * uGain, 1.0);
       }`,
@@ -654,6 +666,8 @@ function boot() {
     beamMat.uniforms.uTime.value = t;
     beamMat.uniforms.uFall.value = EXT.beamFalloff;
     beamMat.uniforms.uAng.value = EXT.beamAngle;
+    beamMat.uniforms.uHem.value = EXT.beamHem;          // R491 · §16.17 下缘渐隐
+    beamMat.uniforms.uHemWave.value = EXT.beamHemWave;  // R491 · §16.17 下缘起伏
     beamMesh.visible = EXT.gBeam > 0;
     beamMesh.scale.x = beamMesh.scale.z = EXT.beamWidth / 2.0;
 

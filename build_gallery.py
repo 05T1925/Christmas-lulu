@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-审阅画廊生成器 · RULES v2.21 §16（490 轮口径）
+审阅画廊生成器 · RULES v2.22 §16（640 轮口径）
 历史口径留痕：v2.20 的「340 轮迭代的人工回看入口」字面量在此保留 1 次，
 供 R321 / R337 已落地的 AUDIT_3 判据仍可复检（§16.7 原始证据不回改）；
-生成的画廊页面本身已改为 490 轮口径。
+生成的画廊页面本身已改为 640 轮口径（v2.22 / M 组 R491–R640），
+footer 另保留「490 轮迭代的人工回看入口」历史注记 1 次供 R490 终检 #20 复检。
 扫描 versions/ 快照、复检数据.jsonl、迭代日志.md、branches/ 对比，
 生成纯静态、离线可双击打开的 审阅画廊.html。
 
@@ -134,7 +135,7 @@ def stats_html():
     last = ROWS[-1] if ROWS else {}
     done = max([int(r.get("round", 0) or 0) for r in main] or [0])
     cells = [
-        ("100", "目标轮次"),
+        ("640", "目标轮次"),
         ("%d" % done, "已完成主线轮"),
         ("%d" % len(branches), "分支方案"),
         ("%d" % len([p for p in VER.glob("*.png")
@@ -316,7 +317,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <body>
 <header>
   <h1>审阅画廊 · <em>Pink Christmas · XSY</em></h1>
-  <div class="sub">490 轮迭代的人工回看入口 ｜ 每张卡片 = 一轮或一个分支方案的可运行快照 + 量化指标 + 决策留痕 + 回滚命令<br>
+  <div class="sub">640 轮迭代的人工回看入口 ｜ 每张卡片 = 一轮或一个分支方案的可运行快照 + 量化指标 + 决策留痕 + 回滚命令<br>
   双击本文件即可离线打开，无需服务器 ｜ 由 <code>python build_gallery.py</code> 从 versions/ 与 复检数据.jsonl 自动生成</div>
   <div class="stats">__STATS__</div>
   <div class="bar">
@@ -343,7 +344,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div class="grid" id="grid">__CARDS__</div>
   </section>
 </main>
-<footer>生成时间 __UPDATED__ ｜ 快照与指标为只读证据，回滚请参照 回滚手册.md ｜ RULES v2.21 §16（含 490 轮口径 / R67 字体世代标注 / §16.15 源码级证据库）</footer>
+<footer>生成时间 __UPDATED__ ｜ 快照与指标为只读证据，回滚请参照 回滚手册.md ｜ RULES v2.22 §16（640 轮口径 / R67 字体世代标注 / §16.15 源码级证据库 / §16.18 静态帧复验）｜ 历史口径留痕：490 轮迭代的人工回看入口（v2.21 / R490 封版，供 R490 终检 #20 复检）</footer>
 
 <div id="lightbox" class="lb">
   <div class="lb-inner">

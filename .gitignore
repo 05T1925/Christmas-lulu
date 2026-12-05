@@ -34,3 +34,11 @@ _*.txt
 !references/
 !references/INDEX.md
 !references/MANIFEST.json
+
+# ---- v2.22-b / §16.19：在线 URL 发布包正式入库，探测临时目录排除 ----
+# publish/index.html + publish/vendor/*.js 是对外交付的正式产物（10 份 three r128
+# 一手依赖副本），必须纳入版本库以便可复现部署；三个 _r491_publish/oniline_*.py
+# 构建 / 验收脚本同样入库可复检。CDN 下载临时目录 _cdn_probe/ 与线上首页探测
+# 副本 _online_index_probe.html 属诊断中间产物，结论已写进日志 / 参考资料，不入库。
+_cdn_probe/
+_online_index_probe.html
