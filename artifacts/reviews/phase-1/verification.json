@@ -1,0 +1,496 @@
+{
+  "timestamp": "2026-12-07T13:30:49.104Z",
+  "baseURL": "http://127.0.0.1:4173",
+  "methodology": "本机 Chromium 自动化；移动结果为桌面浏览器的触屏/视口/DPR 模拟，不是真机测试。FPS 为页面 1 秒窗口的可观察值。",
+  "scenarios": {
+    "desktop": {
+      "simulation": "桌面浏览器",
+      "tree": {
+        "ready": true,
+        "failed": false,
+        "qualityTier": "desktop",
+        "treeParticles": 28220,
+        "groundParticles": 8200,
+        "snowParticles": 2460,
+        "dpr": 1,
+        "dprCap": 1.5,
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "fpsAverage": 60,
+        "fpsMinimum": 60,
+        "fpsWindows": [
+          60,
+          60,
+          60,
+          60
+        ],
+        "gather": 1,
+        "state": "tree",
+        "record": false,
+        "reducedMotion": false,
+        "hidden": false,
+        "animationActive": true,
+        "time": 9.416,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+        "camera": {
+          "position": [
+            0,
+            1.05,
+            12.8
+          ],
+          "distance": 12.839
+        },
+        "drawCalls": 34
+      },
+      "scatter": {
+        "ready": true,
+        "failed": false,
+        "qualityTier": "desktop",
+        "treeParticles": 28220,
+        "groundParticles": 8200,
+        "snowParticles": 2460,
+        "dpr": 1,
+        "dprCap": 1.5,
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "fpsAverage": 60,
+        "fpsMinimum": 60,
+        "fpsWindows": [
+          60,
+          60,
+          60
+        ],
+        "gather": 0,
+        "state": "scatter",
+        "record": false,
+        "reducedMotion": false,
+        "hidden": false,
+        "animationActive": true,
+        "time": 16.949,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+        "camera": {
+          "position": [
+            0,
+            1.05,
+            12.8
+          ],
+          "distance": 12.839
+        },
+        "drawCalls": 34
+      },
+      "greeting": {
+        "tree": {
+          "text": "Merry Christmas",
+          "left": 471.61,
+          "right": 968.38,
+          "top": 736.38,
+          "bottom": 835.2,
+          "viewportWidth": 1440,
+          "viewportHeight": 900,
+          "fullyInside": true,
+          "font": "\"Pinyon Script\", \"Snell Roundhand\", \"Apple Chancery\", cursive"
+        },
+        "scatter": {
+          "text": "Merry Christmas",
+          "left": 471.61,
+          "right": 968.38,
+          "top": 736.38,
+          "bottom": 835.2,
+          "viewportWidth": 1440,
+          "viewportHeight": 900,
+          "fullyInside": true,
+          "font": "\"Pinyon Script\", \"Snell Roundhand\", \"Apple Chancery\", cursive"
+        }
+      },
+      "interaction": "真实 mouse.click 触发聚树→散开",
+      "pinch": null,
+      "consoleErrors": [],
+      "externalRequests": [],
+      "requestFailures": []
+    },
+    "mobile": {
+      "simulation": "移动视口与触屏模拟，非真机",
+      "tree": {
+        "ready": true,
+        "failed": false,
+        "qualityTier": "mobile",
+        "treeParticles": 14020,
+        "groundParticles": 4200,
+        "snowParticles": 1230,
+        "dpr": 1.35,
+        "dprCap": 1.35,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "fpsAverage": 60,
+        "fpsMinimum": 60,
+        "fpsWindows": [
+          60,
+          60,
+          60,
+          60
+        ],
+        "gather": 1,
+        "state": "tree",
+        "record": false,
+        "reducedMotion": false,
+        "hidden": false,
+        "animationActive": true,
+        "time": 9.416,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+        "camera": {
+          "position": [
+            0,
+            1.05,
+            13.5654
+          ],
+          "distance": 13.6022
+        },
+        "drawCalls": 34
+      },
+      "scatter": {
+        "ready": true,
+        "failed": false,
+        "qualityTier": "mobile",
+        "treeParticles": 14020,
+        "groundParticles": 4200,
+        "snowParticles": 1230,
+        "dpr": 1.35,
+        "dprCap": 1.35,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "fpsAverage": 60,
+        "fpsMinimum": 60,
+        "fpsWindows": [
+          60,
+          60.01,
+          60
+        ],
+        "gather": 0,
+        "state": "scatter",
+        "record": false,
+        "reducedMotion": false,
+        "hidden": false,
+        "animationActive": true,
+        "time": 16.833,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+        "camera": {
+          "position": [
+            0,
+            1.05,
+            13.5654
+          ],
+          "distance": 13.6022
+        },
+        "drawCalls": 34
+      },
+      "greeting": {
+        "tree": {
+          "text": "Merry Christmas",
+          "left": 34.56,
+          "right": 355.44,
+          "top": 708.44,
+          "bottom": 772.27,
+          "viewportWidth": 390,
+          "viewportHeight": 844,
+          "fullyInside": true,
+          "font": "\"Pinyon Script\", \"Snell Roundhand\", \"Apple Chancery\", cursive"
+        },
+        "scatter": {
+          "text": "Merry Christmas",
+          "left": 34.56,
+          "right": 355.44,
+          "top": 708.44,
+          "bottom": 772.27,
+          "viewportWidth": 390,
+          "viewportHeight": 844,
+          "fullyInside": true,
+          "font": "\"Pinyon Script\", \"Snell Roundhand\", \"Apple Chancery\", cursive"
+        }
+      },
+      "interaction": "真实 touchscreen.tap 触发聚树→散开",
+      "pinch": {
+        "simulatedTouch": true,
+        "before": {
+          "position": [
+            0,
+            1.05,
+            13.5654
+          ],
+          "distance": 13.6022
+        },
+        "after": {
+          "position": [
+            0,
+            0.7451,
+            9.4288
+          ],
+          "distance": 9.4544
+        },
+        "distanceChanged": true,
+        "didNotToggle": true
+      },
+      "consoleErrors": [],
+      "externalRequests": [],
+      "requestFailures": []
+    },
+    "record": {
+      "diagnostics": {
+        "ready": true,
+        "failed": false,
+        "qualityTier": "desktop",
+        "treeParticles": 28220,
+        "groundParticles": 8200,
+        "snowParticles": 2460,
+        "dpr": 1,
+        "dprCap": 1.5,
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "fpsAverage": 59.72,
+        "fpsMinimum": 58.04,
+        "fpsWindows": [
+          58.04,
+          59.99,
+          60,
+          60.01,
+          59.99,
+          60,
+          60
+        ],
+        "gather": 1,
+        "state": "tree",
+        "record": true,
+        "reducedMotion": false,
+        "hidden": false,
+        "animationActive": true,
+        "time": 7.55,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+        "camera": {
+          "position": [
+            1.1571,
+            1.1003,
+            13.0274
+          ],
+          "distance": 13.1208
+        },
+        "drawCalls": 34
+      },
+      "representativeTime": 7.2,
+      "recordUiHidden": true,
+      "clickIgnored": true,
+      "cycleObserved": {
+        "treeAt": 7.2,
+        "scatterAt": 18.099,
+        "regatherAt": 25.599,
+        "pass": true
+      },
+      "consoleErrors": [],
+      "externalRequests": [],
+      "requestFailures": []
+    },
+    "controls": {
+      "beforeDrag": {
+        "position": [
+          0,
+          1.05,
+          12.8
+        ],
+        "distance": 12.839
+      },
+      "afterDrag": {
+        "position": [
+          -10.1154,
+          3.4104,
+          7.1573
+        ],
+        "distance": 12.839
+      },
+      "afterWheel": {
+        "position": [
+          -9.3962,
+          3.1967,
+          5.6099
+        ],
+        "distance": 11.3869
+      },
+      "dragged": true,
+      "zoomed": true,
+      "dragDidNotToggle": true,
+      "pass": true,
+      "consoleErrors": []
+    },
+    "reducedMotion": {
+      "before": {
+        "ready": true,
+        "failed": false,
+        "qualityTier": "mobile",
+        "treeParticles": 14020,
+        "groundParticles": 4200,
+        "snowParticles": 1230,
+        "dpr": 1.35,
+        "dprCap": 1.35,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "fpsAverage": 59.64,
+        "fpsMinimum": 59.64,
+        "fpsWindows": [
+          59.64
+        ],
+        "gather": 1,
+        "state": "tree",
+        "record": false,
+        "reducedMotion": true,
+        "hidden": false,
+        "animationActive": true,
+        "time": 7.5,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+        "camera": {
+          "position": [
+            0,
+            1.05,
+            13.5654
+          ],
+          "distance": 13.6022
+        },
+        "drawCalls": 34
+      },
+      "after": {
+        "ready": true,
+        "failed": false,
+        "qualityTier": "mobile",
+        "treeParticles": 14020,
+        "groundParticles": 4200,
+        "snowParticles": 1230,
+        "dpr": 1.35,
+        "dprCap": 1.35,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "fpsAverage": 59.64,
+        "fpsMinimum": 59.64,
+        "fpsWindows": [
+          59.64
+        ],
+        "gather": 1,
+        "state": "tree",
+        "record": false,
+        "reducedMotion": true,
+        "hidden": false,
+        "animationActive": true,
+        "time": 7.5,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+        "camera": {
+          "position": [
+            0,
+            1.05,
+            13.5654
+          ],
+          "distance": 13.6022
+        },
+        "drawCalls": 34
+      },
+      "frozen": true
+    },
+    "visibility": {
+      "simulated": true,
+      "paused": {
+        "ready": true,
+        "failed": false,
+        "qualityTier": "desktop",
+        "treeParticles": 28220,
+        "groundParticles": 8200,
+        "snowParticles": 2460,
+        "dpr": 1,
+        "dprCap": 1.5,
+        "viewport": {
+          "width": 900,
+          "height": 700
+        },
+        "fpsAverage": 58.04,
+        "fpsMinimum": 58.04,
+        "fpsWindows": [
+          58.04
+        ],
+        "gather": 0.1349,
+        "state": "morphing",
+        "record": false,
+        "reducedMotion": false,
+        "hidden": true,
+        "animationActive": false,
+        "time": 1.333,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+        "camera": {
+          "position": [
+            0,
+            1.05,
+            12.8
+          ],
+          "distance": 12.839
+        },
+        "drawCalls": 34
+      },
+      "resumed": {
+        "ready": true,
+        "failed": false,
+        "qualityTier": "desktop",
+        "treeParticles": 28220,
+        "groundParticles": 8200,
+        "snowParticles": 2460,
+        "dpr": 1,
+        "dprCap": 1.5,
+        "viewport": {
+          "width": 900,
+          "height": 700
+        },
+        "fpsAverage": 58.04,
+        "fpsMinimum": 58.04,
+        "fpsWindows": [
+          58.04
+        ],
+        "gather": 0.1877,
+        "state": "morphing",
+        "record": false,
+        "reducedMotion": false,
+        "hidden": false,
+        "animationActive": true,
+        "time": 1.526,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+        "camera": {
+          "position": [
+            0,
+            1.05,
+            12.8
+          ],
+          "distance": 12.839
+        },
+        "drawCalls": 34
+      },
+      "pass": true
+    },
+    "noWebgl": {
+      "simulated": true,
+      "fallbackVisible": true,
+      "message": "当前浏览器无法启动 WebGL 雪景，已为你保留静态星光。请开启硬件加速或使用新版浏览器。"
+    },
+    "resourceFailure": {
+      "simulated": true,
+      "fallbackVisible": true,
+      "message": "场景资源加载时间较长。请检查网络后重试；静态祝福已为你保留。"
+    }
+  },
+  "normalErrors": [],
+  "externalRequests": [],
+  "requestFailures": []
+}

@@ -1,0 +1,102 @@
+{
+  "timestamp": "2026-12-07T12:54:11.186Z",
+  "baseURL": "http://127.0.0.1:4173",
+  "methodology": "本机 Chromium 自动化；移动结果为桌面浏览器的触屏/视口/DPR 模拟，不是真机测试。FPS 为页面 1 秒窗口的可观察值。",
+  "scenarios": {
+    "desktop": {
+      "simulation": "桌面浏览器",
+      "tree": {
+        "ready": true,
+        "failed": false,
+        "qualityTier": "desktop",
+        "treeParticles": 28220,
+        "groundParticles": 8200,
+        "snowParticles": 2460,
+        "dpr": 1,
+        "dprCap": 1.5,
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "fpsAverage": 60,
+        "fpsMinimum": 60,
+        "fpsWindows": [
+          60,
+          60,
+          60,
+          60
+        ],
+        "gather": 1,
+        "state": "tree",
+        "record": false,
+        "reducedMotion": false,
+        "hidden": false,
+        "animationActive": true,
+        "time": 9.416,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+        "drawCalls": 34
+      },
+      "scatter": {
+        "ready": true,
+        "failed": false,
+        "qualityTier": "desktop",
+        "treeParticles": 28220,
+        "groundParticles": 8200,
+        "snowParticles": 2460,
+        "dpr": 1,
+        "dprCap": 1.5,
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "fpsAverage": 60,
+        "fpsMinimum": 60,
+        "fpsWindows": [
+          60,
+          60,
+          60
+        ],
+        "gather": 0,
+        "state": "scatter",
+        "record": false,
+        "reducedMotion": false,
+        "hidden": false,
+        "animationActive": true,
+        "time": 16.933,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+        "drawCalls": 34
+      },
+      "greeting": {
+        "tree": {
+          "text": "Merry Christmas",
+          "left": 471.61,
+          "right": 968.38,
+          "top": 736.38,
+          "bottom": 835.2,
+          "viewportWidth": 1440,
+          "viewportHeight": 900,
+          "fullyInside": true,
+          "font": "\"Pinyon Script\", \"Snell Roundhand\", \"Apple Chancery\", cursive"
+        },
+        "scatter": {
+          "text": "Merry Christmas",
+          "left": 471.61,
+          "right": 968.38,
+          "top": 736.38,
+          "bottom": 835.2,
+          "viewportWidth": 1440,
+          "viewportHeight": 900,
+          "fullyInside": true,
+          "font": "\"Pinyon Script\", \"Snell Roundhand\", \"Apple Chancery\", cursive"
+        }
+      },
+      "interaction": "真实 mouse.click 触发聚树→散开",
+      "consoleErrors": [],
+      "externalRequests": [],
+      "requestFailures": []
+    }
+  },
+  "normalErrors": [],
+  "externalRequests": [],
+  "requestFailures": []
+}

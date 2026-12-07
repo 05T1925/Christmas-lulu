@@ -1,0 +1,143 @@
+import * as THREE from 'three';
+import { CONFIG } from '../config.js';
+import { createRandom } from '../utils/random.js';
+
+export function createGround(scene, quality) {
+  const random = createRandom(CONFIG.seed ^ 0x6a09e667);
+  const positions = [], sizes = [], phases = [], alphas = [], colors = [];
+  const palette = CONFIG.palette.silver.map((hex) => new THREE.Color(hex));
+  const champagne = new THREE.Color(CONFIG.palette.champagne);
+  const color = new THREE.Color();
+
+  for (let index = 0; index < quality.ground; index += 1) {
+    const angle = random.range(0, Math.PI * 2);
+    const radius = CONFIG.ground.radius * Math.pow(random(), CONFIG.ground.densityBias + 0.5);
+    const x = Math.cos(angle) * radius;
+    const z = Math.sin(angle) * radius * 0.86;
+    const wave = Math.sin(x * 1.35) * 0.55 + Math.cos(z * 1.12 + x * 0.32) * 0.45;
+    const y = CONFIG.ground.y + wave * CONFIG.ground.heightWave + random.gaussian() * 0.009;
+    positions.push(x, y, z);
+    sizes.push(random.range(...CONFIG.ground.pointSize));
+    phases.push(random());
+    const radialFade = Math.pow(Math.max(0, 1 - radius / CONFIG.ground.radius), CONFIG.ground.radialFalloff);
+    const clustered = 0.72 + 0.28 * Math.sin(angle * 5 + radius * 2.4);
+    alphas.push(random.range(...CONFIG.ground.alpha) * radialFade * clustered);
+    color.copy(random() < 0.025 ? champagne : random.pick(palette)).multiplyScalar(random.range(0.68, 1.02));
+    colors.push(color.r, color.g, color.b);
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('aSize', new THREE.Float32BufferAttribute(sizes, 1));
+  geometry.setAttribute('aPhase', new THREE.Float32BufferAttribute(phases, 1));
+  geometry.setAttribute('aAlpha', new THREE.Float32BufferAttribute(alphas, 1));
+  geometry.setAttribute('aColor', new THREE.Float32BufferAttribute(colors, 3));
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uPixelRatio: { value: 1 },
+      uSizeScale: { value: 1 },
+      uDriftSpeed: { value: CONFIG.ground.driftSpeed },
+    },
+    vertexShader: /* glsl */ `
+      attribute float aSize;
+      attribute float aPhase;
+      attribute float aAlpha;
+      attribute vec3 aColor;
+      uniform float uTime;
+      uniform float uPixelRatio;
+      uniform float uSizeScale;
+      uniform float uDriftSpeed;
+      varying float vAlpha;
+      varying vec3 vColor;
+      void main() {
+        vec3 p = position;
+        float phase = aPhase * 6.2831853;
+        p.y += sin(uTime * uDriftSpeed + phase) * 0.014;
+        p.x += sin(uTime * uDriftSpeed * 0.7 + phase * 2.0) * 0.009;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        float depth = max(-mv.z, 1.0);
+        gl_PointSize = clamp(aSize * uPixelRatio * uSizeScale * (11.0 / depth), 0.6 * uPixelRatio, 3.2 * uPixelRatio);
+        gl_Position = projectionMatrix * mv;
+        float distanceFade = 1.0 - smoothstep(13.0, 25.0, depth) * 0.65;
+        vAlpha = aAlpha * distanceFade * (0.86 + 0.14 * sin(uTime * 0.38 + phase * 4.0));
+        vColor = aColor;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      varying float vAlpha;
+      varying vec3 vColor;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        float alpha = (1.0 - smoothstep(0.08, 0.5, d)) * vAlpha;
+        if (alpha < 0.002) discard;
+        gl_FragColor = vec4(vColor, alpha);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    blending: THREE.AdditiveBlending,
+  });
+  const dust = new THREE.Points(geometry, material);
+  dust.frustumCulled = false;
+  dust.renderOrder = 0;
+  scene.add(dust);
+
+  const glowMaterial = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uColor: { value: new THREE.Color('#7f9fb1') },
+      uOpacity: { value: CONFIG.ground.glowOpacity },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      varying vec2 vUv;
+      void main() {
+        vec2 p = (vUv - 0.5) * 2.0;
+        float radius = length(p);
+        float radial = exp(-radius * radius * 3.8) * (1.0 - smoothstep(0.48, 1.0, radius));
+        float texture = 0.88 + 0.12 * sin(p.x * 17.0 + p.y * 13.0 + uTime * 0.08);
+        gl_FragColor = vec4(uColor, radial * texture * uOpacity);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(CONFIG.ground.glowSize, CONFIG.ground.glowSize), glowMaterial);
+  glow.rotation.x = -Math.PI / 2;
+  glow.position.y = CONFIG.ground.y - 0.025;
+  glow.renderOrder = -1;
+  scene.add(glow);
+
+  return {
+    count: quality.ground,
+    update(time) {
+      material.uniforms.uTime.value = time;
+      glowMaterial.uniforms.uTime.value = time;
+    },
+    setPixelRatio(pixelRatio, viewportHeight) {
+      material.uniforms.uPixelRatio.value = pixelRatio;
+      material.uniforms.uSizeScale.value = Math.pow(viewportHeight / 900, 0.18);
+    },
+    dispose() {
+      geometry.dispose();
+      material.dispose();
+      glow.geometry.dispose();
+      glowMaterial.dispose();
+      scene.remove(dust, glow);
+    },
+  };
+}

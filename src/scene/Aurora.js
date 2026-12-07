@@ -1,0 +1,159 @@
+import * as THREE from 'three';
+import { CONFIG } from '../config.js';
+import { createRandom } from '../utils/random.js';
+
+function createStarField(scene, quality) {
+  const random = createRandom(CONFIG.seed ^ 0x3c6ef372);
+  const positions = [], sizes = [], alphas = [], phases = [];
+  for (let index = 0; index < quality.stars; index += 1) {
+    positions.push(random.range(-13, 13), random.range(-1.5, 11), random.range(-29, -14));
+    sizes.push(random.range(...CONFIG.aurora.starSize));
+    alphas.push(random.range(...CONFIG.aurora.starAlpha));
+    phases.push(random());
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('aSize', new THREE.Float32BufferAttribute(sizes, 1));
+  geometry.setAttribute('aAlpha', new THREE.Float32BufferAttribute(alphas, 1));
+  geometry.setAttribute('aPhase', new THREE.Float32BufferAttribute(phases, 1));
+  const material = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 }, uPixelRatio: { value: 1 } },
+    vertexShader: /* glsl */ `
+      attribute float aSize;
+      attribute float aAlpha;
+      attribute float aPhase;
+      uniform float uTime;
+      uniform float uPixelRatio;
+      varying float vAlpha;
+      void main() {
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = aSize * uPixelRatio;
+        vAlpha = aAlpha * (0.88 + 0.12 * sin(uTime * 0.24 + aPhase * 6.2831853));
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      varying float vAlpha;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        float alpha = (1.0 - smoothstep(0.08, 0.5, d)) * vAlpha;
+        if (alpha < 0.002) discard;
+        gl_FragColor = vec4(vec3(0.66, 0.78, 0.88), alpha);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    blending: THREE.AdditiveBlending,
+  });
+  const stars = new THREE.Points(geometry, material);
+  stars.renderOrder = -2;
+  scene.add(stars);
+  return { stars, material };
+}
+
+export function createAurora(scene, quality) {
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uAspect: { value: 1 },
+      uIntensity: { value: CONFIG.aurora.intensity },
+      uSpeed: { value: CONFIG.aurora.speed },
+      uScale: { value: CONFIG.aurora.scale },
+      uCyan: { value: new THREE.Color(CONFIG.palette.auroraCyan) },
+      uIce: { value: new THREE.Color(CONFIG.palette.auroraIce) },
+      uViolet: { value: new THREE.Color(CONFIG.palette.auroraViolet) },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = vec4(position.xy, 1.0, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform float uAspect;
+      uniform float uIntensity;
+      uniform float uSpeed;
+      uniform float uScale;
+      uniform vec3 uCyan;
+      uniform vec3 uIce;
+      uniform vec3 uViolet;
+      varying vec2 vUv;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                   mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+      }
+      float fbm(vec2 p) {
+        float value = 0.0;
+        float amplitude = 0.52;
+        for (int octave = 0; octave < 4; octave++) {
+          value += noise(p) * amplitude;
+          p = p * 2.03 + vec2(4.7, 2.9);
+          amplitude *= 0.48;
+        }
+        return value;
+      }
+      float curtain(vec2 uv, float x, float offset, float seed) {
+        float time = uTime * uSpeed;
+        float center = offset + sin(x * 2.4 + seed + time) * 0.064
+                     + (fbm(vec2(x * 1.8 + seed, time * 0.7)) - 0.5) * 0.07;
+        float height = uv.y - center;
+        float envelope = exp(-height * height * 24.0);
+        float rays = 0.22 + 0.78 * fbm(vec2(x * 14.0 + seed + time * 0.8, uv.y * 0.72));
+        float fine = 0.78 + 0.22 * noise(vec2(x * 32.0 - time, seed));
+        return envelope * rays * fine;
+      }
+      void main() {
+        vec2 uv = vUv;
+        float x = (uv.x - 0.5) * uAspect * uScale;
+        vec3 lowerNight = vec3(0.0010, 0.0027, 0.0065);
+        vec3 upperNight = vec3(0.0020, 0.0060, 0.0130);
+        vec3 color = mix(lowerNight, upperNight, smoothstep(0.0, 1.0, uv.y));
+        float atmosphere = exp(-length((uv - vec2(0.5, 0.32)) * vec2(1.25, 1.0)) * 3.4);
+        color += vec3(0.0035, 0.0070, 0.0120) * atmosphere;
+
+        float edge = smoothstep(0.0, 0.16, uv.x) * (1.0 - smoothstep(0.84, 1.0, uv.x));
+        float first = curtain(uv, x, 0.71, 1.7);
+        float second = curtain(uv, x * 0.83, 0.85, 4.3) * 0.45;
+        float shimmer = 0.93 + 0.07 * sin(uTime * 0.05 + x * 3.0);
+        vec3 aurora = mix(uCyan, uIce, uv.y) * first + uViolet * second;
+        color += aurora * uIntensity * edge * shimmer;
+        gl_FragColor = vec4(color, 1.0);
+      }
+    `,
+    depthWrite: false,
+    depthTest: false,
+  });
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+  sky.frustumCulled = false;
+  sky.renderOrder = -1000;
+  scene.add(sky);
+  const starField = createStarField(scene, quality);
+
+  return {
+    update(time) {
+      material.uniforms.uTime.value = time;
+      starField.material.uniforms.uTime.value = time;
+    },
+    resize(width, height, pixelRatio) {
+      material.uniforms.uAspect.value = width / height;
+      starField.material.uniforms.uPixelRatio.value = pixelRatio;
+    },
+    dispose() {
+      sky.geometry.dispose();
+      material.dispose();
+      starField.stars.geometry.dispose();
+      starField.material.dispose();
+      scene.remove(sky, starField.stars);
+    },
+  };
+}

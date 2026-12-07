@@ -1,0 +1,91 @@
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { CONFIG } from '../config.js';
+
+export function createPostProcessing(renderer, scene, camera, width, height, pixelRatio) {
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CONFIG.post.exposure;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const composer = new EffectComposer(renderer);
+  composer.setPixelRatio(pixelRatio);
+  composer.setSize(width, height);
+  composer.addPass(new RenderPass(scene, camera));
+
+  const bloom = new UnrealBloomPass(
+    new THREE.Vector2(width, height),
+    CONFIG.post.bloomStrength,
+    CONFIG.post.bloomRadius,
+    CONFIG.post.bloomThreshold,
+  );
+  composer.addPass(bloom);
+
+  const grade = new ShaderPass({
+    uniforms: {
+      tDiffuse: { value: null },
+      uTime: { value: 0 },
+      uAspect: { value: width / height },
+      uVignette: { value: CONFIG.post.vignette },
+      uGrain: { value: CONFIG.post.grain },
+      uSaturation: { value: CONFIG.post.saturation },
+      uResolution: { value: new THREE.Vector2(width * pixelRatio, height * pixelRatio) },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D tDiffuse;
+      uniform float uTime;
+      uniform float uAspect;
+      uniform float uVignette;
+      uniform float uGrain;
+      uniform float uSaturation;
+      uniform vec2 uResolution;
+      varying vec2 vUv;
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+      }
+      void main() {
+        vec3 color = texture2D(tDiffuse, vUv).rgb;
+        float luminance = dot(color, vec3(0.2126, 0.7152, 0.0722));
+        color = mix(vec3(luminance), color, uSaturation);
+        vec2 p = vUv - 0.5;
+        p.x *= uAspect;
+        float edge = smoothstep(0.24, 0.88, length(p));
+        color *= 1.0 - edge * uVignette;
+        float frame = floor(uTime * 12.0);
+        float grain = hash(vUv * uResolution + frame) - 0.5;
+        color += grain * uGrain * sqrt(luminance + 0.015);
+        gl_FragColor = vec4(max(color, 0.0), 1.0);
+      }
+    `,
+  });
+  composer.addPass(grade);
+  const output = new OutputPass();
+  composer.addPass(output);
+
+  return {
+    render(time, delta) {
+      grade.uniforms.uTime.value = time;
+      composer.render(delta);
+    },
+    resize(widthValue, heightValue, ratio) {
+      composer.setPixelRatio(ratio);
+      composer.setSize(widthValue, heightValue);
+      grade.uniforms.uAspect.value = widthValue / heightValue;
+      grade.uniforms.uResolution.value.set(widthValue * ratio, heightValue * ratio);
+    },
+    dispose() {
+      for (const pass of composer.passes) pass.dispose?.();
+      composer.dispose();
+    },
+  };
+}

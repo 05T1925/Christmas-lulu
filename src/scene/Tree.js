@@ -1,0 +1,460 @@
+import * as THREE from 'three';
+import { CONFIG } from '../config.js';
+import { clamp01, createRandom, smoothstep } from '../utils/random.js';
+import { createRadialTexture } from '../utils/textures.js';
+
+const TAU = Math.PI * 2;
+
+const pointVertexShader = /* glsl */ `
+  attribute vec3 aScatter;
+  attribute float aSize;
+  attribute float aPhase;
+  attribute float aAlpha;
+  attribute vec3 aColor;
+  uniform float uTime;
+  uniform float uGather;
+  uniform float uPixelRatio;
+  uniform float uSizeScale;
+  uniform float uPointScale;
+  uniform float uGatherDelay;
+  uniform float uGatherWindow;
+  uniform float uScatterArc;
+  uniform float uOrganic;
+  varying vec3 vColor;
+  varying float vAlpha;
+
+  void main() {
+    float local = clamp((uGather - aPhase * uGatherDelay) / uGatherWindow, 0.0, 1.0);
+    local = local * local * (3.0 - 2.0 * local);
+    vec3 p = mix(aScatter, position, local);
+    float arc = sin(local * 3.14159265);
+    p.xz += vec2(-aScatter.z, aScatter.x) * arc * uScatterArc;
+
+    float phase = aPhase * 6.2831853;
+    vec3 drift = vec3(
+      sin(uTime * 0.37 + phase * 1.7),
+      cos(uTime * 0.29 + phase * 1.3),
+      sin(uTime * 0.31 + phase * 2.1)
+    );
+    p += drift * uOrganic * local;
+    p.xz *= 1.0 + sin(uTime * 0.72) * 0.006 * local;
+
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    float depth = max(-mv.z, 1.0);
+    float size = aSize * uPixelRatio * uSizeScale * (uPointScale / depth);
+    gl_PointSize = clamp(size * mix(1.18, 1.0, local), 0.65 * uPixelRatio, 5.0 * uPixelRatio);
+    gl_Position = projectionMatrix * mv;
+
+    float depthFade = 1.0 - smoothstep(12.0, 25.0, depth) * 0.42;
+    float twinkle = 0.88 + 0.12 * sin(uTime * (0.42 + aPhase * 0.36) + phase * 3.0);
+    vAlpha = aAlpha * depthFade * twinkle * mix(0.86, 1.0, local);
+    vColor = aColor;
+  }
+`;
+
+const pointFragmentShader = /* glsl */ `
+  varying vec3 vColor;
+  varying float vAlpha;
+  void main() {
+    float distanceToCenter = length(gl_PointCoord - 0.5);
+    float disc = 1.0 - smoothstep(0.12, 0.5, distanceToCenter);
+    float core = exp(-distanceToCenter * distanceToCenter * 24.0);
+    float alpha = (disc * 0.68 + core * 0.32) * vAlpha;
+    if (alpha < 0.002) discard;
+    gl_FragColor = vec4(vColor, alpha);
+  }
+`;
+
+const glintFragmentShader = /* glsl */ `
+  varying vec3 vColor;
+  varying float vAlpha;
+  void main() {
+    vec2 p = gl_PointCoord - 0.5;
+    float d = length(p);
+    float core = exp(-d * d * 38.0);
+    float rays = (exp(-abs(p.x) * 65.0) + exp(-abs(p.y) * 65.0));
+    rays *= 1.0 - smoothstep(0.05, 0.5, d);
+    float alpha = (core + rays * 0.24) * vAlpha;
+    if (alpha < 0.002) discard;
+    gl_FragColor = vec4(vColor, alpha);
+  }
+`;
+
+function treeRadius(heightRatio) {
+  const { radius } = CONFIG.tree;
+  return radius * Math.pow(Math.max(0, 1 - heightRatio), 0.82);
+}
+
+function helixPoint(heightRatio, radiusScale = 1, phaseOffset = 0) {
+  const { baseY, height, turns, phase, organic } = CONFIG.tree;
+  const angle = phase + heightRatio * turns * TAU + phaseOffset;
+  const organicRadius = 1 + organic * (
+    Math.sin(angle * 3.0 + heightRatio * 17.0) +
+    Math.sin(angle * 7.0 - heightRatio * 23.0) * 0.45
+  );
+  const radius = treeRadius(heightRatio) * radiusScale * organicRadius;
+  return new THREE.Vector3(
+    Math.cos(angle) * radius,
+    baseY + heightRatio * height,
+    Math.sin(angle) * radius,
+  );
+}
+
+function scatterPosition(random) {
+  const [minRadius, maxRadius] = CONFIG.tree.scatterRadius;
+  const radius = random.range(minRadius, maxRadius);
+  const theta = random.range(0, TAU);
+  const y = random.signed();
+  const horizontal = Math.sqrt(1 - y * y);
+  return new THREE.Vector3(
+    Math.cos(theta) * horizontal * radius,
+    y * radius * CONFIG.tree.scatterYScale,
+    Math.sin(theta) * horizontal * radius,
+  );
+}
+
+function createPointLayer({ positions, sizes, phases, alphas, colors, random, glint = false }) {
+  const count = positions.length / 3;
+  const scatter = new Float32Array(positions.length);
+  for (let index = 0; index < count; index += 1) {
+    const point = scatterPosition(random);
+    point.toArray(scatter, index * 3);
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('aScatter', new THREE.BufferAttribute(scatter, 3));
+  geometry.setAttribute('aSize', new THREE.Float32BufferAttribute(sizes, 1));
+  geometry.setAttribute('aPhase', new THREE.Float32BufferAttribute(phases, 1));
+  geometry.setAttribute('aAlpha', new THREE.Float32BufferAttribute(alphas, 1));
+  geometry.setAttribute('aColor', new THREE.Float32BufferAttribute(colors, 3));
+
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uGather: { value: 0 },
+      uPixelRatio: { value: 1 },
+      uSizeScale: { value: 1 },
+      uPointScale: { value: CONFIG.tree.pointScale },
+      uGatherDelay: { value: CONFIG.tree.gatherDelay },
+      uGatherWindow: { value: CONFIG.tree.gatherWindow },
+      uScatterArc: { value: CONFIG.tree.scatterArc },
+      uOrganic: { value: CONFIG.tree.organic },
+    },
+    vertexShader: pointVertexShader,
+    fragmentShader: glint ? glintFragmentShader : pointFragmentShader,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    blending: THREE.AdditiveBlending,
+  });
+  const points = new THREE.Points(geometry, material);
+  points.frustumCulled = false;
+  points.renderOrder = glint ? 3 : 1;
+  return { points, material };
+}
+
+function createVolume(random, count, palette) {
+  const positions = [], sizes = [], phases = [], alphas = [], colors = [];
+  const color = new THREE.Color();
+  for (let index = 0; index < count; index += 1) {
+    const tiered = random() < CONFIG.tree.tierFraction;
+    let heightRatio;
+    if (tiered) {
+      const tier = Math.floor(random() * CONFIG.tree.tierCount);
+      heightRatio = clamp01((tier + 0.38 + random.gaussian() * 0.19) / CONFIG.tree.tierCount);
+    } else {
+      heightRatio = 1 - Math.pow(1 - random(), 1 / 3);
+    }
+    const angle = random.range(0, TAU);
+    const envelope = treeRadius(heightRatio);
+    const radius = envelope * Math.sqrt(random()) * CONFIG.tree.volumeRadius;
+    const bough = 1 + Math.sin(angle * 5 + heightRatio * 38) * CONFIG.tree.organic * 1.8;
+    const droop = tiered ? CONFIG.tree.tierDrop * Math.pow(radius / Math.max(envelope, 0.001), 1.6) : 0;
+    positions.push(
+      Math.cos(angle) * radius * bough,
+      CONFIG.tree.baseY + heightRatio * CONFIG.tree.height - droop + random.gaussian() * CONFIG.tree.volumeHeightJitter,
+      Math.sin(angle) * radius * bough,
+    );
+    sizes.push(random.range(...CONFIG.tree.pointSize.volume));
+    phases.push(random());
+    alphas.push(random.range(...CONFIG.tree.alpha.volume) * (tiered ? 1.08 : 0.92));
+    color.copy(random.pick(palette)).multiplyScalar(random.range(0.76, 1.02));
+    colors.push(color.r, color.g, color.b);
+  }
+  return { positions, sizes, phases, alphas, colors };
+}
+
+function createRibbonPoints(random, count, palette, echo = false) {
+  const positions = [], sizes = [], phases = [], alphas = [], colors = [];
+  const color = new THREE.Color();
+  const ice = new THREE.Color('#ffffff');
+  for (let index = 0; index < count; index += 1) {
+    const heightRatio = Math.pow(random(), 1.10);
+    const layer = echo ? index % 2 : 0;
+    const radiusScale = echo ? CONFIG.tree.echoRadius[layer] : 1;
+    const phaseOffset = echo ? (layer === 0 ? -0.065 : 0.075) : 0;
+    const center = helixPoint(heightRatio, radiusScale, phaseOffset);
+    const radialX = Math.cos(CONFIG.tree.phase + heightRatio * CONFIG.tree.turns * TAU);
+    const radialZ = Math.sin(CONFIG.tree.phase + heightRatio * CONFIG.tree.turns * TAU);
+    const radialJitter = random.gaussian() * CONFIG.tree.ribbonRadialWidth * (echo ? 0.68 : 1);
+    const verticalJitter = random.gaussian() * CONFIG.tree.ribbonVerticalWidth * (0.62 + (1 - heightRatio) * 0.38);
+    positions.push(
+      center.x + radialX * radialJitter,
+      center.y + verticalJitter,
+      center.z + radialZ * radialJitter,
+    );
+    sizes.push(random.range(...(echo ? CONFIG.tree.pointSize.echo : CONFIG.tree.pointSize.ribbon)));
+    phases.push(random());
+    alphas.push(random.range(...(echo ? CONFIG.tree.alpha.echo : CONFIG.tree.alpha.ribbon)));
+    color.copy(random.pick(palette)).lerp(ice, heightRatio * 0.16).multiplyScalar(random.range(0.88, 1.12));
+    colors.push(color.r, color.g, color.b);
+  }
+  return { positions, sizes, phases, alphas, colors };
+}
+
+function createRibbonMesh(random, radiusScale, widthScale, opacity, palette, phaseOffset = 0) {
+  const segments = 680;
+  const positions = [], scatter = [], delays = [], uvs = [], colors = [], indices = [];
+  const color = new THREE.Color();
+  for (let index = 0; index <= segments; index += 1) {
+    const heightRatio = index / segments;
+    const center = helixPoint(heightRatio, radiusScale, phaseOffset);
+    const halfWidth = CONFIG.tree.ribbonMeshWidth * widthScale * (0.60 + (1 - heightRatio) * 0.40) * 0.5;
+    const scattered = scatterPosition(random);
+    const delay = random();
+    color.copy(palette[index % palette.length]);
+    for (let side = 0; side < 2; side += 1) {
+      positions.push(center.x, center.y + (side === 0 ? -halfWidth : halfWidth), center.z);
+      scatter.push(scattered.x, scattered.y, scattered.z);
+      delays.push(delay);
+      uvs.push(heightRatio, side);
+      colors.push(color.r, color.g, color.b);
+    }
+    if (index < segments) {
+      const start = index * 2;
+      indices.push(start, start + 1, start + 2, start + 1, start + 3, start + 2);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('aScatter', new THREE.Float32BufferAttribute(scatter, 3));
+  geometry.setAttribute('aDelay', new THREE.Float32BufferAttribute(delays, 1));
+  geometry.setAttribute('aColor', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uGather: { value: 0 },
+      uOpacity: { value: opacity },
+      uGatherDelay: { value: CONFIG.tree.gatherDelay },
+      uGatherWindow: { value: CONFIG.tree.gatherWindow },
+      uScatterArc: { value: CONFIG.tree.scatterArc },
+    },
+    vertexShader: /* glsl */ `
+      attribute vec3 aScatter;
+      attribute float aDelay;
+      attribute vec3 aColor;
+      uniform float uTime;
+      uniform float uGather;
+      uniform float uGatherDelay;
+      uniform float uGatherWindow;
+      uniform float uScatterArc;
+      varying vec2 vUv;
+      varying vec3 vColor;
+      varying float vLocal;
+      void main() {
+        float local = clamp((uGather - aDelay * uGatherDelay) / uGatherWindow, 0.0, 1.0);
+        local = local * local * (3.0 - 2.0 * local);
+        vec3 p = mix(aScatter, position, local);
+        float arc = sin(local * 3.14159265);
+        p.xz += vec2(-aScatter.z, aScatter.x) * arc * uScatterArc;
+        p.x += sin(uTime * 0.37 + aDelay * 6.2831853) * 0.018 * local;
+        vUv = uv;
+        vColor = aColor;
+        vLocal = local;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform float uOpacity;
+      varying vec2 vUv;
+      varying vec3 vColor;
+      varying float vLocal;
+      void main() {
+        float edge = pow(max(0.0, sin(vUv.y * 3.14159265)), 1.7);
+        float ends = smoothstep(0.0, 0.025, vUv.x) * (1.0 - smoothstep(0.975, 1.0, vUv.x));
+        float filament = 0.84 + 0.16 * sin(vUv.x * 220.0 + uTime * 0.32);
+        float alpha = uOpacity * edge * ends * filament * vLocal * vLocal;
+        gl_FragColor = vec4(vColor, alpha);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 0;
+  return { mesh, material };
+}
+
+function createTopStar() {
+  const { outerRadius, innerRadius, offsetY, haloScale, glintScale, haloOpacity } = CONFIG.tree.star;
+  const group = new THREE.Group();
+  group.position.set(0, CONFIG.tree.baseY + CONFIG.tree.height + offsetY, 0);
+  const shape = new THREE.Shape();
+  for (let index = 0; index < 10; index += 1) {
+    const radius = index % 2 === 0 ? outerRadius : innerRadius;
+    const angle = Math.PI / 2 + index * Math.PI / 5;
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius;
+    if (index === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  shape.closePath();
+
+  const gold = new THREE.Color(CONFIG.palette.champagne).multiplyScalar(0.98);
+  const fillMaterial = new THREE.MeshBasicMaterial({
+    color: gold, transparent: true, opacity: 0, side: THREE.DoubleSide,
+    depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+  });
+  const star = new THREE.Mesh(new THREE.ShapeGeometry(shape), fillMaterial);
+  star.renderOrder = 5;
+  group.add(star);
+
+  const outlineMaterial = new THREE.LineBasicMaterial({
+    color: new THREE.Color('#fff2cf').multiplyScalar(1.35),
+    transparent: true, opacity: 0, depthWrite: false, depthTest: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const outline = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(shape.getPoints()), outlineMaterial);
+  outline.renderOrder = 6;
+  group.add(outline);
+
+  const haloTexture = createRadialTexture();
+  const haloMaterial = new THREE.SpriteMaterial({
+    map: haloTexture, color: CONFIG.palette.champagne, transparent: true, opacity: 0,
+    depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+  });
+  const halo = new THREE.Sprite(haloMaterial);
+  halo.scale.setScalar(haloScale);
+  halo.renderOrder = 4;
+  group.add(halo);
+
+  const glintTexture = createRadialTexture({ size: 256, rays: true });
+  const glintMaterial = new THREE.SpriteMaterial({
+    map: glintTexture, color: '#fff0c9', transparent: true, opacity: 0,
+    depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+  });
+  const glint = new THREE.Sprite(glintMaterial);
+  glint.scale.setScalar(glintScale);
+  glint.renderOrder = 7;
+  group.add(glint);
+
+  return {
+    group,
+    update(time, gather, camera) {
+      const appear = smoothstep((gather - 0.56) / 0.44);
+      const breath = 0.96 + Math.sin(time * 0.8) * 0.04;
+      group.scale.setScalar(Math.max(0.001, appear * breath));
+      group.position.y = CONFIG.tree.baseY + CONFIG.tree.height + offsetY + Math.sin(time * 0.55) * CONFIG.tree.star.floatAmount;
+      group.lookAt(camera.position);
+      fillMaterial.opacity = appear * 0.78;
+      outlineMaterial.opacity = appear * 0.68;
+      haloMaterial.opacity = appear * haloOpacity;
+      glintMaterial.opacity = appear * 0.38;
+    },
+    dispose() {
+      star.geometry.dispose();
+      outline.geometry.dispose();
+      fillMaterial.dispose();
+      outlineMaterial.dispose();
+      haloMaterial.dispose();
+      glintMaterial.dispose();
+      haloTexture.dispose();
+      glintTexture.dispose();
+    },
+  };
+}
+
+export function createTree(scene, quality) {
+  const random = createRandom(CONFIG.seed);
+  const group = new THREE.Group();
+  scene.add(group);
+  const palette = CONFIG.palette.silver.map((hex) => new THREE.Color(hex));
+  const ribbonPalette = CONFIG.palette.ribbon.map((hex) => new THREE.Color(hex));
+  const materials = [];
+  const ribbonMaterials = [];
+
+  const addLayer = (data, glint = false) => {
+    const layer = createPointLayer({ ...data, random, glint });
+    group.add(layer.points);
+    materials.push(layer.material);
+    return layer;
+  };
+
+  addLayer(createVolume(random, quality.tree.volume, palette));
+  addLayer(createRibbonPoints(random, quality.tree.ribbon, ribbonPalette));
+  addLayer(createRibbonPoints(random, quality.tree.echo, palette, true));
+
+  const glintSource = createRibbonPoints(random, quality.tree.glints, ribbonPalette);
+  glintSource.sizes = glintSource.sizes.map(() => random.range(...CONFIG.tree.pointSize.glints));
+  glintSource.alphas = glintSource.alphas.map(() => random.range(...CONFIG.tree.alpha.glints));
+  addLayer(glintSource, true);
+
+  const ribbonSettings = [
+    [1, 1, CONFIG.tree.ribbonOpacity[0], 0],
+    [CONFIG.tree.echoRadius[0], 0.72, CONFIG.tree.ribbonOpacity[1], -0.065],
+    [CONFIG.tree.echoRadius[1], 0.52, CONFIG.tree.ribbonOpacity[2], 0.075],
+  ];
+  for (const [radius, width, opacity, phase] of ribbonSettings) {
+    const ribbon = createRibbonMesh(random, radius, width, opacity, ribbonPalette, phase);
+    group.add(ribbon.mesh);
+    ribbonMaterials.push(ribbon.material);
+  }
+
+  const star = createTopStar();
+  scene.add(star.group);
+  const count = Object.values(quality.tree).reduce((sum, value) => sum + value, 0);
+
+  return {
+    group,
+    count,
+    update(time, gather, camera, motionScale = 1) {
+      group.rotation.y = time * CONFIG.tree.spinSpeed * motionScale;
+      group.rotation.z = Math.sin(time * 0.31) * 0.004 * motionScale;
+      const breath = 1 + Math.sin(time * CONFIG.tree.breathSpeed) * CONFIG.tree.breathAmount * motionScale;
+      group.scale.setScalar(breath);
+      for (const material of materials) {
+        material.uniforms.uTime.value = time;
+        material.uniforms.uGather.value = gather;
+      }
+      for (const material of ribbonMaterials) {
+        material.uniforms.uTime.value = time;
+        material.uniforms.uGather.value = gather;
+      }
+      star.update(time, gather, camera);
+    },
+    setPixelRatio(pixelRatio, viewportHeight) {
+      const sizeScale = Math.pow(viewportHeight / 900, 0.18);
+      for (const material of materials) {
+        material.uniforms.uPixelRatio.value = pixelRatio;
+        material.uniforms.uSizeScale.value = sizeScale;
+      }
+    },
+    dispose() {
+      group.traverse((object) => {
+        object.geometry?.dispose();
+        if (object.material) object.material.dispose();
+      });
+      star.dispose();
+      scene.remove(group, star.group);
+    },
+  };
+}

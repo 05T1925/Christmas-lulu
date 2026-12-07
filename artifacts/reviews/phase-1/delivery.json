@@ -1,0 +1,95 @@
+{
+  "phase": 1,
+  "status": "ready-for-independent-review",
+  "commands": {
+    "install": "npm install",
+    "development": "npm run dev",
+    "productionBuild": "npm run build",
+    "staticPreview": "npm run preview -- --port 4173",
+    "reviewAfterPreviewIsRunning": "npm run review:phase1"
+  },
+  "build": {
+    "directory": "dist/",
+    "deployableAsStaticHttps": true,
+    "runtimeCdnRequired": false,
+    "fileCount": 7,
+    "totalBytes": 728946,
+    "totalKiB": 711.86,
+    "totalGzipBytesEstimate": 236135,
+    "mainJavaScript": {
+      "path": "assets/index-DB0LNks6.js",
+      "bytes": 643082,
+      "gzipBytes": 158142
+    },
+    "cssBytes": 4259,
+    "fontBytesWoff2AndWoff": 71780,
+    "licenses": [
+      "licenses/Pinyon-Script-OFL.txt",
+      "licenses/Three.js-MIT.txt"
+    ]
+  },
+  "performance": {
+    "environment": "本机 Chrome 158 / ANGLE Metal / Apple M3 Pro；1 秒 FPS 窗口",
+    "desktop1440x900": {
+      "treeParticles": 28220,
+      "groundParticles": 8200,
+      "snowParticles": 2460,
+      "actualDpr": 1,
+      "dprCap": 1.5,
+      "treeAverageFps": 60,
+      "treeMinimumFps": 60,
+      "scatterAverageFps": 60,
+      "scatterMinimumFps": 60
+    },
+    "mobile390x844Simulation": {
+      "notice": "桌面 Chrome 的移动视口、触屏和 DPR 模拟，不是真机结果",
+      "treeParticles": 14020,
+      "groundParticles": 4200,
+      "snowParticles": 1230,
+      "deviceDpr": 2,
+      "actualDpr": 1.35,
+      "dprCap": 1.35,
+      "treeAverageFps": 60,
+      "treeMinimumFps": 60,
+      "scatterAverageFps": 60,
+      "scatterMinimumFps": 60
+    },
+    "recordAverageFps": 59.72,
+    "recordMinimumFps": 58
+  },
+  "requiredScreenshots": {
+    "desktopTree1440x900": "desktop-tree.png",
+    "desktopScatter1440x900": "desktop-scatter.png",
+    "mobileTree390x844": "mobile-tree.png",
+    "mobileScatter390x844": "mobile-scatter.png",
+    "record1440x900": "record-frame.png"
+  },
+  "imageMetrics": {
+    "notice": "亮度为 0–255；ROI 排除底部花体字。近白比例只作过曝辅助指标，最终仍需人工审美复核。",
+    "desktop-tree.png": { "meanLuma": 35.88, "p99Luma": 171.154, "nearWhiteOver245Percent": 0 },
+    "desktop-scatter.png": { "meanLuma": 19.878, "p99Luma": 99.465, "nearWhiteOver245Percent": 0 },
+    "mobile-tree.png": { "meanLuma": 36.889, "p99Luma": 157.584, "nearWhiteOver245Percent": 0 },
+    "mobile-scatter.png": { "meanLuma": 19.773, "p99Luma": 64.588, "nearWhiteOver245Percent": 0 },
+    "record-frame.png": { "meanLuma": 35, "p99Luma": 169.022, "nearWhiteOver245Percent": 0 }
+  },
+  "checks": {
+    "normalConsoleErrors": 0,
+    "normalExternalRequests": 0,
+    "normalRequestFailures": 0,
+    "greetingFullyInsideAllRequiredViewports": true,
+    "desktopDragAndWheelPass": true,
+    "mobileSimulatedPinchPass": true,
+    "recordUiHiddenAndClickIgnored": true,
+    "recordTreeScatterRegatherObserved": true,
+    "reducedMotionTimeFrozen": true,
+    "simulatedVisibilityPauseAndResumePass": true,
+    "webglUnavailableFallbackVisible": true,
+    "scriptResourceFailureFallbackVisible": true
+  },
+  "knownLimitationsAndReviewFocus": [
+    "尚未进行 iOS、Android 或微信 WebView 真机测试；移动数据不得当作真机性能承诺。",
+    "低动态模式冻结时间并直接呈现成树态，但仍保留静态渲染循环；后续可做按需渲染以进一步省电。",
+    "树体采用抽象螺旋与粒子枝层，不进行写实建模；最终密度、顶星光晕与极光强度由独立审核窗口复测拍板。",
+    "本阶段未实现手势、照片、音乐、多主题、账号、后端或线上发布。"
+  ]
+}
