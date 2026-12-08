@@ -214,11 +214,12 @@ function createVolume(random, count, palette) {
       CONFIG.tree.baseY + heightRatio * CONFIG.tree.height - droop + random.gaussian() * CONFIG.tree.volumeHeightJitter,
       Math.sin(angle) * radius * bough,
     );
-    const rareHighlight = outer && random() < 0.028;
+    const rareHighlight = outer && random() < 0.036;
     const pointSize = random.range(...CONFIG.tree.pointSize.volume) * (outer ? 1.02 : 1.04) * (rareHighlight ? 1.34 : 1);
     sizes.push(pointSize);
     phases.push(random());
-    const layerAlpha = random.range(...CONFIG.tree.alpha.volume) * (tiered ? (outer ? 1.55 : 0.90) : 0.88) * (rareHighlight ? 1.22 : 1);
+    const rimLight = outer ? Math.pow(0.5 + 0.5 * Math.cos(angle - 0.65), 2) : 0;
+    const layerAlpha = random.range(...CONFIG.tree.alpha.volume) * (tiered ? (outer ? 1.35 + rimLight * 0.95 : 0.90) : 0.88) * (rareHighlight ? 1.30 : 1);
     alphas.push(layerAlpha);
     color.copy(random.pick(palette)).multiplyScalar(random.range(0.74, 1.02));
     if (rareHighlight) color.lerp(champagne, 0.12);
@@ -480,7 +481,7 @@ export function createTree(scene, quality) {
     get effectiveMicroParticles() { return microdetail.effectiveChildren; },
     get visibleMicroClusters() { return microdetail.visibleClusters; },
     update(time, gather, camera, motionScale = 1, microDetail = 0, detailPost = 0) {
-      const globalFade = 1 - detailPost * 0.97;
+      const globalFade = 1 - detailPost * 0.997;
       group.rotation.y = time * CONFIG.tree.spinSpeed * motionScale;
       group.rotation.z = Math.sin(time * 0.31) * 0.004 * motionScale;
       const breath = 1 + Math.sin(time * CONFIG.tree.breathSpeed) * CONFIG.tree.breathAmount * motionScale;

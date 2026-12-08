@@ -8,7 +8,7 @@ function drawFrost(context, random, start, end, count, spread) {
     const x = start[0] + (end[0] - start[0]) * t;
     const y = start[1] + (end[1] - start[1]) * t + random.gaussian() * spread * (0.45 + t * 0.55);
     const radius = random.range(0.65, 1.55) * (1 - t * 0.24);
-    context.fillStyle = `rgba(211,231,237,${random.range(0.18, 0.48)})`;
+    context.fillStyle = `rgba(211,231,237,${random.range(0.24, 0.58)})`;
     context.beginPath();
     context.arc(x, y, radius, 0, Math.PI * 2);
     context.fill();
@@ -45,8 +45,8 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
   for (const plateRadius of [142, 270]) {
     const halfLength = plateRadius === 142 ? 43 : 50;
     const halfWidth = plateRadius === 142 ? 15 : 20;
-    context.fillStyle = 'rgba(179,211,222,.065)';
-    context.strokeStyle = 'rgba(200,224,232,.18)';
+    context.fillStyle = 'rgba(179,211,222,.105)';
+    context.strokeStyle = 'rgba(200,224,232,.24)';
     context.lineWidth = 0.85;
     context.beginPath();
     context.moveTo(plateRadius - halfLength, 0);
@@ -57,6 +57,17 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
     context.lineTo(plateRadius - 12, halfWidth);
     context.closePath();
     context.fill();
+    context.save();
+    context.clip();
+    context.strokeStyle = 'rgba(214,231,236,.12)';
+    context.lineWidth = 0.55;
+    for (const offset of [-0.48, 0, 0.48]) {
+      context.beginPath();
+      context.moveTo(plateRadius - halfLength * 0.72, offset * halfWidth);
+      context.lineTo(plateRadius + halfLength * 0.72, offset * halfWidth * 0.35);
+      context.stroke();
+    }
+    context.restore();
     context.stroke();
     context.strokeStyle = 'rgba(199,222,230,.12)';
     context.beginPath();
@@ -81,7 +92,7 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
       context.closePath();
       context.fill();
 
-      context.strokeStyle = `rgba(197,220,229,${0.32 + nodeIndex * 0.035})`;
+      context.strokeStyle = `rgba(197,220,229,${0.40 + nodeIndex * 0.035})`;
       context.lineWidth = 1.25;
       context.beginPath();
       context.moveTo(radius, 0);
@@ -93,7 +104,7 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
         const bx = radius + (end[0] - radius) * t;
         const by = end[1] * t;
         const twig = 16 + nodeIndex * 3 + random.range(-3, 3);
-        context.strokeStyle = 'rgba(190,215,225,.28)';
+        context.strokeStyle = 'rgba(190,215,225,.36)';
         context.lineWidth = 0.85;
         context.beginPath();
         context.moveTo(bx, by);
@@ -125,8 +136,8 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
   context.restore();
 }
 
-function drawSignatureTile(context, variant) {
-  const size = CONFIG.snow.signature.tileSize;
+function drawSignatureTile(context, variant, tileSize) {
+  const size = tileSize;
   const random = createRandom((CONFIG.seed ^ 0x9e3779b9 ^ variant * 0x51ed) >>> 0);
   context.save();
   context.translate(variant * size, 0);
@@ -151,7 +162,7 @@ function drawSignatureTile(context, variant) {
   for (let index = 0; index < 6; index += 1) {
     const angle = -Math.PI / 2 + index * Math.PI / 3;
     const radius = 324 + (variant ? (index % 2) * 12 : 0);
-    context.fillStyle = 'rgba(238,244,244,.94)';
+    context.fillStyle = 'rgba(238,244,244,.82)';
     context.fillText(letters[index], 512 + Math.cos(angle) * radius, 512 + Math.sin(angle) * radius);
   }
   context.shadowBlur = 0;
@@ -175,13 +186,14 @@ function drawSignatureTile(context, variant) {
   context.restore();
 }
 
-function createAtlas() {
-  const { tileSize, variants } = CONFIG.snow.signature;
+function createAtlas(quality) {
+  const { variants } = CONFIG.snow.signature;
+  const tileSize = quality.tier === 'mobile' ? CONFIG.snow.signature.mobileTileSize : CONFIG.snow.signature.tileSize;
   const canvas = document.createElement('canvas');
   canvas.width = tileSize * variants;
   canvas.height = tileSize;
   const context = canvas.getContext('2d');
-  for (let variant = 0; variant < variants; variant += 1) drawSignatureTile(context, variant);
+  for (let variant = 0; variant < variants; variant += 1) drawSignatureTile(context, variant, tileSize);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -242,7 +254,7 @@ export function createSignatureSnow(scene, quality) {
   geometry.instanceCount = count;
   plane.dispose();
 
-  const texture = createAtlas();
+  const texture = createAtlas(quality);
   const material = new THREE.ShaderMaterial({
     uniforms: {
       uAtlas: { value: texture },
@@ -366,6 +378,12 @@ export function createSignatureSnow(scene, quality) {
     count,
     focusPosition,
     textureSize: [texture.image.width, texture.image.height],
+    textureMemory: {
+      tileSize: texture.image.height,
+      variants: signature.variants,
+      baseRGBABytes: texture.image.width * texture.image.height * 4,
+      estimatedMipmappedBytes: Math.round(texture.image.width * texture.image.height * 4 * 4 / 3),
+    },
     get lodCounts() { return [...lodCounts]; },
     get culledCount() { return culled; },
     get focusBounds() { return focusBounds; },

@@ -5,6 +5,7 @@ import { createTree } from '../scene/Tree.js';
 import { createGround } from '../scene/Ground.js';
 import { createSnow } from '../scene/Snow.js';
 import { createAurora } from '../scene/Aurora.js';
+import { createWinterEnvironment } from '../scene/WinterEnvironment.js';
 import { createNameReveal } from '../scene/NameReveal.js';
 import { createPostProcessing } from '../scene/PostProcessing.js';
 import { createInteraction } from './Interaction.js';
@@ -33,6 +34,7 @@ export class Experience {
     this.gather = this.reducedMotion || ['tree', 'xsy'].includes(this.reviewState) || this.reviewZoom ? 1 : 0;
     this.targetGather = this.reviewState === 'scatter' ? 0 : 1;
     this.nameGather = this.reducedMotion || this.reviewState === 'xsy' || this.reviewZoom || this.freezeTime ? 1 : 0;
+    this.nameSweep = 0;
     this.ready = false;
     this.disposed = false;
     this.failed = false;
@@ -59,10 +61,11 @@ export class Experience {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(CONFIG.camera.fov, 1, CONFIG.camera.near, CONFIG.camera.far);
     this.aurora = createAurora(this.scene, this.quality);
+    this.environment = createWinterEnvironment(this.scene, { enabled: this.params.get('env') !== 'off' });
     this.ground = createGround(this.scene, this.quality);
     this.tree = createTree(this.scene, this.quality);
     this.snow = createSnow(this.scene, this.quality);
-    this.name = createNameReveal(this.scene, this.quality);
+    this.name = createNameReveal(this.scene, this.quality, { fontOverride: this.params.get('font') });
     this.interaction = createInteraction({
       canvas,
       camera: this.camera,
@@ -137,6 +140,7 @@ export class Experience {
     this.interaction.update(1, this.time, this.snow.focusPosition);
     this.post?.resize(width, height, pixelRatio);
     this.aurora.resize(width, height, pixelRatio);
+    this.environment.resize(width, height);
     this.tree.setPixelRatio(pixelRatio, height);
     this.ground.setPixelRatio(pixelRatio, height);
     this.snow.setPixelRatio(pixelRatio, height);
@@ -204,11 +208,14 @@ export class Experience {
   updateNameGather() {
     if (this.reducedMotion || this.reviewState === 'xsy' || this.reviewZoom || this.freezeTime) {
       this.nameGather = 1;
+      this.nameSweep = 0;
       return;
     }
     const start = this.record ? CONFIG.name.recordStart : CONFIG.name.start;
     const duration = this.record ? CONFIG.name.recordDuration : CONFIG.name.duration;
     this.nameGather = smootherstep((this.time - start) / duration);
+    const sweepStart = start + duration + CONFIG.name.sweepDelay;
+    this.nameSweep = smootherstep((this.time - sweepStart) / CONFIG.name.sweepDuration);
   }
 
   updateCamera(delta) {
@@ -217,7 +224,10 @@ export class Experience {
       return;
     }
     const orbit = Math.sin(this.time * 0.11) * CONFIG.record.cameraOrbit;
-    const radius = this.baseDistance + Math.sin(this.time * 0.14) * CONFIG.record.cameraBreath;
+    const opening = 1 - smootherstep(this.time / CONFIG.record.gatherEnd);
+    const overviewDistance = Math.max(CONFIG.camera.overviewDistance, this.baseDistance * 1.6);
+    const radius = THREE.MathUtils.lerp(this.baseDistance, overviewDistance, opening)
+      + Math.sin(this.time * 0.14) * CONFIG.record.cameraBreath;
     this.camera.position.set(
       Math.sin(orbit) * radius,
       CONFIG.camera.height + Math.sin(this.time * 0.09) * 0.08,
@@ -257,6 +267,7 @@ export class Experience {
       this.intro = false;
       this.gather = this.targetGather;
       this.nameGather = 1;
+      this.nameSweep = 0;
     }
     this.requestRender();
   }
@@ -324,12 +335,17 @@ export class Experience {
       this.snow.updateFocus(this.time);
       this.updateCamera(delta);
       const zoom = this.interaction.getDiagnostics();
+      if (this.record) {
+        const opening = 1 - smootherstep(this.time / CONFIG.record.gatherEnd);
+        zoom.environmentWeight = Math.max(zoom.environmentWeight, THREE.MathUtils.lerp(CONFIG.environment.scaleWeights[1][1], 1, opening));
+      }
       const motionScale = this.reducedMotion ? 0 : 1;
       this.tree.update(this.time, this.gather, this.camera, motionScale, zoom.microDetail, zoom.detailPost);
       this.ground.update(this.time);
       this.snow.update(this.time, this.camera, zoom.focusWeight);
-      this.aurora.update(this.time);
-      this.name.update(this.nameGather, zoom.lockupDetail);
+      this.environment.update(zoom);
+      this.aurora.update(this.time, zoom.environmentWeight);
+      this.name.update(this.nameGather, zoom.lockupDetail, this.nameSweep);
       if (Math.abs(this.gather - this.lastCssGather) > 0.003) {
         document.documentElement.style.setProperty('--gather', this.gather.toFixed(3));
         this.lastCssGather = this.gather;
@@ -368,15 +384,22 @@ export class Experience {
         visibleMicroClusters: this.tree.visibleMicroClusters,
         groundParticles: this.ground.count,
         snowParticles: this.snow.count,
+        environment: this.environment.getDiagnostics(),
         signatureSnowflakes: this.snow.signatureCount,
         signatureLodCounts: this.snow.lodCounts,
         culledSignatures: this.snow.culledSignatures,
         signatureAtlasPixels: this.snow.textureSize,
+        signatureTextureMemory: this.snow.textureMemory,
         focusBounds: this.snow.focusBounds,
         nameParticles: this.name.count,
         nameCanvasPixels: this.name.canvasSize,
         nameGather: Number(this.nameGather.toFixed(4)),
         nameStable: this.name.stable,
+        nameFont: this.name.font,
+        nameLetterCounts: this.name.letterCounts,
+        nameLetterProgress: this.name.letterProgress.map((value) => Number(value.toFixed(4))),
+        nameSweep: Number(this.nameSweep.toFixed(4)),
+        nameSweepPlayed: this.name.sweepPlayed,
         dpr: this.pixelRatio,
         dprCap: this.quality.dprCap,
         viewport: { width: this.width, height: this.height },
@@ -438,6 +461,7 @@ export class Experience {
     this.tree.dispose();
     this.ground.dispose();
     this.snow.dispose();
+    this.environment.dispose();
     this.aurora.dispose();
     this.post.dispose();
     this.renderer.dispose();

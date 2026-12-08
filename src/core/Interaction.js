@@ -84,6 +84,19 @@ export function createInteraction({
     return enter * leave;
   }
 
+  function environmentWeight() {
+    const stops = CONFIG.environment.scaleWeights;
+    for (let index = 0; index < stops.length - 1; index += 1) {
+      const [fromZoom, fromWeight] = stops[index];
+      const [toZoom, toWeight] = stops[index + 1];
+      if (zoom <= toZoom) {
+        const local = smoothstep((zoom - fromZoom) / (toZoom - fromZoom));
+        return THREE.MathUtils.lerp(fromWeight, toWeight, local);
+      }
+    }
+    return CONFIG.environment.macroFloor;
+  }
+
   function setAnchorFromScreen(clientX, clientY) {
     if (zoomTarget >= CONFIG.camera.focusStart || clientX === undefined) return;
     const rect = canvas.getBoundingClientRect();
@@ -307,8 +320,11 @@ export function createInteraction({
         approximateMagnification: Number((baseDistance / distance * (1 + focus * (CONFIG.snow.signature.focusScale - 1))).toFixed(2)),
         focusWeight: Number(focus.toFixed(4)),
         microDetail: Number(microDetail().toFixed(4)),
-        detailPost: Number(smoothstep((zoom - 0.48) / 0.32).toFixed(4)),
+        detailPost: Number(smoothstep((zoom - 0.40) / 0.24).toFixed(4)),
         lockupDetail: Number(smoothstep((zoom - 0.18) / 0.24).toFixed(4)),
+        environmentWeight: Number(environmentWeight().toFixed(4)),
+        yaw: Number(yaw.toFixed(4)),
+        pitch: Number(pitch.toFixed(4)),
         pointerCount: pointers.size,
       };
     },

@@ -17,19 +17,20 @@ function createStarField(scene, quality) {
   geometry.setAttribute('aAlpha', new THREE.Float32BufferAttribute(alphas, 1));
   geometry.setAttribute('aPhase', new THREE.Float32BufferAttribute(phases, 1));
   const material = new THREE.ShaderMaterial({
-    uniforms: { uTime: { value: 0 }, uPixelRatio: { value: 1 } },
+    uniforms: { uTime: { value: 0 }, uPixelRatio: { value: 1 }, uEnvironmentWeight: { value: 1 } },
     vertexShader: /* glsl */ `
       attribute float aSize;
       attribute float aAlpha;
       attribute float aPhase;
       uniform float uTime;
       uniform float uPixelRatio;
+      uniform float uEnvironmentWeight;
       varying float vAlpha;
       void main() {
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         gl_Position = projectionMatrix * mv;
         gl_PointSize = aSize * uPixelRatio;
-        vAlpha = aAlpha * (0.88 + 0.12 * sin(uTime * 0.24 + aPhase * 6.2831853));
+        vAlpha = aAlpha * (0.88 + 0.12 * sin(uTime * 0.24 + aPhase * 6.2831853)) * mix(0.12, 1.0, uEnvironmentWeight);
       }
     `,
     fragmentShader: /* glsl */ `
@@ -60,6 +61,7 @@ export function createAurora(scene, quality) {
       uIntensity: { value: CONFIG.aurora.intensity },
       uSpeed: { value: CONFIG.aurora.speed },
       uScale: { value: CONFIG.aurora.scale },
+      uEnvironmentWeight: { value: 1 },
       uCyan: { value: new THREE.Color(CONFIG.palette.auroraCyan) },
       uIce: { value: new THREE.Color(CONFIG.palette.auroraIce) },
       uViolet: { value: new THREE.Color(CONFIG.palette.auroraViolet) },
@@ -77,6 +79,7 @@ export function createAurora(scene, quality) {
       uniform float uIntensity;
       uniform float uSpeed;
       uniform float uScale;
+      uniform float uEnvironmentWeight;
       uniform vec3 uCyan;
       uniform vec3 uIce;
       uniform vec3 uViolet;
@@ -129,7 +132,7 @@ export function createAurora(scene, quality) {
         float second = curtain(uv, x * 0.83, 0.85, 4.3) * 0.45;
         float shimmer = 0.93 + 0.07 * sin(uTime * 0.05 + x * 3.0);
         vec3 aurora = mix(uCyan, uIce, uv.y) * first + uViolet * second;
-        color += aurora * uIntensity * edge * shimmer;
+        color += aurora * uIntensity * edge * shimmer * mix(0.10, 1.0, uEnvironmentWeight);
         gl_FragColor = vec4(color, 1.0);
       }
     `,
@@ -143,9 +146,11 @@ export function createAurora(scene, quality) {
   const starField = createStarField(scene, quality);
 
   return {
-    update(time) {
+    update(time, environmentWeight = 1) {
       material.uniforms.uTime.value = time;
+      material.uniforms.uEnvironmentWeight.value = environmentWeight;
       starField.material.uniforms.uTime.value = time;
+      starField.material.uniforms.uEnvironmentWeight.value = environmentWeight;
     },
     resize(width, height, pixelRatio) {
       material.uniforms.uAspect.value = width / height;

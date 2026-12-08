@@ -21,7 +21,8 @@ export function createGround(scene, quality) {
     phases.push(random());
     const radialFade = Math.pow(Math.max(0, 1 - radius / CONFIG.ground.radius), CONFIG.ground.radialFalloff);
     const clustered = 0.72 + 0.28 * Math.sin(angle * 5 + radius * 2.4);
-    alphas.push(random.range(...CONFIG.ground.alpha) * radialFade * clustered);
+    const ridgeHighlight = Math.pow(Math.max(0, wave), 2) * (0.45 + 0.55 * radius / CONFIG.ground.radius);
+    alphas.push(random.range(...CONFIG.ground.alpha) * radialFade * clustered * (1 + ridgeHighlight * 0.62));
     const isChampagne = random() < 0.018;
     color.copy(isChampagne ? champagne : random.pick(palette)).multiplyScalar(random.range(0.68, 1.02));
     if (isChampagne) {
@@ -64,7 +65,7 @@ export function createGround(scene, quality) {
         float depth = max(-mv.z, 1.0);
         gl_PointSize = clamp(aSize * uPixelRatio * uSizeScale * (11.0 / depth), 0.6 * uPixelRatio, 3.2 * uPixelRatio);
         gl_Position = projectionMatrix * mv;
-        float distanceFade = 1.0 - smoothstep(13.0, 25.0, depth) * 0.65;
+        float distanceFade = 1.0 - smoothstep(13.0, 25.0, depth) * 0.52;
         vAlpha = aAlpha * distanceFade * (0.86 + 0.14 * sin(uTime * 0.38 + phase * 4.0));
         vColor = aColor;
       }

@@ -1,0 +1,130 @@
+{
+  "phase": 4,
+  "status": "review-handoff",
+  "date": "2026-12-08",
+  "baseline": "c8c46e4",
+  "privacy": "公开作品与证据只使用 XSY；无中文全名或私人信息。",
+  "theme": "冬夜雪原环境、主树/地面局部高光、XSY 冰晶与 Cinzel 标题导演版；未宣布最终送礼视觉通过。",
+  "implementation": {
+    "environment": {
+      "module": "src/scene/WinterEnvironment.js",
+      "layers": ["地平线冷色环境光", "三条不同深度远丘", "稀疏冷杉林线", "连续程序化雪面", "既有近景星尘与远中近雪"],
+      "rendering": "单个共享屏幕空间 ShaderMaterial；解析深度、分层 yaw/pitch 视差、远端同色大气衰减；无体积雾、真实地形或逐帧资源分配。",
+      "weights": { "overview": 1, "tree": 0.78, "treeDetail": 0.18, "threshold": 0.0433, "flakeGlyphMax": 0.025 },
+      "reviewSwitch": "?env=off",
+      "addedDrawCalls": 1
+    },
+    "treeAndGround": {
+      "treeParticles": [28980, 14600],
+      "groundParticles": [18000, 9000],
+      "method": "保留 8 层×7 枝团与固定容量子微粒；只增强同方向外缘、稀有高光、雪脊和远景细粒，不提高全局曝光。",
+      "micro": { "desktopCapacityActive": 2340, "desktopAlphaWeightedEffective": 525.06, "mobile390CapacityActive": 1304, "mobile390AlphaWeightedEffective": 692.1 }
+    },
+    "signatureSnow": {
+      "desktopAtlas": [3072, 1536],
+      "mobileAtlas": [2048, 1024],
+      "desktopMipmappedBytes": 25165824,
+      "mobileMipmappedBytes": 11184811,
+      "mobileMemoryMiB": 10.6685,
+      "changes": "增强板状晶面、局部细线、二三级枝杈和固定细霜；六端字母降亮；特写时主树连续退场。",
+      "mobileDecision": "390/360 最大倍率目检未出现需要恢复 1536px 的明显字形或细霜退化；仍非真机验证。"
+    },
+    "title": {
+      "productionFont": { "family": "Cinzel", "weight": 450, "size": 320, "tracking": 8 },
+      "fallbackFont": { "family": "Inter", "weight": 500 },
+      "fontResource": "src/assets/fonts/Cinzel.ttf",
+      "license": "public/licenses/Cinzel-OFL.txt",
+      "reviewSwitch": "?font=inter",
+      "desktopCinzelParticles": 8878,
+      "mobileCinzelParticles": 8000,
+      "desktopInterParticles": 12448,
+      "material": "轮廓/内部独立亮度，遮罩方向差分形成共同方向银霜光，极少量静态暖色轮廓点。",
+      "motion": "aLetter 控制 X→S→Y，aPhase 只控制路径；名字稳定 0.75 秒后扫光一次，0.75 秒结束并永久停留；低动态不播放。",
+      "lockup": ["A WINTER LETTER", "XSY", "Merry Christmas"],
+      "removed": "for you, only 未恢复"
+    },
+    "record": "record=1 从雪原全景推近，聚树、停留、散开、聚回、X→S→Y、一次扫光与稳定尾帧；隐藏 UI，无硬切微距。"
+  },
+  "focus": {
+    "desktop1440x900": { "flakeDiameter": 378, "glyphDiameter": 558, "maxDiameter": 612, "heightFractions": [0.42, 0.62, 0.68] },
+    "mobile390x844": { "flakeDiameter": 296.4, "glyphDiameter": 335.4, "maxDiameter": 351, "widthFractions": [0.76, 0.86, 0.90] },
+    "assertions": "实际投影包围盒、居中、不裁切、真实 zoom=1 均通过。"
+  },
+  "abConclusions": {
+    "overviewMean": [8.0802, 17.6782],
+    "treeMean": [10.0289, 16.9558],
+    "groundRoiMean": [9.9606, 21.0108],
+    "treeDetailMean": [12.9898, 12.57],
+    "treeDetailP95": [44.5198, 44.8046],
+    "treeDetailBrightRatio": [0.017571, 0.018418],
+    "treeDetailInterpretation": "平均亮度下降 3.2%，但 P95 与有效亮区增加；保留此差距供审美审核，不宣称仅凭指标通过。",
+    "nearWhiteOverexposure": 0
+  },
+  "performance": {
+    "meaning": "Chrome / Apple M3 Pro 的 rAF 整帧代理，不是独立 GPU 耗时；移动为桌面浏览器模拟。",
+    "desktopOverview": { "p50": 16.7, "p95": 16.8, "p99": 16.8, "longFrames": 0, "longTasks": 0, "drawCalls": 38, "dpr": 1 },
+    "desktopTree": { "p50": 16.7, "p95": 16.7, "p99": 16.8, "longFrames": 0, "longTasks": 0, "drawCalls": 38, "dpr": 1 },
+    "desktopTreeDetail": { "p50": 16.7, "p95": 16.7, "p99": 16.7, "longFrames": 0, "longTasks": 0, "drawCalls": 33, "dpr": 1 },
+    "desktopFlakeAndMax": { "p50": 16.7, "p95": 16.7, "p99": 16.8, "longFrames": 0, "longTasks": 0, "drawCalls": 33, "dpr": 1 },
+    "mobile390TreeDetail": { "p50": 16.7, "p95": 16.7, "p99": 16.7, "longFrames": 0, "drawCalls": 33, "dpr": 1.35 },
+    "zoomInputProxy": { "samples": 18, "p50Ms": 5.3, "p95Ms": 15.3, "maxMs": 16.4 },
+    "soakInputProxy": { "samples": 17, "p50Ms": 6.4, "p95Ms": 15.4, "maxMs": 16.9 }
+  },
+  "soak": {
+    "durationMs": 303650,
+    "initialRenderedFrames": 73,
+    "finalRenderedFrames": 18254,
+    "performanceSamples": 18181,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "longFrames": 0,
+    "longTasks": 0,
+    "resourcesInitial": { "geometries": 22, "textures": 16 },
+    "resourcesFinal": { "geometries": 22, "textures": 16 },
+    "activeLoopCountFinal": 1
+  },
+  "stability": {
+    "A": "固定相机+固定时间，同种子两帧平均绝对像素差 0。",
+    "B": "固定相机+粒子运动，平均绝对像素差 0.801，未出现白闪。",
+    "C": "相机运动+冻结时间，时间不变且缩放推进。",
+    "D": "相机与粒子同时运动，时间和缩放均推进。",
+    "limits": "固定帧不能排除全部亚像素闪烁、边缘爬行、短时拖影或平台压缩伪影。"
+  },
+  "build": {
+    "commands": ["npm run build", "npm run preview -- --port 4173", "npm run review:phase4"],
+    "totalBytes": 1035930,
+    "totalGzipBytes": 452927,
+    "fileCount": 13,
+    "mainJsBytes": 667626,
+    "consoleErrors": 0,
+    "unexpectedExternalRequests": 0,
+    "mainResourceFailures": 0,
+    "og": "public/assets/og-xsy.jpg",
+    "ogSource": "artifacts/reviews/phase-4/desktop-record.png",
+    "subpathCheck": "artifacts/reviews/phase-4/subpath-check.json",
+    "subpathResult": "真实文件副本下 /Christmas-lulu/ 首帧成功；Cinzel、OFL、OG 均 200；无外部请求。未线上部署。"
+  },
+  "evidence": {
+    "verification": "artifacts/reviews/phase-4/verification.json",
+    "summary": { "scenarios": 36, "screenshots": 63, "sequences": 4, "stabilityChannels": 4, "assertionFailures": 0 },
+    "desktop": ["desktop-overview.png", "desktop-tree.png", "desktop-tree-detail.png", "desktop-flake.png", "desktop-glyph.png", "desktop-max-glyph.png", "desktop-xsy.png", "desktop-record.png"],
+    "ab": ["ab-overview.png", "ab-tree.png", "ab-tree-detail.png", "ab-ground.png", "ab-title-font.png", "ab-flake.png"],
+    "environmentRois": ["roi-sky.png", "roi-mountains.png", "roi-snowfield.png", "roi-tree.png"],
+    "mobile": "390×844 与 360×800 各含 overview/tree/tree-detail/lod-threshold/flake/glyph/max-glyph/xsy，另有横屏、低动态、字体失败和 WebGL/资源失败。",
+    "sequences": [
+      { "path": "artifacts/reviews/phase-4/sequences/zoom-environment-max-return", "frames": 77 },
+      { "path": "artifacts/reviews/phase-4/sequences/xsy-ordered-one-sweep", "frames": 18 },
+      { "path": "artifacts/reviews/phase-4/sequences/lifecycle-recovery", "frames": 25 },
+      { "path": "artifacts/reviews/phase-4/sequences/record-director", "frames": 58 }
+    ],
+    "sequenceFormat": "真实 JPEG 固定帧序列，不是 MP4/WebM。"
+  },
+  "recovery": {
+    "seed": "0x58f31a2b",
+    "operations": 56,
+    "result": "恢复默认 tree、播放状态与单 RAF；按钮 Space/Enter、44px 热区、暂停、后台、横竖尺寸变化、低动态与两类失败降级均通过。"
+  },
+  "unverified": ["iOS/Android/微信 WebView 真机", "独立 GPU timer、发热与功耗", "线上 HTTPS 与 OG 地址", "真实聊天分享卡片", "平台压缩后的视频稳定性"],
+  "git": "实现窗口未暂存、未提交、未推送、未发布。"
+}

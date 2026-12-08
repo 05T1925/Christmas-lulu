@@ -8,6 +8,7 @@ async function boot() {
     await Promise.race([
       Promise.all([
         document.fonts.load('500 100px Inter'),
+        document.fonts.load('450 100px Cinzel'),
         document.fonts.load('400 48px "Pinyon Script"'),
       ]),
       new Promise((resolve) => window.setTimeout(resolve, 4000)),
