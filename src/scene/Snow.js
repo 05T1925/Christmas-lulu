@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 import { createRandom } from '../utils/random.js';
+import { createSignatureSnow } from './SignatureSnow.js';
 
 function createSnowLayer(random, count, layer, index) {
   const positions = [], sizes = [], speeds = [], phases = [], alphas = [], drifts = [];
@@ -64,10 +65,12 @@ function createSnowLayer(random, count, layer, index) {
         p.z += cos(uTime * 0.16 + phase * 1.7) * aDrift * 0.32;
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         float depth = max(-mv.z, 1.0);
-        gl_PointSize = clamp(aSize * uPixelRatio * uSizeScale * (12.0 / depth), 0.65 * uPixelRatio, 11.0 * uPixelRatio);
+        float rawSize = aSize * uPixelRatio * uSizeScale * (12.0 / depth);
+        gl_PointSize = clamp(rawSize, 0.65 * uPixelRatio, 11.0 * uPixelRatio);
         gl_Position = projectionMatrix * mv;
         float horizonFade = smoothstep(-4.1, -2.6, p.y) * (1.0 - smoothstep(7.6, 10.2, p.y));
-        vAlpha = aAlpha * horizonFade * (0.88 + 0.12 * sin(uTime * 0.31 + phase * 3.0));
+        float subpixelCompensation = mix(1.16, 1.0, smoothstep(0.55 * uPixelRatio, 1.2 * uPixelRatio, rawSize));
+        vAlpha = aAlpha * horizonFade * subpixelCompensation * (0.88 + 0.12 * sin(uTime * 0.31 + phase * 3.0));
         vNear = step(2.5, position.z);
       }
     `,
@@ -102,10 +105,17 @@ export function createSnow(scene, quality) {
     scene.add(result.points);
     return result;
   });
+  const signatures = createSignatureSnow(scene, quality);
   return {
     count: quality.snow.reduce((sum, count) => sum + count, 0),
-    update(time) {
+    signatureCount: signatures.count,
+    focusPosition: signatures.focusPosition,
+    get lodCounts() { return signatures.lodCounts; },
+    get culledSignatures() { return signatures.culledCount; },
+    textureSize: signatures.textureSize,
+    update(time, camera, focusWeight = 0) {
       for (const layer of layers) layer.material.uniforms.uTime.value = time;
+      signatures.update(time, camera, focusWeight);
     },
     setPixelRatio(pixelRatio, viewportHeight) {
       const sizeScale = Math.pow(viewportHeight / 900, 0.16);
@@ -113,6 +123,7 @@ export function createSnow(scene, quality) {
         layer.material.uniforms.uPixelRatio.value = pixelRatio;
         layer.material.uniforms.uSizeScale.value = sizeScale;
       }
+      signatures.setPixelRatio(pixelRatio, viewportHeight);
     },
     dispose() {
       for (const layer of layers) {
@@ -120,6 +131,7 @@ export function createSnow(scene, quality) {
         layer.material.dispose();
         scene.remove(layer.points);
       }
+      signatures.dispose();
     },
   };
 }

@@ -1,12 +1,18 @@
 import * as THREE from 'three';
 import { CONFIG, selectQuality } from '../config.js';
-import { clamp01, smootherstep } from '../utils/random.js';
+import { smootherstep } from '../utils/random.js';
 import { createTree } from '../scene/Tree.js';
 import { createGround } from '../scene/Ground.js';
 import { createSnow } from '../scene/Snow.js';
 import { createAurora } from '../scene/Aurora.js';
+import { createNameReveal } from '../scene/NameReveal.js';
 import { createPostProcessing } from '../scene/PostProcessing.js';
 import { createInteraction } from './Interaction.js';
+
+function percentile(sorted, ratio) {
+  if (!sorted.length) return 0;
+  return sorted[Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * ratio))];
+}
 
 export class Experience {
   constructor({ canvas, onError }) {
@@ -14,21 +20,27 @@ export class Experience {
     this.onError = onError;
     this.params = new URLSearchParams(window.location.search);
     this.record = this.params.get('record') === '1';
-    this.reviewState = ['tree', 'scatter'].includes(this.params.get('state')) ? this.params.get('state') : null;
+    this.reviewState = ['tree', 'scatter', 'xsy'].includes(this.params.get('state')) ? this.params.get('state') : null;
+    this.reviewZoom = ['overview', 'tree', 'detail', 'threshold', 'flake', 'glyph'].includes(this.params.get('zoom')) ? this.params.get('zoom') : null;
+    this.freezeTime = this.params.get('freeze') === '1';
     this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.reducedMotion = this.motionQuery.matches;
     this.quality = selectQuality();
     this.raf = null;
     this.lastNow = 0;
-    this.time = this.reducedMotion || this.reviewState ? 7.5 : 0;
-    this.intro = !this.record && !this.reducedMotion && !this.reviewState;
-    this.gather = this.reducedMotion || this.reviewState === 'tree' ? 1 : 0;
+    this.time = this.reducedMotion || this.reviewState || this.reviewZoom ? 7.5 : 0;
+    this.intro = !this.record && !this.reducedMotion && !this.reviewState && !this.reviewZoom;
+    this.gather = this.reducedMotion || ['tree', 'xsy'].includes(this.reviewState) || this.reviewZoom ? 1 : 0;
     this.targetGather = this.reviewState === 'scatter' ? 0 : 1;
+    this.nameGather = this.reducedMotion || this.reviewState === 'xsy' || this.reviewZoom || this.freezeTime ? 1 : 0;
     this.ready = false;
     this.disposed = false;
     this.failed = false;
+    this.paused = false;
     this.lastCssGather = -1;
-    this.performance = { windows: [], frames: 0, elapsed: 0 };
+    this.performance = {
+      windows: [], frames: 0, elapsed: 0, frameTimes: [], longTasks: [], collecting: false,
+    };
     document.body.classList.toggle('is-record', this.record);
 
     this.renderer = new THREE.WebGLRenderer({
@@ -42,26 +54,25 @@ export class Experience {
     this.renderer.info.autoReset = false;
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(
-      CONFIG.camera.fov, 1, CONFIG.camera.near, CONFIG.camera.far,
-    );
+    this.camera = new THREE.PerspectiveCamera(CONFIG.camera.fov, 1, CONFIG.camera.near, CONFIG.camera.far);
     this.aurora = createAurora(this.scene, this.quality);
     this.ground = createGround(this.scene, this.quality);
     this.tree = createTree(this.scene, this.quality);
     this.snow = createSnow(this.scene, this.quality);
+    this.name = createNameReveal(this.scene, this.quality);
     this.interaction = createInteraction({
       canvas,
       camera: this.camera,
       disabled: this.record,
       reducedMotion: this.reducedMotion,
       onToggle: () => this.toggle(),
+      onPause: () => this.togglePause(),
+      onInput: () => this.requestRender(),
     });
+    if (this.reviewZoom) this.interaction.setReviewZoom(this.reviewZoom);
 
     this.resize();
-    this.post = createPostProcessing(
-      this.renderer, this.scene, this.camera,
-      this.width, this.height, this.pixelRatio,
-    );
+    this.post = createPostProcessing(this.renderer, this.scene, this.camera, this.width, this.height, this.pixelRatio);
 
     this.onResize = () => this.resize();
     this.onVisibility = () => this.handleVisibility();
@@ -70,9 +81,10 @@ export class Experience {
       event.preventDefault();
       this.fail(new Error('WebGL context lost'), '图形上下文已中断。请关闭其他高负载页面后重新尝试。');
     };
-    this.onPageHide = (event) => {
-      if (!event.persisted) this.dispose();
-    };
+    this.onPageHide = (event) => { if (!event.persisted) this.dispose(); };
+    this.pauseButton = document.getElementById('pause-toggle');
+    this.onPauseButton = () => this.togglePause();
+    this.pauseButton?.addEventListener('click', this.onPauseButton);
     window.addEventListener('resize', this.onResize, { passive: true });
     window.addEventListener('orientationchange', this.onResize, { passive: true });
     window.visualViewport?.addEventListener('resize', this.onResize, { passive: true });
@@ -82,8 +94,18 @@ export class Experience {
     window.addEventListener('pagehide', this.onPageHide);
 
     this.announcer = document.getElementById('announcer');
+    this.setupLongTaskObserver();
     this.installDiagnostics();
     this.start();
+  }
+
+  setupLongTaskObserver() {
+    if (!window.PerformanceObserver || !PerformanceObserver.supportedEntryTypes?.includes('longtask')) return;
+    this.longTaskObserver = new PerformanceObserver((list) => {
+      if (!this.performance.collecting) return;
+      for (const entry of list.getEntries()) this.performance.longTasks.push(entry.duration);
+    });
+    this.longTaskObserver.observe({ entryTypes: ['longtask'] });
   }
 
   resize() {
@@ -103,20 +125,19 @@ export class Experience {
     const widthDistance = fitWidth / (2 * Math.tan(halfFov) * aspect);
     const heightDistance = fitHeight / (2 * Math.tan(halfFov));
     this.baseDistance = Math.max(CONFIG.camera.distance, widthDistance, heightDistance);
-
     this.camera.aspect = aspect;
-    this.camera.position.set(0, CONFIG.camera.height, this.baseDistance);
-    this.camera.lookAt(0, CONFIG.camera.targetY, 0);
     this.camera.updateProjectionMatrix();
     this.renderer.setPixelRatio(pixelRatio);
     this.renderer.setSize(width, height, false);
+    this.interaction.setBaseDistance(this.baseDistance);
+    this.interaction.update(1, this.time, this.snow.focusPosition);
     this.post?.resize(width, height, pixelRatio);
     this.aurora.resize(width, height, pixelRatio);
     this.tree.setPixelRatio(pixelRatio, height);
     this.ground.setPixelRatio(pixelRatio, height);
     this.snow.setPixelRatio(pixelRatio, height);
-    this.interaction?.controls.target.set(0, CONFIG.camera.targetY, 0);
-    this.interaction?.controls.update();
+    this.name.resize(width, height, pixelRatio);
+    this.requestRender();
   }
 
   toggle() {
@@ -125,20 +146,30 @@ export class Experience {
     this.targetGather = this.gather > 0.5 ? 0 : 1;
     if (this.reducedMotion) this.gather = this.targetGather;
     if (this.announcer) this.announcer.textContent = this.targetGather ? '星尘汇聚成树' : '圣诞树散开为星尘';
+    this.requestRender();
+  }
+
+  togglePause() {
+    if (this.record || this.failed) return;
+    this.paused = !this.paused;
+    document.body.classList.toggle('is-paused', this.paused);
+    if (this.pauseButton) {
+      this.pauseButton.textContent = this.paused ? '>' : 'Ⅱ';
+      this.pauseButton.setAttribute('aria-label', this.paused ? '继续动画' : '暂停动画');
+      this.pauseButton.setAttribute('aria-pressed', String(this.paused));
+    }
+    if (this.announcer) this.announcer.textContent = this.paused ? '雪景已暂停' : '雪景继续播放';
+    if (this.paused) this.stop();
+    else this.start();
   }
 
   recordGather(time) {
     const timeline = CONFIG.record;
-    const t = time % timeline.duration;
-    if (t < timeline.gatherEnd) return smootherstep(t / timeline.gatherEnd);
-    if (t < timeline.holdEnd) return 1;
-    if (t < timeline.scatterEnd) {
-      return 1 - smootherstep((t - timeline.holdEnd) / (timeline.scatterEnd - timeline.holdEnd));
-    }
-    if (t < timeline.quietEnd) return 0;
-    if (t < timeline.regatherEnd) {
-      return smootherstep((t - timeline.quietEnd) / (timeline.regatherEnd - timeline.quietEnd));
-    }
+    if (time < timeline.gatherEnd) return smootherstep(time / timeline.gatherEnd);
+    if (time < timeline.holdEnd) return 1;
+    if (time < timeline.scatterEnd) return 1 - smootherstep((time - timeline.holdEnd) / (timeline.scatterEnd - timeline.holdEnd));
+    if (time < timeline.quietEnd) return 0;
+    if (time < timeline.regatherEnd) return smootherstep((time - timeline.quietEnd) / (timeline.regatherEnd - timeline.quietEnd));
     return 1;
   }
 
@@ -164,9 +195,19 @@ export class Experience {
     if (Math.abs(this.targetGather - this.gather) < 0.001) this.gather = this.targetGather;
   }
 
-  updateCamera() {
+  updateNameGather() {
+    if (this.reducedMotion || this.reviewState === 'xsy' || this.reviewZoom || this.freezeTime) {
+      this.nameGather = 1;
+      return;
+    }
+    const start = this.record ? CONFIG.name.recordStart : CONFIG.name.start;
+    const duration = this.record ? CONFIG.name.recordDuration : CONFIG.name.duration;
+    this.nameGather = smootherstep((this.time - start) / duration);
+  }
+
+  updateCamera(delta) {
     if (!this.record) {
-      this.interaction.controls.update();
+      this.interaction.update(delta, this.time, this.snow.focusPosition);
       return;
     }
     const orbit = Math.sin(this.time * 0.11) * CONFIG.record.cameraOrbit;
@@ -177,10 +218,16 @@ export class Experience {
       Math.cos(orbit) * radius,
     );
     this.camera.lookAt(0, CONFIG.camera.targetY, 0);
+    this.camera.updateMatrixWorld();
   }
 
   start() {
-    if (this.raf !== null || this.disposed || this.failed || document.hidden) return;
+    if (this.paused) return;
+    this.requestRender();
+  }
+
+  requestRender() {
+    if (this.raf !== null || this.disposed || this.failed || document.hidden || this.paused) return;
     this.lastNow = performance.now();
     this.raf = requestAnimationFrame((now) => this.frame(now));
   }
@@ -202,7 +249,9 @@ export class Experience {
       this.time = 7.5;
       this.intro = false;
       this.gather = this.targetGather;
+      this.nameGather = 1;
     }
+    this.requestRender();
   }
 
   markReady() {
@@ -213,12 +262,14 @@ export class Experience {
     document.body.classList.add('is-ready');
     const loading = document.getElementById('loading');
     loading?.classList.add('is-ready');
-    window.setTimeout(() => { if (loading) loading.hidden = true; }, 800);
+    this.readyTimer = window.setTimeout(() => { if (loading) loading.hidden = true; }, 800);
   }
 
   recordPerformance(rawDelta) {
-    if (!this.ready || rawDelta <= 0 || rawDelta > CONFIG.motion.longFrame) return;
+    if (!this.ready || !this.performance.collecting || rawDelta <= 0) return;
     const perf = this.performance;
+    const milliseconds = rawDelta * 1000;
+    if (perf.frameTimes.length < CONFIG.motion.maxFrameSamples) perf.frameTimes.push(milliseconds);
     perf.frames += 1;
     perf.elapsed += rawDelta;
     if (perf.elapsed >= 1) {
@@ -229,32 +280,53 @@ export class Experience {
     }
   }
 
+  performanceSummary() {
+    const sorted = [...this.performance.frameTimes].sort((a, b) => a - b);
+    const windows = this.performance.windows;
+    const average = windows.length ? windows.reduce((sum, fps) => sum + fps, 0) / windows.length : 0;
+    return {
+      samples: sorted.length,
+      fpsAverage: Number(average.toFixed(2)),
+      frameMsP50: Number(percentile(sorted, 0.50).toFixed(3)),
+      frameMsP95: Number(percentile(sorted, 0.95).toFixed(3)),
+      frameMsP99: Number(percentile(sorted, 0.99).toFixed(3)),
+      longFramesOver50Ms: sorted.filter((value) => value > CONFIG.motion.longFrameMs).length,
+      longestFrameMs: Number((sorted.at(-1) || 0).toFixed(3)),
+      longTaskCount: this.performance.longTasks.length,
+      longestLongTaskMs: Number(Math.max(0, ...this.performance.longTasks).toFixed(3)),
+      includesFramesOver250Ms: true,
+    };
+  }
+
   frame(now) {
     this.raf = null;
-    if (this.disposed || this.failed || document.hidden) return;
+    if (this.disposed || this.failed || document.hidden || this.paused) return;
     const rawDelta = Math.max(0, (now - this.lastNow) / 1000);
     this.lastNow = now;
     const delta = Math.min(rawDelta, CONFIG.motion.maxDelta);
     try {
-      if (!this.reducedMotion) this.time += delta;
+      if (!this.reducedMotion && !this.freezeTime) this.time += delta;
       this.updateGather(delta);
+      this.updateNameGather();
+      this.updateCamera(delta);
+      const zoom = this.interaction.getDiagnostics();
       const motionScale = this.reducedMotion ? 0 : 1;
-      this.tree.update(this.time, this.gather, this.camera, motionScale);
+      this.tree.update(this.time, this.gather, this.camera, motionScale, zoom.microDetail, zoom.detailPost);
       this.ground.update(this.time);
-      this.snow.update(this.time);
+      this.snow.update(this.time, this.camera, zoom.focusWeight);
       this.aurora.update(this.time);
-      this.updateCamera();
+      this.name.update(this.nameGather, zoom.lockupDetail);
       if (Math.abs(this.gather - this.lastCssGather) > 0.003) {
         document.documentElement.style.setProperty('--gather', this.gather.toFixed(3));
         this.lastCssGather = this.gather;
       }
       this.renderer.info.reset();
-      this.post.render(this.time, delta);
+      this.post.render(this.time, delta, { detail: zoom.detailPost, nameStable: this.nameGather > 0.995 ? 1 : 0 });
       this.markReady();
       this.recordPerformance(rawDelta);
-      this.raf = requestAnimationFrame((next) => this.frame(next));
+      if (!this.reducedMotion && !this.paused) this.raf = requestAnimationFrame((next) => this.frame(next));
     } catch (error) {
-      this.fail(error, '雪景渲染遇到问题，已切换为静态画面。请重新尝试。');
+      this.fail(error, '雪景渲染遇到问题，已切换为静态作品。请重新尝试。');
     }
   }
 
@@ -266,41 +338,51 @@ export class Experience {
 
   installDiagnostics() {
     window.__AURORA__ = {
-      getDiagnostics: () => {
-        const windows = this.performance.windows;
-        const average = windows.length ? windows.reduce((sum, fps) => sum + fps, 0) / windows.length : 0;
-        return {
-          ready: this.ready,
-          failed: this.failed,
-          qualityTier: this.quality.tier,
-          treeParticles: this.tree.count,
-          groundParticles: this.ground.count,
-          snowParticles: this.snow.count,
-          dpr: this.pixelRatio,
-          dprCap: this.quality.dprCap,
-          viewport: { width: this.width, height: this.height },
-          fpsAverage: Number(average.toFixed(2)),
-          fpsMinimum: Number((windows.length ? Math.min(...windows) : 0).toFixed(2)),
-          fpsWindows: windows.map((fps) => Number(fps.toFixed(2))),
-          gather: Number(this.gather.toFixed(4)),
-          state: this.gather > 0.995 ? 'tree' : this.gather < 0.005 ? 'scatter' : 'morphing',
-          record: this.record,
-          reducedMotion: this.reducedMotion,
-          hidden: document.hidden,
-          animationActive: this.raf !== null,
-          time: Number(this.time.toFixed(3)),
-          gpu: this.gpuDescription(),
-          camera: {
-            position: this.camera.position.toArray().map((value) => Number(value.toFixed(4))),
-            distance: Number(this.camera.position.distanceTo(this.interaction.controls.target).toFixed(4)),
-          },
-          drawCalls: this.renderer.info.render.calls,
-        };
-      },
+      getDiagnostics: () => ({
+        ready: this.ready,
+        failed: this.failed,
+        qualityTier: this.quality.tier,
+        treeParticles: this.tree.count,
+        microCapacity: this.tree.microCapacity,
+        activeMicroParticles: this.tree.activeMicroParticles,
+        visibleMicroClusters: this.tree.visibleMicroClusters,
+        groundParticles: this.ground.count,
+        snowParticles: this.snow.count,
+        signatureSnowflakes: this.snow.signatureCount,
+        signatureLodCounts: this.snow.lodCounts,
+        culledSignatures: this.snow.culledSignatures,
+        signatureAtlasPixels: this.snow.textureSize,
+        nameParticles: this.name.count,
+        nameCanvasPixels: this.name.canvasSize,
+        nameGather: Number(this.nameGather.toFixed(4)),
+        nameStable: this.name.stable,
+        dpr: this.pixelRatio,
+        dprCap: this.quality.dprCap,
+        viewport: { width: this.width, height: this.height },
+        performance: this.performanceSummary(),
+        gather: Number(this.gather.toFixed(4)),
+        state: this.gather > 0.995 ? 'tree' : this.gather < 0.005 ? 'scatter' : 'morphing',
+        record: this.record,
+        paused: this.paused,
+        reducedMotion: this.reducedMotion,
+        hidden: document.hidden,
+        animationActive: this.raf !== null,
+        time: Number(this.time.toFixed(3)),
+        gpu: this.gpuDescription(),
+        camera: {
+          position: this.camera.position.toArray().map((value) => Number(value.toFixed(4))),
+          distance: Number(this.camera.position.distanceTo(this.interaction.target).toFixed(4)),
+        },
+        zoom: this.interaction.getDiagnostics(),
+        drawCalls: this.renderer.info.render.calls,
+      }),
       resetPerformance: () => {
         this.performance.windows = [];
         this.performance.frames = 0;
         this.performance.elapsed = 0;
+        this.performance.frameTimes = [];
+        this.performance.longTasks = [];
+        this.performance.collecting = true;
       },
     };
   }
@@ -316,6 +398,9 @@ export class Experience {
     if (this.disposed) return;
     this.disposed = true;
     this.stop();
+    window.clearTimeout(this.readyTimer);
+    this.longTaskObserver?.disconnect();
+    this.pauseButton?.removeEventListener('click', this.onPauseButton);
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('orientationchange', this.onResize);
     window.visualViewport?.removeEventListener('resize', this.onResize);
@@ -324,6 +409,7 @@ export class Experience {
     this.canvas.removeEventListener('webglcontextlost', this.onContextLost);
     window.removeEventListener('pagehide', this.onPageHide);
     this.interaction.dispose();
+    this.name.dispose();
     this.tree.dispose();
     this.ground.dispose();
     this.snow.dispose();

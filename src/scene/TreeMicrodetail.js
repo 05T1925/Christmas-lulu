@@ -1,0 +1,180 @@
+import * as THREE from 'three';
+import { CONFIG } from '../config.js';
+import { createRandom } from '../utils/random.js';
+
+function scatterPosition(random) {
+  const [minRadius, maxRadius] = CONFIG.tree.scatterRadius;
+  const radius = random.range(minRadius, maxRadius);
+  const theta = random.range(0, Math.PI * 2);
+  const y = random.signed();
+  const horizontal = Math.sqrt(1 - y * y);
+  return new THREE.Vector3(
+    Math.cos(theta) * horizontal * radius,
+    y * radius * CONFIG.tree.scatterYScale,
+    Math.sin(theta) * horizontal * radius,
+  );
+}
+
+export function createTreeMicrodetail(group, volume, random, quality) {
+  const clusterCount = Math.min(quality.microClusters, volume.positions.length / 3);
+  const children = quality.microChildren;
+  const positions = [], offsets = [], scatter = [], sizes = [], parentSizes = [], phases = [], alphas = [], colors = [];
+  const centers = [];
+  const palette = CONFIG.palette.silver.map((hex) => new THREE.Color(hex));
+  const color = new THREE.Color();
+  volume.micro = new Array(volume.positions.length / 3).fill(0);
+
+  for (let cluster = 0; cluster < clusterCount; cluster += 1) {
+    const parentIndex = Math.min(
+      volume.micro.length - 1,
+      Math.floor((cluster + 0.5) * volume.micro.length / clusterCount),
+    );
+    volume.micro[parentIndex] = 1;
+    const center = new THREE.Vector3().fromArray(volume.positions, parentIndex * 3);
+    centers.push({ position: center, size: volume.sizes[parentIndex] });
+    for (let child = 0; child < children; child += 1) {
+      positions.push(center.x, center.y, center.z);
+      offsets.push(
+        random.gaussian() * CONFIG.tree.micro.spread,
+        random.gaussian() * CONFIG.tree.micro.spread * 0.65,
+        random.gaussian() * CONFIG.tree.micro.spread,
+      );
+      const scattered = scatterPosition(random);
+      scatter.push(scattered.x, scattered.y, scattered.z);
+      sizes.push(random.range(...CONFIG.tree.micro.childSize));
+      parentSizes.push(volume.sizes[parentIndex]);
+      phases.push(random());
+      alphas.push(random.range(...CONFIG.tree.micro.childAlpha));
+      color.copy(random.pick(palette)).multiplyScalar(random.range(0.82, 1.02));
+      colors.push(color.r, color.g, color.b);
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('aOffset', new THREE.Float32BufferAttribute(offsets, 3));
+  geometry.setAttribute('aScatter', new THREE.Float32BufferAttribute(scatter, 3));
+  geometry.setAttribute('aSize', new THREE.Float32BufferAttribute(sizes, 1));
+  geometry.setAttribute('aParentSize', new THREE.Float32BufferAttribute(parentSizes, 1));
+  geometry.setAttribute('aPhase', new THREE.Float32BufferAttribute(phases, 1));
+  geometry.setAttribute('aAlpha', new THREE.Float32BufferAttribute(alphas, 1));
+  geometry.setAttribute('aColor', new THREE.Float32BufferAttribute(colors, 3));
+
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uGather: { value: 0 },
+      uPixelRatio: { value: 1 },
+      uSizeScale: { value: 1 },
+      uMicroDetail: { value: 0 },
+      uPointScale: { value: CONFIG.tree.pointScale },
+      uGatherDelay: { value: CONFIG.tree.gatherDelay },
+      uGatherWindow: { value: CONFIG.tree.gatherWindow },
+      uScatterArc: { value: CONFIG.tree.scatterArc },
+      uOrganic: { value: CONFIG.tree.organic },
+      uMinPixel: { value: CONFIG.tree.micro.minPixel },
+      uFullPixel: { value: CONFIG.tree.micro.fullPixel },
+    },
+    vertexShader: /* glsl */ `
+      attribute vec3 aOffset;
+      attribute vec3 aScatter;
+      attribute float aSize;
+      attribute float aParentSize;
+      attribute float aPhase;
+      attribute float aAlpha;
+      attribute vec3 aColor;
+      uniform float uTime;
+      uniform float uGather;
+      uniform float uPixelRatio;
+      uniform float uSizeScale;
+      uniform float uMicroDetail;
+      uniform float uPointScale;
+      uniform float uGatherDelay;
+      uniform float uGatherWindow;
+      uniform float uScatterArc;
+      uniform float uOrganic;
+      uniform float uMinPixel;
+      uniform float uFullPixel;
+      varying vec3 vColor;
+      varying float vAlpha;
+      void main() {
+        float local = clamp((uGather - aPhase * uGatherDelay) / uGatherWindow, 0.0, 1.0);
+        local = local * local * (3.0 - 2.0 * local);
+        vec4 centerMv = modelViewMatrix * vec4(position, 1.0);
+        vec4 centerClip = projectionMatrix * centerMv;
+        vec2 ndc = centerClip.xy / max(centerClip.w, 0.001);
+        float onScreen = step(abs(ndc.x), 1.08) * step(abs(ndc.y), 1.08) * step(0.0, -centerMv.z);
+        float parentPixels = aParentSize * uPixelRatio * uSizeScale * (uPointScale / max(-centerMv.z, 0.5));
+        float activation = uMicroDetail * smoothstep(uMinPixel, uFullPixel, parentPixels) * onScreen;
+        activation *= smoothstep(0.96, 1.0, uGather);
+
+        vec3 p = mix(aScatter, position + aOffset * activation, local);
+        float arc = sin(local * 3.14159265);
+        p.xz += vec2(-aScatter.z, aScatter.x) * arc * uScatterArc;
+        float phase = aPhase * 6.2831853;
+        p += vec3(sin(uTime * 0.37 + phase), cos(uTime * 0.29 + phase * 1.3), sin(uTime * 0.31 + phase * 2.1)) * uOrganic * local;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = clamp(aSize * uPixelRatio * uSizeScale * (uPointScale / max(-mv.z, 0.5)), 0.5 * uPixelRatio, 3.0 * uPixelRatio);
+        vAlpha = aAlpha * activation;
+        vColor = aColor;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      varying vec3 vColor;
+      varying float vAlpha;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        float alpha = (1.0 - smoothstep(0.08, 0.5, d)) * vAlpha;
+        if (alpha < 0.0015) discard;
+        gl_FragColor = vec4(vColor, alpha);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    blending: THREE.AdditiveBlending,
+  });
+  const points = new THREE.Points(geometry, material);
+  points.frustumCulled = false;
+  points.renderOrder = 2;
+  group.add(points);
+
+  const world = new THREE.Vector3();
+  const projected = new THREE.Vector3();
+  let activeChildren = 0;
+  let visibleClusters = 0;
+
+  return {
+    capacity: clusterCount * children,
+    get activeChildren() { return activeChildren; },
+    get visibleClusters() { return visibleClusters; },
+    update(time, gather, camera, microDetail) {
+      material.uniforms.uTime.value = time;
+      material.uniforms.uGather.value = gather;
+      material.uniforms.uMicroDetail.value = microDetail;
+      activeChildren = 0;
+      visibleClusters = 0;
+      if (microDetail < 0.005 || gather < 0.96) return;
+      group.updateMatrixWorld(true);
+      for (const center of centers) {
+        world.copy(center.position).applyMatrix4(group.matrixWorld);
+        projected.copy(world).project(camera);
+        if (projected.z < -1 || projected.z > 1 || Math.abs(projected.x) > 1.08 || Math.abs(projected.y) > 1.08) continue;
+        visibleClusters += 1;
+        const depth = camera.position.distanceTo(world);
+        const pixel = center.size * material.uniforms.uPixelRatio.value * material.uniforms.uSizeScale.value * (CONFIG.tree.pointScale / Math.max(depth, 0.5));
+        if (pixel > CONFIG.tree.micro.minPixel) activeChildren += children;
+      }
+    },
+    setPixelRatio(pixelRatio, viewportHeight) {
+      material.uniforms.uPixelRatio.value = pixelRatio;
+      material.uniforms.uSizeScale.value = Math.pow(viewportHeight / 900, 0.18);
+    },
+    dispose() {
+      geometry.dispose();
+      material.dispose();
+      group.remove(points);
+    },
+  };
+}

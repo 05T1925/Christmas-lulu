@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 import { clamp01, createRandom, smoothstep } from '../utils/random.js';
 import { createRadialTexture } from '../utils/textures.js';
+import { createTreeMicrodetail } from './TreeMicrodetail.js';
 
 const TAU = Math.PI * 2;
 
@@ -11,6 +12,7 @@ const pointVertexShader = /* glsl */ `
   attribute float aPhase;
   attribute float aAlpha;
   attribute vec3 aColor;
+  attribute float aMicro;
   uniform float uTime;
   uniform float uGather;
   uniform float uPixelRatio;
@@ -20,6 +22,13 @@ const pointVertexShader = /* glsl */ `
   uniform float uGatherWindow;
   uniform float uScatterArc;
   uniform float uOrganic;
+  uniform float uMicroDetail;
+  uniform float uParentFade;
+  uniform float uMinPixel;
+  uniform float uFullPixel;
+  uniform vec3 uScatterWind;
+  uniform float uScatterWindSpeed;
+  uniform float uGlobalFade;
   varying vec3 vColor;
   varying float vAlpha;
 
@@ -37,6 +46,7 @@ const pointVertexShader = /* glsl */ `
       sin(uTime * 0.31 + phase * 2.1)
     );
     p += drift * uOrganic * local;
+    p += uScatterWind * (1.0 - local) * (0.42 + 0.58 * sin(uTime * uScatterWindSpeed + phase));
     p.xz *= 1.0 + sin(uTime * 0.72) * 0.006 * local;
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
@@ -47,7 +57,10 @@ const pointVertexShader = /* glsl */ `
 
     float depthFade = 1.0 - smoothstep(12.0, 25.0, depth) * 0.42;
     float twinkle = 0.88 + 0.12 * sin(uTime * (0.42 + aPhase * 0.36) + phase * 3.0);
-    vAlpha = aAlpha * depthFade * twinkle * mix(0.86, 1.0, local);
+    vec2 ndc = gl_Position.xy / max(gl_Position.w, 0.001);
+    float onScreen = step(abs(ndc.x), 1.08) * step(abs(ndc.y), 1.08);
+    float micro = aMicro * uMicroDetail * onScreen * smoothstep(uMinPixel, uFullPixel, size);
+    vAlpha = aAlpha * depthFade * twinkle * mix(0.90, 1.0, local) * (1.0 - micro * uParentFade) * uGlobalFade;
     vColor = aColor;
   }
 `;
@@ -87,7 +100,7 @@ function treeRadius(heightRatio) {
 
 function helixPoint(heightRatio, radiusScale = 1, phaseOffset = 0) {
   const { baseY, height, turns, phase, organic } = CONFIG.tree;
-  const angle = phase + heightRatio * turns * TAU + phaseOffset;
+  const angle = phase + (heightRatio * turns + Math.sin(heightRatio * TAU * 1.7) * 0.025) * TAU + phaseOffset;
   const organicRadius = 1 + organic * (
     Math.sin(angle * 3.0 + heightRatio * 17.0) +
     Math.sin(angle * 7.0 - heightRatio * 23.0) * 0.45
@@ -95,7 +108,7 @@ function helixPoint(heightRatio, radiusScale = 1, phaseOffset = 0) {
   const radius = treeRadius(heightRatio) * radiusScale * organicRadius;
   return new THREE.Vector3(
     Math.cos(angle) * radius,
-    baseY + heightRatio * height,
+    baseY + heightRatio * height + Math.sin(heightRatio * TAU * 2.15 + 0.4) * CONFIG.tree.spacingVariation * (1 - heightRatio),
     Math.sin(angle) * radius,
   );
 }
@@ -113,7 +126,7 @@ function scatterPosition(random) {
   );
 }
 
-function createPointLayer({ positions, sizes, phases, alphas, colors, random, glint = false }) {
+function createPointLayer({ positions, sizes, phases, alphas, colors, micro, random, glint = false }) {
   const count = positions.length / 3;
   const scatter = new Float32Array(positions.length);
   for (let index = 0; index < count; index += 1) {
@@ -128,6 +141,7 @@ function createPointLayer({ positions, sizes, phases, alphas, colors, random, gl
   geometry.setAttribute('aPhase', new THREE.Float32BufferAttribute(phases, 1));
   geometry.setAttribute('aAlpha', new THREE.Float32BufferAttribute(alphas, 1));
   geometry.setAttribute('aColor', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setAttribute('aMicro', new THREE.Float32BufferAttribute(micro || new Float32Array(count), 1));
 
   const material = new THREE.ShaderMaterial({
     uniforms: {
@@ -140,6 +154,13 @@ function createPointLayer({ positions, sizes, phases, alphas, colors, random, gl
       uGatherWindow: { value: CONFIG.tree.gatherWindow },
       uScatterArc: { value: CONFIG.tree.scatterArc },
       uOrganic: { value: CONFIG.tree.organic },
+      uMicroDetail: { value: 0 },
+      uParentFade: { value: CONFIG.tree.micro.parentFade },
+      uMinPixel: { value: CONFIG.tree.micro.minPixel },
+      uFullPixel: { value: CONFIG.tree.micro.fullPixel },
+      uScatterWind: { value: new THREE.Vector3(...CONFIG.tree.scatterWind) },
+      uScatterWindSpeed: { value: CONFIG.tree.scatterWindSpeed },
+      uGlobalFade: { value: 1 },
     },
     vertexShader: pointVertexShader,
     fragmentShader: glint ? glintFragmentShader : pointFragmentShader,
@@ -169,7 +190,8 @@ function createVolume(random, count, palette) {
     const angle = random.range(0, TAU);
     const envelope = treeRadius(heightRatio);
     const radius = envelope * Math.sqrt(random()) * CONFIG.tree.volumeRadius;
-    const bough = 1 + Math.sin(angle * 5 + heightRatio * 38) * CONFIG.tree.organic * 1.8;
+    const bough = 1 + Math.sin(angle * 5 + heightRatio * 38) * CONFIG.tree.organic * 2.6
+      + Math.sin(angle * 9 - heightRatio * 21) * CONFIG.tree.organic * 0.9;
     const droop = tiered ? CONFIG.tree.tierDrop * Math.pow(radius / Math.max(envelope, 0.001), 1.6) : 0;
     positions.push(
       Math.cos(angle) * radius * bough,
@@ -195,10 +217,12 @@ function createRibbonPoints(random, count, palette, echo = false) {
     const radiusScale = echo ? CONFIG.tree.echoRadius[layer] : 1;
     const phaseOffset = echo ? (layer === 0 ? -0.065 : 0.075) : 0;
     const center = helixPoint(heightRatio, radiusScale, phaseOffset);
-    const radialX = Math.cos(CONFIG.tree.phase + heightRatio * CONFIG.tree.turns * TAU);
-    const radialZ = Math.sin(CONFIG.tree.phase + heightRatio * CONFIG.tree.turns * TAU);
-    const radialJitter = random.gaussian() * CONFIG.tree.ribbonRadialWidth * (echo ? 0.68 : 1);
-    const verticalJitter = random.gaussian() * CONFIG.tree.ribbonVerticalWidth * (0.62 + (1 - heightRatio) * 0.38);
+    const radialAngle = CONFIG.tree.phase + (heightRatio * CONFIG.tree.turns + Math.sin(heightRatio * TAU * 1.7) * 0.025) * TAU + phaseOffset;
+    const radialX = Math.cos(radialAngle);
+    const radialZ = Math.sin(radialAngle);
+    const widthVariation = 0.78 + 0.22 * Math.sin(heightRatio * 31.0 + layer * 1.7);
+    const radialJitter = random.gaussian() * CONFIG.tree.ribbonRadialWidth * (echo ? 0.68 : 1) * widthVariation;
+    const verticalJitter = random.gaussian() * CONFIG.tree.ribbonVerticalWidth * (0.62 + (1 - heightRatio) * 0.38) * widthVariation;
     positions.push(
       center.x + radialX * radialJitter,
       center.y + verticalJitter,
@@ -206,7 +230,8 @@ function createRibbonPoints(random, count, palette, echo = false) {
     );
     sizes.push(random.range(...(echo ? CONFIG.tree.pointSize.echo : CONFIG.tree.pointSize.ribbon)));
     phases.push(random());
-    alphas.push(random.range(...(echo ? CONFIG.tree.alpha.echo : CONFIG.tree.alpha.ribbon)));
+    const lightVariation = 0.76 + 0.24 * Math.sin(heightRatio * 27.0 + layer * 2.2);
+    alphas.push(random.range(...(echo ? CONFIG.tree.alpha.echo : CONFIG.tree.alpha.ribbon)) * lightVariation);
     color.copy(random.pick(palette)).lerp(ice, heightRatio * 0.16).multiplyScalar(random.range(0.88, 1.12));
     colors.push(color.r, color.g, color.b);
   }
@@ -249,6 +274,7 @@ function createRibbonMesh(random, radiusScale, widthScale, opacity, palette, pha
       uTime: { value: 0 },
       uGather: { value: 0 },
       uOpacity: { value: opacity },
+      uGlobalFade: { value: 1 },
       uGatherDelay: { value: CONFIG.tree.gatherDelay },
       uGatherWindow: { value: CONFIG.tree.gatherWindow },
       uScatterArc: { value: CONFIG.tree.scatterArc },
@@ -281,6 +307,7 @@ function createRibbonMesh(random, radiusScale, widthScale, opacity, palette, pha
     fragmentShader: /* glsl */ `
       uniform float uTime;
       uniform float uOpacity;
+      uniform float uGlobalFade;
       varying vec2 vUv;
       varying vec3 vColor;
       varying float vLocal;
@@ -288,7 +315,7 @@ function createRibbonMesh(random, radiusScale, widthScale, opacity, palette, pha
         float edge = pow(max(0.0, sin(vUv.y * 3.14159265)), 1.7);
         float ends = smoothstep(0.0, 0.025, vUv.x) * (1.0 - smoothstep(0.975, 1.0, vUv.x));
         float filament = 0.84 + 0.16 * sin(vUv.x * 220.0 + uTime * 0.32);
-        float alpha = uOpacity * edge * ends * filament * vLocal * vLocal;
+        float alpha = uOpacity * edge * ends * filament * vLocal * vLocal * uGlobalFade;
         gl_FragColor = vec4(vColor, alpha);
       }
     `,
@@ -319,7 +346,7 @@ function createTopStar() {
   }
   shape.closePath();
 
-  const gold = new THREE.Color(CONFIG.palette.champagne).multiplyScalar(0.98);
+  const gold = new THREE.Color(CONFIG.palette.champagne).multiplyScalar(0.85);
   const fillMaterial = new THREE.MeshBasicMaterial({
     color: gold, transparent: true, opacity: 0, side: THREE.DoubleSide,
     depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
@@ -359,8 +386,8 @@ function createTopStar() {
 
   return {
     group,
-    update(time, gather, camera) {
-      const appear = smoothstep((gather - 0.56) / 0.44);
+    update(time, gather, camera, fade = 1) {
+      const appear = smoothstep((gather - 0.56) / 0.44) * fade;
       const breath = 0.96 + Math.sin(time * 0.8) * 0.04;
       group.scale.setScalar(Math.max(0.001, appear * breath));
       group.position.y = CONFIG.tree.baseY + CONFIG.tree.height + offsetY + Math.sin(time * 0.55) * CONFIG.tree.star.floatAmount;
@@ -368,7 +395,7 @@ function createTopStar() {
       fillMaterial.opacity = appear * 0.78;
       outlineMaterial.opacity = appear * 0.68;
       haloMaterial.opacity = appear * haloOpacity;
-      glintMaterial.opacity = appear * 0.38;
+      glintMaterial.opacity = appear * CONFIG.tree.star.glintOpacity;
     },
     dispose() {
       star.geometry.dispose();
@@ -399,7 +426,9 @@ export function createTree(scene, quality) {
     return layer;
   };
 
-  addLayer(createVolume(random, quality.tree.volume, palette));
+  const volume = createVolume(random, quality.tree.volume, palette);
+  const microdetail = createTreeMicrodetail(group, volume, random, quality);
+  addLayer(volume);
   addLayer(createRibbonPoints(random, quality.tree.ribbon, ribbonPalette));
   addLayer(createRibbonPoints(random, quality.tree.echo, palette, true));
 
@@ -426,7 +455,11 @@ export function createTree(scene, quality) {
   return {
     group,
     count,
-    update(time, gather, camera, motionScale = 1) {
+    microCapacity: microdetail.capacity,
+    get activeMicroParticles() { return microdetail.activeChildren; },
+    get visibleMicroClusters() { return microdetail.visibleClusters; },
+    update(time, gather, camera, motionScale = 1, microDetail = 0, detailPost = 0) {
+      const globalFade = 1 - detailPost * 0.97;
       group.rotation.y = time * CONFIG.tree.spinSpeed * motionScale;
       group.rotation.z = Math.sin(time * 0.31) * 0.004 * motionScale;
       const breath = 1 + Math.sin(time * CONFIG.tree.breathSpeed) * CONFIG.tree.breathAmount * motionScale;
@@ -434,12 +467,16 @@ export function createTree(scene, quality) {
       for (const material of materials) {
         material.uniforms.uTime.value = time;
         material.uniforms.uGather.value = gather;
+        material.uniforms.uMicroDetail.value = microDetail;
+        material.uniforms.uGlobalFade.value = globalFade;
       }
       for (const material of ribbonMaterials) {
         material.uniforms.uTime.value = time;
         material.uniforms.uGather.value = gather;
+        material.uniforms.uGlobalFade.value = globalFade;
       }
-      star.update(time, gather, camera);
+      star.update(time, gather, camera, globalFade);
+      microdetail.update(time, gather, camera, microDetail * globalFade);
     },
     setPixelRatio(pixelRatio, viewportHeight) {
       const sizeScale = Math.pow(viewportHeight / 900, 0.18);
@@ -447,6 +484,7 @@ export function createTree(scene, quality) {
         material.uniforms.uPixelRatio.value = pixelRatio;
         material.uniforms.uSizeScale.value = sizeScale;
       }
+      microdetail.setPixelRatio(pixelRatio, viewportHeight);
     },
     dispose() {
       group.traverse((object) => {

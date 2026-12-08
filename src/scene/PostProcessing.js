@@ -73,8 +73,12 @@ export function createPostProcessing(renderer, scene, camera, width, height, pix
   composer.addPass(output);
 
   return {
-    render(time, delta) {
+    render(time, delta, { detail = 0, nameStable = 0 } = {}) {
       grade.uniforms.uTime.value = time;
+      const detailAttenuation = 1 - detail * (1 - CONFIG.post.detailBloomFactor);
+      const nameAttenuation = 1 - nameStable * (1 - CONFIG.post.stableNameBloomFactor);
+      bloom.strength = CONFIG.post.bloomStrength * detailAttenuation * nameAttenuation;
+      grade.uniforms.uGrain.value = CONFIG.post.grain * (1 - detail * 0.65);
       composer.render(delta);
     },
     resize(widthValue, heightValue, ratio) {

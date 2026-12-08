@@ -107,10 +107,13 @@ export function createAurora(scene, quality) {
         float center = offset + sin(x * 2.4 + seed + time) * 0.064
                      + (fbm(vec2(x * 1.8 + seed, time * 0.7)) - 0.5) * 0.07;
         float height = uv.y - center;
-        float envelope = exp(-height * height * 24.0);
-        float rays = 0.22 + 0.78 * fbm(vec2(x * 14.0 + seed + time * 0.8, uv.y * 0.72));
-        float fine = 0.78 + 0.22 * noise(vec2(x * 32.0 - time, seed));
-        return envelope * rays * fine;
+        float envelope = exp(-height * height * 27.0);
+        float verticalTexture = fbm(vec2(x * 17.0 + seed + time * 0.5, uv.y * 0.62));
+        float horizontalFlow = fbm(vec2(x * 2.15 - time * 1.6, uv.y * 3.4 + seed));
+        float breaks = smoothstep(0.24, 0.70, horizontalFlow);
+        float rays = 0.12 + 0.58 * verticalTexture + 0.30 * horizontalFlow;
+        float fine = 0.82 + 0.18 * noise(vec2(x * 28.0 - time, seed));
+        return envelope * rays * mix(0.30, 1.0, breaks) * fine;
       }
       void main() {
         vec2 uv = vUv;

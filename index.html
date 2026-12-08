@@ -2,23 +2,42 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#02060e" />
-    <meta name="description" content="银白极光雪夜，一场可以轻触的圣诞星尘。" />
+    <meta name="description" content="A winter letter for XSY. 银白极光雪夜，一片藏着名字的雪。" />
+    <meta property="og:title" content="For XSY · A Winter Letter" />
+    <meta property="og:description" content="远看是冬夜的树，靠近，发现雪里藏着 XSY。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://05t1925.github.io/Christmas-lulu/" />
+    <meta property="og:image" content="https://05t1925.github.io/Christmas-lulu/assets/og-xsy.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="银白极光圣诞树与 For XSY 艺术锁版" />
     <link rel="icon" href="data:," />
-    <title>Merry Christmas · Silver Aurora</title>
+    <title>For XSY · A Winter Letter</title>
   </head>
   <body>
-    <main id="experience" aria-label="银白极光圣诞树互动场景">
-      <canvas id="scene" aria-label="可拖拽旋转、轻触聚散的圣诞树"></canvas>
+    <main id="experience" aria-label="为 XSY 制作的银白极光雪夜">
+      <canvas id="scene" role="img" aria-label="互动雪景：轻触聚散，拖拽环绕或平移，滚轮与双指探索雪花；也可使用右侧按钮和键盘"></canvas>
 
-      <div class="greeting" aria-label="Merry Christmas">
-        <span>Merry Christmas</span>
+      <div id="identity-lockup" class="identity-lockup" aria-label="For XSY">
+        <div class="identity-kicker">A WINTER LETTER</div>
+        <div id="xsy-target" class="xsy-target" aria-hidden="true"></div>
+        <p class="sr-only">For XSY</p>
+        <div class="identity-script">Merry Christmas</div>
+      </div>
+
+      <div class="controls chrome" role="group" aria-label="雪景视角与播放控制">
+        <button id="zoom-in" type="button" aria-label="放大细节" title="放大（+）">+</button>
+        <button id="zoom-out" type="button" aria-label="缩小至全景" title="缩小（−）">−</button>
+        <button id="zoom-reset" type="button" aria-label="重置视角" title="重置视角（0）">0</button>
+        <button id="focus-snowflake" type="button" aria-label="聚焦 XSY 签名雪花" title="聚焦签名雪（F）">F</button>
+        <button id="pause-toggle" type="button" aria-label="暂停动画" aria-pressed="false" title="暂停或继续（P / 空格）">Ⅱ</button>
       </div>
 
       <div class="hint chrome" aria-hidden="true">
-        <span class="hint-desktop">轻触聚散&nbsp;&nbsp;·&nbsp;&nbsp;拖拽环绕&nbsp;&nbsp;·&nbsp;&nbsp;滚轮远近</span>
-        <span class="hint-mobile">轻触聚散&nbsp;&nbsp;·&nbsp;&nbsp;拖拽环绕&nbsp;&nbsp;·&nbsp;&nbsp;双指远近</span>
+        <span class="hint-desktop">滚轮探索&nbsp;&nbsp;·&nbsp;&nbsp;F 聚焦签名雪&nbsp;&nbsp;·&nbsp;&nbsp;P 暂停</span>
+        <span class="hint-mobile">双指探索&nbsp;&nbsp;·&nbsp;&nbsp;轻触聚散&nbsp;&nbsp;·&nbsp;&nbsp;右侧可控</span>
       </div>
 
       <div id="loading" class="loading chrome" role="status" aria-live="polite">
@@ -30,7 +49,7 @@
           <svg viewBox="0 0 640 760" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <radialGradient id="halo">
-                <stop offset="0" stop-color="#b8e2e5" stop-opacity=".18" />
+                <stop offset="0" stop-color="#b8e2e5" stop-opacity=".14" />
                 <stop offset="1" stop-color="#b8e2e5" stop-opacity="0" />
               </radialGradient>
               <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
@@ -39,13 +58,17 @@
                 <stop offset="1" stop-color="#8097ae" />
               </linearGradient>
             </defs>
-            <ellipse cx="320" cy="605" rx="250" ry="90" fill="url(#halo)" />
+            <ellipse cx="320" cy="590" rx="270" ry="100" fill="url(#halo)" />
             <g fill="none" stroke="url(#silver)" stroke-linecap="round">
-              <path d="M320 170 C275 230 385 218 350 266 C315 312 220 278 244 340 C265 393 425 327 407 404 C393 465 170 413 193 500 C213 568 478 482 452 568" stroke-width="12" stroke-opacity=".16" />
-              <path d="M320 170 C275 230 385 218 350 266 C315 312 220 278 244 340 C265 393 425 327 407 404 C393 465 170 413 193 500 C213 568 478 482 452 568" stroke-width="2" stroke-dasharray="1 7" />
-              <path d="M320 192 C355 239 257 242 277 292 C300 343 399 317 376 370 C350 426 208 390 223 456 C240 522 433 460 429 530" stroke-width="5" stroke-opacity=".36" stroke-dasharray="1 6" />
+              <path d="M320 150 C275 210 385 198 350 246 C315 292 220 258 244 320 C265 373 425 307 407 384 C393 445 170 393 193 480 C213 548 478 462 452 548" stroke-width="15" stroke-opacity=".13" />
+              <path d="M320 150 C275 210 385 198 350 246 C315 292 220 258 244 320 C265 373 425 307 407 384 C393 445 170 393 193 480 C213 548 478 462 452 548" stroke-width="2" stroke-dasharray="1 6" />
+              <path d="M320 172 C355 219 257 222 277 272 C300 323 399 297 376 350 C350 406 208 370 223 436 C240 502 433 440 429 510" stroke-width="5" stroke-opacity=".32" stroke-dasharray="1 5" />
             </g>
-            <path d="M320 112 L329 137 L356 138 L335 155 L342 182 L320 166 L297 182 L305 155 L284 138 L311 137 Z" fill="#f5dfad" />
+            <path d="M320 96 L329 121 L356 122 L335 139 L342 166 L320 150 L297 166 L305 139 L284 122 L311 121 Z" fill="#f5dfad" />
+            <g transform="translate(485 270)" stroke="#c7dce3" stroke-width="1.5" opacity=".68">
+              <path d="M0 -46 V46 M-40 -23 L40 23 M-40 23 L40 -23" />
+              <path d="M0 -46 l-8 12 M0 -46 l8 12 M40 23 l-15 -1 M40 23 l-7 -13 M-40 23 l15 -1 M-40 23 l7 -13" />
+            </g>
             <g fill="#d9e8ec" opacity=".55">
               <circle cx="115" cy="160" r="1.4"/><circle cx="506" cy="201" r="1"/><circle cx="153" cy="345" r="1.2"/>
               <circle cx="491" cy="391" r="1.5"/><circle cx="106" cy="529" r="1"/><circle cx="533" cy="552" r="1.3"/>
@@ -53,13 +76,17 @@
             </g>
           </svg>
         </div>
-        <p class="fallback-title">Merry Christmas</p>
-        <p id="fallback-message">当前浏览器无法启动 3D 雪景，已为你保留静态星光。请开启硬件加速或使用新版浏览器。</p>
+        <div class="fallback-lockup">
+          <span>A WINTER LETTER</span>
+          <strong>For XSY</strong>
+          <em>Merry Christmas</em>
+        </div>
+        <p id="fallback-message">当前浏览器无法启动 3D 雪景，已为你保留静态作品。请开启硬件加速或使用新版浏览器。</p>
         <button id="retry" type="button">重新尝试</button>
       </section>
 
       <p id="announcer" class="sr-only" aria-live="polite"></p>
-      <noscript><p class="noscript">请启用 JavaScript，查看互动雪景。</p></noscript>
+      <noscript><p class="noscript">For XSY · 请启用 JavaScript，查看互动雪景。</p></noscript>
     </main>
 
     <script>
@@ -67,7 +94,7 @@
         if (!window.__AURORA_READY__) {
           document.getElementById('loading').hidden = true;
           document.getElementById('fallback').hidden = false;
-          document.getElementById('fallback-message').textContent = '场景资源加载时间较长。请检查网络后重试；静态祝福已为你保留。';
+          document.getElementById('fallback-message').textContent = '场景资源加载时间较长。请检查网络后重试；静态作品与 For XSY 已为你保留。';
         }
       }, 12000);
     </script>

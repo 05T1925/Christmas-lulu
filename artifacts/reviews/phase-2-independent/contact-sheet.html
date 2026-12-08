@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>第二阶段连续帧独立审查</title>
+<style>
+body{margin:0;background:#07101a;color:#d8e6ec;font:14px system-ui,sans-serif}section{padding:24px}h1,h2{margin:0 0 18px;font-weight:500}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:#0b1722;padding:8px;border:1px solid #1a2c39}.card img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover}.label{padding:8px 2px 2px;color:#9db2bd;font-size:12px}
+</style>
+</head>
+<body>
+<section><h1>连续缩放：全景 → 树冠 → LOD 往返 → 微观 → 重置</h1><div id="zoom" class="grid"></div></section>
+<section><h2>树冠到雪花的关键转场：逐帧检查</h2><div id="threshold" class="grid"></div></section>
+<section><h2>XSY 聚字：粒子 → 中段 → 稳定尾帧</h2><div id="xsy" class="grid"></div></section>
+<script>
+function fill(id,name,indices){const root=document.getElementById(id);for(const i of indices){const card=document.createElement('div');card.className='card';const img=document.createElement('img');img.src=`../phase-2/sequences/${name}/frame-${String(i).padStart(4,'0')}.jpg`;const label=document.createElement('div');label.className='label';label.textContent=`${name} · frame ${String(i).padStart(4,'0')}`;card.append(img,label);root.append(card);}}
+fill('zoom','zoom-exploration',[...Array.from({length:16},(_,i)=>i*4),61]);
+fill('threshold','zoom-exploration',Array.from({length:17},(_,i)=>i+26));
+fill('xsy','xsy-reveal',Array.from({length:11},(_,i)=>i*2));
+</script>
+</body>
+</html>
