@@ -91,6 +91,7 @@ export function createNameReveal(scene, quality) {
       uniform float uOpacity;
       varying float vAlpha;
       varying float vEdge;
+      varying float vWarm;
       void main() {
         float delay = aPhase * 0.24;
         float local = clamp((uGather - delay) / 0.76, 0.0, 1.0);
@@ -106,16 +107,19 @@ export function createNameReveal(scene, quality) {
         gl_PointSize = clamp(aSize * uPixelRatio, 0.35 * uPixelRatio, 1.25 * uPixelRatio);
         vAlpha = aAlpha * smoothstep(0.0, 0.12, uGather) * uOpacity;
         vEdge = aEdge;
+        vWarm = step(0.994, aPhase) * aEdge;
       }
     `,
     fragmentShader: /* glsl */ `
       varying float vAlpha;
       varying float vEdge;
+      varying float vWarm;
       void main() {
         float d = length(gl_PointCoord - 0.5);
         float alpha = (1.0 - smoothstep(0.10, 0.5, d)) * vAlpha;
         if (alpha < 0.008) discard;
         vec3 color = mix(vec3(0.72, 0.82, 0.88), vec3(0.92, 0.95, 0.95), vEdge * 0.55);
+        color = mix(color, vec3(0.95, 0.82, 0.58), vWarm * 0.50);
         gl_FragColor = vec4(color, alpha);
       }
     `,

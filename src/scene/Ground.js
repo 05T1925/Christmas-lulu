@@ -13,7 +13,7 @@ export function createGround(scene, quality) {
     const angle = random.range(0, Math.PI * 2);
     const radius = CONFIG.ground.radius * Math.pow(random(), CONFIG.ground.densityBias + 0.5);
     const x = Math.cos(angle) * radius;
-    const z = Math.sin(angle) * radius * 0.86;
+    const z = Math.sin(angle) * radius * 1.04;
     const wave = Math.sin(x * 1.35) * 0.55 + Math.cos(z * 1.12 + x * 0.32) * 0.45;
     const y = CONFIG.ground.y + wave * CONFIG.ground.heightWave + random.gaussian() * 0.009;
     positions.push(x, y, z);
@@ -22,7 +22,12 @@ export function createGround(scene, quality) {
     const radialFade = Math.pow(Math.max(0, 1 - radius / CONFIG.ground.radius), CONFIG.ground.radialFalloff);
     const clustered = 0.72 + 0.28 * Math.sin(angle * 5 + radius * 2.4);
     alphas.push(random.range(...CONFIG.ground.alpha) * radialFade * clustered);
-    color.copy(random() < 0.025 ? champagne : random.pick(palette)).multiplyScalar(random.range(0.68, 1.02));
+    const isChampagne = random() < 0.018;
+    color.copy(isChampagne ? champagne : random.pick(palette)).multiplyScalar(random.range(0.68, 1.02));
+    if (isChampagne) {
+      sizes[index] *= 1.38;
+      alphas[index] *= 1.10;
+    }
     colors.push(color.r, color.g, color.b);
   }
 

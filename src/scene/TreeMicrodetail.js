@@ -142,18 +142,22 @@ export function createTreeMicrodetail(group, volume, random, quality) {
 
   const world = new THREE.Vector3();
   const projected = new THREE.Vector3();
+  const viewPoint = new THREE.Vector3();
   let activeChildren = 0;
+  let activationWeight = 0;
   let visibleClusters = 0;
 
   return {
     capacity: clusterCount * children,
     get activeChildren() { return activeChildren; },
+    get effectiveChildren() { return activationWeight; },
     get visibleClusters() { return visibleClusters; },
     update(time, gather, camera, microDetail) {
       material.uniforms.uTime.value = time;
       material.uniforms.uGather.value = gather;
       material.uniforms.uMicroDetail.value = microDetail;
       activeChildren = 0;
+      activationWeight = 0;
       visibleClusters = 0;
       if (microDetail < 0.005 || gather < 0.96) return;
       group.updateMatrixWorld(true);
@@ -162,9 +166,12 @@ export function createTreeMicrodetail(group, volume, random, quality) {
         projected.copy(world).project(camera);
         if (projected.z < -1 || projected.z > 1 || Math.abs(projected.x) > 1.08 || Math.abs(projected.y) > 1.08) continue;
         visibleClusters += 1;
-        const depth = camera.position.distanceTo(world);
-        const pixel = center.size * material.uniforms.uPixelRatio.value * material.uniforms.uSizeScale.value * (CONFIG.tree.pointScale / Math.max(depth, 0.5));
+        viewPoint.copy(world).applyMatrix4(camera.matrixWorldInverse);
+        const depth = Math.max(0.5, -viewPoint.z);
+        const pixel = center.size * material.uniforms.uPixelRatio.value * material.uniforms.uSizeScale.value * (CONFIG.tree.pointScale / depth);
         if (pixel > CONFIG.tree.micro.minPixel) activeChildren += children;
+        const t = Math.min(1, Math.max(0, (pixel - CONFIG.tree.micro.minPixel) / (CONFIG.tree.micro.fullPixel - CONFIG.tree.micro.minPixel)));
+        activationWeight += microDetail * t * t * (3 - 2 * t) * children;
       }
     },
     setPixelRatio(pixelRatio, viewportHeight) {

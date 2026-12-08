@@ -21,7 +21,7 @@ export class Experience {
     this.params = new URLSearchParams(window.location.search);
     this.record = this.params.get('record') === '1';
     this.reviewState = ['tree', 'scatter', 'xsy'].includes(this.params.get('state')) ? this.params.get('state') : null;
-    this.reviewZoom = ['overview', 'tree', 'detail', 'threshold', 'flake', 'glyph'].includes(this.params.get('zoom')) ? this.params.get('zoom') : null;
+    this.reviewZoom = ['overview', 'tree', 'detail', 'threshold', 'flake', 'glyph', 'max'].includes(this.params.get('zoom')) ? this.params.get('zoom') : null;
     this.freezeTime = this.params.get('freeze') === '1';
     this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.reducedMotion = this.motionQuery.matches;
@@ -38,10 +38,13 @@ export class Experience {
     this.failed = false;
     this.paused = false;
     this.lastCssGather = -1;
+    this.pendingInputAt = null;
+    this.renderedFrameCount = 0;
     this.performance = {
-      windows: [], frames: 0, elapsed: 0, frameTimes: [], longTasks: [], collecting: false,
+      windows: [], frames: 0, elapsed: 0, frameTimes: [], longTasks: [], inputLatencies: [], collecting: false,
     };
     document.body.classList.toggle('is-record', this.record);
+    document.body.classList.toggle('is-review', this.freezeTime);
 
     this.renderer = new THREE.WebGLRenderer({
       canvas,
@@ -67,7 +70,7 @@ export class Experience {
       reducedMotion: this.reducedMotion,
       onToggle: () => this.toggle(),
       onPause: () => this.togglePause(),
-      onInput: () => this.requestRender(),
+      onInput: (inputAt) => this.requestRender(inputAt),
     });
     if (this.reviewZoom) this.interaction.setReviewZoom(this.reviewZoom);
 
@@ -130,6 +133,7 @@ export class Experience {
     this.renderer.setPixelRatio(pixelRatio);
     this.renderer.setSize(width, height, false);
     this.interaction.setBaseDistance(this.baseDistance);
+    this.snow.updateFocus(this.time);
     this.interaction.update(1, this.time, this.snow.focusPosition);
     this.post?.resize(width, height, pixelRatio);
     this.aurora.resize(width, height, pixelRatio);
@@ -159,8 +163,10 @@ export class Experience {
       this.pauseButton.setAttribute('aria-pressed', String(this.paused));
     }
     if (this.announcer) this.announcer.textContent = this.paused ? '雪景已暂停' : '雪景继续播放';
-    if (this.paused) this.stop();
-    else this.start();
+    if (this.paused) {
+      this.pendingInputAt = null;
+      this.stop();
+    } else this.start();
   }
 
   recordGather(time) {
@@ -226,7 +232,8 @@ export class Experience {
     this.requestRender();
   }
 
-  requestRender() {
+  requestRender(inputAt) {
+    if (typeof inputAt === 'number') this.pendingInputAt = inputAt;
     if (this.raf !== null || this.disposed || this.failed || document.hidden || this.paused) return;
     this.lastNow = performance.now();
     this.raf = requestAnimationFrame((now) => this.frame(now));
@@ -283,6 +290,7 @@ export class Experience {
   performanceSummary() {
     const sorted = [...this.performance.frameTimes].sort((a, b) => a - b);
     const windows = this.performance.windows;
+    const inputSorted = [...this.performance.inputLatencies].sort((a, b) => a - b);
     const average = windows.length ? windows.reduce((sum, fps) => sum + fps, 0) / windows.length : 0;
     return {
       samples: sorted.length,
@@ -294,6 +302,11 @@ export class Experience {
       longestFrameMs: Number((sorted.at(-1) || 0).toFixed(3)),
       longTaskCount: this.performance.longTasks.length,
       longestLongTaskMs: Number(Math.max(0, ...this.performance.longTasks).toFixed(3)),
+      inputLatencySamples: inputSorted.length,
+      inputToRenderP50Ms: Number(percentile(inputSorted, 0.50).toFixed(3)),
+      inputToRenderP95Ms: Number(percentile(inputSorted, 0.95).toFixed(3)),
+      inputToRenderMaxMs: Number((inputSorted.at(-1) || 0).toFixed(3)),
+      inputLatencyMeaning: '输入事件到下一次包含新状态的 render 完成，不是屏幕显示或 GPU 独立耗时',
       includesFramesOver250Ms: true,
     };
   }
@@ -308,6 +321,7 @@ export class Experience {
       if (!this.reducedMotion && !this.freezeTime) this.time += delta;
       this.updateGather(delta);
       this.updateNameGather();
+      this.snow.updateFocus(this.time);
       this.updateCamera(delta);
       const zoom = this.interaction.getDiagnostics();
       const motionScale = this.reducedMotion ? 0 : 1;
@@ -322,6 +336,11 @@ export class Experience {
       }
       this.renderer.info.reset();
       this.post.render(this.time, delta, { detail: zoom.detailPost, nameStable: this.nameGather > 0.995 ? 1 : 0 });
+      this.renderedFrameCount += 1;
+      if (this.pendingInputAt !== null) {
+        this.performance.inputLatencies.push(performance.now() - this.pendingInputAt);
+        this.pendingInputAt = null;
+      }
       this.markReady();
       this.recordPerformance(rawDelta);
       if (!this.reducedMotion && !this.paused) this.raf = requestAnimationFrame((next) => this.frame(next));
@@ -345,6 +364,7 @@ export class Experience {
         treeParticles: this.tree.count,
         microCapacity: this.tree.microCapacity,
         activeMicroParticles: this.tree.activeMicroParticles,
+        effectiveMicroParticles: Number(this.tree.effectiveMicroParticles.toFixed(2)),
         visibleMicroClusters: this.tree.visibleMicroClusters,
         groundParticles: this.ground.count,
         snowParticles: this.snow.count,
@@ -352,6 +372,7 @@ export class Experience {
         signatureLodCounts: this.snow.lodCounts,
         culledSignatures: this.snow.culledSignatures,
         signatureAtlasPixels: this.snow.textureSize,
+        focusBounds: this.snow.focusBounds,
         nameParticles: this.name.count,
         nameCanvasPixels: this.name.canvasSize,
         nameGather: Number(this.nameGather.toFixed(4)),
@@ -367,6 +388,9 @@ export class Experience {
         reducedMotion: this.reducedMotion,
         hidden: document.hidden,
         animationActive: this.raf !== null,
+        activeLoopCount: this.raf !== null ? 1 : 0,
+        renderedFrameCount: this.renderedFrameCount,
+        resources: { ...this.renderer.info.memory },
         time: Number(this.time.toFixed(3)),
         gpu: this.gpuDescription(),
         camera: {
@@ -382,6 +406,7 @@ export class Experience {
         this.performance.elapsed = 0;
         this.performance.frameTimes = [];
         this.performance.longTasks = [];
+        this.performance.inputLatencies = [];
         this.performance.collecting = true;
       },
     };

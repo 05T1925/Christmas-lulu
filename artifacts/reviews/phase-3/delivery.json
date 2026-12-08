@@ -1,0 +1,148 @@
+{
+  "phase": 3,
+  "status": "ready-for-independent-review",
+  "finalAcceptance": "未宣布最终送礼审美通过；由独立审核窗口复检拍板",
+  "commands": {
+    "development": "npm run dev",
+    "build": "npm run build",
+    "preview": "npm run preview -- --port 4173",
+    "review": "npm run review:phase3"
+  },
+  "implemented": [
+    "签名雪两种固定种子母版新增中心脊线、板状晶面、4 组二级节点、三级枝杈、沿枝细霜与少量定向锐闪",
+    "共享实例与图集保持不变，未引入逐片 LOD 对象或物理材质堆叠",
+    "CPU 与 shader 的 LOD 统一使用视图深度；新增真实屏幕投影包围盒",
+    "flake/glyph/max 取景按视口目标占比反推距离，聚焦雪花回到视觉中心",
+    "主树保持 28980/14600 点，重组为 8 层、每层 7 组带相位差枝团，外缘加密增亮、内部更安静",
+    "连续螺旋点与 mesh 光带进一步降亮，保留为引导线",
+    "地面扩展到 18000/9000 细点，增加前向延展和稀疏香槟高光，降低蓝雾依赖",
+    "普通雪调整为 4780/2400，以中后景细小雪尘为主",
+    "XSY 使用 900×450 高分辨率 Inter 遮罩、分层采样和少量静态暖色轮廓点",
+    "锁版保持 A WINTER LETTER、XSY、Merry Christmas；未恢复 for you, only",
+    "按钮上的 Space/Enter 保持原生行为；实际按钮热区 44px、短屏 42px，内部圆形视觉仍小",
+    "新增输入到下一次有效渲染的响应代理、资源/RAF/有效子微粒诊断",
+    "新增短暂手机探索提示；固定时间审核截图隐藏提示，低动态不自动播放提示"
+  ],
+  "moduleChanges": {
+    "updated": [
+      "src/config.js",
+      "src/core/Experience.js",
+      "src/core/Interaction.js",
+      "src/scene/Tree.js",
+      "src/scene/TreeMicrodetail.js",
+      "src/scene/SignatureSnow.js",
+      "src/scene/Snow.js",
+      "src/scene/NameReveal.js",
+      "src/scene/Ground.js",
+      "src/style.css",
+      "index.html",
+      "package.json"
+    ],
+    "newReview": "tools/phase-3-review.mjs",
+    "generatedOg": "public/assets/og-xsy.jpg 已由第三阶段真实录屏尾帧重新生成"
+  },
+  "crystal": {
+    "variants": 2,
+    "tilePixels": [1536, 1536],
+    "atlasPixels": [3072, 1536],
+    "atlasBaseBytesRGBA": 18874368,
+    "atlasWithMipmapsEstimatedBytes": 25165824,
+    "materialLayers": ["低亮结构", "稀疏定向锐闪", "固定细霜颗粒"],
+    "lodDepth": "CPU 与 shader 均为 -viewMatrixZ，不使用相机欧氏距离代替",
+    "glyphRoute": "高清图集；未强行引入 MSDF，最大倍率已在当前边界实测"
+  },
+  "focusFraming": {
+    "desktop1440x900": {
+      "flake": { "diameterPx": 378, "heightFraction": 0.42, "center": [720, 450] },
+      "glyph": { "diameterPx": 558, "heightFraction": 0.62, "center": [720, 450] },
+      "max": { "diameterPx": 612, "heightFraction": 0.68, "center": [720, 450], "zoom": 1 }
+    },
+    "mobile390x844": {
+      "flake": { "diameterPx": 296.4, "widthFraction": 0.76, "center": [195, 422] },
+      "glyph": { "diameterPx": 335.4, "widthFraction": 0.86, "center": [195, 422] },
+      "max": { "diameterPx": 351, "widthFraction": 0.90, "center": [195, 422], "zoom": 1 }
+    },
+    "note": "所有上述终点均通过包围盒居中与不裁切断言；手机阈值中间态允许转场，不冒充最终聚焦"
+  },
+  "particles": {
+    "treeDesktop": 28980,
+    "treeMobile": 14600,
+    "groundDesktop": 18000,
+    "groundMobile": 9000,
+    "ordinarySnowDesktop": 4780,
+    "ordinarySnowMobile": 2400,
+    "signatureSnowDesktop": 28,
+    "signatureSnowMobile": 20,
+    "nameDesktop": 10615,
+    "nameMobile": 8000,
+    "treeDetailDesktop": { "capacityActivated": 2340, "alphaWeightedEffective": 521.78 },
+    "treeDetailMobile390": { "capacityActivated": 1304, "alphaWeightedEffective": 692.1 },
+    "microCapacityDesktop": 2880,
+    "microCapacityMobile": 1536
+  },
+  "build": {
+    "directory": "dist/",
+    "fileCount": 11,
+    "totalBytes": 892929,
+    "totalKiB": 872,
+    "totalGzipBytes": 386747,
+    "mainJsBytes": 655780,
+    "mainJsGzipBytes": 165238,
+    "runtimeExternalRequests": 0,
+    "runtimeCdnRequired": false,
+    "ogImageBytes": 85996,
+    "subpathCheck": "artifacts/reviews/phase-3/subpath-check.json",
+    "subpathResult": "本机 /Christmas-lulu/ 首帧成功、无错误/失败请求、OG 200；未实际发布"
+  },
+  "performance": {
+    "environment": "Chrome / ANGLE Metal / Apple M3 Pro；rAF 整帧代理，不是独立 GPU 耗时",
+    "desktopDefault": { "p50": 16.7, "p95": 16.7, "p99": 16.8, "longFrames": 0, "longest": 16.8, "longTasks": 0, "drawCalls": 37, "dpr": 1 },
+    "desktopTreeDetail": { "p50": 16.7, "p95": 16.7, "p99": 16.8, "longFrames": 0, "longest": 16.8, "longTasks": 0, "drawCalls": 32, "dpr": 1 },
+    "desktopFlakeGlyphMax": { "p50": 16.7, "p95": "16.7–16.8", "p99": 16.8, "longFrames": 0, "longest": 16.8, "longTasks": 0, "drawCalls": 32, "dpr": 1 },
+    "mobileTreeDetailSimulation": { "p50": 16.7, "p95": 16.7, "p99": 16.7, "longFrames": 0, "longest": 16.8, "drawCalls": 32, "dpr": 1.35, "realDevice": false },
+    "mobileMaxGlyphSimulation": { "p50": 16.7, "p95": 16.7, "p99": 16.7, "longFrames": 0, "longest": 16.8, "drawCalls": 32, "dpr": 1.35, "realDevice": false },
+    "zoomSequence": { "p50": 16.7, "p95": 16.7, "p99": 16.8, "longFrames": 0, "longest": 33.4, "inputSamples": 18, "inputP50": 7.2, "inputP95": 16.0, "inputMax": 16.5 },
+    "record": { "p50": 16.7, "p95": 16.7, "p99": 16.7, "longFrames": 0, "longest": 16.8, "drawCalls": 37 },
+    "soak5min": { "durationMs": 303630, "renderedFrames": 18253, "p50": 16.7, "p95": 16.7, "p99": 16.8, "longFrames": 1, "longest": 66.7, "longTasks": 0, "resourcesInitial": { "geometries": 21, "textures": 16 }, "resourcesFinal": { "geometries": 21, "textures": 16 }, "activeLoopCount": 1 }
+  },
+  "lifecycle": {
+    "nativeButtonSpaceEnter": "通过；不会误触全局暂停",
+    "touchTargets": "44px，短屏 42px；命中测试通过，相邻热区无重叠",
+    "reducedMotion": "完整静态树、签名雪与 For XSY；首帧后 0 RAF，输入仅产生按需帧",
+    "pauseBackgroundResize": "暂停中输入不新增 RAF；后台 0、恢复 1；横竖尺寸变化后可重置",
+    "fallbacks": "WebGL/主脚本失败均保留 For XSY、Merry Christmas、静态作品和重试",
+    "randomReplay": "seed 0x58f31a2b，56 个固定命令，最终恢复 tree、播放和单 RAF；路径存于 verification.json"
+  },
+  "evidence": {
+    "verification": "artifacts/reviews/phase-3/verification.json",
+    "summary": { "passed": true, "assertionFailures": 0, "scenarios": 33, "screenshots": 43, "sequences": 3 },
+    "desktop": ["desktop-overview.png", "desktop-tree.png", "desktop-tree-detail.png", "desktop-flake.png", "desktop-glyph.png", "desktop-max-glyph.png", "desktop-xsy.png", "desktop-record.png"],
+    "mobilePattern": "mobile-{390|360}-{overview|tree|tree-detail|lod-threshold|flake|glyph|max-glyph|xsy}.png",
+    "additionalMobile": ["mobile-390-reduced-motion.png", "mobile-390-webgl-fallback.png", "mobile-390-resource-fallback.png", "mobile-landscape-844x390.png"],
+    "ab": ["ab-flake.png", "ab-glyph.png", "ab-tree-detail.png", "ab-ground.png"],
+    "sequences": {
+      "zoom": "artifacts/reviews/phase-3/sequences/zoom-max-return/，77 帧；全景→树冠→两次 LOD 往返→最大倍率→全景",
+      "xsy": "artifacts/reviews/phase-3/sequences/xsy-reveal/，21 帧；开始→中段→完成→稳定停留",
+      "lifecycle": "artifacts/reviews/phase-3/sequences/lifecycle-recovery/，25 帧；暂停中操作→恢复→后台→前台→尺寸变化→重置",
+      "note": "均为真实 JPEG 固定帧，不是 MP4/WebM 视频"
+    },
+    "lodSameRoi": {
+      "forwardMeanDifference": 0,
+      "backRelativeMeanDifference": 0.0000016046930222902322,
+      "note": "两次往返后的同尺度 ROI 亮度一致；不以此替代人工边缘爬行审核"
+    }
+  },
+  "abFindings": {
+    "flake": { "meanBefore": 9.9387, "meanAfter": 9.2850, "brightRatioBefore": 0.00204, "brightRatioAfter": 0.00349, "nearWhiteAfter": 0 },
+    "glyph": { "meanBefore": 8.7567, "meanAfter": 9.1540, "brightRatioBefore": 0.00422, "brightRatioAfter": 0.00627, "nearWhiteAfter": 0 },
+    "treeDetail": { "meanBefore": 15.3192, "meanAfter": 12.9898, "note": "螺旋高光下降；是否过暗由审核判断" },
+    "ground": { "meanBefore": 11.6954, "meanAfter": 9.9606, "note": "颗粒覆盖增加但 ROI 平均亮度下降，不宣称亮度目标已通过" }
+  },
+  "unverified": [
+    "iOS、Android、微信 WebView 真机未验证",
+    "线上 OG URL、HTTPS 状态和真实聊天工具分享卡片未验证",
+    "未测独立 GPU timer、真机发热、电量与宽缩放功耗",
+    "固定帧已生成，但 LOD 细点闪烁和边缘爬行仍需人工连续复检",
+    "最终送礼视觉和发布决定均留给审核窗口与用户"
+  ]
+}

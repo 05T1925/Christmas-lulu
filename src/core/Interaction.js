@@ -33,7 +33,31 @@ export function createInteraction({
   let pinchZoom = 0;
   let isReduced = reducedMotion;
 
-  const notify = () => onInput?.();
+  const notify = () => onInput?.(performance.now());
+
+  function framedDistance(value) {
+    const framing = CONFIG.camera.framing;
+    const keys = [CONFIG.camera.presets.flake, CONFIG.camera.presets.glyph, CONFIG.camera.presets.max];
+    let fraction = 0;
+    let segment = 0;
+    while (segment < keys.length - 2 && value > keys[segment + 1]) segment += 1;
+    const local = clamp01((value - keys[segment]) / (keys[segment + 1] - keys[segment]));
+    const names = ['flake', 'glyph', 'max'];
+    const narrow = camera.aspect < 0.8;
+    const table = narrow ? framing.mobileWidth : framing.desktopHeight;
+    fraction = THREE.MathUtils.lerp(table[names[segment]], table[names[segment + 1]], local);
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const targetPixels = narrow ? width * fraction : height * fraction;
+    const worldDiameter = CONFIG.snow.signature.worldSize * CONFIG.snow.signature.focusScale * CONFIG.snow.signature.crystalExtent;
+    const fovScale = 1 / (2 * Math.tan(THREE.MathUtils.degToRad(CONFIG.camera.fov * 0.5)));
+    return worldDiameter * height * fovScale / targetPixels;
+  }
+
+  function distanceForKey(key, nominal) {
+    if (key >= CONFIG.camera.presets.flake) return framedDistance(key);
+    return nominal === CONFIG.camera.distance ? baseDistance : nominal;
+  }
 
   function distanceAt(value) {
     const keys = CONFIG.camera.distanceKeys;
@@ -42,12 +66,12 @@ export function createInteraction({
       const [bZoom, bDistance] = keys[index + 1];
       if (value <= bZoom) {
         const t = (value - aZoom) / (bZoom - aZoom);
-        const from = index === 0 ? Math.max(CONFIG.camera.overviewDistance, baseDistance * 1.6) : aDistance === CONFIG.camera.distance ? baseDistance : aDistance;
-        const to = index === 0 ? baseDistance : bDistance === CONFIG.camera.distance ? baseDistance : bDistance;
+        const from = index === 0 ? Math.max(CONFIG.camera.overviewDistance, baseDistance * 1.6) : distanceForKey(aZoom, aDistance);
+        const to = index === 0 ? baseDistance : distanceForKey(bZoom, bDistance);
         return THREE.MathUtils.lerp(from, to, clamp01(t));
       }
     }
-    return keys[keys.length - 1][1];
+    return framedDistance(1);
   }
 
   function focusWeight() {
@@ -188,6 +212,7 @@ export function createInteraction({
   };
   const onKeyDown = (event) => {
     if (disabled || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target?.isContentEditable) return;
+    if (event.target instanceof HTMLButtonElement && (event.key === ' ' || event.key === 'Enter')) return;
     if (event.key === '+' || event.key === '=') {
       event.preventDefault();
       zoomBy(CONFIG.camera.buttonStep);
@@ -279,7 +304,7 @@ export function createInteraction({
         zoomTarget: Number(zoomTarget.toFixed(4)),
         mode,
         distance: Number(distance.toFixed(4)),
-        approximateMagnification: Number((baseDistance / distance * (1 + focus)).toFixed(2)),
+        approximateMagnification: Number((baseDistance / distance * (1 + focus * (CONFIG.snow.signature.focusScale - 1))).toFixed(2)),
         focusWeight: Number(focus.toFixed(4)),
         microDetail: Number(microDetail().toFixed(4)),
         detailPost: Number(smoothstep((zoom - 0.48) / 0.32).toFixed(4)),

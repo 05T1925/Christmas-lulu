@@ -105,38 +105,52 @@ button { font: inherit; }
   right: max(18px, env(safe-area-inset-right));
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
   transform: translateY(-50%);
 }
 .controls button {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  border: 1px solid rgba(183, 207, 216, .16);
+  border: 0;
   border-radius: 50%;
   color: rgba(218, 230, 234, .58);
-  background: rgba(8, 18, 29, .32);
-  backdrop-filter: blur(8px);
+  background: transparent;
   cursor: pointer;
   touch-action: manipulation;
   font-size: 13px;
   font-weight: 500;
   line-height: 1;
-  transition: color .18s ease, border-color .18s ease, background .18s ease;
+  transition: color .18s ease;
+}
+.controls button::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(183, 207, 216, .16);
+  border-radius: 50%;
+  background: rgba(8, 18, 29, .32);
+  backdrop-filter: blur(8px);
+  transition: border-color .18s ease, background .18s ease;
 }
 .controls button:hover {
   color: rgba(239, 244, 244, .9);
+}
+.controls button:hover::before {
   border-color: rgba(199, 220, 226, .36);
   background: rgba(22, 38, 52, .52);
 }
 .controls button:focus-visible {
   outline: 2px solid rgba(219, 234, 237, .75);
-  outline-offset: 3px;
+  outline-offset: 1px;
 }
 .controls button[aria-pressed="true"] {
   color: #f0d9aa;
+}
+.controls button[aria-pressed="true"]::before {
   border-color: rgba(240, 217, 170, .36);
 }
 
@@ -152,6 +166,13 @@ button { font: inherit; }
   pointer-events: none;
 }
 .hint-mobile { display: none; }
+
+.mobile-explore-tip { display: none; }
+@keyframes mobile-tip {
+  0% { opacity: 0; }
+  12%, 68% { opacity: .58; }
+  100% { opacity: 0; }
+}
 
 .loading {
   position: absolute;
@@ -269,6 +290,7 @@ button { font: inherit; }
   border: 0;
 }
 body.is-record .chrome { display: none !important; }
+body.is-review .mobile-explore-tip { display: none; }
 body.is-record #scene { cursor: none; }
 body.has-fallback .identity-lockup,
 body.has-fallback .hint,
@@ -288,11 +310,26 @@ body.has-fallback #scene { display: none; }
   .controls {
     top: max(74px, calc(env(safe-area-inset-top) + 58px));
     right: max(10px, env(safe-area-inset-right));
-    gap: 7px;
+    gap: 12px;
     transform: none;
   }
-  .controls button { width: 35px; height: 35px; font-size: 12px; }
+  .controls button { width: 44px; height: 44px; font-size: 12px; }
   .hint { display: none; }
+  .mobile-explore-tip {
+    position: absolute;
+    z-index: 5;
+    top: max(22px, calc(env(safe-area-inset-top) + 12px));
+    left: 50%;
+    display: block;
+    transform: translateX(-50%);
+    color: rgba(208, 223, 229, .68);
+    font-size: 10px;
+    letter-spacing: .10em;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    animation: mobile-tip 5s ease forwards;
+  }
   .fallback-art { height: min(35dvh, 300px); }
   .fallback-lockup { margin-top: -12px; }
 }
@@ -301,13 +338,14 @@ body.has-fallback #scene { display: none; }
   .xsy-target { height: 78px; width: min(62vw, 250px); }
   .identity-script { font-size: 36px; }
   .identity-seasonal { margin-top: 3px; }
-  .controls { gap: 5px; }
-  .controls button { width: 31px; height: 31px; }
+  .controls { gap: 12px; }
+  .controls button { width: 42px; height: 42px; }
   .fallback-art { height: 31dvh; }
   .fallback-lockup strong { font-size: 42px; }
   .fallback-lockup em { font-size: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .loading i { animation: none; }
+  .mobile-explore-tip { animation: none; opacity: 0; }
   .loading, .controls button { transition: none; }
 }

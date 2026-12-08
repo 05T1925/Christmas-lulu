@@ -2,83 +2,177 @@ import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 import { createRandom } from '../utils/random.js';
 
-function drawBranch(context, angle, variant) {
-  const center = CONFIG.snow.signature.tileSize / 2;
-  const length = 410;
+function drawFrost(context, random, start, end, count, spread) {
+  for (let index = 0; index < count; index += 1) {
+    const t = random();
+    const x = start[0] + (end[0] - start[0]) * t;
+    const y = start[1] + (end[1] - start[1]) * t + random.gaussian() * spread * (0.45 + t * 0.55);
+    const radius = random.range(0.65, 1.55) * (1 - t * 0.24);
+    context.fillStyle = `rgba(211,231,237,${random.range(0.18, 0.48)})`;
+    context.beginPath();
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.fill();
+  }
+}
+
+function drawCrystalArm(context, random, angle, variant, armIndex) {
   context.save();
-  context.translate(center, center);
+  context.translate(512, 512);
   context.rotate(angle);
-  context.strokeStyle = 'rgba(214,232,238,.82)';
-  context.lineWidth = 3.2;
+
+  // 低亮结构层：中心脊线与薄板状晶面。
+  const plate = context.createLinearGradient(30, 0, 420, 0);
+  plate.addColorStop(0, 'rgba(160,197,211,.085)');
+  plate.addColorStop(0.65, 'rgba(173,207,219,.050)');
+  plate.addColorStop(1, 'rgba(173,207,219,0)');
+  context.fillStyle = plate;
+  context.beginPath();
+  context.moveTo(28, -7);
+  context.lineTo(360 + variant * 12, -3.4);
+  context.lineTo(418, 0);
+  context.lineTo(352, 4.2);
+  context.lineTo(28, 7);
+  context.closePath();
+  context.fill();
+  context.strokeStyle = 'rgba(207,227,234,.48)';
+  context.lineWidth = 2.0;
   context.lineCap = 'round';
   context.beginPath();
   context.moveTo(28, 0);
-  context.lineTo(length, 0);
+  context.lineTo(414 - variant * 5, 0);
   context.stroke();
 
-  const nodes = variant === 0 ? [135, 225, 315] : [155, 255, 340];
-  for (let index = 0; index < nodes.length; index += 1) {
-    const radius = nodes[index];
-    const branchLength = 58 + index * 9;
+  for (const plateRadius of [142, 270]) {
+    const halfLength = plateRadius === 142 ? 43 : 50;
+    const halfWidth = plateRadius === 142 ? 15 : 20;
+    context.fillStyle = 'rgba(179,211,222,.065)';
+    context.strokeStyle = 'rgba(200,224,232,.18)';
+    context.lineWidth = 0.85;
+    context.beginPath();
+    context.moveTo(plateRadius - halfLength, 0);
+    context.lineTo(plateRadius - 12, -halfWidth);
+    context.lineTo(plateRadius + halfLength * 0.62, -halfWidth * 0.72);
+    context.lineTo(plateRadius + halfLength, 0);
+    context.lineTo(plateRadius + halfLength * 0.62, halfWidth * 0.72);
+    context.lineTo(plateRadius - 12, halfWidth);
+    context.closePath();
+    context.fill();
+    context.stroke();
+    context.strokeStyle = 'rgba(199,222,230,.12)';
+    context.beginPath();
+    context.moveTo(plateRadius - halfLength, 0);
+    context.lineTo(plateRadius + halfLength, 0);
+    context.moveTo(plateRadius - 12, -halfWidth);
+    context.lineTo(plateRadius + halfLength * 0.62, halfWidth * 0.72);
+    context.stroke();
+  }
+
+  const nodes = [104, 176, 248, 322];
+  for (let nodeIndex = 0; nodeIndex < nodes.length; nodeIndex += 1) {
+    const radius = nodes[nodeIndex] + random.range(-8, 8);
     for (const direction of [-1, 1]) {
-      context.strokeStyle = `rgba(200,222,232,${0.54 + index * 0.08})`;
-      context.lineWidth = 2.1;
+      const length = (58 + nodeIndex * 8) * random.range(0.88, 1.10);
+      const end = [radius + length * random.range(0.50, 0.62), direction * length * random.range(0.54, 0.64)];
+      context.fillStyle = 'rgba(173,207,219,.060)';
+      context.beginPath();
+      context.moveTo(radius - 13, 0);
+      context.lineTo(end[0], end[1]);
+      context.lineTo(radius + 18, direction * 4);
+      context.closePath();
+      context.fill();
+
+      context.strokeStyle = `rgba(197,220,229,${0.32 + nodeIndex * 0.035})`;
+      context.lineWidth = 1.25;
       context.beginPath();
       context.moveTo(radius, 0);
-      context.lineTo(radius + branchLength * 0.58, direction * branchLength * 0.56);
+      context.lineTo(end[0], end[1]);
       context.stroke();
-      context.fillStyle = 'rgba(232,241,243,.72)';
-      context.beginPath();
-      context.arc(radius + branchLength * 0.58, direction * branchLength * 0.56, 3.2, 0, Math.PI * 2);
-      context.fill();
+
+      // 三级枝杈只沿已有二级枝生长，不新增无规则噪声线。
+      for (const t of [0.46, 0.72]) {
+        const bx = radius + (end[0] - radius) * t;
+        const by = end[1] * t;
+        const twig = 16 + nodeIndex * 3 + random.range(-3, 3);
+        context.strokeStyle = 'rgba(190,215,225,.28)';
+        context.lineWidth = 0.85;
+        context.beginPath();
+        context.moveTo(bx, by);
+        context.lineTo(bx + twig * 0.55, by + direction * twig * 0.52);
+        context.stroke();
+      }
+      drawFrost(context, random, [radius, 0], end, 22 + nodeIndex * 3, 2.8);
     }
+  }
+  drawFrost(context, random, [38, 0], [410, 0], 105, 5.4);
+
+  // 稀疏定向锐闪层：每片母版仅两条枝出现，方向随主枝。
+  if ((armIndex + variant) % 3 === 0) {
+    const gx = 254 + variant * 18;
+    const gy = armIndex % 2 === 0 ? 46 : -46;
+    context.strokeStyle = armIndex === 0 ? 'rgba(245,217,160,.68)' : 'rgba(229,240,242,.62)';
+    context.lineWidth = 0.85;
+    context.beginPath();
+    context.moveTo(gx - 11, gy);
+    context.lineTo(gx + 11, gy);
+    context.moveTo(gx, gy - 11);
+    context.lineTo(gx, gy + 11);
+    context.stroke();
+    context.fillStyle = 'rgba(241,245,243,.82)';
+    context.beginPath();
+    context.arc(gx, gy, 1.65, 0, Math.PI * 2);
+    context.fill();
   }
   context.restore();
 }
 
 function drawSignatureTile(context, variant) {
   const size = CONFIG.snow.signature.tileSize;
-  const center = size / 2;
-  context.clearRect(0, 0, size, size);
-  const glow = context.createRadialGradient(center, center, 0, center, center, size * 0.46);
-  glow.addColorStop(0, 'rgba(150,190,205,.07)');
+  const random = createRandom((CONFIG.seed ^ 0x9e3779b9 ^ variant * 0x51ed) >>> 0);
+  context.save();
+  context.translate(variant * size, 0);
+  context.scale(size / 1024, size / 1024);
+  context.clearRect(0, 0, 1024, 1024);
+  const glow = context.createRadialGradient(512, 512, 0, 512, 512, 450);
+  glow.addColorStop(0, 'rgba(150,190,205,.035)');
   glow.addColorStop(1, 'rgba(150,190,205,0)');
   context.fillStyle = glow;
-  context.fillRect(0, 0, size, size);
+  context.fillRect(0, 0, 1024, 1024);
 
   for (let branch = 0; branch < 6; branch += 1) {
-    drawBranch(context, -Math.PI / 2 + branch * Math.PI / 3, variant);
+    drawCrystalArm(context, random, -Math.PI / 2 + branch * Math.PI / 3, variant, branch);
   }
 
   const letters = ['X', 'S', 'Y', 'X', 'S', 'Y'];
   context.font = '500 76px Inter, Arial, sans-serif';
   context.textAlign = 'center';
   context.textBaseline = 'middle';
+  context.shadowColor = 'rgba(202,226,233,.16)';
+  context.shadowBlur = 1.2;
   for (let index = 0; index < 6; index += 1) {
     const angle = -Math.PI / 2 + index * Math.PI / 3;
-    const radius = 318 + (variant ? (index % 2) * 20 : 0);
-    const x = center + Math.cos(angle) * radius;
-    const y = center + Math.sin(angle) * radius;
-    context.fillStyle = 'rgba(238,244,244,.96)';
-    context.fillText(letters[index], x, y);
+    const radius = 324 + (variant ? (index % 2) * 12 : 0);
+    context.fillStyle = 'rgba(238,244,244,.94)';
+    context.fillText(letters[index], 512 + Math.cos(angle) * radius, 512 + Math.sin(angle) * radius);
   }
+  context.shadowBlur = 0;
 
-  context.strokeStyle = 'rgba(240,216,165,.82)';
-  context.lineWidth = 2.6;
+  context.strokeStyle = 'rgba(240,216,165,.58)';
+  context.lineWidth = 1.8;
   context.beginPath();
   for (let side = 0; side < 6; side += 1) {
     const angle = -Math.PI / 2 + side * Math.PI / 3;
-    const x = center + Math.cos(angle) * 22;
-    const y = center + Math.sin(angle) * 22;
+    const x = 512 + Math.cos(angle) * 20;
+    const y = 512 + Math.sin(angle) * 20;
     if (side === 0) context.moveTo(x, y);
     else context.lineTo(x, y);
   }
   context.closePath();
   context.stroke();
-  context.fillStyle = 'rgba(245,217,160,.88)';
+  context.fillStyle = 'rgba(245,217,160,.82)';
   context.beginPath();
-  context.arc(center, center, 4.2, 0, Math.PI * 2);
+  context.arc(512, 512, 3.2, 0, Math.PI * 2);
   context.fill();
+  context.restore();
 }
 
 function createAtlas() {
@@ -87,12 +181,7 @@ function createAtlas() {
   canvas.width = tileSize * variants;
   canvas.height = tileSize;
   const context = canvas.getContext('2d');
-  for (let variant = 0; variant < variants; variant += 1) {
-    context.save();
-    context.translate(variant * tileSize, 0);
-    drawSignatureTile(context, variant);
-    context.restore();
-  }
+  for (let variant = 0; variant < variants; variant += 1) drawSignatureTile(context, variant);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -101,6 +190,16 @@ function createAtlas() {
   texture.anisotropy = 4;
   texture.needsUpdate = true;
   return texture;
+}
+
+function positionFor(flake, time, out) {
+  const phase = flake.phase;
+  out.set(
+    flake.base[0] + Math.sin(time * 0.19 + phase) * flake.drift + Math.sin(time / 7.5) * 0.08,
+    ((flake.base[1] - time * flake.speed) % CONFIG.snow.height + CONFIG.snow.height) % CONFIG.snow.height + CONFIG.snow.yMin,
+    flake.base[2] + Math.cos(time * 0.16 + phase * 1.7) * flake.drift * 0.32,
+  );
+  return out;
 }
 
 export function createSignatureSnow(scene, quality) {
@@ -116,11 +215,8 @@ export function createSignatureSnow(scene, quality) {
   const flakes = [];
   for (let index = 0; index < count; index += 1) {
     const isFocus = index === signature.focusIndex;
-    const base = isFocus
-      ? [...signature.focusBase]
-      : [random.range(-6.5, 6.5), random.range(0, CONFIG.snow.height), random.range(-5, 5.5)];
     flakes.push({
-      base,
+      base: isFocus ? [...signature.focusBase] : [random.range(-6.5, 6.5), random.range(0, CONFIG.snow.height), random.range(-5, 5.5)],
       speed: isFocus ? signature.focusSpeed : random.range(0.14, 0.40),
       drift: isFocus ? signature.focusDrift : random.range(0.12, 0.46),
       phase: random.range(0, Math.PI * 2),
@@ -228,9 +324,43 @@ export function createSignatureSnow(scene, quality) {
   const sphere = new THREE.Sphere(new THREE.Vector3(), 1);
   const frustum = new THREE.Frustum();
   const matrix = new THREE.Matrix4();
+  const viewPoint = new THREE.Vector3();
+  const corner = new THREE.Vector3();
   let viewportHeight = 900;
   let lodCounts = [0, 0, 0, 0];
   let culled = 0;
+  let focusBounds = null;
+
+  function updateFocus(time) {
+    positionFor(flakes[signature.focusIndex], time, focusPosition);
+  }
+
+  function updateFocusBounds(camera, focusWeight) {
+    const focusScale = signature.worldSize * (1 + (signature.focusScale - 1) * focusWeight);
+    const radius = focusScale * signature.crystalExtent * 0.5;
+    let left = Infinity, top = Infinity, rightPx = -Infinity, bottom = -Infinity;
+    for (const x of [-1, 1]) {
+      for (const y of [-1, 1]) {
+        corner.copy(focusPosition).addScaledVector(right, x * radius).addScaledVector(up, y * radius).project(camera);
+        const px = (corner.x * 0.5 + 0.5) * viewportHeight * camera.aspect;
+        const py = (-corner.y * 0.5 + 0.5) * viewportHeight;
+        left = Math.min(left, px);
+        rightPx = Math.max(rightPx, px);
+        top = Math.min(top, py);
+        bottom = Math.max(bottom, py);
+      }
+    }
+    const width = rightPx - left;
+    const height = bottom - top;
+    focusBounds = {
+      left, top, right: rightPx, bottom, width, height,
+      diameter: Math.max(width, height),
+      centerX: (left + rightPx) / 2,
+      centerY: (top + bottom) / 2,
+      viewportWidth: viewportHeight * camera.aspect,
+      viewportHeight,
+    };
+  }
 
   return {
     count,
@@ -238,7 +368,10 @@ export function createSignatureSnow(scene, quality) {
     textureSize: [texture.image.width, texture.image.height],
     get lodCounts() { return [...lodCounts]; },
     get culledCount() { return culled; },
+    get focusBounds() { return focusBounds; },
+    updateFocus,
     update(time, camera, focusWeight) {
+      updateFocus(time);
       right.setFromMatrixColumn(camera.matrixWorld, 0);
       up.setFromMatrixColumn(camera.matrixWorld, 1);
       material.uniforms.uCameraRight.value.copy(right);
@@ -252,19 +385,11 @@ export function createSignatureSnow(scene, quality) {
 
       for (let index = 0; index < count; index += 1) {
         const flake = flakes[index];
-        const phase = flake.phase;
-        const x = flake.base[0] + Math.sin(time * 0.19 + phase) * flake.drift + Math.sin(time / 7.5) * 0.08;
-        const y = ((flake.base[1] - time * flake.speed) % CONFIG.snow.height + CONFIG.snow.height) % CONFIG.snow.height + CONFIG.snow.yMin;
-        const z = flake.base[2] + Math.cos(time * 0.16 + phase * 1.7) * flake.drift * 0.32;
-        offsets[index * 3] = x;
-        offsets[index * 3 + 1] = y;
-        offsets[index * 3 + 2] = z;
+        positionFor(flake, time, sphere.center);
+        sphere.center.toArray(offsets, index * 3);
         const isFocus = index === signature.focusIndex;
         const scale = flake.scale * (isFocus ? 1 + (signature.focusScale - 1) * focusWeight : 1);
         scales[index] = scale;
-        if (isFocus) focusPosition.set(x, y, z);
-
-        sphere.center.set(x, y, z);
         sphere.radius = scale * 0.75;
         const isVisible = frustum.intersectsSphere(sphere);
         visible[index] = isVisible ? 1 : 0;
@@ -272,11 +397,13 @@ export function createSignatureSnow(scene, quality) {
           culled += 1;
           continue;
         }
-        const depth = Math.max(0.03, camera.position.distanceTo(sphere.center));
+        viewPoint.copy(sphere.center).applyMatrix4(camera.matrixWorldInverse);
+        const depth = Math.max(0.03, -viewPoint.z);
         const pixels = scale * viewportHeight * material.uniforms.uFovScale.value / depth;
         const lod = pixels < signature.lod[0] ? 0 : pixels < signature.lod[1] ? 1 : pixels < signature.lod[3] ? 2 : 3;
         lodCounts[lod] += 1;
       }
+      updateFocusBounds(camera, focusWeight);
       geometry.getAttribute('aOffset').needsUpdate = true;
       geometry.getAttribute('aScale').needsUpdate = true;
       geometry.getAttribute('aVisible').needsUpdate = true;

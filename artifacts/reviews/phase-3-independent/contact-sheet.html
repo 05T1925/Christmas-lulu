@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>第三阶段连续帧独立审查</title><style>body{margin:0;background:#07101a;color:#d8e6ec;font:14px system-ui,sans-serif}section{padding:22px}h1,h2{margin:0 0 16px;font-weight:500}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:#0b1722;padding:7px;border:1px solid #1a2c39}.card img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover}.label{padding:7px 2px 1px;color:#9db2bd;font-size:11px}</style></head>
+<body>
+<section><h1>连续缩放、两次 LOD 往返、最大倍率与返回</h1><div id="zoom" class="grid"></div></section>
+<section><h2>XSY 聚字：开始、中段、完成与稳定</h2><div id="xsy" class="grid"></div></section>
+<section><h2>暂停、恢复、后台、尺寸变化与重置</h2><div id="life" class="grid"></div></section>
+<script>
+function fill(id,name,indices){const root=document.getElementById(id);for(const i of indices){const card=document.createElement('div');card.className='card';const img=document.createElement('img');img.src=`../phase-3/sequences/${name}/frame-${String(i).padStart(4,'0')}.jpg`;const label=document.createElement('div');label.className='label';label.textContent=`${name} · frame ${String(i).padStart(4,'0')}`;card.append(img,label);root.append(card);}}
+fill('zoom','zoom-max-return',[...Array.from({length:16},(_,i)=>i*5),76]);
+fill('xsy','xsy-reveal',Array.from({length:11},(_,i)=>i*2));
+fill('life','lifecycle-recovery',Array.from({length:13},(_,i)=>i*2));
+</script></body></html>
