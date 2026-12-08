@@ -8,7 +8,7 @@ function drawFrost(context, random, start, end, count, spread) {
     const x = start[0] + (end[0] - start[0]) * t;
     const y = start[1] + (end[1] - start[1]) * t + random.gaussian() * spread * (0.45 + t * 0.55);
     const radius = random.range(0.80, 1.80) * (1 - t * 0.24);
-    context.fillStyle = `rgba(211,231,237,${random.range(0.28, 0.64)})`;
+    context.fillStyle = `rgba(211,231,237,${random.range(0.34, 0.70)})`;
     context.beginPath();
     context.arc(x, y, radius, 0, Math.PI * 2);
     context.fill();
@@ -19,6 +19,7 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
   context.save();
   context.translate(512, 512);
   context.rotate(angle);
+  const armLength = 408 + random.range(-14, 10) - variant * 4;
 
   // 低亮结构层：中心脊线与薄板状晶面。
   const plate = context.createLinearGradient(30, 0, 420, 0);
@@ -29,7 +30,7 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
   context.beginPath();
   context.moveTo(28, -7);
   context.lineTo(360 + variant * 12, -3.4);
-  context.lineTo(418, 0);
+  context.lineTo(armLength + 4, 0);
   context.lineTo(352, 4.2);
   context.lineTo(28, 7);
   context.closePath();
@@ -39,7 +40,7 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
   context.lineCap = 'round';
   context.beginPath();
   context.moveTo(28, 0);
-  context.lineTo(414 - variant * 5, 0);
+  context.lineTo(armLength, 0);
   context.stroke();
 
   for (const plateRadius of [142, 270]) {
@@ -107,17 +108,19 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
       context.lineTo(end[0], end[1]);
       context.stroke();
 
-      // 三级枝杈只沿已有二级枝生长，不新增无规则噪声线。
-      for (const t of [0.46, 0.72]) {
+      // 三级枝杈只沿已有二级枝生长，局部成对密度形成蕨状差异。
+      for (const t of [0.34, 0.56, 0.78]) {
         const bx = radius + (end[0] - radius) * t;
         const by = end[1] * t;
-        const twig = 16 + nodeIndex * 3 + random.range(-3, 3);
-        context.strokeStyle = 'rgba(190,215,225,.36)';
-        context.lineWidth = 0.85;
-        context.beginPath();
-        context.moveTo(bx, by);
-        context.lineTo(bx + twig * 0.55, by + direction * twig * 0.52);
-        context.stroke();
+        for (const side of [-1, 1]) {
+          const twig = (13 + nodeIndex * 3 + random.range(-2, 3)) * (side === direction ? 1 : 0.68);
+          context.strokeStyle = 'rgba(190,215,225,.32)';
+          context.lineWidth = 0.78;
+          context.beginPath();
+          context.moveTo(bx, by);
+          context.lineTo(bx + twig * 0.55, by + side * twig * 0.48);
+          context.stroke();
+        }
       }
       drawFrost(context, random, [radius, 0], end, 22 + nodeIndex * 3, 2.8);
     }

@@ -118,7 +118,7 @@ export function createWinterEnvironment(scene, { enabled = true } = {}) {
         float ridgeB = exp(-pow((uv.y - ridgeBHeight) / 0.010, 2.0));
         float shadowA = exp(-pow((uv.y - ridgeAHeight + 0.009) / 0.012, 2.0));
         float shadowB = exp(-pow((uv.y - ridgeBHeight + 0.012) / 0.016, 2.0));
-        snow += vec3(0.0032, 0.0038, 0.0044) * (ridgeA * 0.55 + ridgeB * 0.42);
+        snow += vec3(0.0032, 0.0038, 0.0044) * (ridgeA * 0.68 + ridgeB * 0.52);
         snow -= vec3(0.0022, 0.0026, 0.0030) * (shadowA * 0.42 + shadowB * 0.34);
         snow += (drift * 0.0022 + wind * 0.0022 + undulation * 0.0024) * smoothstep(0.02, 0.48, depth);
         vec2 grainGrid = vec2((uv.x + uYaw * 0.008) * 220.0, uv.y * 150.0);

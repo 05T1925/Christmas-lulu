@@ -18,6 +18,7 @@ function scatterPosition(random) {
 export function createTreeMicrodetail(group, volume, random, quality) {
   const clusterCount = Math.min(quality.microClusters, volume.positions.length / 3);
   const children = quality.microChildren;
+  const fullPixel = quality.tier === 'desktop' ? CONFIG.tree.micro.fullPixelDesktop : CONFIG.tree.micro.fullPixel;
   const positions = [], offsets = [], scatter = [], sizes = [], parentSizes = [], phases = [], alphas = [], colors = [];
   const centers = [];
   const palette = CONFIG.palette.silver.map((hex) => new THREE.Color(hex));
@@ -73,7 +74,7 @@ export function createTreeMicrodetail(group, volume, random, quality) {
       uScatterArc: { value: CONFIG.tree.scatterArc },
       uOrganic: { value: CONFIG.tree.organic },
       uMinPixel: { value: CONFIG.tree.micro.minPixel },
-      uFullPixel: { value: CONFIG.tree.micro.fullPixel },
+      uFullPixel: { value: fullPixel },
     },
     vertexShader: /* glsl */ `
       attribute vec3 aOffset;
@@ -170,7 +171,7 @@ export function createTreeMicrodetail(group, volume, random, quality) {
         const depth = Math.max(0.5, -viewPoint.z);
         const pixel = center.size * material.uniforms.uPixelRatio.value * material.uniforms.uSizeScale.value * (CONFIG.tree.pointScale / depth);
         if (pixel > CONFIG.tree.micro.minPixel) activeChildren += children;
-        const t = Math.min(1, Math.max(0, (pixel - CONFIG.tree.micro.minPixel) / (CONFIG.tree.micro.fullPixel - CONFIG.tree.micro.minPixel)));
+        const t = Math.min(1, Math.max(0, (pixel - CONFIG.tree.micro.minPixel) / (fullPixel - CONFIG.tree.micro.minPixel)));
         activationWeight += microDetail * t * t * (3 - 2 * t) * children;
       }
     },
