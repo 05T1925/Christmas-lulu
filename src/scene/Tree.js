@@ -60,7 +60,7 @@ const pointVertexShader = /* glsl */ `
     vec2 ndc = gl_Position.xy / max(gl_Position.w, 0.001);
     float onScreen = step(abs(ndc.x), 1.08) * step(abs(ndc.y), 1.08);
     float micro = aMicro * uMicroDetail * onScreen * smoothstep(uMinPixel, uFullPixel, size);
-    vAlpha = aAlpha * depthFade * twinkle * mix(0.90, 1.0, local) * (1.0 - micro * uParentFade) * uGlobalFade;
+    vAlpha = aAlpha * depthFade * twinkle * mix(1.06, 1.0, local) * (1.0 - micro * uParentFade) * uGlobalFade;
     vColor = aColor;
   }
 `;
@@ -117,6 +117,13 @@ function scatterPosition(random) {
   const [minRadius, maxRadius] = CONFIG.tree.scatterRadius;
   const radius = random.range(minRadius, maxRadius);
   const theta = random.range(0, TAU);
+  if (random() < 0.18) {
+    return new THREE.Vector3(
+      Math.cos(theta) * radius,
+      CONFIG.ground.y + random.range(0.06, 0.72),
+      Math.sin(theta) * radius * 0.78,
+    );
+  }
   const y = random.signed();
   const horizontal = Math.sqrt(1 - y * y);
   return new THREE.Vector3(
@@ -219,7 +226,7 @@ function createVolume(random, count, palette) {
     sizes.push(pointSize);
     phases.push(random());
     const rimLight = outer ? Math.pow(0.5 + 0.5 * Math.cos(angle - 0.65), 2) : 0;
-    const layerAlpha = random.range(...CONFIG.tree.alpha.volume) * (tiered ? (outer ? 1.35 + rimLight * 0.95 : 0.90) : 0.88) * (rareHighlight ? 1.30 : 1);
+    const layerAlpha = random.range(...CONFIG.tree.alpha.volume) * (tiered ? (outer ? 1.35 + rimLight * 0.95 : 1.02) : 0.88) * (rareHighlight ? 1.30 : 1);
     alphas.push(layerAlpha);
     color.copy(random.pick(palette)).multiplyScalar(random.range(0.74, 1.02));
     if (rareHighlight) color.lerp(champagne, 0.12);
@@ -368,11 +375,26 @@ function createTopStar() {
   shape.closePath();
 
   const gold = new THREE.Color(CONFIG.palette.champagne).multiplyScalar(0.85);
+  const starPoints = shape.getPoints().slice(0, 10);
+  const facetPositions = [];
+  const facetColors = [];
+  const facetLight = [1.08, 0.72, 0.92, 0.62, 1.16, 0.76, 1.02, 0.68, 1.12, 0.80];
+  const facetColor = new THREE.Color();
+  for (let index = 0; index < 10; index += 1) {
+    const a = starPoints[index];
+    const b = starPoints[(index + 1) % 10];
+    facetPositions.push(0, 0, 0, a.x, a.y, 0, b.x, b.y, 0);
+    facetColor.copy(gold).multiplyScalar(facetLight[index]);
+    for (let vertex = 0; vertex < 3; vertex += 1) facetColors.push(facetColor.r, facetColor.g, facetColor.b);
+  }
+  const starGeometry = new THREE.BufferGeometry();
+  starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(facetPositions, 3));
+  starGeometry.setAttribute('color', new THREE.Float32BufferAttribute(facetColors, 3));
   const fillMaterial = new THREE.MeshBasicMaterial({
-    color: gold, transparent: true, opacity: 0, side: THREE.DoubleSide,
+    vertexColors: true, transparent: true, opacity: 0, side: THREE.DoubleSide,
     depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
   });
-  const star = new THREE.Mesh(new THREE.ShapeGeometry(shape), fillMaterial);
+  const star = new THREE.Mesh(starGeometry, fillMaterial);
   star.renderOrder = 5;
   group.add(star);
 
@@ -413,7 +435,7 @@ function createTopStar() {
       group.scale.setScalar(Math.max(0.001, appear * breath));
       group.position.y = CONFIG.tree.baseY + CONFIG.tree.height + offsetY + Math.sin(time * 0.55) * CONFIG.tree.star.floatAmount;
       group.lookAt(camera.position);
-      fillMaterial.opacity = appear * 0.78;
+      fillMaterial.opacity = appear * 0.68;
       outlineMaterial.opacity = appear * 0.68;
       haloMaterial.opacity = appear * haloOpacity;
       glintMaterial.opacity = appear * CONFIG.tree.star.glintOpacity;

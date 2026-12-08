@@ -76,6 +76,7 @@ export class Experience {
       onInput: (inputAt) => this.requestRender(inputAt),
     });
     if (this.reviewZoom) this.interaction.setReviewZoom(this.reviewZoom);
+    this.setupReadingPanel();
 
     this.resize();
     this.post = createPostProcessing(this.renderer, this.scene, this.camera, this.width, this.height, this.pixelRatio);
@@ -103,6 +104,56 @@ export class Experience {
     this.setupLongTaskObserver();
     this.installDiagnostics();
     this.start();
+  }
+
+  setupReadingPanel() {
+    this.readingPanel = document.getElementById('reading-panel');
+    this.readingToggle = document.getElementById('reading-toggle');
+    this.readingPause = document.getElementById('reading-pause');
+    this.readingReset = document.getElementById('reading-reset');
+    this.readingQuery = window.matchMedia('(forced-colors: active)');
+    this.readingManual = false;
+    this.onReadingToggle = () => {
+      this.readingManual = !this.readingManual;
+      this.updateReadingLayout();
+    };
+    this.onReadingPause = () => this.togglePause();
+    this.onReadingReset = () => {
+      document.getElementById('zoom-reset')?.click();
+      this.updateReadingLayout();
+    };
+    this.onReadingViewport = () => this.updateReadingLayout();
+    this.onReadingColorChange = () => this.updateReadingLayout();
+    this.readingToggle?.addEventListener('click', this.onReadingToggle);
+    this.readingPause?.addEventListener('click', this.onReadingPause);
+    this.readingReset?.addEventListener('click', this.onReadingReset);
+    window.visualViewport?.addEventListener('resize', this.onReadingViewport, { passive: true });
+    window.visualViewport?.addEventListener('scroll', this.onReadingViewport, { passive: true });
+    this.readingQuery.addEventListener?.('change', this.onReadingColorChange);
+    this.updateReadingLayout();
+  }
+
+  updateReadingLayout() {
+    if (!this.readingPanel) return;
+    const viewport = window.visualViewport;
+    const scale = viewport?.scale || 1;
+    const visible = this.readingManual || scale >= 1.75 || this.readingQuery?.matches;
+    this.readingPanel.hidden = !visible;
+    this.readingToggle?.setAttribute('aria-expanded', String(Boolean(visible)));
+    this.readingToggle?.setAttribute('aria-label', visible ? '关闭文字阅读' : '打开文字阅读');
+    document.body.classList.toggle('is-reading-zoom', scale >= 1.75);
+    if (!visible) return;
+    const width = Math.min(330, Math.max(150, (viewport?.width || this.width || window.innerWidth) - 24));
+    const height = Math.max(120, (viewport?.height || this.height || window.innerHeight) - 24);
+    this.readingPanel.style.left = `${(viewport?.offsetLeft || 0) + 12}px`;
+    this.readingPanel.style.top = `${(viewport?.offsetTop || 0) + 12}px`;
+    this.readingPanel.style.width = `${width}px`;
+    this.readingPanel.style.maxHeight = `${height}px`;
+    if (this.readingPause) {
+      this.readingPause.textContent = this.paused ? '继续' : '暂停';
+      this.readingPause.setAttribute('aria-label', this.paused ? '继续动画' : '暂停动画');
+      this.readingPause.setAttribute('aria-pressed', String(this.paused));
+    }
   }
 
   setupLongTaskObserver() {
@@ -145,6 +196,7 @@ export class Experience {
     this.ground.setPixelRatio(pixelRatio, height);
     this.snow.setPixelRatio(pixelRatio, height);
     this.name.resize(width, height, pixelRatio);
+    this.updateReadingLayout();
     this.requestRender();
   }
 
@@ -166,6 +218,7 @@ export class Experience {
       this.pauseButton.setAttribute('aria-label', this.paused ? '继续动画' : '暂停动画');
       this.pauseButton.setAttribute('aria-pressed', String(this.paused));
     }
+    this.updateReadingLayout();
     if (this.announcer) this.announcer.textContent = this.paused ? '雪景已暂停' : '雪景继续播放';
     if (this.paused) {
       this.pendingInputAt = null;
@@ -391,6 +444,7 @@ export class Experience {
         signatureAtlasPixels: this.snow.textureSize,
         signatureTextureMemory: this.snow.textureMemory,
         focusBounds: this.snow.focusBounds,
+        focusIdentity: this.snow.focusIdentity,
         nameParticles: this.name.count,
         nameCanvasPixels: this.name.canvasSize,
         nameGather: Number(this.nameGather.toFixed(4)),
@@ -409,6 +463,18 @@ export class Experience {
         record: this.record,
         paused: this.paused,
         reducedMotion: this.reducedMotion,
+        reading: {
+          visible: Boolean(this.readingPanel && !this.readingPanel.hidden),
+          manual: this.readingManual,
+          pageScale: window.visualViewport?.scale || 1,
+          forcedColors: Boolean(this.readingQuery?.matches),
+          viewport: window.visualViewport ? {
+            width: window.visualViewport.width,
+            height: window.visualViewport.height,
+            offsetLeft: window.visualViewport.offsetLeft,
+            offsetTop: window.visualViewport.offsetTop,
+          } : null,
+        },
         hidden: document.hidden,
         animationActive: this.raf !== null,
         activeLoopCount: this.raf !== null ? 1 : 0,
@@ -449,6 +515,12 @@ export class Experience {
     window.clearTimeout(this.readyTimer);
     this.longTaskObserver?.disconnect();
     this.pauseButton?.removeEventListener('click', this.onPauseButton);
+    this.readingToggle?.removeEventListener('click', this.onReadingToggle);
+    this.readingPause?.removeEventListener('click', this.onReadingPause);
+    this.readingReset?.removeEventListener('click', this.onReadingReset);
+    window.visualViewport?.removeEventListener('resize', this.onReadingViewport);
+    window.visualViewport?.removeEventListener('scroll', this.onReadingViewport);
+    this.readingQuery?.removeEventListener?.('change', this.onReadingColorChange);
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('orientationchange', this.onResize);
     window.visualViewport?.removeEventListener('resize', this.onResize);

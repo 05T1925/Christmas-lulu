@@ -1,0 +1,2041 @@
+{
+  "metrics": {
+    "samples": 38,
+    "offscreenSamples": 0,
+    "maxCenterError": 0.2963012951337655,
+    "identityStable": true
+  },
+  "lifecycle": {},
+  "final": {
+    "ready": true,
+    "failed": false,
+    "qualityTier": "mobile",
+    "treeParticles": 14600,
+    "microCapacity": 1536,
+    "activeMicroParticles": 0,
+    "effectiveMicroParticles": 0,
+    "visibleMicroClusters": 0,
+    "groundParticles": 9000,
+    "snowParticles": 2400,
+    "environment": {
+      "enabled": true,
+      "visible": true,
+      "weight": 0.78,
+      "layers": [
+        "horizon-light",
+        "three-mountain-ridges",
+        "sparse-fir-line",
+        "continuous-snowfield",
+        "existing-near-dust-and-snow"
+      ],
+      "sharedDrawCalls": 1,
+      "horizonY": 0.515,
+      "parallaxYaw": 0,
+      "parallaxPitch": 0.078,
+      "rendering": "screen-space analytic depth with layered yaw parallax; no volumetric fog or terrain mesh"
+    },
+    "signatureSnowflakes": 20,
+    "signatureLodCounts": [
+      0,
+      6,
+      0,
+      0
+    ],
+    "culledSignatures": 14,
+    "signatureAtlasPixels": [
+      2048,
+      1024
+    ],
+    "signatureTextureMemory": {
+      "tileSize": 1024,
+      "variants": 2,
+      "baseRGBABytes": 8388608,
+      "estimatedMipmappedBytes": 11184811
+    },
+    "focusBounds": {
+      "left": 250.98738679745682,
+      "top": 418.0473822422447,
+      "right": 260.306389361082,
+      "bottom": 427.36638480586987,
+      "width": 9.319002563625162,
+      "height": 9.31900256362519,
+      "diameter": 9.31900256362519,
+      "centerX": 255.6468880792694,
+      "centerY": 422.7068835240573,
+      "viewportWidth": 360,
+      "viewportHeight": 800,
+      "fullyOffscreen": false,
+      "centerErrorNormalized": 0.18006198741290252
+    },
+    "focusIdentity": {
+      "sourceFlakeId": "signature-0",
+      "focusFlakeId": "signature-0",
+      "sourceVariant": 0,
+      "focusVariant": 0,
+      "consistent": true
+    },
+    "nameParticles": 8000,
+    "nameCanvasPixels": [
+      900,
+      450
+    ],
+    "nameGather": 1,
+    "nameStable": true,
+    "nameFont": {
+      "family": "Cinzel",
+      "weight": 450,
+      "size": 320,
+      "tracking": 8
+    },
+    "nameLetterCounts": [
+      3268,
+      2302,
+      2430
+    ],
+    "nameLetterProgress": [
+      1,
+      1,
+      1
+    ],
+    "nameSweep": 0,
+    "nameSweepPlayed": false,
+    "dpr": 1.35,
+    "dprCap": 1.35,
+    "viewport": {
+      "width": 360,
+      "height": 800
+    },
+    "performance": {
+      "samples": 0,
+      "fpsAverage": 0,
+      "frameMsP50": 0,
+      "frameMsP95": 0,
+      "frameMsP99": 0,
+      "longFramesOver50Ms": 0,
+      "longestFrameMs": 0,
+      "longTaskCount": 0,
+      "longestLongTaskMs": 0,
+      "inputLatencySamples": 2,
+      "inputToRenderP50Ms": 13.3,
+      "inputToRenderP95Ms": 13.3,
+      "inputToRenderMaxMs": 14,
+      "inputLatencyMeaning": "输入事件到下一次包含新状态的 render 完成，不是屏幕显示或 GPU 独立耗时",
+      "includesFramesOver250Ms": true
+    },
+    "gather": 1,
+    "state": "tree",
+    "record": false,
+    "paused": false,
+    "reducedMotion": false,
+    "reading": {
+      "visible": false,
+      "manual": false,
+      "pageScale": 1,
+      "forcedColors": false,
+      "viewport": {
+        "width": 360,
+        "height": 800,
+        "offsetLeft": 0,
+        "offsetTop": 0
+      }
+    },
+    "hidden": false,
+    "animationActive": true,
+    "activeLoopCount": 1,
+    "renderedFrameCount": 122,
+    "resources": {
+      "geometries": 22,
+      "textures": 16
+    },
+    "time": 7.5,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+    "camera": {
+      "position": [
+        0,
+        1.1433,
+        13.9876
+      ],
+      "distance": 14.0303
+    },
+    "zoom": {
+      "zoom": 0.1409,
+      "zoomTarget": 0.14,
+      "mode": "tree",
+      "distance": 14.0303,
+      "approximateMagnification": 1,
+      "focusWeight": 0,
+      "microDetail": 0,
+      "detailPost": 0,
+      "lockupDetail": 0,
+      "environmentWeight": 0.78,
+      "yaw": 0,
+      "pitch": 0.078,
+      "pointerCount": 0
+    },
+    "drawCalls": 38
+  },
+  "trace": [
+    {
+      "atMs": 0,
+      "phase": "initial",
+      "zoom": {
+        "zoom": 0.14,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 14.0598,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.78,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1455,
+          14.017
+        ],
+        "distance": 14.0598
+      },
+      "focusBounds": {
+        "left": 250.80765233560928,
+        "top": 418.00168769512504,
+        "right": 260.1030599183164,
+        "bottom": 427.297095277832,
+        "width": 9.2954075827071,
+        "height": 9.295407582706957,
+        "diameter": 9.2954075827071,
+        "centerX": 255.45535612696284,
+        "centerY": 422.6493914864785,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.17960608466711794
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 2,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.14,
+        "zoomTarget": 0.66,
+        "mode": "tree",
+        "distance": 14.0598,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.78,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1455,
+          14.017
+        ],
+        "distance": 14.0598
+      },
+      "focusBounds": {
+        "left": 250.80765233560928,
+        "top": 418.00168769512504,
+        "right": 260.1030599183164,
+        "bottom": 427.297095277832,
+        "width": 9.2954075827071,
+        "height": 9.295407582706957,
+        "diameter": 9.2954075827071,
+        "centerX": 255.45535612696284,
+        "centerY": 422.6493914864785,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.17960608466711794
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 21,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.2122,
+        "zoomTarget": 0.66,
+        "mode": "tree",
+        "distance": 11.6664,
+        "approximateMagnification": 1.21,
+        "focusWeight": 0.0061,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0.0491,
+        "environmentWeight": 0.6499,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0049,
+          0.9588,
+          11.6459
+        ],
+        "distance": 11.6664
+      },
+      "focusBounds": {
+        "left": 268.37407240762724,
+        "top": 422.4063208329377,
+        "right": 280.15084979962904,
+        "bottom": 434.18309822493956,
+        "width": 11.776777392001804,
+        "height": 11.776777392001861,
+        "diameter": 11.776777392001861,
+        "centerX": 274.26246110362814,
+        "centerY": 428.2947095289386,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.2243725619878087
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 41,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.2747,
+        "zoomTarget": 0.66,
+        "mode": "tree-detail",
+        "distance": 9.5937,
+        "approximateMagnification": 1.58,
+        "focusWeight": 0.0588,
+        "microDetail": 0.2206,
+        "detailPost": 0,
+        "lockupDetail": 0.344,
+        "environmentWeight": 0.4253,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.047,
+          0.7946,
+          9.7078
+        ],
+        "distance": 9.5937
+      },
+      "focusBounds": {
+        "left": 285.05902103200305,
+        "top": 425.9636027623499,
+        "right": 300.9826011286949,
+        "bottom": 441.8871828590418,
+        "width": 15.923580096691865,
+        "height": 15.923580096691865,
+        "diameter": 15.923580096691865,
+        "centerX": 293.02081108034895,
+        "centerY": 433.9253928106958,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.2690229879756657
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 61,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.3284,
+        "zoomTarget": 0.66,
+        "mode": "tree-detail",
+        "distance": 7.8102,
+        "approximateMagnification": 2.22,
+        "focusWeight": 0.1791,
+        "microDetail": 0.6515,
+        "detailPost": 0,
+        "lockupDetail": 0.6744,
+        "environmentWeight": 0.2512,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.1431,
+          0.6496,
+          8.2231
+        ],
+        "distance": 7.8102
+      },
+      "focusBounds": {
+        "left": 292.3793672322438,
+        "top": 425.7157313525747,
+        "right": 315.29096899127023,
+        "bottom": 448.62733311160116,
+        "width": 22.91160175902644,
+        "height": 22.91160175902644,
+        "diameter": 22.91160175902644,
+        "centerX": 303.835168111757,
+        "centerY": 437.17153223208794,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.29476435908967014
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 118,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.4054,
+        "zoomTarget": 0.14,
+        "mode": "tree-detail",
+        "distance": 5.6299,
+        "approximateMagnification": 4.06,
+        "focusWeight": 0.4804,
+        "microDetail": 1,
+        "detailPost": 0.0015,
+        "lockupDetail": 0.9893,
+        "environmentWeight": 0.1764,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.3837,
+          0.4647,
+          6.7837
+        ],
+        "distance": 5.6299
+      },
+      "focusBounds": {
+        "left": 264.28207946528033,
+        "top": 411.23021775384944,
+        "right": 304.48805772288495,
+        "bottom": 451.4361960114542,
+        "width": 40.20597825760461,
+        "height": 40.20597825760473,
+        "diameter": 40.20597825760473,
+        "centerX": 284.38506859408267,
+        "centerY": 431.3332068826518,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.24846736441539824
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 137,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.3683,
+        "zoomTarget": 0.14,
+        "mode": "tree-detail",
+        "distance": 6.4872,
+        "approximateMagnification": 3.07,
+        "focusWeight": 0.3195,
+        "microDetail": 0.918,
+        "detailPost": 0,
+        "lockupDetail": 0.8809,
+        "environmentWeight": 0.1841,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.2552,
+          0.5395,
+          7.2463
+        ],
+        "distance": 6.4872
+      },
+      "focusBounds": {
+        "left": 287.68214211084523,
+        "top": 421.2491572949255,
+        "right": 319.3290315247014,
+        "bottom": 452.8960467087817,
+        "width": 31.646889413856172,
+        "height": 31.646889413856172,
+        "diameter": 31.646889413856172,
+        "centerX": 303.5055868177733,
+        "centerY": 437.0726020018536,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.2939798580438818
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 157,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.3365,
+        "zoomTarget": 0.14,
+        "mode": "tree-detail",
+        "distance": 7.5439,
+        "approximateMagnification": 2.36,
+        "focusWeight": 0.2041,
+        "microDetail": 0.7142,
+        "detailPost": 0,
+        "lockupDetail": 0.7209,
+        "environmentWeight": 0.2321,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.163,
+          0.6276,
+          8.0183
+        ],
+        "distance": 7.5439
+      },
+      "focusBounds": {
+        "left": 292.29179121683376,
+        "top": 425.1762809446594,
+        "right": 316.66992727545494,
+        "bottom": 449.5544170032807,
+        "width": 24.37813605862118,
+        "height": 24.378136058621294,
+        "diameter": 24.378136058621294,
+        "centerX": 304.48085924614435,
+        "centerY": 437.3653489739701,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.2963012951337655
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 177,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.3092,
+        "zoomTarget": 0.14,
+        "mode": "tree-detail",
+        "distance": 8.4482,
+        "approximateMagnification": 1.94,
+        "focusWeight": 0.1268,
+        "microDetail": 0.4933,
+        "detailPost": 0,
+        "lockupDetail": 0.5574,
+        "environmentWeight": 0.3058,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.1013,
+          0.7019,
+          8.7316
+        ],
+        "distance": 8.4482
+      },
+      "focusBounds": {
+        "left": 291.14379918685654,
+        "top": 426.3984990664536,
+        "right": 311.0442507505534,
+        "bottom": 446.29895063015044,
+        "width": 19.900451563696834,
+        "height": 19.900451563696834,
+        "diameter": 19.900451563696834,
+        "centerX": 301.09402496870496,
+        "centerY": 436.348724848302,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.2882396269472985
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 199,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.2654,
+        "zoomTarget": 0.14,
+        "mode": "tree-detail",
+        "distance": 9.9013,
+        "approximateMagnification": 1.5,
+        "focusWeight": 0.0459,
+        "microDetail": 0.1587,
+        "detailPost": 0,
+        "lockupDetail": 0.2896,
+        "environmentWeight": 0.4598,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0366,
+          0.8192,
+          9.983
+        ],
+        "distance": 9.9013
+      },
+      "focusBounds": {
+        "left": 282.8489871435244,
+        "top": 425.5867596845851,
+        "right": 297.9536789101188,
+        "bottom": 440.69145145117955,
+        "width": 15.104691766594385,
+        "height": 15.104691766594442,
+        "diameter": 15.104691766594442,
+        "centerX": 290.4013330268216,
+        "centerY": 433.1391055678823,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.2627878547629371
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 219,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.248,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 10.4784,
+        "approximateMagnification": 1.39,
+        "focusWeight": 0.027,
+        "microDetail": 0.065,
+        "detailPost": 0,
+        "lockupDetail": 0.1953,
+        "environmentWeight": 0.5249,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0216,
+          0.8651,
+          10.5124
+        ],
+        "distance": 10.4784
+      },
+      "focusBounds": {
+        "left": 278.3206575518732,
+        "top": 424.6879546102149,
+        "right": 292.1094277947408,
+        "bottom": 438.47672485308243,
+        "width": 13.7887702428676,
+        "height": 13.788770242867542,
+        "diameter": 13.7887702428676,
+        "centerX": 285.215042673307,
+        "centerY": 431.58233973164863,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.25044294842157333
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 238,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.2328,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 10.981,
+        "approximateMagnification": 1.31,
+        "focusWeight": 0.0156,
+        "microDetail": 0.0145,
+        "detailPost": 0,
+        "lockupDetail": 0.124,
+        "environmentWeight": 0.5801,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0125,
+          0.9049,
+          10.9856
+        ],
+        "distance": 10.981
+      },
+      "focusBounds": {
+        "left": 274.1427106146467,
+        "top": 423.76579829890863,
+        "right": 286.9828636667422,
+        "bottom": 436.6059513510041,
+        "width": 12.840153052095502,
+        "height": 12.840153052095445,
+        "diameter": 12.840153052095502,
+        "centerX": 280.56278714069447,
+        "centerY": 430.1858748249564,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.2393692030445386
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 258,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.2199,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 11.4082,
+        "approximateMagnification": 1.25,
+        "focusWeight": 0.009,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0.0739,
+        "environmentWeight": 0.6246,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0072,
+          0.9385,
+          11.3955
+        ],
+        "distance": 11.4082
+      },
+      "focusBounds": {
+        "left": 270.53882729069574,
+        "top": 422.9252802910161,
+        "right": 282.68950600847916,
+        "bottom": 435.07595900879943,
+        "width": 12.150678717783421,
+        "height": 12.150678717783308,
+        "diameter": 12.150678717783421,
+        "centerX": 276.61416664958745,
+        "centerY": 429.0006196499078,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.22997031736370263
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 277,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.2088,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 11.7783,
+        "approximateMagnification": 1.2,
+        "focusWeight": 0.0051,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0.0397,
+        "environmentWeight": 0.6604,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0041,
+          0.9675,
+          11.755
+        ],
+        "distance": 11.7783
+      },
+      "focusBounds": {
+        "left": 267.44397564907825,
+        "top": 422.1805210315222,
+        "right": 279.0681823531701,
+        "bottom": 433.80472773561405,
+        "width": 11.624206704091819,
+        "height": 11.624206704091876,
+        "diameter": 11.624206704091876,
+        "centerX": 273.25607900112414,
+        "centerY": 427.9926243835681,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.22197707466407696
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 298,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.191,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.3691,
+        "approximateMagnification": 1.14,
+        "focusWeight": 0.0016,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0.0061,
+        "environmentWeight": 0.7103,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0013,
+          1.0137,
+          12.3355
+        ],
+        "distance": 12.3691
+      },
+      "focusBounds": {
+        "left": 262.6572947582217,
+        "top": 420.9991451398202,
+        "right": 273.5514979136274,
+        "bottom": 431.8933482952259,
+        "width": 10.894203155405648,
+        "height": 10.894203155405705,
+        "diameter": 10.894203155405705,
+        "centerX": 268.10439633592455,
+        "centerY": 426.4462467175231,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.2097145448658334
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 318,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1839,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.605,
+        "approximateMagnification": 1.12,
+        "focusWeight": 0.0009,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0.0008,
+        "environmentWeight": 0.7272,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0007,
+          1.0321,
+          12.5689
+        ],
+        "distance": 12.605
+      },
+      "focusBounds": {
+        "left": 260.8232589592479,
+        "top": 420.53968751185107,
+        "right": 271.45721667025,
+        "bottom": 431.17364522285317,
+        "width": 10.633957711002097,
+        "height": 10.633957711002097,
+        "diameter": 10.633957711002097,
+        "centerX": 266.14023781474896,
+        "centerY": 425.8566663673521,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.20503926613465465
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 337,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1778,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.8069,
+        "approximateMagnification": 1.1,
+        "focusWeight": 0.0005,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7401,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0004,
+          1.0479,
+          12.7692
+        ],
+        "distance": 12.8069
+      },
+      "focusBounds": {
+        "left": 259.29636246591264,
+        "top": 420.1552573433398,
+        "right": 269.71913338376055,
+        "bottom": 430.57802826118774,
+        "width": 10.422770917847913,
+        "height": 10.422770917847913,
+        "diameter": 10.422770917847913,
+        "centerX": 264.5077479248366,
+        "centerY": 425.36664280226375,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.20115345692990508
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 357,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1725,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.9817,
+        "approximateMagnification": 1.08,
+        "focusWeight": 0.0003,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.75,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0002,
+          1.0615,
+          12.943
+        ],
+        "distance": 12.9817
+      },
+      "focusBounds": {
+        "left": 258.00769667130373,
+        "top": 419.82958219542985,
+        "right": 268.2557311993709,
+        "bottom": 430.077616723497,
+        "width": 10.248034528067194,
+        "height": 10.248034528067137,
+        "diameter": 10.248034528067194,
+        "centerX": 263.1317139353373,
+        "centerY": 424.9535994594634,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.1978780886869006
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 376,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.168,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.1313,
+        "approximateMagnification": 1.07,
+        "focusWeight": 0.0002,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7574,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0001,
+          1.0732,
+          13.0918
+        ],
+        "distance": 13.1313
+      },
+      "focusBounds": {
+        "left": 256.93103876156044,
+        "top": 419.55686838485116,
+        "right": 267.03484985491684,
+        "bottom": 429.66067947820756,
+        "width": 10.103811093356398,
+        "height": 10.103811093356398,
+        "diameter": 10.103811093356398,
+        "centerX": 261.98294430823864,
+        "centerY": 424.60877393152936,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.19514367690358697
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 395,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1641,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.2616,
+        "approximateMagnification": 1.06,
+        "focusWeight": 0.0001,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7631,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0001,
+          1.0834,
+          13.2215
+        ],
+        "distance": 13.2616
+      },
+      "focusBounds": {
+        "left": 256.013852414563,
+        "top": 419.32446119896485,
+        "right": 265.99505062947964,
+        "bottom": 429.3056594138815,
+        "width": 9.981198214916617,
+        "height": 9.981198214916617,
+        "diameter": 9.981198214916617,
+        "centerX": 261.0044515220213,
+        "centerY": 424.31506030642316,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.1928145744087051
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 415,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1578,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.4683,
+        "approximateMagnification": 1.04,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7706,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.0995,
+          13.4274
+        ],
+        "distance": 13.4683
+      },
+      "focusBounds": {
+        "left": 254.59766472919992,
+        "top": 418.9651355025025,
+        "right": 264.390901567186,
+        "bottom": 428.75837234048856,
+        "width": 9.793236837986086,
+        "height": 9.793236837986058,
+        "diameter": 9.793236837986086,
+        "centerX": 259.49428314819295,
+        "centerY": 423.8617539214955,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18921992662313186
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 433,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1554,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.5504,
+        "approximateMagnification": 1.04,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7729,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1059,
+          13.5092
+        ],
+        "distance": 13.5504
+      },
+      "focusBounds": {
+        "left": 254.04842868155393,
+        "top": 418.8255465585472,
+        "right": 263.76943395263015,
+        "bottom": 428.54655182962335,
+        "width": 9.721005271076223,
+        "height": 9.721005271076137,
+        "diameter": 9.721005271076223,
+        "centerX": 258.908931317092,
+        "centerY": 423.6860491940853,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18782661598313083
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 453,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1532,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.6215,
+        "approximateMagnification": 1.03,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7747,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1114,
+          13.5801
+        ],
+        "distance": 13.6215
+      },
+      "focusBounds": {
+        "left": 253.57891960916425,
+        "top": 418.70620662606467,
+        "right": 263.23821754500045,
+        "bottom": 428.36550456190093,
+        "width": 9.659297935836207,
+        "height": 9.659297935836264,
+        "diameter": 9.659297935836264,
+        "centerX": 258.40856857708235,
+        "centerY": 423.5358555939828,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18663560453928799
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 472,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1514,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.6823,
+        "approximateMagnification": 1.03,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7761,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1161,
+          13.6407
+        ],
+        "distance": 13.6823
+      },
+      "focusBounds": {
+        "left": 253.18168374761177,
+        "top": 418.6052295963168,
+        "right": 262.7887946697315,
+        "bottom": 428.21234051843646,
+        "width": 9.607110922119716,
+        "height": 9.60711092211966,
+        "diameter": 9.607110922119716,
+        "centerX": 257.9852392086716,
+        "centerY": 423.40878505737663,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18562795532407625
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 491,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1498,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.735,
+        "approximateMagnification": 1.02,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7771,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1202,
+          13.6932
+        ],
+        "distance": 13.735
+      },
+      "focusBounds": {
+        "left": 252.84100769106078,
+        "top": 418.51862585005364,
+        "right": 262.4033740898404,
+        "bottom": 428.08099224883324,
+        "width": 9.562366398779602,
+        "height": 9.562366398779602,
+        "diameter": 9.562366398779602,
+        "centerX": 257.6221908904506,
+        "centerY": 423.2998090494434,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18476379285334404
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 511,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1484,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.7803,
+        "approximateMagnification": 1.02,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7778,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1238,
+          13.7384
+        ],
+        "distance": 13.7803
+      },
+      "focusBounds": {
+        "left": 252.5503426404043,
+        "top": 418.4447331659026,
+        "right": 262.0745395735629,
+        "bottom": 427.96893009906125,
+        "width": 9.524196933158606,
+        "height": 9.524196933158635,
+        "diameter": 9.524196933158635,
+        "centerX": 257.3124411069836,
+        "centerY": 423.2068316324819,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.1840264966733169
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 532,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1462,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.8527,
+        "approximateMagnification": 1.01,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7788,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1294,
+          13.8105
+        ],
+        "distance": 13.8527
+      },
+      "focusBounds": {
+        "left": 252.0909345908212,
+        "top": 418.3279397019253,
+        "right": 261.5548118097136,
+        "bottom": 427.79181692081767,
+        "width": 9.463877218892407,
+        "height": 9.463877218892378,
+        "diameter": 9.463877218892407,
+        "centerX": 256.8228732002674,
+        "centerY": 423.05987831137145,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18286118012831212
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 552,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1454,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.8816,
+        "approximateMagnification": 1.01,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7791,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1317,
+          13.8394
+        ],
+        "distance": 13.8816
+      },
+      "focusBounds": {
+        "left": 251.90907890405938,
+        "top": 418.2817065545573,
+        "right": 261.3490807123508,
+        "bottom": 427.7217083628487,
+        "width": 9.440001808291441,
+        "height": 9.440001808291413,
+        "diameter": 9.440001808291441,
+        "centerX": 256.6290798082051,
+        "centerY": 423.001707458703,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.182399894486454
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 571,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1446,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.9064,
+        "approximateMagnification": 1.01,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7793,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1336,
+          13.8641
+        ],
+        "distance": 13.9064
+      },
+      "focusBounds": {
+        "left": 251.7533285338743,
+        "top": 418.24210994667385,
+        "right": 261.1728828429902,
+        "bottom": 427.66166425578973,
+        "width": 9.419554309115881,
+        "height": 9.419554309115881,
+        "diameter": 9.419554309115881,
+        "centerX": 256.4631056884323,
+        "centerY": 422.9518871012318,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18200482694799702
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 590,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.144,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.9277,
+        "approximateMagnification": 1.01,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7795,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1353,
+          13.8854
+        ],
+        "distance": 13.9277
+      },
+      "focusBounds": {
+        "left": 251.6205888639858,
+        "top": 418.20836326196076,
+        "right": 261.02271693577813,
+        "bottom": 427.6104913337531,
+        "width": 9.402128071792333,
+        "height": 9.402128071792333,
+        "diameter": 9.402128071792333,
+        "centerX": 256.321652899882,
+        "centerY": 422.90942729785695,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.1816681274369111
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 610,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1434,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.9461,
+        "approximateMagnification": 1.01,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7796,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1367,
+          13.9037
+        ],
+        "distance": 13.9461
+      },
+      "focusBounds": {
+        "left": 251.50602653610724,
+        "top": 418.17923777719744,
+        "right": 260.893114898229,
+        "bottom": 427.56632613931913,
+        "width": 9.387088362121744,
+        "height": 9.387088362121688,
+        "diameter": 9.387088362121744,
+        "centerX": 256.1995707171681,
+        "centerY": 422.8727819582583,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18137753570200552
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 629,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.143,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.9619,
+        "approximateMagnification": 1.01,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7797,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1379,
+          13.9195
+        ],
+        "distance": 13.9619
+      },
+      "focusBounds": {
+        "left": 251.40828834469713,
+        "top": 418.154389502385,
+        "right": 260.7825457647984,
+        "bottom": 427.5286469224863,
+        "width": 9.374257420101259,
+        "height": 9.374257420101287,
+        "diameter": 9.374257420101287,
+        "centerX": 256.09541705474777,
+        "centerY": 422.84151821243563,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18112961915278686
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 649,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1422,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.9873,
+        "approximateMagnification": 1.01,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7799,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1399,
+          13.9448
+        ],
+        "distance": 13.9873
+      },
+      "focusBounds": {
+        "left": 251.25137119481053,
+        "top": 418.11449593616965,
+        "right": 260.60502886954316,
+        "bottom": 427.4681536109022,
+        "width": 9.35365767473263,
+        "height": 9.353657674732574,
+        "diameter": 9.35365767473263,
+        "centerX": 255.92820003217685,
+        "centerY": 422.79132477353596,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18073159313773335
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 668,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1419,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.9974,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7799,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1407,
+          13.9549
+        ],
+        "distance": 13.9974
+      },
+      "focusBounds": {
+        "left": 251.18911673606624,
+        "top": 418.0986687683821,
+        "right": 260.53460181031886,
+        "bottom": 427.44415384263465,
+        "width": 9.345485074252622,
+        "height": 9.345485074252565,
+        "diameter": 9.345485074252622,
+        "centerX": 255.86185927319255,
+        "centerY": 422.77141130550837,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18057368249246433
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 688,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1416,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 14.0061,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7799,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1414,
+          13.9635
+        ],
+        "distance": 14.0061
+      },
+      "focusBounds": {
+        "left": 251.13593351290777,
+        "top": 418.08514780922,
+        "right": 260.47443684355125,
+        "bottom": 427.42365113986347,
+        "width": 9.338503330643476,
+        "height": 9.338503330643448,
+        "diameter": 9.338503330643476,
+        "centerX": 255.80518517822952,
+        "centerY": 422.75439947454174,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18043878136919303
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 707,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1414,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 14.0136,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7799,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.142,
+          13.971
+        ],
+        "distance": 14.0136
+      },
+      "focusBounds": {
+        "left": 251.08968427431404,
+        "top": 418.0733896997394,
+        "right": 260.42211614035256,
+        "bottom": 427.40582156577796,
+        "width": 9.332431866038519,
+        "height": 9.332431866038576,
+        "diameter": 9.332431866038576,
+        "centerX": 255.7559002073333,
+        "centerY": 422.73960563275864,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18032146854860664
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 727,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1412,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 14.02,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.78,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1425,
+          13.9774
+        ],
+        "distance": 14.02
+      },
+      "focusBounds": {
+        "left": 251.05041101175672,
+        "top": 418.0634051166569,
+        "right": 260.37768720164115,
+        "bottom": 427.39068130654135,
+        "width": 9.32727618988443,
+        "height": 9.327276189884458,
+        "diameter": 9.327276189884458,
+        "centerX": 255.71404910669895,
+        "centerY": 422.72704321159915,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.1802218505398957
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 749,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1409,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 14.0303,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.78,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1433,
+          13.9876
+        ],
+        "distance": 14.0303
+      },
+      "focusBounds": {
+        "left": 250.98738679745682,
+        "top": 418.0473822422447,
+        "right": 260.306389361082,
+        "bottom": 427.36638480586987,
+        "width": 9.319002563625162,
+        "height": 9.31900256362519,
+        "diameter": 9.31900256362519,
+        "centerX": 255.6468880792694,
+        "centerY": 422.7068835240573,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18006198741290252
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    }
+  ]
+}

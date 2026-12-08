@@ -100,7 +100,7 @@ export function createWinterEnvironment(scene, { enabled = true } = {}) {
         float nearX = x + uYaw * 0.53;
         float nearHeight = horizon - 0.006 + ridge(nearX, 12.8) * 0.046;
         float nearMask = softBelow(uv.y, nearHeight, 0.0035) * smoothstep(horizon - 0.072, horizon - 0.002, uv.y);
-        color = composite(color, alpha, uMountainNear, nearMask * uMountainOpacity * 0.74, alpha);
+        color = composite(color, alpha, uMountainNear, nearMask * uMountainOpacity * 0.62, alpha);
 
         // L3：连续雪面位于山脊之后、林线之前；风向纹理保持静态，避免爬行。
         float ground = softBelow(uv.y, horizon + 0.003, 0.007);
@@ -111,7 +111,15 @@ export function createWinterEnvironment(scene, { enabled = true } = {}) {
         float undulation = noise(x * 3.2 + uv.y * 7.5) - 0.5;
         float broadDrift = noise(x * 1.7 + uv.y * 3.6 + 8.0);
         vec3 snow = mix(uHorizonColor, uSnowNear, pow(depth, 0.74));
-        snow *= 0.88 + broadDrift * 0.20;
+        snow *= 0.84 + broadDrift * 0.28;
+        float ridgeAHeight = horizon - 0.115 + sin(x * 1.65 + 0.4) * 0.017;
+        float ridgeBHeight = horizon - 0.265 + sin(x * 1.18 - 0.7) * 0.024;
+        float ridgeA = exp(-pow((uv.y - ridgeAHeight) / 0.007, 2.0));
+        float ridgeB = exp(-pow((uv.y - ridgeBHeight) / 0.010, 2.0));
+        float shadowA = exp(-pow((uv.y - ridgeAHeight + 0.009) / 0.012, 2.0));
+        float shadowB = exp(-pow((uv.y - ridgeBHeight + 0.012) / 0.016, 2.0));
+        snow += vec3(0.0032, 0.0038, 0.0044) * (ridgeA * 0.55 + ridgeB * 0.42);
+        snow -= vec3(0.0022, 0.0026, 0.0030) * (shadowA * 0.42 + shadowB * 0.34);
         snow += (drift * 0.0022 + wind * 0.0022 + undulation * 0.0024) * smoothstep(0.02, 0.48, depth);
         vec2 grainGrid = vec2((uv.x + uYaw * 0.008) * 220.0, uv.y * 150.0);
         vec2 grainId = floor(grainGrid);

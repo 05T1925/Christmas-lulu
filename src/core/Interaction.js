@@ -75,7 +75,8 @@ export function createInteraction({
   }
 
   function focusWeight() {
-    return smoothstep((zoom - CONFIG.camera.focusStart) / (CONFIG.camera.focusFull - CONFIG.camera.focusStart));
+    const weight = smoothstep((zoom - CONFIG.camera.focusStart) / (CONFIG.camera.focusFull - CONFIG.camera.focusStart));
+    return weight * weight;
   }
 
   function microDetail() {
@@ -98,7 +99,7 @@ export function createInteraction({
   }
 
   function setAnchorFromScreen(clientX, clientY) {
-    if (zoomTarget >= CONFIG.camera.focusStart || clientX === undefined) return;
+    if (zoomTarget >= CONFIG.camera.panStart || clientX === undefined) return;
     const rect = canvas.getBoundingClientRect();
     const ndc = new THREE.Vector2(
       ((clientX - rect.left) / rect.width) * 2 - 1,
@@ -119,7 +120,7 @@ export function createInteraction({
     if (disabled) return;
     setAnchorFromScreen(clientX, clientY);
     zoomTarget = clamp01(zoomTarget + amount);
-    if (zoomTarget < CONFIG.camera.focusStart) {
+    if (zoomTarget < CONFIG.camera.panStart) {
       panTarget.set(0, 0, 0);
     }
     notify();
@@ -178,7 +179,7 @@ export function createInteraction({
       moved = true;
       const pinch = pinchCenter();
       if (pinch && pinchDistance > 0) {
-        if (zoomTarget < CONFIG.camera.focusStart) setAnchorFromScreen(pinch.x, pinch.y);
+        if (zoomTarget < CONFIG.camera.panStart) setAnchorFromScreen(pinch.x, pinch.y);
         zoomTarget = clamp01(pinchZoom + Math.log(pinch.distance / pinchDistance) * CONFIG.camera.pinchSpeed);
         notify();
       }
@@ -187,7 +188,7 @@ export function createInteraction({
       const dy = event.clientY - lastY;
       if (Math.hypot(event.clientX - startX, event.clientY - startY) > CONFIG.interaction.tapSlop) moved = true;
       if (moved) {
-        if (zoomTarget < CONFIG.camera.focusStart) {
+        if (zoomTarget < CONFIG.camera.panStart) {
           yawTarget -= dx * CONFIG.camera.orbitSpeed;
           pitchTarget = THREE.MathUtils.clamp(pitchTarget + dy * CONFIG.camera.orbitSpeed, CONFIG.camera.minPitch, CONFIG.camera.maxPitch);
         } else {
@@ -226,6 +227,26 @@ export function createInteraction({
   const onKeyDown = (event) => {
     if (disabled || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target?.isContentEditable) return;
     if (event.target instanceof HTMLButtonElement && (event.key === ' ' || event.key === 'Enter')) return;
+    if (event.target === canvas && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+      event.preventDefault();
+      if (zoomTarget < CONFIG.camera.panStart) {
+        if (event.key === 'ArrowLeft') yawTarget += CONFIG.interaction.keyboardOrbitStep;
+        if (event.key === 'ArrowRight') yawTarget -= CONFIG.interaction.keyboardOrbitStep;
+        if (event.key === 'ArrowUp') pitchTarget = THREE.MathUtils.clamp(pitchTarget + CONFIG.interaction.keyboardOrbitStep, CONFIG.camera.minPitch, CONFIG.camera.maxPitch);
+        if (event.key === 'ArrowDown') pitchTarget = THREE.MathUtils.clamp(pitchTarget - CONFIG.interaction.keyboardOrbitStep, CONFIG.camera.minPitch, CONFIG.camera.maxPitch);
+      } else {
+        right.setFromMatrixColumn(camera.matrixWorld, 0);
+        up.setFromMatrixColumn(camera.matrixWorld, 1);
+        const step = distanceAt(zoomTarget) * CONFIG.interaction.keyboardPanFactor;
+        if (event.key === 'ArrowLeft') panTarget.addScaledVector(right, -step);
+        if (event.key === 'ArrowRight') panTarget.addScaledVector(right, step);
+        if (event.key === 'ArrowUp') panTarget.addScaledVector(up, step);
+        if (event.key === 'ArrowDown') panTarget.addScaledVector(up, -step);
+        panTarget.clampLength(0, 0.55);
+      }
+      notify();
+      return;
+    }
     if (event.key === '+' || event.key === '=') {
       event.preventDefault();
       zoomBy(CONFIG.camera.buttonStep);

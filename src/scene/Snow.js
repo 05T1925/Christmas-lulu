@@ -114,6 +114,7 @@ export function createSnow(scene, quality) {
     get culledSignatures() { return signatures.culledCount; },
     textureSize: signatures.textureSize,
     textureMemory: signatures.textureMemory,
+    focusIdentity: signatures.focusIdentity,
     get focusBounds() { return signatures.focusBounds; },
     updateFocus(time) { signatures.updateFocus(time); },
     update(time, camera, focusWeight = 0) {

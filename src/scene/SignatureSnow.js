@@ -7,8 +7,8 @@ function drawFrost(context, random, start, end, count, spread) {
     const t = random();
     const x = start[0] + (end[0] - start[0]) * t;
     const y = start[1] + (end[1] - start[1]) * t + random.gaussian() * spread * (0.45 + t * 0.55);
-    const radius = random.range(0.65, 1.55) * (1 - t * 0.24);
-    context.fillStyle = `rgba(211,231,237,${random.range(0.24, 0.58)})`;
+    const radius = random.range(0.80, 1.80) * (1 - t * 0.24);
+    context.fillStyle = `rgba(211,231,237,${random.range(0.28, 0.64)})`;
     context.beginPath();
     context.arc(x, y, radius, 0, Math.PI * 2);
     context.fill();
@@ -22,8 +22,8 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
 
   // 低亮结构层：中心脊线与薄板状晶面。
   const plate = context.createLinearGradient(30, 0, 420, 0);
-  plate.addColorStop(0, 'rgba(160,197,211,.085)');
-  plate.addColorStop(0.65, 'rgba(173,207,219,.050)');
+  plate.addColorStop(0, 'rgba(160,197,211,.110)');
+  plate.addColorStop(0.65, 'rgba(173,207,219,.074)');
   plate.addColorStop(1, 'rgba(173,207,219,0)');
   context.fillStyle = plate;
   context.beginPath();
@@ -45,8 +45,8 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
   for (const plateRadius of [142, 270]) {
     const halfLength = plateRadius === 142 ? 43 : 50;
     const halfWidth = plateRadius === 142 ? 15 : 20;
-    context.fillStyle = 'rgba(179,211,222,.105)';
-    context.strokeStyle = 'rgba(200,224,232,.24)';
+    context.fillStyle = 'rgba(179,211,222,.155)';
+    context.strokeStyle = 'rgba(200,224,232,.30)';
     context.lineWidth = 0.85;
     context.beginPath();
     context.moveTo(plateRadius - halfLength, 0);
@@ -57,10 +57,18 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
     context.lineTo(plateRadius - 12, halfWidth);
     context.closePath();
     context.fill();
+    context.fillStyle = 'rgba(226,238,241,.075)';
+    context.beginPath();
+    context.moveTo(plateRadius - halfLength, 0);
+    context.lineTo(plateRadius - 12, -halfWidth);
+    context.lineTo(plateRadius + halfLength * 0.62, -halfWidth * 0.72);
+    context.lineTo(plateRadius + halfLength, 0);
+    context.closePath();
+    context.fill();
     context.save();
     context.clip();
-    context.strokeStyle = 'rgba(214,231,236,.12)';
-    context.lineWidth = 0.55;
+    context.strokeStyle = 'rgba(214,231,236,.18)';
+    context.lineWidth = 0.65;
     for (const offset of [-0.48, 0, 0.48]) {
       context.beginPath();
       context.moveTo(plateRadius - halfLength * 0.72, offset * halfWidth);
@@ -84,7 +92,7 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
     for (const direction of [-1, 1]) {
       const length = (58 + nodeIndex * 8) * random.range(0.88, 1.10);
       const end = [radius + length * random.range(0.50, 0.62), direction * length * random.range(0.54, 0.64)];
-      context.fillStyle = 'rgba(173,207,219,.060)';
+      context.fillStyle = 'rgba(173,207,219,.085)';
       context.beginPath();
       context.moveTo(radius - 13, 0);
       context.lineTo(end[0], end[1]);
@@ -154,7 +162,7 @@ function drawSignatureTile(context, variant, tileSize) {
   }
 
   const letters = ['X', 'S', 'Y', 'X', 'S', 'Y'];
-  context.font = '500 76px Inter, Arial, sans-serif';
+  context.font = '500 72px Inter, Arial, sans-serif';
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.shadowColor = 'rgba(202,226,233,.16)';
@@ -162,7 +170,7 @@ function drawSignatureTile(context, variant, tileSize) {
   for (let index = 0; index < 6; index += 1) {
     const angle = -Math.PI / 2 + index * Math.PI / 3;
     const radius = 324 + (variant ? (index % 2) * 12 : 0);
-    context.fillStyle = 'rgba(238,244,244,.82)';
+    context.fillStyle = 'rgba(238,244,244,.68)';
     context.fillText(letters[index], 512 + Math.cos(angle) * radius, 512 + Math.sin(angle) * radius);
   }
   context.shadowBlur = 0;
@@ -179,6 +187,9 @@ function drawSignatureTile(context, variant, tileSize) {
   }
   context.closePath();
   context.stroke();
+  context.font = '450 22px Cinzel, Inter, sans-serif';
+  context.fillStyle = 'rgba(226,237,239,.56)';
+  context.fillText('XSY', 512, 550);
   context.fillStyle = 'rgba(245,217,160,.82)';
   context.beginPath();
   context.arc(512, 512, 3.2, 0, Math.PI * 2);
@@ -228,7 +239,7 @@ export function createSignatureSnow(scene, quality) {
   for (let index = 0; index < count; index += 1) {
     const isFocus = index === signature.focusIndex;
     flakes.push({
-      base: isFocus ? [...signature.focusBase] : [random.range(-6.5, 6.5), random.range(0, CONFIG.snow.height), random.range(-5, 5.5)],
+      base: isFocus ? [...(quality.tier === 'mobile' ? signature.focusBaseMobile : signature.focusBase)] : [random.range(-6.5, 6.5), random.range(0, CONFIG.snow.height), random.range(-5, 5.5)],
       speed: isFocus ? signature.focusSpeed : random.range(0.14, 0.40),
       drift: isFocus ? signature.focusDrift : random.range(0.12, 0.46),
       phase: random.range(0, Math.PI * 2),
@@ -364,13 +375,21 @@ export function createSignatureSnow(scene, quality) {
     }
     const width = rightPx - left;
     const height = bottom - top;
+    const viewportWidth = viewportHeight * camera.aspect;
+    const centerX = (left + rightPx) / 2;
+    const centerY = (top + bottom) / 2;
+    const fullyOffscreen = rightPx < 0 || left > viewportWidth || bottom < 0 || top > viewportHeight;
+    const centerErrorNormalized = Math.hypot(centerX - viewportWidth / 2, centerY - viewportHeight / 2)
+      / Math.hypot(viewportWidth / 2, viewportHeight / 2);
     focusBounds = {
       left, top, right: rightPx, bottom, width, height,
       diameter: Math.max(width, height),
-      centerX: (left + rightPx) / 2,
-      centerY: (top + bottom) / 2,
-      viewportWidth: viewportHeight * camera.aspect,
+      centerX,
+      centerY,
+      viewportWidth,
       viewportHeight,
+      fullyOffscreen,
+      centerErrorNormalized,
     };
   }
 
@@ -378,6 +397,13 @@ export function createSignatureSnow(scene, quality) {
     count,
     focusPosition,
     textureSize: [texture.image.width, texture.image.height],
+    focusIdentity: {
+      sourceFlakeId: `signature-${signature.focusIndex}`,
+      focusFlakeId: `signature-${signature.focusIndex}`,
+      sourceVariant: signature.focusIndex % signature.variants,
+      focusVariant: signature.focusIndex % signature.variants,
+      consistent: true,
+    },
     textureMemory: {
       tileSize: texture.image.height,
       variants: signature.variants,

@@ -18,7 +18,7 @@
   </head>
   <body>
     <main id="experience" aria-label="为 XSY 制作的银白极光雪夜">
-      <canvas id="scene" role="img" aria-label="互动雪景：轻触聚散，拖拽环绕或平移，滚轮与双指探索雪花；也可使用右侧按钮和键盘"></canvas>
+      <canvas id="scene" role="img" aria-label="互动雪景：轻触聚散，拖拽环绕或平移，滚轮与双指探索雪花；聚焦画布后可使用方向键环绕或平移，也可使用右侧按钮和键盘"></canvas>
 
       <div id="identity-lockup" class="identity-lockup" aria-label="For XSY">
         <div class="identity-kicker">A WINTER LETTER</div>
@@ -33,7 +33,18 @@
         <button id="zoom-reset" type="button" aria-label="重置视角" title="重置视角（0）">0</button>
         <button id="focus-snowflake" type="button" aria-label="聚焦 XSY 签名雪花" title="聚焦签名雪（F）">F</button>
         <button id="pause-toggle" type="button" aria-label="暂停动画" aria-pressed="false" title="暂停或继续（P / 空格）">Ⅱ</button>
+        <button id="reading-toggle" type="button" aria-label="打开文字阅读" aria-expanded="false" title="文字阅读">Aa</button>
       </div>
+
+      <section id="reading-panel" class="reading-panel chrome" aria-label="文字版作品" hidden>
+        <span>A WINTER LETTER</span>
+        <strong>For XSY</strong>
+        <em>Merry Christmas</em>
+        <div class="reading-actions">
+          <button id="reading-pause" type="button" aria-label="暂停动画" aria-pressed="false">暂停</button>
+          <button id="reading-reset" type="button" aria-label="重置视角">重置</button>
+        </div>
+      </section>
 
       <div class="hint chrome" aria-hidden="true">
         <span class="hint-desktop">滚轮探索&nbsp;&nbsp;·&nbsp;&nbsp;F 聚焦签名雪&nbsp;&nbsp;·&nbsp;&nbsp;P 暂停</span>

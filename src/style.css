@@ -161,6 +161,62 @@ button { font: inherit; }
 .controls button[aria-pressed="true"]::before {
   border-color: rgba(240, 217, 170, .36);
 }
+#reading-toggle { font-size: 11px; letter-spacing: -.03em; }
+
+.reading-panel {
+  position: fixed;
+  z-index: 12;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 14px;
+  overflow: auto;
+  border: 1px solid rgba(190, 213, 221, .24);
+  border-radius: 12px;
+  color: #e3ecef;
+  background: rgba(4, 13, 23, .90);
+  backdrop-filter: blur(14px);
+  text-align: left;
+}
+.reading-panel > span {
+  display: block;
+  font-size: 9px;
+  letter-spacing: .28em;
+  line-height: 1.5;
+}
+.reading-panel > strong {
+  display: block;
+  margin-top: 7px;
+  font-family: Cinzel, Inter, serif;
+  font-size: 30px;
+  font-weight: 450;
+  line-height: 1.2;
+}
+.reading-panel > em {
+  display: block;
+  margin-top: 5px;
+  font-family: "Pinyon Script", "Snell Roundhand", cursive;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+.reading-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+.reading-actions button {
+  min-width: 68px;
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 1px solid rgba(190, 213, 221, .28);
+  border-radius: 999px;
+  color: inherit;
+  background: rgba(120, 155, 170, .08);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.reading-actions button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+body.has-fallback .reading-panel { display: none; }
+@media (forced-colors: active) {
+  .reading-panel { border-color: CanvasText; color: CanvasText; background: Canvas; }
+  .reading-actions button { border-color: ButtonText; color: ButtonText; background: ButtonFace; }
+}
 
 .hint {
   position: absolute;
