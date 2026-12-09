@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CONFIG } from '../src/config.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const reviewPhase = Number(process.env.REVIEW_OUTPUT_PHASE || 6);
@@ -27,11 +28,11 @@ await mkdir(deliverables, { recursive: true });
 const report = {
   phase: reviewPhase,
   timestamp: new Date().toISOString(),
-  baseRef: reviewPhase === 11 ? '8935ca0a6ab762fd48fe6eb89dbb43b9cd2ad5d4' : reviewPhase === 10 ? 'b7c12bffb406b2bdd75118576727bf30fa891ee3' : reviewPhase >= 9 ? '7022ab1698ca84973237f6f35ed703eaca4962fb' : reviewPhase === 8 ? '453e8aee834d23d420de3104315a9688330be77f' : '5538b37f47aecfe15c6e3aae506a7fd76c4df47f',
-  implementationBaseline: reviewPhase === 11 ? '55f6365c8e7df308d15dd2de2659c73c145b7a02' : reviewPhase === 10 ? '3334179077744d3d62ab939b1ead8be82f3a8e87' : reviewPhase >= 9 ? 'e8be71dc85d4ba01505defbfb280632ea0fc92c6' : reviewPhase === 8 ? '6227a332f733e5fb7ccb3cce41c6f944617b18ac' : 'dd158fe79f99d28f1fd92c211f78923bc4bb588e',
+  baseRef: reviewPhase === 12 ? 'e10280a9dd3b12a9227289bc551ba638f7d41f50' : reviewPhase === 11 ? '8935ca0a6ab762fd48fe6eb89dbb43b9cd2ad5d4' : reviewPhase === 10 ? 'b7c12bffb406b2bdd75118576727bf30fa891ee3' : reviewPhase >= 9 ? '7022ab1698ca84973237f6f35ed703eaca4962fb' : reviewPhase === 8 ? '453e8aee834d23d420de3104315a9688330be77f' : '5538b37f47aecfe15c6e3aae506a7fd76c4df47f',
+  implementationBaseline: reviewPhase === 12 ? 'e10280a9dd3b12a9227289bc551ba638f7d41f50' : reviewPhase === 11 ? '55f6365c8e7df308d15dd2de2659c73c145b7a02' : reviewPhase === 10 ? '3334179077744d3d62ab939b1ead8be82f3a8e87' : reviewPhase >= 9 ? 'e8be71dc85d4ba01505defbfb280632ea0fc92c6' : reviewPhase === 8 ? '6227a332f733e5fb7ccb3cce41c6f944617b18ac' : 'dd158fe79f99d28f1fd92c211f78923bc4bb588e',
   baseURL,
   methodology: 'Chrome / Apple M3 Pro；rAF 为整帧代理，不是独立 GPU 耗时。移动为桌面浏览器模拟。连续证据为真实固定帧，不是视频。',
-  scenarios: {}, focus: {}, stability: {}, ab: {}, environmentROI: {}, failures: [], expectedFailures: {}, replay: {}, postcards: [], actors: {}, motion: {}, wind: null, sky: {}, starBeam: null,
+  scenarios: {}, focus: {}, stability: {}, ab: {}, environmentROI: {}, failures: [], expectedFailures: {}, replay: {}, postcards: [], actors: {}, motion: {}, wind: null, sky: {}, starBeam: null, ui: {}, gestures: {}, viewReturns: {}, storyPerformance: null,
 };
 function check(condition, label, scenario, details) {
   if (!condition) report.failures.push({ scenario, label, details });
@@ -97,10 +98,24 @@ async function layoutMetrics(page) {
     const buttons = [...document.querySelectorAll('.controls button')].map((button) => {
       const r = button.getBoundingClientRect();
       const points = [[r.left + 1, r.top + r.height / 2], [r.right - 1, r.top + r.height / 2], [r.left + r.width / 2, r.top + 1], [r.left + r.width / 2, r.bottom - 1]];
+      const icon = button.querySelector('.control-icon');
+      const iconBounds = icon?.getBoundingClientRect();
+      const style = getComputedStyle(button);
+      const plate = getComputedStyle(button, '::before');
       return {
         id: button.id, heat: [r.width, r.height], bounds: { left: r.left, right: r.right, top: r.top, bottom: r.bottom },
         inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight,
-        hitPointsPass: points.every(([x, y]) => document.elementFromPoint(x, y) === button),
+        hitPointsPass: points.every(([x, y]) => button.contains(document.elementFromPoint(x, y))),
+        iconVisible: Boolean(iconBounds && iconBounds.width > 0 && iconBounds.height > 0 && Number(style.opacity) > 0),
+        iconLayer: icon ? Number(getComputedStyle(icon).zIndex) : null,
+        plateLayer: Number(plate.zIndex),
+        platePointerEvents: plate.pointerEvents,
+        disabled: button.disabled,
+        ariaDisabled: button.getAttribute('aria-disabled'),
+        ariaPressed: button.getAttribute('aria-pressed'),
+        color: style.color,
+        plateColor: plate.backgroundColor,
+        plateBorder: plate.borderTopColor,
       };
     });
     for (let index = 0; index < buttons.length - 1; index += 1) buttons[index].overlapNext = buttons[index].bounds.bottom > buttons[index + 1].bounds.top;
@@ -166,7 +181,8 @@ async function runState({ name, zoom, state, mobile = false, width, height, mode
     check(layout.items.every((item) => item.inside), '锁版无裁切', name, layout.items);
     check(!/user-scalable\s*=\s*no|maximum-scale\s*=\s*1/.test(layout.metaViewport), '未禁用浏览器缩放', name);
   }
-  check(layout.buttons.every((button) => button.inside && button.hitPointsPass && !button.overlapNext), '42–44px 热区有效且不重叠', name, layout.buttons);
+  check(layout.buttons.every((button) => button.inside && button.hitPointsPass && !button.overlapNext && button.heat[0] >= 44 && button.heat[1] >= 44), '至少 44px 热区有效且不重叠', name, layout.buttons);
+  if (reviewPhase >= 12) check(layout.buttons.every((button) => button.iconVisible && button.iconLayer > button.plateLayer && button.platePointerEvents === 'none'), '控件图标明确位于底板上层且伪元素不拦截指针', name, layout.buttons);
   checkObserved(observed, name);
   report.scenarios[name] = { diagnostics, layout, observed };
   await context.close();
@@ -341,10 +357,12 @@ async function skyStoryJourney(viewport) {
       const inside = (r) => x >= r.left - 4 && x <= r.right + 4 && y >= r.top - 4 && y <= r.bottom + 4;
       return { title: !inside(title), controls: !inside(controls) };
     });
-    trace.push({ progress, story: d.skyStory, clearance, resources: d.resources, actualDrawCalls: d.drawCalls });
+    const lockupOpacity = await page.locator('#identity-lockup').evaluate((element) => Number(getComputedStyle(element).opacity));
+    trace.push({ progress, story: d.skyStory, clearance, resources: d.resources, actualDrawCalls: d.drawCalls, nameGather: d.nameGather, lockupOpacity });
     if (directory) await frame(page, directory, { value: frameIndex });
     frameIndex += 1;
     if ((viewport.width !== 1440 && progress === .5) || (viewport.width === 1440 && progress === 0)) await capture(page, `${name}-${String(progress).replace('.', '-')}.png`);
+    if (reviewPhase >= 12 && viewport.width === 1440 && progress === .08 && frameIndex < 7) await capture(page, 'desktop-sky-story-live.png');
   }
   const offscreenSamples = trace.filter((sample) => sample.story.fullyOffscreen).length;
   const finite = trace.every((sample) => sample.story.finite);
@@ -368,6 +386,7 @@ async function skyStoryJourney(viewport) {
     check(lifecycle.paused.activeLoopCount === 0 && lifecycle.pausedSeek.renderedFrameCount === lifecycle.paused.renderedFrameCount && lifecycle.pausedSeek.skyStory.storyProgress === .5, '星落暂停中 seek 不产生新帧', name, { paused: lifecycle.paused.skyStory, seek: lifecycle.pausedSeek.skyStory });
     check(lifecycle.resumed.skyStory.storyProgress === .75 && lifecycle.hidden.activeLoopCount === 0 && lifecycle.visible.activeLoopCount === 1 && lifecycle.reset.skyStory.topStarInstanceCount === 1, '星落恢复、后台与重置不复制顶星或 RAF', name, lifecycle.reset.skyStory);
   }
+  if (reviewPhase >= 12) check(trace.filter((sample) => sample.progress < 1).every((sample) => sample.nameGather === 0 && sample.lockupOpacity < .01), '星图与星落直播标题保持未揭示，导出合成另行断言', name, trace.filter((sample) => sample.progress < 1).map((sample) => ({ progress: sample.progress, nameGather: sample.nameGather, lockupOpacity: sample.lockupOpacity })));
   check(offscreenSamples === 0 && finite && oneStar && startPass && endPass && reversible && clearance && finalQuiet && phasesPresent, '星图、单顶星、路径、反向、余波和安全区成立', name, { offscreenSamples, finite, oneStar, startPass, endPass, reversible, clearance, finalQuiet, phasesPresent });
   check(trace.every((sample) => sample.story.drawCalls <= 2 && sample.story.geometryCount === 2 && sample.story.textureCount === 0 && sample.story.renderTargetCount === 0), '星图共享几何最多两次绘制且无新纹理/RenderTarget', name, trace[0].story);
   checkObserved(observed, name);
@@ -377,11 +396,310 @@ async function skyStoryJourney(viewport) {
   report.scenarios[name] = { ...report.sky[name], directory: directory ? path.relative(root, directory) : undefined, frames: directory ? frameIndex : undefined, lifecycle, observed };
   await context.close();
 }
+async function defaultStoryPerformance() {
+  const name = 'default-story-performance';
+  const context = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+  const page = await context.newPage(); const observed = observe(page, name);
+  await page.goto(baseURL, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.__AURORA__, null, { timeout: 30000 });
+  await page.evaluate(() => window.__AURORA__.resetPerformance());
+  await ready(page, name);
+  const samples = []; const started = Date.now();
+  while (Date.now() - started < 17000) {
+    const d = await diag(page);
+    samples.push({ time: d.time, story: d.skyStory.storyProgress, path: d.skyStory.pathProgress, lineWeight: d.skyStory.lineWeight, pointWeight: d.skyStory.pointWeight, aftermathWeight: d.skyStory.aftermathWeight, resources: d.resources, drawCalls: d.drawCalls });
+    if (d.time >= 11 && d.skyStory.storyProgress === 1 && d.skyStory.aftermathWeight === 0) break;
+    await page.waitForTimeout(100);
+  }
+  await page.waitForTimeout(400); const final = await diag(page); await capture(page, 'desktop-story-performance-final.png');
+  const sampleDurationMs = Date.now() - started;
+  const quietPage = await context.newPage(); const quietObserved = observe(quietPage, `${name}-quiet`);
+  await quietPage.goto(`${baseURL}/?state=tree&freeze=1`, { waitUntil: 'networkidle' }); await ready(quietPage, `${name}-quiet`);
+  const quiet = await diag(quietPage); await quietPage.close();
+  const active = samples.filter((sample) => sample.story < 1 || sample.lineWeight > 0 || sample.pointWeight > 0 || sample.aftermathWeight > 0);
+  const activePeak = {
+    geometries: Math.max(0, ...active.map((sample) => sample.resources.geometries)),
+    textures: Math.max(0, ...active.map((sample) => sample.resources.textures)),
+    drawCalls: Math.max(0, ...active.map((sample) => sample.drawCalls)),
+  };
+  const quietFinal = { ...quiet.resources, drawCalls: quiet.drawCalls };
+  const postStoryRetained = { ...final.resources, drawCalls: final.drawCalls };
+  const covered = active.some((sample) => sample.lineWeight >= .99) && active.some((sample) => sample.aftermathWeight >= .90) && active.some((sample) => sample.path > 0 && sample.path < 1);
+  check(covered && final.skyStory.storyProgress === 1 && final.time >= 11, '短时采样覆盖默认星图、星落、余波与最终安静', name, { covered, samples: samples.length, finalTime: final.time, maxAftermath: Math.max(...active.map((sample) => sample.aftermathWeight)) });
+  check(activePeak.geometries === 25 && activePeak.textures === 16 && activePeak.drawCalls === 41, '活动星图资源峰值与基线一致', name, activePeak);
+  check(postStoryRetained.geometries === 25 && postStoryRetained.textures === 16 && postStoryRetained.drawCalls === 39, '同会话播后停止两次星图绘制并保留共享几何分配', name, postStoryRetained);
+  check(quietFinal.geometries === 23 && quietFinal.textures === 16 && quietFinal.drawCalls === 39, '全新安静终态资源保持原有预算', `${name}-quiet`, quietFinal);
+  check(final.performance.samples > 100 && final.activeLoopCount === 1, '默认故事性能样本有效且仅一个 RAF', name, final.performance);
+  checkObserved(observed, name); checkObserved(quietObserved, `${name}-quiet`);
+  report.storyPerformance = { entry: '默认生产时间线，无 state/zoom/freeze/review seek', quietEntry: '?state=tree&freeze=1；用于区分全新安静 GPU 分配与同会话播后保留', durationMs: sampleDurationMs, samples, activePeak, postStoryRetained, quietFinal, performance: final.performance };
+  report.scenarios[name] = { ...report.storyPerformance, final, observed };
+  await context.close();
+}
 async function skyStoryOff() {
   const name = 'sky-story-off'; const context = await browser.newContext({ viewport: { width: 1440, height: 900 } }); const page = await context.newPage(); const observed = observe(page, name);
   await page.goto(`${baseURL}/?zoom=overview&freeze=1&sky-story=off`, { waitUntil: 'networkidle' }); await ready(page, name); const d = await diag(page); await capture(page, 'desktop-sky-story-off.png');
   check(!d.skyStory.enabled && d.skyStory.geometryCount === 0 && d.skyStory.topStarInstanceCount === 1 && d.skyStory.lineWeight === 0 && d.skyStory.aftermathWeight === 0, 'sky-story=off 回退到第十阶段单顶星安静画面', name, d.skyStory);
   checkObserved(observed, name); report.scenarios[name] = { diagnostics: d, observed }; await context.close();
+}
+async function captureControlDetail(page, name) {
+  const clip = await page.locator('.controls').evaluate((element) => {
+    const r = element.getBoundingClientRect();
+    const status = element.querySelector('.interaction-status.is-visible');
+    const s = status?.getBoundingClientRect();
+    const left = Math.min(r.left, s?.left ?? r.left), top = Math.min(r.top, s?.top ?? r.top);
+    const right = Math.max(r.right, s?.right ?? r.right), bottom = Math.max(r.bottom, s?.bottom ?? r.bottom);
+    const x = Math.max(0, left - 7), y = Math.max(0, top - 7);
+    return { x, y, width: Math.min(innerWidth - x, right - left + 14), height: Math.min(innerHeight - y, bottom - top + 14) };
+  });
+  await page.screenshot({ path: path.join(output, name), scale: 'css', clip });
+}
+async function controlPixelContrast(page, filename, buttons) {
+  const data = await readFile(path.join(output, filename));
+  return page.evaluate(async ({ base64, buttons }) => {
+    const image = new Image(); image.src = `data:image/png;base64,${base64}`; await image.decode();
+    const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height;
+    const context = canvas.getContext('2d'); context.drawImage(image, 0, 0);
+    const linear = (value) => { const c = value / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; };
+    const luminance = (r, g, b) => .2126 * linear(r) + .7152 * linear(g) + .0722 * linear(b);
+    return buttons.map((button) => {
+      const size = 24, x = Math.round((button.bounds.left + button.bounds.right) / 2 - size / 2), y = Math.round((button.bounds.top + button.bounds.bottom) / 2 - size / 2);
+      const pixels = context.getImageData(x, y, size, size).data; const values = [];
+      for (let index = 0; index < pixels.length; index += 4) values.push(luminance(pixels[index], pixels[index + 1], pixels[index + 2]));
+      values.sort((a, b) => a - b);
+      const foregroundCount = Math.max(4, Math.floor(values.length * .06));
+      const backgroundCount = Math.floor(values.length * .45);
+      const average = (items) => items.reduce((sum, value) => sum + value, 0) / items.length;
+      const background = average(values.slice(0, backgroundCount));
+      const foreground = average(values.slice(-foregroundCount));
+      return { id: button.id, foreground, background, ratio: Number(((foreground + .05) / (background + .05)).toFixed(3)), method: '最终 PNG 中央 24×24px；最亮 6% 与最暗 45% 的相对亮度估算，不替代完整 WCAG 审计' };
+    });
+  }, { base64: data.toString('base64'), buttons });
+}
+async function uiControlJourney(viewport) {
+  const key = `${viewport.width}x${viewport.height}`, name = `ui-controls-${key}`;
+  const mobile = viewport.width < 900;
+  const context = await browser.newContext({ viewport, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile });
+  const page = await context.newPage(); const observed = observe(page, name);
+  await page.goto(`${baseURL}/?zoom=tree&freeze=1`, { waitUntil: 'networkidle' }); await ready(page, name); await page.waitForTimeout(250);
+  const layout = await layoutMetrics(page); const fullName = `${name}.png`, detailName = `${name}-detail.png`;
+  await capture(page, fullName); await captureControlDetail(page, detailName);
+  const contrast = await controlPixelContrast(page, fullName, layout.buttons);
+  check(layout.buttons.every((button) => button.inside && button.hitPointsPass && button.heat[0] >= 44 && button.heat[1] >= 44 && button.iconVisible && button.iconLayer > button.plateLayer && button.platePointerEvents === 'none'), '四视口图标层、命中与 44px 热区成立', name, layout.buttons);
+  check(contrast.every((item) => item.ratio >= 3), '最终合成 PNG 中六个图标均可辨且估算对比不低于 3:1', name, contrast);
+
+  const zoomIn = await page.locator('#zoom-in').boundingBox();
+  await page.mouse.move(zoomIn.x + zoomIn.width / 2, zoomIn.y + zoomIn.height / 2); await page.mouse.down();
+  await captureControlDetail(page, `${name}-press.png`); await page.mouse.up(); await page.locator('#zoom-reset').click(); await page.waitForTimeout(250);
+  await page.locator('#zoom-out').focus(); await page.keyboard.press('Tab');
+  const focused = await page.evaluate(() => ({ id: document.activeElement?.id, outline: getComputedStyle(document.activeElement).outlineWidth }));
+  await captureControlDetail(page, `${name}-focus.png`);
+  check(focused.id === 'zoom-reset' && parseFloat(focused.outline) >= 2, '键盘焦点环真实可见', name, focused);
+
+  await page.locator('#pause-toggle').click();
+  const pressed = await page.evaluate(() => ({ aria: document.getElementById('pause-toggle').getAttribute('aria-pressed'), play: getComputedStyle(document.querySelector('#pause-toggle .icon-play')).display, pause: getComputedStyle(document.querySelector('#pause-toggle .icon-pause')).display }));
+  await captureControlDetail(page, `${name}-pressed.png`); await page.locator('#pause-toggle').click();
+  check(pressed.aria === 'true' && pressed.play === 'grid' && pressed.pause === 'none', '暂停 pressed 同时改变非颜色图形与语义', name, pressed);
+
+  await page.locator('#scene').focus();
+  await page.evaluate(() => {
+    window.__boundaryMutations = 0;
+    window.__boundaryObserver = new MutationObserver((records) => { window.__boundaryMutations += records.length; });
+    window.__boundaryObserver.observe(document.getElementById('announcer'), { childList: true, characterData: true, subtree: true });
+  });
+  for (let index = 0; index < 8; index += 1) await page.keyboard.press('=');
+  await page.waitForTimeout(450); const max = await diag(page); const maxStatus = await page.locator('#interaction-status').textContent();
+  await page.evaluate(() => { for (let index = 0; index < 24; index += 1) window.dispatchEvent(new KeyboardEvent('keydown', { key: '=', bubbles: true })); });
+  const repeatMutations = await page.evaluate(() => window.__boundaryMutations);
+  await page.evaluate(() => { const canvas = document.getElementById('scene'); for (let index = 0; index < 24; index += 1) canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: -120, bubbles: true, cancelable: true })); });
+  const wheelRepeatMutations = await page.evaluate(() => window.__boundaryMutations);
+  await captureControlDetail(page, `${name}-max-disabled.png`);
+  check(max.zoom.zoomTarget === 1 && max.zoom.zoomControls.zoomInDisabled && maxStatus === '已到最近' && repeatMutations === 1 && wheelRepeatMutations === repeatMutations, '最近边界有禁用语义、可见文本且持续键盘/滚轮不重复播报', name, { zoom: max.zoom, maxStatus, repeatMutations, wheelRepeatMutations });
+  for (let index = 0; index < 9; index += 1) await page.keyboard.press('-');
+  await page.waitForTimeout(450); const min = await diag(page); const minStatus = await page.locator('#interaction-status').textContent();
+  await captureControlDetail(page, `${name}-min-disabled.png`);
+  check(min.zoom.zoomTarget === 0 && min.zoom.zoomControls.zoomOutDisabled && minStatus === '已到最远', '最远边界有禁用语义与可见文本', name, { zoom: min.zoom, minStatus });
+  await page.evaluate(() => window.__boundaryObserver.disconnect());
+  await page.locator('#zoom-reset').click(); await page.waitForTimeout(250);
+  if (viewport.width === 1440) {
+    await page.keyboard.press('h'); const pure = await page.locator('.controls').evaluate((element) => getComputedStyle(element).display === 'none');
+    await page.keyboard.press('Escape'); const restored = await page.locator('.controls').evaluate((element) => getComputedStyle(element).display !== 'none');
+    check(pure && restored, 'H 隐藏全部控件与边界文本，Esc 恢复', name, { pure, restored });
+  }
+  checkObserved(observed, name);
+  report.ui[name] = { viewport, full: `artifacts/reviews/phase-${reviewPhase}/${fullName}`, detail: `artifacts/reviews/phase-${reviewPhase}/${detailName}`, layout, contrast, focused, pressed, max: max.zoom, min: min.zoom, repeatMutations, wheelRepeatMutations };
+  report.scenarios[name] = { ...report.ui[name], observed };
+  await context.close();
+}
+async function uiForcedColors() {
+  const name = 'ui-controls-forced-colors'; const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, forcedColors: 'active', reducedMotion: 'reduce' });
+  const page = await context.newPage(); const observed = observe(page, name);
+  await page.goto(`${baseURL}/?zoom=tree&freeze=1`, { waitUntil: 'networkidle' }); await ready(page, name);
+  await page.locator('#zoom-out').focus(); await page.keyboard.press('Tab'); await captureControlDetail(page, 'ui-controls-forced-colors.png');
+  const state = await page.evaluate(() => {
+    const button = document.getElementById('zoom-reset'), plate = getComputedStyle(button, '::before'), style = getComputedStyle(button);
+    return { forced: matchMedia('(forced-colors: active)').matches, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, color: style.color, outline: style.outlineColor, plate: plate.backgroundColor, border: plate.borderTopColor, pointer: plate.pointerEvents };
+  });
+  check(state.forced && state.reduced && state.color !== state.plate && state.pointer === 'none', 'forced-colors 使用系统前景/底板并保留焦点与指针规则', name, state);
+  checkObserved(observed, name); report.ui[name] = state; report.scenarios[name] = { ...state, observed }; await context.close();
+}
+function viewSnapshot(d) {
+  return { zoom: d.zoom.zoom, zoomTarget: d.zoom.zoomTarget, yaw: d.zoom.yaw, yawTarget: d.zoom.yawTarget, pitch: d.zoom.pitch, pitchTarget: d.zoom.pitchTarget, anchor: d.zoom.anchor, anchorTarget: d.zoom.anchorTarget, pan: d.zoom.pan, panTarget: d.zoom.panTarget, viewReturn: d.zoom.viewReturn };
+}
+function sameSavedView(before, after) {
+  return Math.abs(before.zoomTarget - after.zoomTarget) < .00011 && Math.abs(before.yawTarget - after.yawTarget) < .00011 && Math.abs(before.pitchTarget - after.pitchTarget) < .00011
+    && before.anchorTarget.every((value, index) => Math.abs(value - after.anchorTarget[index]) < .00011)
+    && before.panTarget.every((value, index) => Math.abs(value - after.panTarget[index]) < .00011);
+}
+function sameNarrativeIdentity(before, after) {
+  return before.focusIdentity.sourceFlakeId === after.focusIdentity.sourceFlakeId && before.focusIdentity.focusFlakeId === after.focusIdentity.focusFlakeId
+    && before.skyStory.actorId === after.skyStory.actorId && before.skyStory.topStarInstanceCount === after.skyStory.topStarInstanceCount
+    && before.skyStory.storyProgress === after.skyStory.storyProgress;
+}
+async function viewReturnJourney({ name, query, viewport = { width: 1440, height: 900 }, reduced = false, mobileOrbit = false, detailToMax = false, repeat = false }) {
+  const mobile = viewport.width < 900;
+  const context = await browser.newContext({ viewport, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+  const page = await context.newPage(); const observed = observe(page, name);
+  await page.goto(`${baseURL}/?${query}`, { waitUntil: 'networkidle' }); await ready(page, name);
+  if (mobileOrbit) {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: Math.round(viewport.width * .35), y: Math.round(viewport.height * .45), id: 1 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: Math.round(viewport.width * .35) + 35, y: Math.round(viewport.height * .45), id: 1 }] });
+    await page.waitForTimeout(80);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [{ x: Math.round(viewport.width * .35) + 35, y: Math.round(viewport.height * .45), id: 1 }] });
+    await page.waitForTimeout(120);
+  }
+  const beforeDiag = await diag(page); const before = viewSnapshot(beforeDiag); await capture(page, `${name}-before.png`);
+  const initialSemantics = await page.locator('#focus-snowflake').getAttribute('aria-label');
+  await page.locator('#focus-snowflake').click(); await page.waitForTimeout(reduced ? 100 : 800);
+  if (detailToMax) { for (let index = 0; index < 3; index += 1) await page.locator('#zoom-in').click(); await page.waitForTimeout(reduced ? 100 : 650); }
+  const focusedDiag = await diag(page); const focused = viewSnapshot(focusedDiag); await capture(page, `${name}-focused.png`);
+  const focusedLabel = await page.locator('#focus-snowflake').getAttribute('aria-label');
+  await page.locator('#focus-snowflake').click(); await page.waitForTimeout(reduced ? 120 : 1250);
+  const returnedDiag = await diag(page); const returned = viewSnapshot(returnedDiag); await capture(page, `${name}-returned.png`);
+  const returnedLabel = await page.locator('#focus-snowflake').getAttribute('aria-label');
+  const savedMatches = focused.viewReturn.saved && Math.abs(focused.viewReturn.saved.zoom - before.zoomTarget) < .00011 && Math.abs(focused.viewReturn.saved.yaw - before.yawTarget) < .00011 && Math.abs(focused.viewReturn.saved.pitch - before.pitchTarget) < .00011;
+  const restored = sameSavedView(before, returned) && !returned.viewReturn.active && !returned.viewReturn.available;
+  const identityStable = sameNarrativeIdentity(beforeDiag, returnedDiag) && sameNarrativeIdentity(focusedDiag, returnedDiag);
+  const actualSettled = Math.abs(returned.zoom - before.zoomTarget) < .012 && Math.abs(returned.yaw - before.yawTarget) < .012 && Math.abs(returned.pitch - before.pitchTarget) < .012;
+  let repeatCycle = null;
+  if (repeat) {
+    await page.locator('#focus-snowflake').click(); await page.waitForTimeout(80); const secondFocus = viewSnapshot(await diag(page));
+    await page.locator('#focus-snowflake').click(); await page.waitForTimeout(100); const secondReturn = viewSnapshot(await diag(page));
+    await page.locator('#focus-snowflake').click(); await page.waitForTimeout(80); await page.locator('#zoom-reset').click(); await page.waitForTimeout(100); const afterReset = viewSnapshot(await diag(page));
+    await page.locator('#focus-snowflake').click(); await page.waitForTimeout(80); const afterResetFocus = viewSnapshot(await diag(page));
+    repeatCycle = { secondFocus, secondReturn, afterReset, afterResetFocus };
+    check(secondReturn.viewReturn.available === false && afterReset.zoomTarget === CONFIG.camera.presets.tree && !afterReset.viewReturn.available && afterResetFocus.viewReturn.saved?.zoom === CONFIG.camera.presets.tree, '连续聚焦/返回与重置清除过期历史', name, repeatCycle);
+  }
+  check(initialSemantics === '聚焦 XSY 签名雪花' && focusedLabel === '返回先前视角' && focused.viewReturn.active && focused.viewReturn.available && savedMatches, '聚焦按钮只在有保存视角时切换返回语义', name, { initialSemantics, focusedLabel, saved: focused.viewReturn });
+  check(restored && actualSettled && returnedLabel === '聚焦 XSY 签名雪花', '返回恢复进入前视角而非默认全景', name, { before, returned, restored, actualSettled });
+  check(identityStable, '聚焦与返回不更换雪花演员、顶星或故事进度', name, { before: beforeDiag.focusIdentity, after: returnedDiag.focusIdentity, story: returnedDiag.skyStory });
+  if (detailToMax) check(focused.zoomTarget === 1 && before.zoomTarget === CONFIG.camera.presets.detail && returned.zoomTarget === CONFIG.camera.presets.detail, 'Tree Detail→Max→返回保留原细节层级', name, { before: before.zoomTarget, focused: focused.zoomTarget, returned: returned.zoomTarget });
+  if (reduced) check(returnedDiag.reducedMotion && returnedDiag.activeLoopCount === 0, '低动态返回直接到位且不新增持续 RAF', name, { zoom: returned.zoom, loops: returnedDiag.activeLoopCount });
+  checkObserved(observed, name);
+  const directory = path.join(output, 'view-return-trajectories'); await mkdir(directory, { recursive: true }); const file = path.join(directory, `${name}.json`);
+  await writeFile(file, JSON.stringify({ before, focused, returned, repeatCycle, identityStable, restored, actualSettled, beforeDiag, focusedDiag, returnedDiag }, null, 2));
+  report.viewReturns[name] = { trace: path.relative(root, file), before, focused, returned, repeatCycle, identityStable, restored, actualSettled, reduced, mobileOrbit, detailToMax };
+  report.scenarios[name] = { ...report.viewReturns[name], observed }; await context.close();
+}
+function gestureSnapshot(d, label, atMs) {
+  return { label, atMs, state: d.zoom.pointerState, count: d.zoom.pointerCount, transition: d.zoom.lastGestureTransition, yaw: d.zoom.yaw, pitch: d.zoom.pitch, pan: d.zoom.pan, yawTarget: d.zoom.yawTarget, pitchTarget: d.zoom.pitchTarget, panTarget: d.zoom.panTarget, zoomTarget: d.zoom.zoomTarget };
+}
+function gestureDelta(before, after) {
+  const vector = (a, b) => a.map((value, index) => Number((b[index] - value).toFixed(5)));
+  return { from: before.label, to: after.label, yaw: Number((after.yaw - before.yaw).toFixed(5)), pitch: Number((after.pitch - before.pitch).toFixed(5)), pan: vector(before.pan, after.pan), yawTarget: Number((after.yawTarget - before.yawTarget).toFixed(5)), pitchTarget: Number((after.pitchTarget - before.pitchTarget).toFixed(5)), panTarget: vector(before.panTarget, after.panTarget), zoomTarget: Number((after.zoomTarget - before.zoomTarget).toFixed(5)) };
+}
+function noTargetJump(before, after) {
+  const delta = gestureDelta(before, after);
+  return Math.abs(delta.yawTarget) < .00011 && Math.abs(delta.pitchTarget) < .00011 && Math.abs(delta.zoomTarget) < .00011 && delta.panTarget.every((value) => Math.abs(value) < .00011);
+}
+async function gestureJourney(micro = false) {
+  const name = micro ? 'gesture-micro-pan' : 'gesture-macro-orbit';
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const page = await context.newPage(); const observed = observe(page, name);
+  await page.goto(`${baseURL}/?zoom=${micro ? 'flake' : 'tree'}&freeze=1`, { waitUntil: 'networkidle' }); await ready(page, name);
+  const cdp = await context.newCDPSession(page); const trace = []; const started = Date.now();
+  const snap = async (label) => { const d = await diag(page); const sample = gestureSnapshot(d, label, Date.now() - started); trace.push(sample); return sample; };
+  const send = async (type, touchPoints, settle = 45) => { await cdp.send('Input.dispatchTouchEvent', { type, touchPoints }); if (settle) await page.waitForTimeout(settle); };
+  const initial = await snap('initial');
+  await send('touchStart', [{ x: 140, y: 370, id: 1 }]);
+  await send('touchMove', [{ x: 170, y: 380, id: 1 }]);
+  const single = await snap('single-drag');
+  await send('touchEnd', [{ x: 170, y: 380, id: 1 }]); const singleEnd = await snap('single-end');
+  const singleExpected = micro ? Math.hypot(...gestureDelta(initial, single).panTarget) > .001 : Math.abs(gestureDelta(initial, single).yawTarget + 30 * CONFIG.camera.orbitSpeed) < .002 && Math.abs(gestureDelta(initial, single).pitchTarget - 10 * CONFIG.camera.orbitSpeed) < .002;
+
+  await send('touchStart', [{ x: 150, y: 400, id: 1 }]);
+  await send('touchStart', [{ x: 150, y: 400, id: 1 }, { x: 250, y: 400, id: 2 }]); const pinchStart = await snap('pinch-start');
+  await send('touchMove', [{ x: 130, y: 400, id: 1 }, { x: 270, y: 400, id: 2 }]); const pinchMoved = await snap('pinch-moved');
+  const pinchPass = pinchMoved.zoomTarget > pinchStart.zoomTarget && Math.abs(pinchMoved.yawTarget - pinchStart.yawTarget) < .0001;
+  const beforeLift = await snap('before-second-lift');
+  await send('touchEnd', [{ x: 270, y: 400, id: 2 }]); const afterLift = await snap('after-second-lift');
+  const liftPass = afterLift.state === 'single' && afterLift.count === 1 && noTargetJump(beforeLift, afterLift);
+  await send('touchMove', [{ x: 160, y: 400, id: 1 }]); const remaining = await snap('remaining-move');
+  const remainingDelta = gestureDelta(afterLift, remaining);
+  const remainingPass = micro ? Math.hypot(...remainingDelta.panTarget) > .001 && Math.abs(remainingDelta.yawTarget) < .0001 : Math.abs(remainingDelta.yawTarget + 30 * CONFIG.camera.orbitSpeed) < .002 && Math.abs(remainingDelta.zoomTarget) < .0001;
+  const beforeRejoin = await snap('before-rejoin');
+  await send('touchStart', [{ x: 160, y: 400, id: 1 }, { x: 260, y: 400, id: 3 }]); const rejoined = await snap('rejoined');
+  const rejoinPass = rejoined.state === 'pinch' && rejoined.count === 2 && noTargetJump(beforeRejoin, rejoined);
+  await send('touchMove', [{ x: 145, y: 400, id: 1 }, { x: 285, y: 400, id: 3 }]); const repinched = await snap('repinched');
+  const repinchPass = repinched.zoomTarget > rejoined.zoomTarget && Math.abs(repinched.yawTarget - rejoined.yawTarget) < .0001;
+  const beforeSwap = await snap('before-fast-swap');
+  await send('touchEnd', [{ x: 285, y: 400, id: 3 }], 0);
+  await send('touchStart', [{ x: 145, y: 400, id: 1 }, { x: 285, y: 400, id: 4 }], 45); const swapped = await snap('after-fast-swap');
+  const swapPass = swapped.state === 'pinch' && swapped.count === 2 && noTargetJump(beforeSwap, swapped);
+  await send('touchCancel', []); const cancelled = await snap('touch-cancel');
+  const cancelPass = cancelled.state === 'idle' && cancelled.count === 0;
+
+  await send('touchStart', [{ x: 180, y: 430, id: 7 }]); const restart = await snap('restart-after-cancel');
+  await send('touchMove', [{ x: 210, y: 430, id: 7 }]); const restartedMove = await snap('restart-move');
+  const restartDelta = gestureDelta(restart, restartedMove);
+  const restartPass = micro ? Math.hypot(...restartDelta.panTarget) > .001 : Math.abs(restartDelta.yawTarget + 30 * CONFIG.camera.orbitSpeed) < .002;
+  await send('touchEnd', [{ x: 210, y: 430, id: 7 }]);
+
+  const synthetic = await page.evaluate(() => {
+    const canvas = document.getElementById('scene');
+    const fire = (type, pointerId, x, y) => canvas.dispatchEvent(new PointerEvent(type, { pointerId, pointerType: 'touch', clientX: x, clientY: y, bubbles: true }));
+    fire('pointerdown', 101, 140, 460); fire('pointerdown', 102, 240, 460);
+    fire('pointermove', 101, 130, 460); fire('pointermove', 102, 250, 460);
+    const before = window.__AURORA__.getDiagnostics().zoom;
+    fire('pointercancel', 102, 250, 460);
+    const after = window.__AURORA__.getDiagnostics().zoom;
+    fire('pointermove', 101, 160, 460);
+    const moved = window.__AURORA__.getDiagnostics().zoom;
+    fire('lostpointercapture', 101, 160, 460);
+    const lost = window.__AURORA__.getDiagnostics().zoom;
+    return { before, after, moved, lost };
+  });
+  await page.locator('#scene').focus(); for (let index = 0; index < 8; index += 1) await page.keyboard.press('=');
+  await page.evaluate(() => {
+    window.__pinchBoundaryMutations = 0;
+    window.__pinchBoundaryObserver = new MutationObserver((records) => { window.__pinchBoundaryMutations += records.length; });
+    window.__pinchBoundaryObserver.observe(document.getElementById('announcer'), { childList: true, characterData: true, subtree: true });
+  });
+  await send('touchStart', [{ x: 150, y: 500, id: 8 }]);
+  await send('touchStart', [{ x: 150, y: 500, id: 8 }, { x: 250, y: 500, id: 9 }]);
+  await send('touchMove', [{ x: 120, y: 500, id: 8 }, { x: 280, y: 500, id: 9 }]);
+  await send('touchMove', [{ x: 100, y: 500, id: 8 }, { x: 300, y: 500, id: 9 }]);
+  const boundaryPinch = await snap('boundary-pinch');
+  const pinchBoundaryMutations = await page.evaluate(() => { window.__pinchBoundaryObserver.disconnect(); return window.__pinchBoundaryMutations; });
+  await send('touchCancel', []);
+  const boundaryPinchPass = boundaryPinch.zoomTarget === 1 && pinchBoundaryMutations <= 1;
+  await page.waitForTimeout(60); const final = await diag(page); await capture(page, `${name}-final.png`);
+  const syntheticCancelPass = synthetic.after.pointerState === 'single' && synthetic.after.pointerCount === 1 && synthetic.after.zoomTarget === synthetic.before.zoomTarget && synthetic.after.yawTarget === synthetic.before.yawTarget;
+  const syntheticLostPass = synthetic.lost.pointerState === 'idle' && synthetic.lost.pointerCount === 0;
+  const deltas = trace.slice(1).map((sample, index) => gestureDelta(trace[index], sample));
+  check(singleExpected && singleEnd.state === 'idle', '单指拖动与结束符合当前环绕/平移尺度', name, gestureDelta(initial, single));
+  check(pinchPass, '双指捏合保持对数缩放且不触发旧单指差分', name, gestureDelta(pinchStart, pinchMoved));
+  check(liftPass && remainingPass, '双指抬一指零目标跳变，剩余手指按新基准继续', name, { lift: gestureDelta(beforeLift, afterLift), remaining: remainingDelta });
+  check(rejoinPass && repinchPass, '再次加入第二指重建距离与缩放基准', name, { rejoin: gestureDelta(beforeRejoin, rejoined), repinch: gestureDelta(rejoined, repinched) });
+  check(swapPass && cancelPass && restartPass, '快速交换、pointercancel 与新手势连续', name, { swap: gestureDelta(beforeSwap, swapped), cancel: cancelled.state, restart: restartDelta });
+  check(syntheticCancelPass && syntheticLostPass, 'pointercancel 与 lostpointercapture 清理或重建剩余基准', name, { before: synthetic.before, after: synthetic.after, lost: synthetic.lost });
+  check(boundaryPinchPass, '持续捏合到达最近边界时节流播报且不每帧重复', name, { zoomTarget: boundaryPinch.zoomTarget, pinchBoundaryMutations });
+  check(finiteState(final), '手势序列最终相机与场景状态有限', name, final.zoom);
+  checkObserved(observed, name);
+  const directory = path.join(output, 'gesture-trajectories'); await mkdir(directory, { recursive: true }); const file = path.join(directory, `${name}.json`);
+  await writeFile(file, JSON.stringify({ micro, trace, deltas, checks: { singleExpected, pinchPass, liftPass, remainingPass, rejoinPass, repinchPass, swapPass, cancelPass, restartPass, syntheticCancelPass, syntheticLostPass, boundaryPinchPass }, synthetic, boundaryPinch, pinchBoundaryMutations, final }, null, 2));
+  report.gestures[name] = { trace: path.relative(root, file), samples: trace.length, deltas, checks: { singleExpected, pinchPass, liftPass, remainingPass, rejoinPass, repinchPass, swapPass, cancelPass, restartPass, syntheticCancelPass, syntheticLostPass, boundaryPinchPass } };
+  report.scenarios[name] = { ...report.gestures[name], observed }; await context.close();
 }
 async function savePostcardScenario({ name, query, width = 1440, height = 900, mobile = false, reduced = false, scale = 1, pause = false, repeat = 1, cancelFirst = false, fail = false }) {
   const scenario = `postcard-${name}`;
@@ -423,6 +741,7 @@ async function savePostcardScenario({ name, query, width = 1440, height = 900, m
   const after = await diag(page);
   const stateStable = before.time === after.time && before.paused === after.paused && before.camera.distance === after.camera.distance && before.activeLoopCount === after.activeLoopCount;
   if (reviewPhase >= 11) check(after.skyStory.topStarInstanceCount === 1 && after.skyStory.actorId === 'sky-star-0', '明信片故事状态始终只有同一颗顶星', scenario, after.skyStory);
+  if (reviewPhase >= 12 && name.startsWith('desktop-sky-')) check(after.nameGather === 0 && after.postcard.last?.titleSource === 'local-cinzel-text', '直播标题未揭示与明信片本地 Cinzel 合成标题分开成立', scenario, { nameGather: after.nameGather, titleSource: after.postcard.last?.titleSource });
   check(stateStable && after.postcard.activeObjectUrls === 0 && !after.postcard.saving, '保存前后相机、时间、播放、RAF 与对象 URL 稳定', scenario, { before: { time: before.time, camera: before.camera, paused: before.paused, loops: before.activeLoopCount }, after: { time: after.time, camera: after.camera, paused: after.paused, loops: after.activeLoopCount }, postcard: after.postcard });
   if (fail) check(after.postcard.downloadCount === 0, 'PNG 编码失败未伪报下载', scenario, after.postcard);
   else {
@@ -567,6 +886,17 @@ try {
     for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 360, height: 800 }, { width: 844, height: 390 }]) await skyStoryJourney(viewport);
     await skyStoryOff();
   }
+  if (reviewPhase >= 12) {
+    await defaultStoryPerformance();
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 360, height: 800 }, { width: 844, height: 390 }]) await uiControlJourney(viewport);
+    await uiForcedColors();
+    await gestureJourney(false); await gestureJourney(true);
+    await viewReturnJourney({ name: 'view-return-overview', query: 'zoom=overview&freeze=1', repeat: true });
+    await viewReturnJourney({ name: 'view-return-detail-max', query: 'zoom=detail&freeze=1', detailToMax: true });
+    await viewReturnJourney({ name: 'view-return-mobile-orbit', query: 'zoom=tree&freeze=1', viewport: { width: 390, height: 844 }, mobileOrbit: true });
+    await viewReturnJourney({ name: 'view-return-landscape', query: 'zoom=tree&freeze=1', viewport: { width: 844, height: 390 }, mobileOrbit: true });
+    await viewReturnJourney({ name: 'view-return-reduced', query: 'zoom=tree&freeze=1', viewport: { width: 390, height: 844 }, reduced: true });
+  }
 
   const keyboardContext = await browser.newContext({ viewport: { width: 1440, height: 900 } }); const keyboardPage = await keyboardContext.newPage(); const keyboardObserved = observe(keyboardPage, 'keyboard-equivalence');
   await keyboardPage.goto(`${baseURL}/?zoom=tree&freeze=1`, { waitUntil: 'networkidle' }); await ready(keyboardPage, 'keyboard-equivalence'); await keyboardPage.locator('#scene').focus(); const keyBefore = await diag(keyboardPage); await keyboardPage.keyboard.press('ArrowRight'); await keyboardPage.waitForTimeout(350); const keyAfter = await diag(keyboardPage);
@@ -674,11 +1004,13 @@ try {
   }
 
   if (reviewPhase >= 11) {
-    const offAB = await composeAB(path.join(phase5, 'desktop-overview.png'), path.join(output, 'desktop-sky-story-off.png'), 'ab-sky-story-off.png', { labels: ['PHASE 10 BASELINE', 'SKY STORY OFF'] });
-    check(offAB.meanAbsoluteDifference < 0.05, '关闭天空故事后与第十阶段画面保持一致', 'sky-story-off', offAB.meanAbsoluteDifference);
-    await composeAB(path.join(output, 'slices', 'sky-1440x900-v3.png'), path.join(output, 'sequences', 'sky-story', 'frame-0006.jpg'), 'ab-sky-story.png', { labels: ['XSY ASTERISM', 'QUIET FINAL STAR'] });
-    await composeAB(path.join(output, 'slices', 'beam-desktop-0.png'), path.join(output, 'slices', 'beam-desktop-1.png'), 'ab-star-beam.png', { labels: ['BEAM OFF', 'ICE MIST CANDIDATE'] });
-    report.starBeam = { adopted: false, reason: '独立候选在当前暗场中没有稳定可辨收益，继续增强会趋向光柱；已撤回实验代码，主故事不保留顶星光柱。', evidence: ['artifacts/reviews/phase-11/slices/beam-desktop-0.png', 'artifacts/reviews/phase-11/slices/beam-desktop-1.png', 'artifacts/reviews/phase-11/slices/beam-mobile-1.png', 'artifacts/reviews/phase-11/slices/beam-landscape-1.png'] };
+    const offBaseline = reviewPhase >= 12 ? path.join(output, 'desktop-overview.png') : path.join(phase5, 'desktop-overview.png');
+    const offAB = await composeAB(offBaseline, path.join(output, 'desktop-sky-story-off.png'), 'ab-sky-story-off.png', { labels: [reviewPhase >= 12 ? `PHASE ${reviewPhase} QUIET FINAL` : 'PHASE 10 BASELINE', 'SKY STORY OFF'] });
+    check(offAB.meanAbsoluteDifference < 0.05, '关闭天空故事后与同口径安静画面保持一致', 'sky-story-off', offAB.meanAbsoluteDifference);
+    const asterism = reviewPhase >= 12 ? path.join(output, 'desktop-sky-story-live.png') : path.join(output, 'slices', 'sky-1440x900-v3.png');
+    await composeAB(asterism, path.join(output, 'sequences', 'sky-story', 'frame-0006.jpg'), 'ab-sky-story.png', { labels: ['FINAL LIVE XSY ASTERISM', 'QUIET FINAL STAR'] });
+    if (reviewPhase === 11) await composeAB(path.join(output, 'slices', 'beam-desktop-0.png'), path.join(output, 'slices', 'beam-desktop-1.png'), 'ab-star-beam.png', { labels: ['BEAM OFF', 'ICE MIST CANDIDATE'] });
+    if (reviewPhase === 11) report.starBeam = { adopted: false, reason: '独立候选在当前暗场中没有稳定可辨收益，继续增强会趋向光柱；已撤回实验代码，主故事不保留顶星光柱。', evidence: ['artifacts/reviews/phase-11/slices/beam-desktop-0.png', 'artifacts/reviews/phase-11/slices/beam-desktop-1.png', 'artifacts/reviews/phase-11/slices/beam-mobile-1.png', 'artifacts/reviews/phase-11/slices/beam-landscape-1.png'] };
   }
 
   await generateOG(); await exec('npm', ['run', 'build'], { cwd: root }); report.ogRegeneratedFrom = `artifacts/reviews/phase-${reviewPhase}/desktop-record.png`; report.build = await collectBuild(); check(report.build.files.some((file) => file.path === 'assets/og-xsy.jpg') && report.build.files.some((file) => /Cinzel-.*\.ttf$/.test(file.path)) && report.build.files.some((file) => file.path === 'licenses/Cinzel-OFL.txt'), 'OG、Cinzel 与许可证进入最终静态包', 'build'); await verifySubpath(report.build);
@@ -713,16 +1045,20 @@ try {
     motion: report.motion,
     wind: report.wind,
     sky: report.sky,
+    storyPerformance: report.storyPerformance,
+    ui: report.ui,
+    gestures: report.gestures,
+    viewReturns: report.viewReturns,
     starBeam: report.starBeam,
     p1: report.p1 || null,
     postcards: report.postcards,
     deviceHumanCoverage: report.deviceHumanCoverage,
     longTermSave: report.longTermSave,
     recordTimeline: { gatherEnd: 4.4, holdEnd: 11.4, scatterEnd: 15.4, quietEnd: 16.2, regatherEnd: 20.2, nameStart: 20.0, nameDuration: 3.0, finalLockup: 26.5, quietSeconds: 0.8 },
-    implementation: { environment: 'src/scene/WinterEnvironment.js', interaction: 'src/core/Interaction.js', signature: 'src/scene/SignatureSnow.js', reading: 'src/core/Experience.js + index.html + src/style.css', title: 'Cinzel 450 + Inter fallback；X→S→Y 与一次扫光保留', particleIdentityNarrative: reviewPhase >= 10 ? '24 个主演点复用 NameReveal 同一 Points，从当前 focusFlakeId 的真实局部锚点进入唯一 XSY 目标；其余群体仍为美术化聚字。' : '聚字仍为美术化来源，不宣称真实跨系统粒子追踪。', skyStory: reviewPhase >= 11 ? '原创 XSY 星群 → sky-star-0 连续落成唯一顶星 → 一次局部低亮余波 → 安静；不叠加流星。' : '无天空事件。' },
+    implementation: { environment: 'src/scene/WinterEnvironment.js', interaction: 'src/core/Interaction.js', signature: 'src/scene/SignatureSnow.js', reading: 'src/core/Experience.js + index.html + src/style.css', title: 'Cinzel 450 + Inter fallback；X→S→Y 与一次扫光保留', particleIdentityNarrative: reviewPhase >= 10 ? '24 个主演点复用 NameReveal 同一 Points，从当前 focusFlakeId 的真实局部锚点进入唯一 XSY 目标；其余群体仍为美术化聚字。' : '聚字仍为美术化来源，不宣称真实跨系统粒子追踪。', skyStory: reviewPhase >= 11 ? '原创 XSY 星群 → sky-star-0 连续落成唯一顶星 → 一次局部低亮余波 → 安静；不叠加流星。' : '无天空事件。', uiInteraction: reviewPhase >= 12 ? '显式图标层与 44px 热区；单指/双指/取消基准重建；边界禁用与节流文本；聚焦按钮复用为单槽会话内视角返回，重置清空历史。' : '第十一阶段交互基线。' },
     performance: Object.fromEntries(['desktop-overview', 'desktop-tree', 'desktop-tree-detail', 'desktop-flake', 'desktop-max-glyph', 'mobile-390-tree-detail', 'mobile-390-max-glyph', 'desktop-record'].filter((name) => report.scenarios[name]).map((name) => { const d = report.scenarios[name].diagnostics; return [name, { performance: d.performance, drawCalls: d.drawCalls, dpr: d.dpr, resources: d.resources, effectiveMicroParticles: d.effectiveMicroParticles, textureMemory: d.signatureTextureMemory }]; })),
     soak: report.scenarios['soak-5min'] ? { durationMs: report.scenarios['soak-5min'].durationMs, initialFrames: report.scenarios['soak-5min'].initial.renderedFrameCount, finalFrames: report.scenarios['soak-5min'].final.renderedFrameCount, performance: report.scenarios['soak-5min'].final.performance, resourcesInitial: report.scenarios['soak-5min'].initial.resources, resourcesFinal: report.scenarios['soak-5min'].final.resources } : { completed: false },
-    evidence: { verification: `artifacts/reviews/phase-${reviewPhase}/verification.json`, screenshots: report.summary.screenshots, sequences: sequenceEvidence, format: '真实 JPEG 固定帧，不是视频', ab: report.ab, environmentROI: report.environmentROI, stability: Object.fromEntries(Object.entries(report.stability).map(([key, value]) => [key, value.analysis])), replay: { seed: report.replay.seed, path: report.replay.path, replayPath: report.replay.replayPath } },
+    evidence: { verification: `artifacts/reviews/phase-${reviewPhase}/verification.json`, screenshots: report.summary.screenshots, sequences: sequenceEvidence, format: '真实 JPEG 固定帧，不是视频', storyPerformance: report.storyPerformance ? { activePeak: report.storyPerformance.activePeak, postStoryRetained: report.storyPerformance.postStoryRetained, quietFinal: report.storyPerformance.quietFinal, performance: report.storyPerformance.performance } : null, ui: report.ui, gestures: report.gestures, viewReturns: report.viewReturns, ab: report.ab, environmentROI: report.environmentROI, stability: Object.fromEntries(Object.entries(report.stability).map(([key, value]) => [key, value.analysis])), replay: { seed: report.replay.seed, path: report.replay.path, replayPath: report.replay.replayPath } },
     unverified: ['iOS/Android/微信 WebView 真机', '真人收礼体验测试', '独立 GPU timer、发热与功耗', '线上 HTTPS/OG 与真实聊天卡片', '完整视频与平台压缩后的动态舒适度', '离线 HTML 的 file:// 与断网验证'], git: '未暂存、未提交、未推送、未发布',
   };
   await writeFile(path.join(output, 'delivery.json'), JSON.stringify(delivery, null, 2)); await browser.close();

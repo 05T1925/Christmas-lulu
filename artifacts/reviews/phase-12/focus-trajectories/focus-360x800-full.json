@@ -1,0 +1,7490 @@
+{
+  "metrics": {
+    "samples": 66,
+    "offscreenSamples": 0,
+    "maxCenterError": 0.3062444761576777,
+    "identityStable": true
+  },
+  "lifecycle": {},
+  "final": {
+    "ready": true,
+    "failed": false,
+    "qualityTier": "mobile",
+    "treeParticles": 14600,
+    "microCapacity": 1536,
+    "activeMicroParticles": 0,
+    "effectiveMicroParticles": 0,
+    "visibleMicroClusters": 0,
+    "groundParticles": 9000,
+    "snowParticles": 2400,
+    "environment": {
+      "enabled": true,
+      "worldSnow": true,
+      "visible": true,
+      "weight": 0.78,
+      "layers": [
+        "horizon-light",
+        "three-mountain-ridges",
+        "sparse-fir-line",
+        "continuous-snowfield",
+        "contact-light-and-shadow",
+        "broken-depth-mist",
+        "sparse-snow-glints",
+        "existing-near-dust-and-snow"
+      ],
+      "sharedDrawCalls": 1,
+      "contact": {
+        "x": 0.5,
+        "y": 0.2755,
+        "gather": 1
+      },
+      "horizonY": 0.515,
+      "parallaxYaw": 0,
+      "parallaxPitch": 0.078,
+      "rendering": "screen-space analytic depth with layered yaw parallax; no volumetric fog or terrain mesh"
+    },
+    "snowfield": {
+      "enabled": true,
+      "visible": true,
+      "weight": 0.78,
+      "drawCalls": 1,
+      "vertices": 2401,
+      "triangles": 4608,
+      "worldSpace": true,
+      "windDirection": [
+        0.9397350320761653,
+        0.3419035967766474
+      ],
+      "windGust": 0.8089616159208957,
+      "ridgeTimeRate": 0,
+      "looseSnowTimeRate": 0.18,
+      "storyResponse": 0
+    },
+    "skyStory": {
+      "enabled": true,
+      "storyProgress": 1,
+      "pathProgress": 1,
+      "actorId": "sky-star-0",
+      "topStarInstanceCount": 1,
+      "sourceScreen": [
+        20,
+        150
+      ],
+      "currentScreen": [
+        180,
+        148.1873
+      ],
+      "targetScreen": [
+        180,
+        148.1873
+      ],
+      "lineWeight": 0,
+      "pointWeight": 0,
+      "aftermathWeight": 0,
+      "fullyOffscreen": false,
+      "finite": true,
+      "scale": 1,
+      "drawCalls": 0,
+      "geometryCount": 2,
+      "textureCount": 0,
+      "renderTargetCount": 0
+    },
+    "wind": {
+      "direction": [
+        0.9397,
+        0.3419
+      ],
+      "gust": 0.809,
+      "near": 0.809,
+      "air": 0.8,
+      "sky": 0.7706,
+      "receivers": {
+        "ground": {
+          "direction": [
+            0.9397350320761653,
+            0.3419035967766474
+          ],
+          "near": 0.8089616159208957
+        },
+        "snow": {
+          "direction": [
+            0.9397350320761653,
+            0.3419035967766474
+          ],
+          "air": 0.800007117415331,
+          "dualFrequencyGust": true
+        },
+        "snowfield": {
+          "enabled": true,
+          "visible": true,
+          "weight": 0.78,
+          "drawCalls": 1,
+          "vertices": 2401,
+          "triangles": 4608,
+          "worldSpace": true,
+          "windDirection": [
+            0.9397350320761653,
+            0.3419035967766474
+          ],
+          "windGust": 0.8089616159208957,
+          "ridgeTimeRate": 0,
+          "looseSnowTimeRate": 0.18,
+          "storyResponse": 0
+        },
+        "aurora": {
+          "sky": 0.770609497932638
+        }
+      }
+    },
+    "signatureSnowflakes": 20,
+    "signatureLodCounts": [
+      0,
+      5,
+      0,
+      0
+    ],
+    "culledSignatures": 15,
+    "signatureAtlasPixels": [
+      2048,
+      1024
+    ],
+    "signatureTextureMemory": {
+      "tileSize": 1024,
+      "variants": 2,
+      "baseRGBABytes": 8388608,
+      "estimatedMipmappedBytes": 11184811
+    },
+    "focusBounds": {
+      "left": 253.49644729274098,
+      "top": 418.08792273102273,
+      "right": 262.81761820185284,
+      "bottom": 427.4090936401346,
+      "width": 9.321170909111856,
+      "height": 9.321170909111856,
+      "diameter": 9.321170909111856,
+      "centerX": 258.1570327472969,
+      "centerY": 422.74850818557866,
+      "viewportWidth": 360,
+      "viewportHeight": 800,
+      "fullyOffscreen": false,
+      "centerErrorNormalized": 0.18557681600603154
+    },
+    "focusIdentity": {
+      "sourceFlakeId": "signature-0",
+      "focusFlakeId": "signature-0",
+      "sourceVariant": 0,
+      "focusVariant": 0,
+      "consistent": true
+    },
+    "signatureSemanticDetail": {
+      "pixelSize": 11.367,
+      "glyph": 0,
+      "micro": 0,
+      "thresholds": {
+        "flake": 340.332,
+        "glyph": 360.351,
+        "max": 380.371,
+        "full": 390.38
+      }
+    },
+    "nameParticles": 8000,
+    "nameCanvasPixels": [
+      900,
+      450
+    ],
+    "nameGather": 1,
+    "nameStable": true,
+    "nameFont": {
+      "family": "Cinzel",
+      "weight": 450,
+      "size": 320,
+      "tracking": 8
+    },
+    "nameLetterCounts": [
+      3268,
+      2302,
+      2430
+    ],
+    "nameLetterProgress": [
+      1,
+      1,
+      1
+    ],
+    "nameSweep": 0,
+    "nameSweepPlayed": false,
+    "actors": {
+      "contract": {
+        "count": 24,
+        "sourceFlakeId": "signature-0",
+        "sharedPointLayer": true,
+        "extraDrawCalls": 0,
+        "uniqueTargetCount": 24,
+        "sourceRegions": [
+          "arm-tip",
+          "inner-plate",
+          "outer-plate",
+          "frost-anchor",
+          "center"
+        ]
+      },
+      "actors": [
+        {
+          "actorId": "actor-00",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "arm-tip",
+          "targetLetter": "S",
+          "targetPointIndex": 3,
+          "sourceLocal": [
+            2.437047130303233e-17,
+            0.398
+          ],
+          "sourceWorld": [
+            0.8658,
+            0.025,
+            2.4403
+          ],
+          "sourceScreen": [
+            262.0103,
+            420.3777
+          ],
+          "currentScreen": [
+            179.7368,
+            646.7806
+          ],
+          "targetScreen": [
+            179.7368,
+            646.7806
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-01",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "arm-tip",
+          "targetLetter": "Y",
+          "targetPointIndex": 326,
+          "sourceLocal": [
+            0.3446781107062066,
+            0.199
+          ],
+          "sourceWorld": [
+            0.8671,
+            -0.0226,
+            2.444
+          ],
+          "sourceScreen": [
+            262.1368,
+            424.9001
+          ],
+          "currentScreen": [
+            262.915,
+            648.0948
+          ],
+          "targetScreen": [
+            262.915,
+            648.0948
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-02",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "arm-tip",
+          "targetLetter": "Y",
+          "targetPointIndex": 3326,
+          "sourceLocal": [
+            0.34467811070620663,
+            -0.19899999999999995
+          ],
+          "sourceWorld": [
+            0.8264,
+            -0.0476,
+            2.4459
+          ],
+          "sourceScreen": [
+            258.2836,
+            427.2709
+          ],
+          "currentScreen": [
+            241.9775,
+            692.1975
+          ],
+          "targetScreen": [
+            241.9775,
+            692.1975
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-03",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "arm-tip",
+          "targetLetter": "S",
+          "targetPointIndex": 3378,
+          "sourceLocal": [
+            2.437047130303233e-17,
+            -0.398
+          ],
+          "sourceWorld": [
+            0.7844,
+            -0.025,
+            2.4442
+          ],
+          "sourceScreen": [
+            254.3038,
+            425.1193
+          ],
+          "currentScreen": [
+            181.8598,
+            693.2333
+          ],
+          "targetScreen": [
+            181.8598,
+            693.2333
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-04",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "arm-tip",
+          "targetLetter": "X",
+          "targetPointIndex": 3093,
+          "sourceLocal": [
+            -0.3446781107062065,
+            -0.19900000000000015
+          ],
+          "sourceWorld": [
+            0.7831,
+            0.0226,
+            2.4404
+          ],
+          "sourceScreen": [
+            254.1772,
+            420.5969
+          ],
+          "currentScreen": [
+            97.3958,
+            692.531
+          ],
+          "targetScreen": [
+            97.3958,
+            692.531
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-05",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "arm-tip",
+          "targetLetter": "X",
+          "targetPointIndex": 86,
+          "sourceLocal": [
+            -0.3446781107062066,
+            0.19900000000000007
+          ],
+          "sourceWorld": [
+            0.8237,
+            0.0476,
+            2.4385
+          ],
+          "sourceScreen": [
+            258.0305,
+            418.2261
+          ],
+          "currentScreen": [
+            98.3434,
+            648.0402
+          ],
+          "targetScreen": [
+            98.3434,
+            648.0402
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-06",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "inner-plate",
+          "targetLetter": "S",
+          "targetPointIndex": 1122,
+          "sourceLocal": [
+            8.021436534415164e-18,
+            0.131
+          ],
+          "sourceWorld": [
+            0.8385,
+            0.0082,
+            2.4416
+          ],
+          "sourceScreen": [
+            259.4253,
+            421.9682
+          ],
+          "currentScreen": [
+            171.3788,
+            658.1945
+          ],
+          "targetScreen": [
+            171.3788,
+            658.1945
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-07",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "inner-plate",
+          "targetLetter": "Y",
+          "targetPointIndex": 1634,
+          "sourceLocal": [
+            0.11344932789576147,
+            0.0655
+          ],
+          "sourceWorld": [
+            0.8389,
+            -0.0075,
+            2.4428
+          ],
+          "sourceScreen": [
+            259.467,
+            423.4567
+          ],
+          "currentScreen": [
+            224.8519,
+            666.8739
+          ],
+          "targetScreen": [
+            224.8519,
+            666.8739
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-08",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "inner-plate",
+          "targetLetter": "Y",
+          "targetPointIndex": 2554,
+          "sourceLocal": [
+            0.11344932789576148,
+            -0.06549999999999997
+          ],
+          "sourceWorld": [
+            0.8255,
+            -0.0157,
+            2.4434
+          ],
+          "sourceScreen": [
+            258.1987,
+            424.237
+          ],
+          "currentScreen": [
+            229.2358,
+            685.7568
+          ],
+          "targetScreen": [
+            229.2358,
+            685.7568
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-09",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "inner-plate",
+          "targetLetter": "S",
+          "targetPointIndex": 3374,
+          "sourceLocal": [
+            8.021436534415164e-18,
+            -0.131
+          ],
+          "sourceWorld": [
+            0.8117,
+            -0.0082,
+            2.4429
+          ],
+          "sourceScreen": [
+            256.8888,
+            423.5289
+          ],
+          "currentScreen": [
+            180.8029,
+            693.2227
+          ],
+          "targetScreen": [
+            180.8029,
+            693.2227
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-10",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "inner-plate",
+          "targetLetter": "X",
+          "targetPointIndex": 2518,
+          "sourceLocal": [
+            -0.11344932789576144,
+            -0.06550000000000004
+          ],
+          "sourceWorld": [
+            0.8112,
+            0.0075,
+            2.4416
+          ],
+          "sourceScreen": [
+            256.8471,
+            422.0403
+          ],
+          "currentScreen": [
+            137.4694,
+            685.4948
+          ],
+          "targetScreen": [
+            137.4694,
+            685.4948
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-11",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "inner-plate",
+          "targetLetter": "X",
+          "targetPointIndex": 1617,
+          "sourceLocal": [
+            -0.11344932789576147,
+            0.06550000000000002
+          ],
+          "sourceWorld": [
+            0.8246,
+            0.0157,
+            2.441
+          ],
+          "sourceScreen": [
+            258.1154,
+            421.26
+          ],
+          "currentScreen": [
+            132.3985,
+            666.5182
+          ],
+          "targetScreen": [
+            132.3985,
+            666.5182
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-12",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "outer-plate",
+          "targetLetter": "S",
+          "targetPointIndex": 9,
+          "sourceLocal": [
+            1.543054966925665e-17,
+            0.252
+          ],
+          "sourceWorld": [
+            0.8508,
+            0.0158,
+            2.441
+          ],
+          "sourceScreen": [
+            260.5968,
+            421.2474
+          ],
+          "currentScreen": [
+            181.9411,
+            646.8185
+          ],
+          "targetScreen": [
+            181.9411,
+            646.8185
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-13",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "outer-plate",
+          "targetLetter": "Y",
+          "targetPointIndex": 1091,
+          "sourceLocal": [
+            0.21823840175367853,
+            0.126
+          ],
+          "sourceWorld": [
+            0.8517,
+            -0.0143,
+            2.4433
+          ],
+          "sourceScreen": [
+            260.6769,
+            424.1108
+          ],
+          "currentScreen": [
+            248.6605,
+            657.4362
+          ],
+          "targetScreen": [
+            248.6605,
+            657.4362
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-14",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "outer-plate",
+          "targetLetter": "Y",
+          "targetPointIndex": 3327,
+          "sourceLocal": [
+            0.21823840175367856,
+            -0.12599999999999995
+          ],
+          "sourceWorld": [
+            0.8259,
+            -0.0301,
+            2.4446
+          ],
+          "sourceScreen": [
+            258.2372,
+            425.6119
+          ],
+          "currentScreen": [
+            241.9335,
+            692.1061
+          ],
+          "targetScreen": [
+            241.9335,
+            692.1061
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-15",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "outer-plate",
+          "targetLetter": "S",
+          "targetPointIndex": 3365,
+          "sourceLocal": [
+            1.543054966925665e-17,
+            -0.252
+          ],
+          "sourceWorld": [
+            0.7993,
+            -0.0158,
+            2.4434
+          ],
+          "sourceScreen": [
+            255.7173,
+            424.2496
+          ],
+          "currentScreen": [
+            177.9355,
+            693.2301
+          ],
+          "targetScreen": [
+            177.9355,
+            693.2301
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-16",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "outer-plate",
+          "targetLetter": "X",
+          "targetPointIndex": 3092,
+          "sourceLocal": [
+            -0.2182384017536785,
+            -0.12600000000000008
+          ],
+          "sourceWorld": [
+            0.7985,
+            0.0143,
+            2.4411
+          ],
+          "sourceScreen": [
+            255.6372,
+            421.3862
+          ],
+          "currentScreen": [
+            97.518,
+            692.4352
+          ],
+          "targetScreen": [
+            97.518,
+            692.4352
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-17",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "outer-plate",
+          "targetLetter": "X",
+          "targetPointIndex": 957,
+          "sourceLocal": [
+            -0.21823840175367853,
+            0.12600000000000003
+          ],
+          "sourceWorld": [
+            0.8242,
+            0.0301,
+            2.4399
+          ],
+          "sourceScreen": [
+            258.0769,
+            419.8851
+          ],
+          "currentScreen": [
+            111.7074,
+            656.0765
+          ],
+          "targetScreen": [
+            111.7074,
+            656.0765
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-18",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "frost-anchor",
+          "targetLetter": "X",
+          "targetPointIndex": 354,
+          "sourceLocal": [
+            0.01800000000000001,
+            0.185
+          ],
+          "sourceWorld": [
+            0.8451,
+            0.0098,
+            2.4414
+          ],
+          "sourceScreen": [
+            260.0553,
+            421.8208
+          ],
+          "currentScreen": [
+            155.548,
+            648.328
+          ],
+          "targetScreen": [
+            155.548,
+            648.328
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-19",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "frost-anchor",
+          "targetLetter": "Y",
+          "targetPointIndex": 1206,
+          "sourceLocal": [
+            0.16953520777580988,
+            0.11635640646055101
+          ],
+          "sourceWorld": [
+            0.8476,
+            -0.01,
+            2.443
+          ],
+          "sourceScreen": [
+            260.2934,
+            423.6967
+          ],
+          "currentScreen": [
+            246.4329,
+            659.5718
+          ],
+          "targetScreen": [
+            246.4329,
+            659.5718
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-20",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "frost-anchor",
+          "targetLetter": "S",
+          "targetPointIndex": 2711,
+          "sourceLocal": [
+            0.14615252187363006,
+            -0.10285640646055098
+          ],
+          "sourceWorld": [
+            0.8238,
+            -0.0213,
+            2.4439
+          ],
+          "sourceScreen": [
+            258.0318,
+            424.7762
+          ],
+          "currentScreen": [
+            194.1633,
+            688.12
+          ],
+          "targetScreen": [
+            194.1633,
+            688.12
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-21",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "frost-anchor",
+          "targetLetter": "X",
+          "targetPointIndex": 3145,
+          "sourceLocal": [
+            -0.17459738560230095,
+            -0.12158845726811995
+          ],
+          "sourceWorld": [
+            0.8017,
+            0.0102,
+            2.4414
+          ],
+          "sourceScreen": [
+            255.9398,
+            421.7824
+          ],
+          "currentScreen": [
+            112.2141,
+            692.5544
+          ],
+          "targetScreen": [
+            112.2141,
+            692.5544
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-22",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "frost-anchor",
+          "targetLetter": "Y",
+          "targetPointIndex": 213,
+          "sourceLocal": [
+            -0.15604482671904332,
+            0.10972243186433549
+          ],
+          "sourceWorld": [
+            0.8265,
+            0.0228,
+            2.4404
+          ],
+          "sourceScreen": [
+            258.2898,
+            420.5842
+          ],
+          "currentScreen": [
+            203.2147,
+            648.2466
+          ],
+          "targetScreen": [
+            203.2147,
+            648.2466
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-23",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "center",
+          "targetLetter": "S",
+          "targetPointIndex": 2012,
+          "sourceLocal": [
+            0,
+            0
+          ],
+          "sourceWorld": [
+            0.8251,
+            0,
+            2.4422
+          ],
+          "sourceScreen": [
+            258.157,
+            422.7485
+          ],
+          "currentScreen": [
+            184.6524,
+            675.4782
+          ],
+          "targetScreen": [
+            184.6524,
+            675.4782
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        }
+      ]
+    },
+    "postcard": {
+      "saving": false,
+      "downloadCount": 0,
+      "last": null,
+      "activeObjectUrls": 0,
+      "pureMode": false
+    },
+    "dpr": 1.35,
+    "dprCap": 1.35,
+    "viewport": {
+      "width": 360,
+      "height": 800
+    },
+    "performance": {
+      "samples": 0,
+      "fpsAverage": 0,
+      "frameMsP50": 0,
+      "frameMsP95": 0,
+      "frameMsP99": 0,
+      "longFramesOver50Ms": 0,
+      "longestFrameMs": 0,
+      "longTaskCount": 0,
+      "longestLongTaskMs": 0,
+      "inputLatencySamples": 2,
+      "inputToRenderP50Ms": 14.9,
+      "inputToRenderP95Ms": 14.9,
+      "inputToRenderMaxMs": 42.1,
+      "inputLatencyMeaning": "输入事件到下一次包含新状态的 render 完成，不是屏幕显示或 GPU 独立耗时",
+      "includesFramesOver250Ms": true
+    },
+    "gather": 1,
+    "state": "tree",
+    "record": false,
+    "paused": false,
+    "reducedMotion": false,
+    "reading": {
+      "visible": false,
+      "manual": false,
+      "pageScale": 1,
+      "forcedColors": false,
+      "viewport": {
+        "width": 360,
+        "height": 800,
+        "offsetLeft": 0,
+        "offsetTop": 0
+      }
+    },
+    "hidden": false,
+    "animationActive": true,
+    "activeLoopCount": 1,
+    "renderedFrameCount": 166,
+    "resources": {
+      "geometries": 23,
+      "textures": 16
+    },
+    "time": 7.5,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+    "camera": {
+      "position": [
+        0,
+        1.1434,
+        13.9898
+      ],
+      "distance": 14.0325
+    },
+    "zoom": {
+      "zoom": 0.1408,
+      "zoomTarget": 0.14,
+      "mode": "tree",
+      "distance": 14.0325,
+      "approximateMagnification": 1,
+      "focusWeight": 0,
+      "microDetail": 0,
+      "detailPost": 0,
+      "lockupDetail": 0,
+      "environmentWeight": 0.78,
+      "yaw": 0,
+      "pitch": 0.078,
+      "yawTarget": 0,
+      "pitchTarget": 0.078,
+      "anchor": [
+        0,
+        0.05,
+        0
+      ],
+      "anchorTarget": [
+        0,
+        0.05,
+        0
+      ],
+      "pan": [
+        0,
+        0,
+        0
+      ],
+      "panTarget": [
+        0,
+        0,
+        0
+      ],
+      "pointerCount": 0,
+      "pointerState": "idle",
+      "gestureRevision": 0,
+      "lastGestureTransition": {
+        "from": "idle",
+        "to": "idle",
+        "pointerId": null
+      },
+      "zoomBoundary": null,
+      "zoomControls": {
+        "zoomInDisabled": false,
+        "zoomOutDisabled": false
+      },
+      "viewReturn": {
+        "active": false,
+        "available": false,
+        "saved": null
+      }
+    },
+    "drawCalls": 39
+  },
+  "trace": [
+    {
+      "atMs": 0,
+      "phase": "initial",
+      "zoom": {
+        "zoom": 0.14,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 14.0598,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.78,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1455,
+          14.017
+        ],
+        "distance": 14.0598
+      },
+      "focusBounds": {
+        "left": 253.32424292455684,
+        "top": 418.0455421890164,
+        "right": 262.62357405090677,
+        "bottom": 427.3448733153662,
+        "width": 9.299331126349927,
+        "height": 9.299331126349841,
+        "diameter": 9.299331126349927,
+        "centerX": 257.9739084877318,
+        "centerY": 422.6952077521913,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.1851420039893902
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 6,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.14,
+        "zoomTarget": 0.66,
+        "mode": "tree",
+        "distance": 14.0598,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.78,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1455,
+          14.017
+        ],
+        "distance": 14.0598
+      },
+      "focusBounds": {
+        "left": 253.32424292455684,
+        "top": 418.0455421890164,
+        "right": 262.62357405090677,
+        "bottom": 427.3448733153662,
+        "width": 9.299331126349927,
+        "height": 9.299331126349841,
+        "diameter": 9.299331126349927,
+        "centerX": 257.9739084877318,
+        "centerY": 422.6952077521913,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.1851420039893902
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 52,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.275,
+        "zoomTarget": 0.66,
+        "mode": "tree-detail",
+        "distance": 9.5822,
+        "approximateMagnification": 1.58,
+        "focusWeight": 0.0593,
+        "microDetail": 0.2231,
+        "detailPost": 0,
+        "lockupDetail": 0.346,
+        "environmentWeight": 0.424,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.0489,
+          0.7937,
+          9.6979
+        ],
+        "distance": 9.5822
+      },
+      "focusBounds": {
+        "left": 288.9334361460217,
+        "top": 426.0470193820316,
+        "right": 304.8990450677093,
+        "bottom": 442.0126283037193,
+        "width": 15.965608921687647,
+        "height": 15.965608921687704,
+        "diameter": 15.965608921687704,
+        "centerX": 296.9162406068655,
+        "centerY": 434.02982384287543,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.27760705477867037
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 75,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.375,
+        "zoomTarget": 0.66,
+        "mode": "tree-detail",
+        "distance": 6.2671,
+        "approximateMagnification": 3.25,
+        "focusWeight": 0.3466,
+        "microDetail": 0.9473,
+        "detailPost": 0,
+        "lockupDetail": 0.9076,
+        "environmentWeight": 0.1808,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.286,
+          0.521,
+          7.0946
+        ],
+        "distance": 6.2671
+      },
+      "focusBounds": {
+        "left": 289.8658688368951,
+        "top": 420.0933835484101,
+        "right": 323.39303412064544,
+        "bottom": 453.6205488321604,
+        "width": 33.52716528375032,
+        "height": 33.52716528375032,
+        "diameter": 33.52716528375032,
+        "centerX": 306.6294514787703,
+        "centerY": 436.8569661902852,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.30067019680750595
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 98,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.4145,
+        "zoomTarget": 0.66,
+        "mode": "tree-detail",
+        "distance": 5.4601,
+        "approximateMagnification": 4.33,
+        "focusWeight": 0.523,
+        "microDetail": 1,
+        "detailPost": 0.0105,
+        "lockupDetail": 0.9985,
+        "environmentWeight": 0.1737,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.4315,
+          0.4493,
+          6.7207
+        ],
+        "distance": 5.4601
+      },
+      "focusBounds": {
+        "left": 259.4588982652519,
+        "top": 408.1535920981186,
+        "right": 301.7018867671314,
+        "bottom": 450.39658059999823,
+        "width": 42.242988501879495,
+        "height": 42.24298850187961,
+        "diameter": 42.24298850187961,
+        "centerX": 280.58039251619164,
+        "centerY": 429.2750863490584,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.23881905875498172
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 121,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.4781,
+        "zoomTarget": 0.66,
+        "mode": "tree-detail",
+        "distance": 4.2816,
+        "approximateMagnification": 6.75,
+        "focusWeight": 0.8113,
+        "microDetail": 1,
+        "detailPost": 0.2487,
+        "lockupDetail": 1,
+        "environmentWeight": 0.1377,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.6694,
+          0.3431,
+          6.2499
+        ],
+        "distance": 4.2816
+      },
+      "focusBounds": {
+        "left": 195.69495338312498,
+        "top": 383.96549099412215,
+        "right": 253.8176496182106,
+        "bottom": 442.08818722920773,
+        "width": 58.12269623508561,
+        "height": 58.122696235085584,
+        "diameter": 58.12269623508561,
+        "centerX": 224.7563015006678,
+        "centerY": 413.0268391116649,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.10626979603428145
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 144,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.5035,
+        "zoomTarget": 0.66,
+        "mode": "tree-detail",
+        "distance": 3.8109,
+        "approximateMagnification": 8.02,
+        "focusWeight": 0.9035,
+        "microDetail": 0.9984,
+        "detailPost": 0.3974,
+        "lockupDetail": 1,
+        "environmentWeight": 0.1182,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.7455,
+          0.3018,
+          6.0059
+        ],
+        "distance": 3.8109
+      },
+      "focusBounds": {
+        "left": 171.586262259409,
+        "top": 374.24376060854235,
+        "right": 237.33900619588246,
+        "bottom": 439.99650454501574,
+        "width": 65.75274393647345,
+        "height": 65.7527439364734,
+        "diameter": 65.75274393647345,
+        "centerX": 204.46263422764574,
+        "centerY": 407.12013257677904,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.05808431578722734
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 167,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.544,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 3.0595,
+        "approximateMagnification": 10.52,
+        "focusWeight": 0.9915,
+        "microDetail": 0.7923,
+        "detailPost": 0.648,
+        "lockupDetail": 1,
+        "environmentWeight": 0.0859,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8181,
+          0.2388,
+          5.4717
+        ],
+        "distance": 3.0595
+      },
+      "focusBounds": {
+        "left": 141.79791976500604,
+        "top": 360.008155542727,
+        "right": 223.251218866173,
+        "bottom": 441.46145464389406,
+        "width": 81.45329910116695,
+        "height": 81.45329910116703,
+        "diameter": 81.45329910116703,
+        "centerX": 182.52456931558953,
+        "centerY": 400.73480509331057,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.005994361849539871
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 190,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.5602,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 2.7594,
+        "approximateMagnification": 11.72,
+        "focusWeight": 1,
+        "microDetail": 0.6461,
+        "detailPost": 0.7418,
+        "lockupDetail": 1,
+        "environmentWeight": 0.0736,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.215,
+          5.1932
+        ],
+        "distance": 2.7594
+      },
+      "focusBounds": {
+        "left": 134.9312926203091,
+        "top": 354.93129262030914,
+        "right": 225.0687073796908,
+        "bottom": 445.06870737969086,
+        "width": 90.1374147593817,
+        "height": 90.13741475938173,
+        "diameter": 90.13741475938173,
+        "centerX": 179.99999999999994,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 1.2959184021711768e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 212,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.5741,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 2.5012,
+        "approximateMagnification": 12.93,
+        "focusWeight": 1,
+        "microDetail": 0.5088,
+        "detailPost": 0.8153,
+        "lockupDetail": 1,
+        "environmentWeight": 0.0637,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.1949,
+          4.9358
+        ],
+        "distance": 2.5012
+      },
+      "focusBounds": {
+        "left": 130.27858986742893,
+        "top": 350.278589867429,
+        "right": 229.72141013257098,
+        "bottom": 449.721410132571,
+        "width": 99.44282026514205,
+        "height": 99.44282026514202,
+        "diameter": 99.44282026514205,
+        "centerX": 179.99999999999994,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 1.2959184021711768e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 234,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.5964,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 2.0889,
+        "approximateMagnification": 15.48,
+        "focusWeight": 1,
+        "microDetail": 0.2922,
+        "detailPost": 0.9128,
+        "lockupDetail": 1,
+        "environmentWeight": 0.0497,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.1628,
+          4.5247
+        ],
+        "distance": 2.0889
+      },
+      "focusBounds": {
+        "left": 120.46495689903219,
+        "top": 340.4649568990323,
+        "right": 239.53504310096773,
+        "bottom": 459.53504310096775,
+        "width": 119.07008620193554,
+        "height": 119.07008620193545,
+        "diameter": 119.07008620193554,
+        "centerX": 179.99999999999994,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 1.2959184021711768e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 256,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6052,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 1.9242,
+        "approximateMagnification": 16.81,
+        "focusWeight": 1,
+        "microDetail": 0.214,
+        "detailPost": 0.9432,
+        "lockupDetail": 1,
+        "environmentWeight": 0.045,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.1499,
+          4.3606
+        ],
+        "distance": 1.9242
+      },
+      "focusBounds": {
+        "left": 115.3710115344461,
+        "top": 335.3710115344462,
+        "right": 244.6289884655538,
+        "bottom": 464.62898846555385,
+        "width": 129.2579769311077,
+        "height": 129.25797693110763,
+        "diameter": 129.2579769311077,
+        "centerX": 179.99999999999994,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 1.2959184021711768e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 277,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6128,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 1.7834,
+        "approximateMagnification": 18.13,
+        "focusWeight": 1,
+        "microDetail": 0.1537,
+        "detailPost": 0.9645,
+        "lockupDetail": 1,
+        "environmentWeight": 0.0413,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.139,
+          4.2201
+        ],
+        "distance": 1.7834
+      },
+      "focusBounds": {
+        "left": 110.26552854591696,
+        "top": 330.26552854591705,
+        "right": 249.7344714540829,
+        "bottom": 469.73447145408295,
+        "width": 139.46894290816593,
+        "height": 139.4689429081659,
+        "diameter": 139.46894290816593,
+        "centerX": 179.99999999999994,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 1.2959184021711768e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 299,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6251,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 1.5564,
+        "approximateMagnification": 20.78,
+        "focusWeight": 1,
+        "microDetail": 0.0736,
+        "detailPost": 0.9889,
+        "lockupDetail": 1,
+        "environmentWeight": 0.0364,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.1213,
+          3.9939
+        ],
+        "distance": 1.5564
+      },
+      "focusBounds": {
+        "left": 100.09521203017948,
+        "top": 320.0952120301796,
+        "right": 259.9047879698204,
+        "bottom": 479.90478796982046,
+        "width": 159.80957593964092,
+        "height": 159.80957593964087,
+        "diameter": 159.80957593964092,
+        "centerX": 179.99999999999994,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 1.2959184021711768e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 321,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6299,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 1.4665,
+        "approximateMagnification": 22.05,
+        "focusWeight": 1,
+        "microDetail": 0.0489,
+        "detailPost": 0.9949,
+        "lockupDetail": 1,
+        "environmentWeight": 0.0348,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.1143,
+          3.9043
+        ],
+        "distance": 1.4665
+      },
+      "focusBounds": {
+        "left": 95.20087802919956,
+        "top": 315.2008780291997,
+        "right": 264.7991219708003,
+        "bottom": 484.7991219708004,
+        "width": 169.59824394160074,
+        "height": 169.59824394160069,
+        "diameter": 169.59824394160074,
+        "centerX": 179.99999999999991,
+        "centerY": 400.00000000000006,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 2.336250123922771e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 342,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6341,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 1.3888,
+        "approximateMagnification": 23.29,
+        "focusWeight": 1,
+        "microDetail": 0.0312,
+        "detailPost": 0.9982,
+        "lockupDetail": 1,
+        "environmentWeight": 0.0336,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.1082,
+          3.8267
+        ],
+        "distance": 1.3888
+      },
+      "focusBounds": {
+        "left": 90.45061518783464,
+        "top": 310.4506151878347,
+        "right": 269.54938481216516,
+        "bottom": 489.5493848121652,
+        "width": 179.09876962433052,
+        "height": 179.0987696243305,
+        "diameter": 179.09876962433052,
+        "centerX": 179.9999999999999,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 2.5918368043423537e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 364,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6377,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 1.3222,
+        "approximateMagnification": 24.46,
+        "focusWeight": 1,
+        "microDetail": 0.019,
+        "detailPost": 0.9997,
+        "lockupDetail": 1,
+        "environmentWeight": 0.0327,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.103,
+          3.7604
+        ],
+        "distance": 1.3222
+      },
+      "focusBounds": {
+        "left": 85.94214649417417,
+        "top": 305.94214649417427,
+        "right": 274.0578535058257,
+        "bottom": 494.0578535058257,
+        "width": 188.11570701165152,
+        "height": 188.1157070116514,
+        "diameter": 188.11570701165152,
+        "centerX": 179.99999999999991,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 1.9438776032567651e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 386,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6435,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 1.2149,
+        "approximateMagnification": 26.62,
+        "focusWeight": 1,
+        "microDetail": 0.0055,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.0315,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.0947,
+          3.6534
+        ],
+        "distance": 1.2149
+      },
+      "focusBounds": {
+        "left": 77.63878231719364,
+        "top": 297.6387823171938,
+        "right": 282.36121768280617,
+        "bottom": 502.3612176828062,
+        "width": 204.7224353656125,
+        "height": 204.72243536561245,
+        "diameter": 204.7224353656125,
+        "centerX": 179.99999999999991,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 1.9438776032567651e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 407,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6458,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 1.1725,
+        "approximateMagnification": 27.58,
+        "focusWeight": 1,
+        "microDetail": 0.0023,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.0311,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.0914,
+          3.6111
+        ],
+        "distance": 1.1725
+      },
+      "focusBounds": {
+        "left": 73.93322372878963,
+        "top": 293.9332237287898,
+        "right": 286.0667762712102,
+        "bottom": 506.0667762712102,
+        "width": 212.13355254242055,
+        "height": 212.13355254242038,
+        "diameter": 212.13355254242055,
+        "centerX": 179.99999999999991,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 1.9438776032567651e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 429,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6478,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 1.1357,
+        "approximateMagnification": 28.47,
+        "focusWeight": 1,
+        "microDetail": 0.0007,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.0308,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.0885,
+          3.5745
+        ],
+        "distance": 1.1357
+      },
+      "focusBounds": {
+        "left": 70.50028980323351,
+        "top": 290.5002898032337,
+        "right": 289.4997101967663,
+        "bottom": 509.4997101967664,
+        "width": 218.99942039353277,
+        "height": 218.99942039353266,
+        "diameter": 218.99942039353277,
+        "centerX": 179.9999999999999,
+        "centerY": 400.00000000000006,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 2.8977616405476625e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 451,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6509,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 1.0769,
+        "approximateMagnification": 30.03,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.0305,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.0839,
+          3.5158
+        ],
+        "distance": 1.0769
+      },
+      "focusBounds": {
+        "left": 64.51688971666402,
+        "top": 284.5168897166642,
+        "right": 295.48311028333575,
+        "bottom": 515.4831102833358,
+        "width": 230.96622056667172,
+        "height": 230.9662205666716,
+        "diameter": 230.96622056667172,
+        "centerX": 179.9999999999999,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 2.5918368043423537e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 473,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6522,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 1.0536,
+        "approximateMagnification": 30.69,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.0303,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.0821,
+          3.4926
+        ],
+        "distance": 1.0536
+      },
+      "focusBounds": {
+        "left": 61.964403743486585,
+        "top": 281.9644037434868,
+        "right": 298.0355962565132,
+        "bottom": 518.0355962565133,
+        "width": 236.07119251302663,
+        "height": 236.07119251302646,
+        "diameter": 236.07119251302663,
+        "centerX": 179.9999999999999,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 2.5918368043423537e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 494,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6533,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 1.0334,
+        "approximateMagnification": 31.29,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.0303,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.0805,
+          3.4725
+        ],
+        "distance": 1.0334
+      },
+      "focusBounds": {
+        "left": 59.6609164231804,
+        "top": 279.66091642318054,
+        "right": 300.33908357681935,
+        "bottom": 520.3390835768195,
+        "width": 240.67816715363895,
+        "height": 240.67816715363892,
+        "diameter": 240.67816715363895,
+        "centerX": 179.9999999999999,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 2.5918368043423537e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 516,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.655,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 1.0012,
+        "approximateMagnification": 32.3,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.0301,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.078,
+          3.4404
+        ],
+        "distance": 1.0012
+      },
+      "focusBounds": {
+        "left": 55.79052869102734,
+        "top": 275.79052869102753,
+        "right": 304.2094713089724,
+        "bottom": 524.2094713089725,
+        "width": 248.41894261794508,
+        "height": 248.418942617945,
+        "diameter": 248.41894261794508,
+        "centerX": 179.9999999999999,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 2.5918368043423537e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 537,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6557,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 0.9884,
+        "approximateMagnification": 32.72,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.0301,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.077,
+          3.4276
+        ],
+        "distance": 0.9884
+      },
+      "focusBounds": {
+        "left": 54.174470137471864,
+        "top": 274.174470137472,
+        "right": 305.82552986252784,
+        "bottom": 525.8255298625279,
+        "width": 251.65105972505597,
+        "height": 251.65105972505592,
+        "diameter": 251.65105972505597,
+        "centerX": 179.99999999999986,
+        "centerY": 399.99999999999994,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 3.4893670861451004e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 559,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6563,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 0.9773,
+        "approximateMagnification": 33.09,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.0301,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.0762,
+          3.4165
+        ],
+        "distance": 0.9773
+      },
+      "focusBounds": {
+        "left": 52.74989265393435,
+        "top": 272.7498926539345,
+        "right": 307.2501073460654,
+        "bottom": 527.2501073460655,
+        "width": 254.50021469213107,
+        "height": 254.500214692131,
+        "diameter": 254.50021469213107,
+        "centerX": 179.9999999999999,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 2.5918368043423537e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 582,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6573,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 0.9596,
+        "approximateMagnification": 33.7,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.03,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.0748,
+          3.3989
+        ],
+        "distance": 0.9596
+      },
+      "focusBounds": {
+        "left": 50.4071461684945,
+        "top": 270.4071461684947,
+        "right": 309.5928538315053,
+        "bottom": 529.5928538315054,
+        "width": 259.1857076630108,
+        "height": 259.1857076630107,
+        "diameter": 259.1857076630108,
+        "centerX": 179.9999999999999,
+        "centerY": 400.00000000000006,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 2.8977616405476625e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 603,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6577,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 0.9526,
+        "approximateMagnification": 33.95,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.03,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.0742,
+          3.3919
+        ],
+        "distance": 0.9526
+      },
+      "focusBounds": {
+        "left": 49.44731801267821,
+        "top": 269.4473180126784,
+        "right": 310.55268198732153,
+        "bottom": 530.5526819873216,
+        "width": 261.1053639746433,
+        "height": 261.10536397464324,
+        "diameter": 261.1053639746433,
+        "centerX": 179.9999999999999,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 2.5918368043423537e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 625,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.658,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 0.9465,
+        "approximateMagnification": 34.16,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.03,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.0738,
+          3.3859
+        ],
+        "distance": 0.9465
+      },
+      "focusBounds": {
+        "left": 48.61465925714325,
+        "top": 268.6146592571434,
+        "right": 311.3853407428565,
+        "bottom": 531.3853407428566,
+        "width": 262.7706814857132,
+        "height": 262.77068148571317,
+        "diameter": 262.7706814857132,
+        "centerX": 179.9999999999999,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 2.5918368043423537e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 647,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6583,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 0.9413,
+        "approximateMagnification": 34.35,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.03,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.0734,
+          3.3807
+        ],
+        "distance": 0.9413
+      },
+      "focusBounds": {
+        "left": 47.88899344846094,
+        "top": 267.8889934484611,
+        "right": 312.1110065515388,
+        "bottom": 532.1110065515389,
+        "width": 264.22201310307787,
+        "height": 264.2220131030778,
+        "diameter": 264.22201310307787,
+        "centerX": 179.9999999999999,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 2.5918368043423537e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 668,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6587,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 0.933,
+        "approximateMagnification": 34.66,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.03,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.0727,
+          3.3723
+        ],
+        "distance": 0.933
+      },
+      "focusBounds": {
+        "left": 46.702779480565574,
+        "top": 266.7027794805657,
+        "right": 313.2972205194342,
+        "bottom": 533.2972205194342,
+        "width": 266.5944410388686,
+        "height": 266.59444103886847,
+        "diameter": 266.5944410388686,
+        "centerX": 179.9999999999999,
+        "centerY": 399.99999999999994,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 2.8977616405476625e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 689,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6589,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 0.9297,
+        "approximateMagnification": 34.78,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.03,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.0724,
+          3.369
+        ],
+        "distance": 0.9297
+      },
+      "focusBounds": {
+        "left": 46.2274372809017,
+        "top": 266.22743728090194,
+        "right": 313.77256271909806,
+        "bottom": 533.7725627190981,
+        "width": 267.54512543819635,
+        "height": 267.5451254381962,
+        "diameter": 267.54512543819635,
+        "centerX": 179.9999999999999,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 2.5918368043423537e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 709,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.659,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 0.9268,
+        "approximateMagnification": 34.89,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.03,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.0722,
+          3.3662
+        ],
+        "distance": 0.9268
+      },
+      "focusBounds": {
+        "left": 45.81302762500172,
+        "top": 265.81302762500184,
+        "right": 314.18697237499805,
+        "bottom": 534.186972374998,
+        "width": 268.3739447499963,
+        "height": 268.3739447499962,
+        "diameter": 268.3739447499963,
+        "centerX": 179.9999999999999,
+        "centerY": 399.99999999999994,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 2.8977616405476625e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 732,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.6593,
+        "zoomTarget": 0.66,
+        "mode": "flake",
+        "distance": 0.9222,
+        "approximateMagnification": 35.07,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.03,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": true,
+          "available": true,
+          "saved": {
+            "zoom": 0.14,
+            "yaw": 0,
+            "pitch": 0.078,
+            "anchor": [
+              0,
+              0.05,
+              0
+            ],
+            "pan": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.0719,
+          3.3616
+        ],
+        "distance": 0.9222
+      },
+      "focusBounds": {
+        "left": 45.14425920945275,
+        "top": 265.14425920945297,
+        "right": 314.85574079054703,
+        "bottom": 534.8557407905471,
+        "width": 269.7114815810943,
+        "height": 269.7114815810941,
+        "diameter": 269.7114815810943,
+        "centerX": 179.9999999999999,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 2.5918368043423537e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 784,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.587,
+        "zoomTarget": 0.14,
+        "mode": "flake",
+        "distance": 2.2627,
+        "approximateMagnification": 14.29,
+        "focusWeight": 1,
+        "microDetail": 0.3812,
+        "detailPost": 0.8752,
+        "lockupDetail": 1,
+        "environmentWeight": 0.0553,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0.8251,
+          0.1763,
+          4.6981
+        ],
+        "distance": 2.2627
+      },
+      "focusBounds": {
+        "left": 125.03923853899447,
+        "top": 345.03923853899454,
+        "right": 234.96076146100543,
+        "bottom": 454.9607614610055,
+        "width": 109.92152292201096,
+        "height": 109.92152292201098,
+        "diameter": 109.92152292201098,
+        "centerX": 179.99999999999994,
+        "centerY": 400,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 1.2959184021711768e-16
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 806,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.525,
+        "zoomTarget": 0.14,
+        "mode": "flake",
+        "distance": 3.4127,
+        "approximateMagnification": 9.27,
+        "focusWeight": 0.9609,
+        "microDetail": 0.9262,
+        "detailPost": 0.5309,
+        "lockupDetail": 1,
+        "environmentWeight": 0.101,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0.7928,
+          0.2679,
+          5.7491
+        ],
+        "distance": 3.4127
+      },
+      "focusBounds": {
+        "left": 154.02137747045177,
+        "top": 366.4522365255631,
+        "right": 227.33207315390553,
+        "bottom": 439.7629322090169,
+        "width": 73.31069568345376,
+        "height": 73.31069568345384,
+        "diameter": 73.31069568345384,
+        "centerX": 190.67672531217863,
+        "centerY": 403.10758436729,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.02535092005362294
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 828,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.4712,
+        "zoomTarget": 0.14,
+        "mode": "tree-detail",
+        "distance": 4.4086,
+        "approximateMagnification": 6.44,
+        "focusWeight": 0.783,
+        "microDetail": 1,
+        "detailPost": 0.212,
+        "lockupDetail": 1,
+        "environmentWeight": 0.1426,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0.646,
+          0.3544,
+          6.3075
+        ],
+        "distance": 4.4086
+      },
+      "focusBounds": {
+        "left": 202.5845760959353,
+        "top": 386.6434697008518,
+        "right": 258.80957766340845,
+        "bottom": 442.8684712683251,
+        "width": 56.22500156747316,
+        "height": 56.22500156747327,
+        "diameter": 56.22500156747327,
+        "centerX": 230.69707687967187,
+        "centerY": 414.7559704845885,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.12037563066860275
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 849,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.3855,
+        "zoomTarget": 0.14,
+        "mode": "tree-detail",
+        "distance": 5.9988,
+        "approximateMagnification": 3.54,
+        "focusWeight": 0.3912,
+        "microDetail": 0.9815,
+        "detailPost": 0,
+        "lockupDetail": 0.9438,
+        "environmentWeight": 0.1798,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0.3227,
+          0.4979,
+          6.9359
+        ],
+        "distance": 5.9988
+      },
+      "focusBounds": {
+        "left": 284.11936041540787,
+        "top": 417.50821609712244,
+        "right": 320.22102209107675,
+        "bottom": 453.6098777727913,
+        "width": 36.10166167566888,
+        "height": 36.10166167566888,
+        "diameter": 36.10166167566888,
+        "centerX": 302.1701912532423,
+        "centerY": 435.5590469349569,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.2900820861115502
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 870,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.3512,
+        "zoomTarget": 0.14,
+        "mode": "tree-detail",
+        "distance": 7.0551,
+        "approximateMagnification": 2.65,
+        "focusWeight": 0.2543,
+        "microDetail": 0.8194,
+        "detailPost": 0,
+        "lockupDetail": 0.8006,
+        "environmentWeight": 0.2038,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0.2098,
+          0.587,
+          7.6547
+        ],
+        "distance": 7.0551
+      },
+      "focusBounds": {
+        "left": 295.25330419379407,
+        "top": 423.81648064940407,
+        "right": 322.7008957635592,
+        "bottom": 451.26407221916924,
+        "width": 27.44759156976511,
+        "height": 27.447591569765166,
+        "diameter": 27.447591569765166,
+        "centerX": 308.9770999786766,
+        "centerY": 437.5402764342866,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.3062444761576777
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 892,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.3219,
+        "zoomTarget": 0.14,
+        "mode": "tree-detail",
+        "distance": 8.0271,
+        "approximateMagnification": 2.12,
+        "focusWeight": 0.1602,
+        "microDetail": 0.5985,
+        "detailPost": 0,
+        "lockupDetail": 0.6353,
+        "environmentWeight": 0.2685,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0.1322,
+          0.6675,
+          8.3939
+        ],
+        "distance": 8.0271
+      },
+      "focusBounds": {
+        "left": 296.30852112308565,
+        "top": 426.1151171197999,
+        "right": 318.13784380125,
+        "bottom": 447.9444397979642,
+        "width": 21.829322678164374,
+        "height": 21.829322678164317,
+        "diameter": 21.829322678164374,
+        "centerX": 307.22318246216787,
+        "centerY": 437.02977845888205,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.302079957408568
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 916,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.2747,
+        "zoomTarget": 0.14,
+        "mode": "tree-detail",
+        "distance": 9.5934,
+        "approximateMagnification": 1.58,
+        "focusWeight": 0.0588,
+        "microDetail": 0.2207,
+        "detailPost": 0,
+        "lockupDetail": 0.344,
+        "environmentWeight": 0.4253,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0.0485,
+          0.7946,
+          9.7078
+        ],
+        "distance": 9.5934
+      },
+      "focusBounds": {
+        "left": 288.8535159202601,
+        "top": 426.0348540632899,
+        "right": 304.78782060847425,
+        "bottom": 441.969158751504,
+        "width": 15.934304688214127,
+        "height": 15.93430468821407,
+        "diameter": 15.934304688214127,
+        "centerX": 296.8206682643672,
+        "centerY": 434.00200640739695,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.277380126882413
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 938,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.256,
+        "zoomTarget": 0.14,
+        "mode": "tree-detail",
+        "distance": 10.2132,
+        "approximateMagnification": 1.44,
+        "focusWeight": 0.0348,
+        "microDetail": 0.1039,
+        "detailPost": 0,
+        "lockupDetail": 0.2372,
+        "environmentWeight": 0.4951,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0.0287,
+          0.8441,
+          10.2672
+        ],
+        "distance": 10.2132
+      },
+      "focusBounds": {
+        "left": 284.06033559965834,
+        "top": 425.19494907342147,
+        "right": 298.4283390624332,
+        "bottom": 439.56295253619635,
+        "width": 14.36800346277488,
+        "height": 14.36800346277488,
+        "diameter": 14.36800346277488,
+        "centerX": 291.2443373310458,
+        "centerY": 432.37895080480894,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.26413963267189655
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 961,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.2398,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 10.75,
+        "approximateMagnification": 1.34,
+        "focusWeight": 0.0203,
+        "microDetail": 0.0336,
+        "detailPost": 0,
+        "lockupDetail": 0.1553,
+        "environmentWeight": 0.5551,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0.0168,
+          0.8866,
+          10.7669
+        ],
+        "distance": 10.75
+      },
+      "focusBounds": {
+        "left": 279.5194842305262,
+        "top": 424.2648310510939,
+        "right": 292.78288041301863,
+        "bottom": 437.52822723358634,
+        "width": 13.263396182492443,
+        "height": 13.263396182492443,
+        "diameter": 13.263396182492443,
+        "centerX": 286.1511823217724,
+        "centerY": 430.8965291423401,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.2520463960580895
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 983,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.2139,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 11.6093,
+        "approximateMagnification": 1.22,
+        "focusWeight": 0.0067,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0.0542,
+        "environmentWeight": 0.6444,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0.0055,
+          0.9543,
+          11.5904
+        ],
+        "distance": 11.6093
+      },
+      "focusBounds": {
+        "left": 272.02200503287935,
+        "top": 422.5787847609502,
+        "right": 283.88561329127856,
+        "bottom": 434.4423930193495,
+        "width": 11.86360825839921,
+        "height": 11.863608258399267,
+        "diameter": 11.863608258399267,
+        "centerX": 277.953809162079,
+        "centerY": 428.51058889014985,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.23258247378371397
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1004,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.2036,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 11.9494,
+        "approximateMagnification": 1.18,
+        "focusWeight": 0.0038,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0.0272,
+        "environmentWeight": 0.6758,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0.0032,
+          0.9809,
+          11.9224
+        ],
+        "distance": 11.9494
+      },
+      "focusBounds": {
+        "left": 269.10113054894,
+        "top": 421.89079866727417,
+        "right": 280.5072429417096,
+        "bottom": 433.2969110600437,
+        "width": 11.406112392769614,
+        "height": 11.406112392769558,
+        "diameter": 11.406112392769614,
+        "centerX": 274.8041867453248,
+        "centerY": 427.593854863659,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.22510397979313093
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1026,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1948,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.2439,
+        "approximateMagnification": 1.15,
+        "focusWeight": 0.0022,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0.0109,
+        "environmentWeight": 0.7006,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0.0018,
+          1.0039,
+          12.2119
+        ],
+        "distance": 12.2439
+      },
+      "focusBounds": {
+        "left": 266.6304403376563,
+        "top": 421.2994066791497,
+        "right": 277.67620841185584,
+        "bottom": 432.34517475334917,
+        "width": 11.045768074199543,
+        "height": 11.045768074199486,
+        "diameter": 11.045768074199543,
+        "centerX": 272.15332437475604,
+        "centerY": 426.8222907162494,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.21880974648989227
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1050,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1806,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.7141,
+        "approximateMagnification": 1.11,
+        "focusWeight": 0.0007,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7344,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0.0006,
+          1.0407,
+          12.6771
+        ],
+        "distance": 12.7141
+      },
+      "focusBounds": {
+        "left": 262.84068049388503,
+        "top": 420.38126924784115,
+        "right": 273.3647784584243,
+        "bottom": 430.90536721238044,
+        "width": 10.524097964539294,
+        "height": 10.524097964539294,
+        "diameter": 10.524097964539294,
+        "centerX": 268.10272947615465,
+        "centerY": 425.6433182301108,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.20919197470672898
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1072,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1749,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.9019,
+        "approximateMagnification": 1.09,
+        "focusWeight": 0.0004,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7456,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0.0003,
+          1.0553,
+          12.8636
+        ],
+        "distance": 12.9019
+      },
+      "focusBounds": {
+        "left": 261.38920431779604,
+        "top": 420.02686179461335,
+        "right": 271.7212927391395,
+        "bottom": 430.3589502159569,
+        "width": 10.332088421343485,
+        "height": 10.332088421343542,
+        "diameter": 10.332088421343542,
+        "centerX": 266.5552485284678,
+        "centerY": 425.1929060052851,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.2055176209472888
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1093,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1701,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.0626,
+        "approximateMagnification": 1.08,
+        "focusWeight": 0.0002,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7541,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0.0002,
+          1.0678,
+          13.0234
+        ],
+        "distance": 13.0626
+      },
+      "focusBounds": {
+        "left": 260.17805744254906,
+        "top": 419.7304890097581,
+        "right": 270.35175264953205,
+        "bottom": 429.9041842167412,
+        "width": 10.173695206982984,
+        "height": 10.173695206983098,
+        "diameter": 10.173695206983098,
+        "centerX": 265.26490504604055,
+        "centerY": 424.81733661324967,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.20245381687738231
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1116,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1623,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.3215,
+        "approximateMagnification": 1.06,
+        "focusWeight": 0.0001,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7655,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0.0001,
+          1.088,
+          13.2811
+        ],
+        "distance": 13.3215
+      },
+      "focusBounds": {
+        "left": 258.28770352556506,
+        "top": 419.2663460736317,
+        "right": 268.21859505029516,
+        "bottom": 429.19723759836177,
+        "width": 9.9308915247301,
+        "height": 9.930891524730043,
+        "diameter": 9.9308915247301,
+        "centerX": 263.2531492879301,
+        "centerY": 424.2317918359968,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.19767708450860066
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1138,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1592,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.4245,
+        "approximateMagnification": 1.05,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7691,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0,
+          1.096,
+          13.3838
+        ],
+        "distance": 13.4245
+      },
+      "focusBounds": {
+        "left": 257.5576057588144,
+        "top": 419.08726282404183,
+        "right": 267.3942150538272,
+        "bottom": 428.92387211905464,
+        "width": 9.836609295012806,
+        "height": 9.836609295012806,
+        "diameter": 9.836609295012806,
+        "centerX": 262.47591040632085,
+        "centerY": 424.00556747154826,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.19583160097557692
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1161,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1565,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.5127,
+        "approximateMagnification": 1.04,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7719,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1029,
+          13.4716
+        ],
+        "distance": 13.5127
+      },
+      "focusBounds": {
+        "left": 256.94222571424774,
+        "top": 418.93587505074476,
+        "right": 266.70061748431885,
+        "bottom": 428.69426682081587,
+        "width": 9.758391770071114,
+        "height": 9.758391770071114,
+        "diameter": 9.758391770071114,
+        "centerX": 261.8214215992833,
+        "centerY": 423.81507093578034,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.19427757640923607
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1183,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1522,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.6543,
+        "approximateMagnification": 1.03,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7755,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0,
+          1.114,
+          13.6128
+        ],
+        "distance": 13.6543
+      },
+      "focusBounds": {
+        "left": 255.972333487007,
+        "top": 418.69723082814056,
+        "right": 265.60757175402165,
+        "bottom": 428.33246909515515,
+        "width": 9.635238267014643,
+        "height": 9.635238267014586,
+        "diameter": 9.635238267014643,
+        "centerX": 260.7899526205143,
+        "centerY": 423.5148499616479,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.19182844646967134
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1205,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1505,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.7109,
+        "approximateMagnification": 1.03,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7766,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1184,
+          13.6692
+        ],
+        "distance": 13.7109
+      },
+      "focusBounds": {
+        "left": 255.59154954061623,
+        "top": 418.6035277684425,
+        "right": 265.17846623160403,
+        "bottom": 428.19044445943035,
+        "width": 9.586916690987806,
+        "height": 9.586916690987834,
+        "diameter": 9.586916690987834,
+        "centerX": 260.38500788611015,
+        "centerY": 423.39698611393646,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.19086694176782174
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1228,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1491,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.7593,
+        "approximateMagnification": 1.02,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7775,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1221,
+          13.7175
+        ],
+        "distance": 13.7593
+      },
+      "focusBounds": {
+        "left": 255.26866024487967,
+        "top": 418.5240683107396,
+        "right": 264.81461088025407,
+        "bottom": 428.070018946114,
+        "width": 9.545950635374396,
+        "height": 9.545950635374368,
+        "diameter": 9.545950635374396,
+        "centerX": 260.04163556256685,
+        "centerY": 423.29704362842676,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.19005163519504295
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1250,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1467,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.8373,
+        "approximateMagnification": 1.02,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7786,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1282,
+          13.7953
+        ],
+        "distance": 13.8373
+      },
+      "focusBounds": {
+        "left": 254.75407340147993,
+        "top": 418.3974301194893,
+        "right": 264.2347482413708,
+        "bottom": 427.8781049593802,
+        "width": 9.480674839890895,
+        "height": 9.480674839890924,
+        "diameter": 9.480674839890924,
+        "centerX": 259.4944108214254,
+        "centerY": 423.1377675394348,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18875229946630437
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1272,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1458,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.8682,
+        "approximateMagnification": 1.01,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.779,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1306,
+          13.826
+        ],
+        "distance": 13.8682
+      },
+      "focusBounds": {
+        "left": 254.55234144231707,
+        "top": 418.3477835778629,
+        "right": 264.00742907337195,
+        "bottom": 427.8028712089178,
+        "width": 9.45508763105488,
+        "height": 9.45508763105488,
+        "diameter": 9.45508763105488,
+        "centerX": 259.2798852578445,
+        "centerY": 423.07532739339035,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18824292788908542
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1295,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.145,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.8949,
+        "approximateMagnification": 1.01,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7792,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1327,
+          13.8527
+        ],
+        "distance": 13.8949
+      },
+      "focusBounds": {
+        "left": 254.37850520833425,
+        "top": 418.30500193213106,
+        "right": 263.8115446614205,
+        "bottom": 427.7380413852174,
+        "width": 9.433039453086252,
+        "height": 9.433039453086337,
+        "diameter": 9.433039453086337,
+        "centerX": 259.09502493487736,
+        "centerY": 423.02152165867426,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18780399374667747
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1319,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1437,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.9376,
+        "approximateMagnification": 1.01,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7796,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0,
+          1.136,
+          13.8952
+        ],
+        "distance": 13.9376
+      },
+      "focusBounds": {
+        "left": 254.10260305211037,
+        "top": 418.23710116457244,
+        "right": 263.50065005761564,
+        "bottom": 427.6351481700777,
+        "width": 9.398047005505276,
+        "height": 9.398047005505248,
+        "diameter": 9.398047005505276,
+        "centerX": 258.801626554863,
+        "centerY": 422.9361246673251,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.1871073457897311
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1342,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1432,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.9547,
+        "approximateMagnification": 1.01,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7797,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1374,
+          13.9123
+        ],
+        "distance": 13.9547
+      },
+      "focusBounds": {
+        "left": 253.99238653765028,
+        "top": 418.2099762944958,
+        "right": 263.3764551192362,
+        "bottom": 427.59404487608174,
+        "width": 9.384068581585922,
+        "height": 9.38406858158595,
+        "diameter": 9.38406858158595,
+        "centerX": 258.68442082844325,
+        "centerY": 422.90201058528874,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18682905137703276
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1364,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1427,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.9693,
+        "approximateMagnification": 1.01,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7798,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1385,
+          13.9268
+        ],
+        "distance": 13.9693
+      },
+      "focusBounds": {
+        "left": 253.898938720878,
+        "top": 418.18697826415956,
+        "right": 263.2711556743162,
+        "bottom": 427.55919521759785,
+        "width": 9.372216953438226,
+        "height": 9.372216953438283,
+        "diameter": 9.372216953438283,
+        "centerX": 258.5850471975971,
+        "centerY": 422.8730867408787,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.1865930976648823
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1387,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.142,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.9927,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7799,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1403,
+          13.9502
+        ],
+        "distance": 13.9927
+      },
+      "focusBounds": {
+        "left": 253.74925381175694,
+        "top": 418.150139936655,
+        "right": 263.10248689888846,
+        "bottom": 427.50337302378654,
+        "width": 9.353233087131514,
+        "height": 9.353233087131514,
+        "diameter": 9.353233087131514,
+        "centerX": 258.4258703553227,
+        "centerY": 422.82675648022075,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18621514662793992
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1409,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1417,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 14.0021,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7799,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1411,
+          13.9595
+        ],
+        "distance": 14.0021
+      },
+      "focusBounds": {
+        "left": 253.68964803057548,
+        "top": 418.13547059897695,
+        "right": 263.0353216059716,
+        "bottom": 427.4811441743732,
+        "width": 9.34567357539612,
+        "height": 9.345673575396233,
+        "diameter": 9.345673575396233,
+        "centerX": 258.3624848182735,
+        "centerY": 422.8083073866751,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.186064643394476
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1431,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1415,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 14.0101,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7799,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1417,
+          13.9675
+        ],
+        "distance": 14.0101
+      },
+      "focusBounds": {
+        "left": 253.63843725055463,
+        "top": 418.12286731870057,
+        "right": 262.97761601813454,
+        "bottom": 427.46204608628045,
+        "width": 9.33917876757991,
+        "height": 9.339178767579881,
+        "diameter": 9.33917876757991,
+        "centerX": 258.30802663434457,
+        "centerY": 422.79245670249054,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18593533735477924
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1453,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1411,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 14.023,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.78,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1427,
+          13.9804
+        ],
+        "distance": 14.023
+      },
+      "focusBounds": {
+        "left": 253.55681563182534,
+        "top": 418.1027797454012,
+        "right": 262.8856427453995,
+        "bottom": 427.4316068589754,
+        "width": 9.328827113574135,
+        "height": 9.328827113574164,
+        "diameter": 9.328827113574164,
+        "centerX": 258.2212291886124,
+        "centerY": 422.7671933021883,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.1857292446584443
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 1476,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.141,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 14.0281,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.78,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "camera": {
+        "position": [
+          0,
+          1.1431,
+          13.9854
+        ],
+        "distance": 14.0281
+      },
+      "focusBounds": {
+        "left": 253.52445213704186,
+        "top": 418.0948148931681,
+        "right": 262.8491747555015,
+        "bottom": 427.4195375116278,
+        "width": 9.324722618459646,
+        "height": 9.324722618459703,
+        "diameter": 9.324722618459703,
+        "centerX": 258.1868134462717,
+        "centerY": 422.757176202398,
+        "viewportWidth": 360,
+        "viewportHeight": 800,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.18564752758629388
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    }
+  ]
+}

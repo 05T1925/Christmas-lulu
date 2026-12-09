@@ -31,7 +31,20 @@ export function createInteraction({
   let lastX = 0, lastY = 0;
   let pinchDistance = 0;
   let pinchZoom = 0;
+  let gestureState = 'idle';
+  let gestureRevision = 0;
+  let lastGestureTransition = { from: 'idle', to: 'idle', pointerId: null };
   let isReduced = reducedMotion;
+  let previousView = null;
+  let focusSession = false;
+  let boundaryAnnouncement = null;
+  let boundaryAnnouncementAt = -Infinity;
+  const zoomInButton = document.getElementById('zoom-in');
+  const zoomOutButton = document.getElementById('zoom-out');
+  const focusButton = document.getElementById('focus-snowflake');
+  const announcer = document.getElementById('announcer');
+  const interactionStatus = document.getElementById('interaction-status');
+  let interactionStatusTimer = null;
 
   const notify = () => onInput?.(performance.now());
 
@@ -116,32 +129,116 @@ export function createInteraction({
     }
   }
 
+  function syncZoomControls() {
+    const states = [
+      [zoomInButton, zoomTarget >= 1, '放大（+）', '已到最近视角'],
+      [zoomOutButton, zoomTarget <= 0, '缩小（−）', '已到最远视角'],
+    ];
+    for (const [button, atBoundary, title, boundaryTitle] of states) {
+      if (!button) continue;
+      button.disabled = atBoundary;
+      button.setAttribute('aria-disabled', String(atBoundary));
+      button.title = atBoundary ? boundaryTitle : title;
+    }
+  }
+
+  function announceZoomBoundary(boundary) {
+    if (!boundary) {
+      if (zoomTarget > 0 && zoomTarget < 1) boundaryAnnouncement = null;
+      return;
+    }
+    const now = performance.now();
+    if (boundary !== boundaryAnnouncement || now - boundaryAnnouncementAt >= 1200) {
+      if (announcer) announcer.textContent = boundary === 'max' ? '已到最近视角' : '已到最远视角';
+      if (interactionStatus) {
+        interactionStatus.textContent = boundary === 'max' ? '已到最近' : '已到最远';
+        interactionStatus.classList.add('is-visible');
+        window.clearTimeout(interactionStatusTimer);
+        interactionStatusTimer = window.setTimeout(() => interactionStatus.classList.remove('is-visible'), 1600);
+      }
+      boundaryAnnouncement = boundary;
+      boundaryAnnouncementAt = now;
+    }
+  }
+
+  function setZoomTarget(requested, direction) {
+    zoomTarget = clamp01(requested);
+    if (zoomTarget < CONFIG.camera.panStart) panTarget.set(0, 0, 0);
+    syncZoomControls();
+    const boundary = zoomTarget === 1 && direction > 0 && requested >= 1 ? 'max'
+      : zoomTarget === 0 && direction < 0 && requested <= 0 ? 'min' : null;
+    announceZoomBoundary(boundary);
+  }
+
+  function syncFocusControl() {
+    if (!focusButton) return;
+    const canReturn = focusSession && Boolean(previousView);
+    focusButton.setAttribute('aria-pressed', String(canReturn));
+    focusButton.setAttribute('aria-label', canReturn ? '返回先前视角' : '聚焦 XSY 签名雪花');
+    focusButton.title = canReturn ? '返回先前视角（F）' : '聚焦签名雪（F）';
+  }
+
+  function rememberView() {
+    previousView = {
+      zoom: zoomTarget,
+      yaw: yawTarget,
+      pitch: pitchTarget,
+      anchor: anchorTarget.clone(),
+      pan: panTarget.clone(),
+    };
+  }
+
+  function clearPreviousView() {
+    previousView = null;
+    focusSession = false;
+    syncFocusControl();
+  }
+
   function zoomBy(amount, clientX, clientY) {
     if (disabled) return;
     setAnchorFromScreen(clientX, clientY);
-    zoomTarget = clamp01(zoomTarget + amount);
-    if (zoomTarget < CONFIG.camera.panStart) {
-      panTarget.set(0, 0, 0);
-    }
+    setZoomTarget(zoomTarget + amount, Math.sign(amount));
     notify();
   }
 
   function reset() {
+    clearPreviousView();
     zoomTarget = CONFIG.camera.presets.tree;
     anchorTarget.set(0, CONFIG.camera.targetY, 0);
     panTarget.set(0, 0, 0);
     yawTarget = CONFIG.camera.defaultYaw;
     pitchTarget = CONFIG.camera.defaultPitch;
+    announceZoomBoundary(null);
+    syncZoomControls();
     notify();
   }
 
   function focusSignature() {
     if (disabled) return;
+    if (focusSession && previousView) {
+      zoomTarget = previousView.zoom;
+      yawTarget = previousView.yaw;
+      pitchTarget = previousView.pitch;
+      anchorTarget.copy(previousView.anchor);
+      panTarget.copy(previousView.pan);
+      previousView = null;
+      focusSession = false;
+      syncFocusControl();
+      syncZoomControls();
+      announceZoomBoundary(null);
+      if (announcer) announcer.textContent = '已返回先前视角';
+      notify();
+      return;
+    }
+    rememberView();
+    focusSession = true;
     anchorTarget.set(0, CONFIG.camera.targetY, 0);
     panTarget.set(0, 0, 0);
     yawTarget = CONFIG.camera.defaultYaw;
     pitchTarget = CONFIG.camera.defaultPitch;
-    zoomTarget = CONFIG.camera.presets.flake;
+    setZoomTarget(CONFIG.camera.presets.flake, Math.sign(CONFIG.camera.presets.flake - zoomTarget));
+    syncFocusControl();
+    if (announcer) announcer.textContent = '聚焦签名雪花，再次按下可返回先前视角';
     notify();
   }
 
@@ -154,21 +251,61 @@ export function createInteraction({
     } : null;
   }
 
+  function transitionGesture(to, event, basis = null) {
+    lastGestureTransition = {
+      from: gestureState,
+      to,
+      pointerId: event?.pointerId ?? null,
+      revision: ++gestureRevision,
+      basis,
+      zoomTarget: Number(zoomTarget.toFixed(4)),
+    };
+    gestureState = to;
+  }
+
+  function resetSingleBasis(pointer, fresh, event) {
+    startX = lastX = pointer.x;
+    startY = lastY = pointer.y;
+    startTime = performance.now();
+    moved = !fresh;
+    pinchDistance = 0;
+    transitionGesture('single', event, { x: pointer.x, y: pointer.y });
+  }
+
+  function resetPinchBasis(event) {
+    const pinch = pinchCenter();
+    moved = true;
+    pinchDistance = pinch?.distance || 0;
+    pinchZoom = zoomTarget;
+    transitionGesture('pinch', event, pinch ? { x: pinch.x, y: pinch.y, distance: pinch.distance } : null);
+  }
+
+  function rebuildGestureBasis(event) {
+    if (pointers.size === 1) {
+      const remaining = pointers.values().next().value;
+      resetSingleBasis(remaining, false, event);
+    } else if (pointers.size >= 2) {
+      resetPinchBasis(event);
+    } else {
+      pinchDistance = 0;
+      transitionGesture('idle', event);
+    }
+  }
+
+  function releaseCapture(pointerId) {
+    try {
+      if (!canvas.hasPointerCapture || canvas.hasPointerCapture(pointerId)) canvas.releasePointerCapture?.(pointerId);
+    } catch { /* Capture may already have been released by the browser. */ }
+  }
+
   const onPointerDown = (event) => {
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    canvas.setPointerCapture?.(event.pointerId);
+    try { canvas.setPointerCapture?.(event.pointerId); } catch { /* Synthetic events may not own capture. */ }
     if (pointers.size === 1) {
-      startX = lastX = event.clientX;
-      startY = lastY = event.clientY;
-      startTime = performance.now();
-      moved = false;
+      const pointer = pointers.get(event.pointerId);
+      resetSingleBasis(pointer, true, event);
     } else {
-      moved = true;
-      const pinch = pinchCenter();
-      if (pinch) {
-        pinchDistance = pinch.distance;
-        pinchZoom = zoomTarget;
-      }
+      resetPinchBasis(event);
     }
   };
 
@@ -176,14 +313,22 @@ export function createInteraction({
     if (!pointers.has(event.pointerId)) return;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.size > 1) {
+      if (gestureState !== 'pinch' || pinchDistance <= 0) {
+        resetPinchBasis(event);
+        return;
+      }
       moved = true;
       const pinch = pinchCenter();
-      if (pinch && pinchDistance > 0) {
+      if (pinch) {
         if (zoomTarget < CONFIG.camera.panStart) setAnchorFromScreen(pinch.x, pinch.y);
-        zoomTarget = clamp01(pinchZoom + Math.log(pinch.distance / pinchDistance) * CONFIG.camera.pinchSpeed);
+        setZoomTarget(pinchZoom + Math.log(pinch.distance / pinchDistance) * CONFIG.camera.pinchSpeed, Math.sign(pinch.distance - pinchDistance));
         notify();
       }
-    } else {
+    } else if (pointers.size === 1) {
+      if (gestureState !== 'single') {
+        resetSingleBasis(pointers.get(event.pointerId), false, event);
+        return;
+      }
       const dx = event.clientX - lastX;
       const dy = event.clientY - lastY;
       if (Math.hypot(event.clientX - startX, event.clientY - startY) > CONFIG.interaction.tapSlop) moved = true;
@@ -200,24 +345,24 @@ export function createInteraction({
         }
         notify();
       }
+      lastX = event.clientX;
+      lastY = event.clientY;
     }
-    lastX = event.clientX;
-    lastY = event.clientY;
   };
 
-  const onPointerUp = (event) => {
-    const isLastPointer = pointers.size === 1 && pointers.has(event.pointerId);
+  function finishPointer(event, cancelled) {
+    if (!pointers.has(event.pointerId)) return;
+    const isLastPointer = pointers.size === 1;
+    const canToggle = !cancelled && isLastPointer && !moved && !disabled
+      && performance.now() - startTime <= CONFIG.interaction.tapDuration;
     pointers.delete(event.pointerId);
-    canvas.releasePointerCapture?.(event.pointerId);
-    if (pointers.size < 2) pinchDistance = 0;
-    if (!isLastPointer || moved || disabled) return;
-    if (performance.now() - startTime <= CONFIG.interaction.tapDuration) onToggle();
-  };
-  const onPointerCancel = (event) => {
-    pointers.delete(event.pointerId);
-    pinchDistance = 0;
-    moved = true;
-  };
+    releaseCapture(event.pointerId);
+    rebuildGestureBasis(event);
+    if (canToggle) onToggle();
+  }
+
+  const onPointerUp = (event) => finishPointer(event, false);
+  const onPointerCancel = (event) => finishPointer(event, true);
   const onWheel = (event) => {
     if (disabled || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
@@ -283,12 +428,16 @@ export function createInteraction({
     }
   }
 
+  syncZoomControls();
+  syncFocusControl();
+
   if (!disabled) {
     canvas.tabIndex = 0;
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('pointercancel', onPointerCancel);
+    canvas.addEventListener('lostpointercapture', onPointerCancel);
     canvas.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('keydown', onKeyDown);
   }
@@ -319,6 +468,7 @@ export function createInteraction({
     setBaseDistance(value) { baseDistance = value; },
     setReviewZoom(name) {
       if (!(name in CONFIG.camera.presets)) return false;
+      clearPreviousView();
       zoom = zoomTarget = CONFIG.camera.presets[name];
       anchor.set(0, CONFIG.camera.targetY, 0);
       anchorTarget.copy(anchor);
@@ -326,6 +476,8 @@ export function createInteraction({
       panTarget.set(0, 0, 0);
       yaw = yawTarget = CONFIG.camera.defaultYaw;
       pitch = pitchTarget = CONFIG.camera.defaultPitch;
+      announceZoomBoundary(null);
+      syncZoomControls();
       return true;
     },
     setReducedMotion(value) { isReduced = value; },
@@ -346,15 +498,42 @@ export function createInteraction({
         environmentWeight: Number(environmentWeight().toFixed(4)),
         yaw: Number(yaw.toFixed(4)),
         pitch: Number(pitch.toFixed(4)),
+        yawTarget: Number(yawTarget.toFixed(4)),
+        pitchTarget: Number(pitchTarget.toFixed(4)),
+        anchor: anchor.toArray().map((value) => Number(value.toFixed(4))),
+        anchorTarget: anchorTarget.toArray().map((value) => Number(value.toFixed(4))),
+        pan: panOffset.toArray().map((value) => Number(value.toFixed(4))),
+        panTarget: panTarget.toArray().map((value) => Number(value.toFixed(4))),
         pointerCount: pointers.size,
+        pointerState: gestureState,
+        gestureRevision,
+        lastGestureTransition,
+        zoomBoundary: zoomTarget >= 1 ? 'max' : zoomTarget <= 0 ? 'min' : null,
+        zoomControls: {
+          zoomInDisabled: Boolean(zoomInButton?.disabled),
+          zoomOutDisabled: Boolean(zoomOutButton?.disabled),
+        },
+        viewReturn: {
+          active: focusSession,
+          available: Boolean(previousView),
+          saved: previousView ? {
+            zoom: Number(previousView.zoom.toFixed(4)),
+            yaw: Number(previousView.yaw.toFixed(4)),
+            pitch: Number(previousView.pitch.toFixed(4)),
+            anchor: previousView.anchor.toArray().map((value) => Number(value.toFixed(4))),
+            pan: previousView.pan.toArray().map((value) => Number(value.toFixed(4))),
+          } : null,
+        },
       };
     },
     dispose() {
       pointers.clear();
+      window.clearTimeout(interactionStatusTimer);
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('pointercancel', onPointerCancel);
+      canvas.removeEventListener('lostpointercapture', onPointerCancel);
       canvas.removeEventListener('wheel', onWheel);
       window.removeEventListener('keydown', onKeyDown);
       for (const [button, handler] of buttonHandlers) button.removeEventListener('click', handler);

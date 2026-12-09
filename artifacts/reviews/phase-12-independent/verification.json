@@ -1,0 +1,2406 @@
+{
+  "phase": "12-independent",
+  "timestamp": "2026-12-09T14:26:24.780Z",
+  "methodology": "独立生产构建后的 Chrome 针对性复检；CDP 触摸与移动视口均为桌面浏览器模拟，不是真机。未重复五分钟长测。",
+  "checks": [
+    {
+      "label": "1440x900: 六个控件、44px 热区与图标层叠正常",
+      "passed": true,
+      "details": [
+        {
+          "id": "zoom-in",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "放大细节",
+          "iconWidth": 22
+        },
+        {
+          "id": "zoom-out",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "缩小至全景",
+          "iconWidth": 22
+        },
+        {
+          "id": "zoom-reset",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "重置视角",
+          "iconWidth": 22
+        },
+        {
+          "id": "focus-snowflake",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "聚焦 XSY 签名雪花",
+          "iconWidth": 22
+        },
+        {
+          "id": "pause-toggle",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "暂停动画",
+          "iconWidth": 22
+        },
+        {
+          "id": "reading-toggle",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "打开文字阅读",
+          "iconWidth": 22
+        }
+      ]
+    },
+    {
+      "label": "1440x900: 聚焦后提供返回先前视角",
+      "passed": true,
+      "details": {
+        "active": true,
+        "available": true,
+        "saved": {
+          "zoom": 0.14,
+          "yaw": 0,
+          "pitch": 0.078,
+          "anchor": [
+            0,
+            0.05,
+            0
+          ],
+          "pan": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "label": "1440x900: 返回原目标且雪花、演员、顶星与故事不变",
+      "passed": true,
+      "details": {
+        "before": {
+          "zoom": 0.14,
+          "zoomTarget": 0.14,
+          "mode": "tree",
+          "distance": 12.8,
+          "approximateMagnification": 1,
+          "focusWeight": 0,
+          "microDetail": 0,
+          "detailPost": 0,
+          "lockupDetail": 0,
+          "environmentWeight": 0.78,
+          "yaw": 0,
+          "pitch": 0.078,
+          "yawTarget": 0,
+          "pitchTarget": 0.078,
+          "anchor": [
+            0,
+            0.05,
+            0
+          ],
+          "anchorTarget": [
+            0,
+            0.05,
+            0
+          ],
+          "pan": [
+            0,
+            0,
+            0
+          ],
+          "panTarget": [
+            0,
+            0,
+            0
+          ],
+          "pointerCount": 0,
+          "pointerState": "idle",
+          "gestureRevision": 0,
+          "lastGestureTransition": {
+            "from": "idle",
+            "to": "idle",
+            "pointerId": null
+          },
+          "zoomBoundary": null,
+          "zoomControls": {
+            "zoomInDisabled": false,
+            "zoomOutDisabled": false
+          },
+          "viewReturn": {
+            "active": false,
+            "available": false,
+            "saved": null
+          }
+        },
+        "returned": {
+          "zoom": 0.14,
+          "zoomTarget": 0.14,
+          "mode": "tree",
+          "distance": 12.7998,
+          "approximateMagnification": 1,
+          "focusWeight": 0,
+          "microDetail": 0,
+          "detailPost": 0,
+          "lockupDetail": 0,
+          "environmentWeight": 0.78,
+          "yaw": 0,
+          "pitch": 0.078,
+          "yawTarget": 0,
+          "pitchTarget": 0.078,
+          "anchor": [
+            0,
+            0.05,
+            0
+          ],
+          "anchorTarget": [
+            0,
+            0.05,
+            0
+          ],
+          "pan": [
+            0,
+            0,
+            0
+          ],
+          "panTarget": [
+            0,
+            0,
+            0
+          ],
+          "pointerCount": 0,
+          "pointerState": "idle",
+          "gestureRevision": 0,
+          "lastGestureTransition": {
+            "from": "idle",
+            "to": "idle",
+            "pointerId": null
+          },
+          "zoomBoundary": null,
+          "zoomControls": {
+            "zoomInDisabled": false,
+            "zoomOutDisabled": false
+          },
+          "viewReturn": {
+            "active": false,
+            "available": false,
+            "saved": null
+          }
+        }
+      }
+    },
+    {
+      "label": "1440x900: 最近边界、禁用态与可见提示一致",
+      "passed": true,
+      "details": {
+        "zoom": 1,
+        "controls": {
+          "zoomInDisabled": true,
+          "zoomOutDisabled": false
+        },
+        "status": "已到最近"
+      }
+    },
+    {
+      "label": "390x844: 六个控件、44px 热区与图标层叠正常",
+      "passed": true,
+      "details": [
+        {
+          "id": "zoom-in",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "放大细节",
+          "iconWidth": 22
+        },
+        {
+          "id": "zoom-out",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "缩小至全景",
+          "iconWidth": 22
+        },
+        {
+          "id": "zoom-reset",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "重置视角",
+          "iconWidth": 22
+        },
+        {
+          "id": "focus-snowflake",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "聚焦 XSY 签名雪花",
+          "iconWidth": 22
+        },
+        {
+          "id": "pause-toggle",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "暂停动画",
+          "iconWidth": 22
+        },
+        {
+          "id": "reading-toggle",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "打开文字阅读",
+          "iconWidth": 22
+        }
+      ]
+    },
+    {
+      "label": "390x844: 聚焦后提供返回先前视角",
+      "passed": true,
+      "details": {
+        "active": true,
+        "available": true,
+        "saved": {
+          "zoom": 0.14,
+          "yaw": 0,
+          "pitch": 0.078,
+          "anchor": [
+            0,
+            0.05,
+            0
+          ],
+          "pan": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "label": "390x844: 返回原目标且雪花、演员、顶星与故事不变",
+      "passed": true,
+      "details": {
+        "before": {
+          "zoom": 0.14,
+          "zoomTarget": 0.14,
+          "mode": "tree",
+          "distance": 13.692,
+          "approximateMagnification": 1,
+          "focusWeight": 0,
+          "microDetail": 0,
+          "detailPost": 0,
+          "lockupDetail": 0,
+          "environmentWeight": 0.78,
+          "yaw": 0,
+          "pitch": 0.078,
+          "yawTarget": 0,
+          "pitchTarget": 0.078,
+          "anchor": [
+            0,
+            0.05,
+            0
+          ],
+          "anchorTarget": [
+            0,
+            0.05,
+            0
+          ],
+          "pan": [
+            0,
+            0,
+            0
+          ],
+          "panTarget": [
+            0,
+            0,
+            0
+          ],
+          "pointerCount": 0,
+          "pointerState": "idle",
+          "gestureRevision": 0,
+          "lastGestureTransition": {
+            "from": "idle",
+            "to": "idle",
+            "pointerId": null
+          },
+          "zoomBoundary": null,
+          "zoomControls": {
+            "zoomInDisabled": false,
+            "zoomOutDisabled": false
+          },
+          "viewReturn": {
+            "active": false,
+            "available": false,
+            "saved": null
+          }
+        },
+        "returned": {
+          "zoom": 0.14,
+          "zoomTarget": 0.14,
+          "mode": "tree",
+          "distance": 13.6918,
+          "approximateMagnification": 1,
+          "focusWeight": 0,
+          "microDetail": 0,
+          "detailPost": 0,
+          "lockupDetail": 0,
+          "environmentWeight": 0.78,
+          "yaw": 0,
+          "pitch": 0.078,
+          "yawTarget": 0,
+          "pitchTarget": 0.078,
+          "anchor": [
+            0,
+            0.05,
+            0
+          ],
+          "anchorTarget": [
+            0,
+            0.05,
+            0
+          ],
+          "pan": [
+            0,
+            0,
+            0
+          ],
+          "panTarget": [
+            0,
+            0,
+            0
+          ],
+          "pointerCount": 0,
+          "pointerState": "idle",
+          "gestureRevision": 0,
+          "lastGestureTransition": {
+            "from": "idle",
+            "to": "idle",
+            "pointerId": null
+          },
+          "zoomBoundary": null,
+          "zoomControls": {
+            "zoomInDisabled": false,
+            "zoomOutDisabled": false
+          },
+          "viewReturn": {
+            "active": false,
+            "available": false,
+            "saved": null
+          }
+        }
+      }
+    },
+    {
+      "label": "390x844: 最近边界、禁用态与可见提示一致",
+      "passed": true,
+      "details": {
+        "zoom": 1,
+        "controls": {
+          "zoomInDisabled": true,
+          "zoomOutDisabled": false
+        },
+        "status": "已到最近"
+      }
+    },
+    {
+      "label": "macro-orbit: 双指抬指零目标跳变并重建单指基准",
+      "passed": true,
+      "details": {
+        "before": {
+          "zoom": 0.1863,
+          "zoomTarget": 0.2679,
+          "mode": "tree",
+          "distance": 12.2287,
+          "approximateMagnification": 1.12,
+          "focusWeight": 0.0011,
+          "microDetail": 0,
+          "detailPost": 0,
+          "lockupDetail": 0.002,
+          "environmentWeight": 0.7217,
+          "yaw": 0,
+          "pitch": 0.078,
+          "yawTarget": 0,
+          "pitchTarget": 0.078,
+          "anchor": [
+            0.0232,
+            0.1518,
+            -0.008
+          ],
+          "anchorTarget": [
+            0.059,
+            0.309,
+            -0.0202
+          ],
+          "pan": [
+            0,
+            0,
+            0
+          ],
+          "panTarget": [
+            0,
+            0,
+            0
+          ],
+          "pointerCount": 2,
+          "pointerState": "pinch",
+          "gestureRevision": 2,
+          "lastGestureTransition": {
+            "from": "single",
+            "to": "pinch",
+            "pointerId": 3,
+            "revision": 2,
+            "basis": {
+              "x": 200,
+              "y": 400,
+              "distance": 100
+            },
+            "zoomTarget": 0.14
+          },
+          "zoomBoundary": null,
+          "zoomControls": {
+            "zoomInDisabled": false,
+            "zoomOutDisabled": false
+          },
+          "viewReturn": {
+            "active": false,
+            "available": false,
+            "saved": null
+          }
+        },
+        "after": {
+          "zoom": 0.2293,
+          "zoomTarget": 0.2679,
+          "mode": "tree",
+          "distance": 10.866,
+          "approximateMagnification": 1.28,
+          "focusWeight": 0.0136,
+          "microDetail": 0.0078,
+          "detailPost": 0,
+          "lockupDetail": 0.1094,
+          "environmentWeight": 0.5925,
+          "yaw": 0,
+          "pitch": 0.078,
+          "yawTarget": 0,
+          "pitchTarget": 0.078,
+          "anchor": [
+            0.0435,
+            0.2407,
+            -0.0149
+          ],
+          "anchorTarget": [
+            0.059,
+            0.309,
+            -0.0202
+          ],
+          "pan": [
+            0,
+            0,
+            0
+          ],
+          "panTarget": [
+            0,
+            0,
+            0
+          ],
+          "pointerCount": 1,
+          "pointerState": "single",
+          "gestureRevision": 3,
+          "lastGestureTransition": {
+            "from": "pinch",
+            "to": "single",
+            "pointerId": 3,
+            "revision": 3,
+            "basis": {
+              "x": 130,
+              "y": 400
+            },
+            "zoomTarget": 0.2679
+          },
+          "zoomBoundary": null,
+          "zoomControls": {
+            "zoomInDisabled": false,
+            "zoomOutDisabled": false
+          },
+          "viewReturn": {
+            "active": false,
+            "available": false,
+            "saved": null
+          }
+        }
+      }
+    },
+    {
+      "label": "macro-orbit: 剩余手指按新基准继续平移或环绕",
+      "passed": true,
+      "details": {
+        "before": {
+          "zoom": 0.2293,
+          "zoomTarget": 0.2679,
+          "mode": "tree",
+          "distance": 10.866,
+          "approximateMagnification": 1.28,
+          "focusWeight": 0.0136,
+          "microDetail": 0.0078,
+          "detailPost": 0,
+          "lockupDetail": 0.1094,
+          "environmentWeight": 0.5925,
+          "yaw": 0,
+          "pitch": 0.078,
+          "yawTarget": 0,
+          "pitchTarget": 0.078,
+          "anchor": [
+            0.0435,
+            0.2407,
+            -0.0149
+          ],
+          "anchorTarget": [
+            0.059,
+            0.309,
+            -0.0202
+          ],
+          "pan": [
+            0,
+            0,
+            0
+          ],
+          "panTarget": [
+            0,
+            0,
+            0
+          ],
+          "pointerCount": 1,
+          "pointerState": "single",
+          "gestureRevision": 3,
+          "lastGestureTransition": {
+            "from": "pinch",
+            "to": "single",
+            "pointerId": 3,
+            "revision": 3,
+            "basis": {
+              "x": 130,
+              "y": 400
+            },
+            "zoomTarget": 0.2679
+          },
+          "zoomBoundary": null,
+          "zoomControls": {
+            "zoomInDisabled": false,
+            "zoomOutDisabled": false
+          },
+          "viewReturn": {
+            "active": false,
+            "available": false,
+            "saved": null
+          }
+        },
+        "moved": {
+          "zoom": 0.2497,
+          "zoomTarget": 0.2679,
+          "mode": "tree",
+          "distance": 10.2232,
+          "approximateMagnification": 1.39,
+          "focusWeight": 0.0285,
+          "microDetail": 0.0725,
+          "detailPost": 0,
+          "lockupDetail": 0.2038,
+          "environmentWeight": 0.5187,
+          "yaw": -0.0358,
+          "pitch": 0.078,
+          "yawTarget": -0.126,
+          "pitchTarget": 0.078,
+          "anchor": [
+            0.0523,
+            0.2793,
+            -0.0179
+          ],
+          "anchorTarget": [
+            0.059,
+            0.309,
+            -0.0202
+          ],
+          "pan": [
+            0,
+            0,
+            0
+          ],
+          "panTarget": [
+            0,
+            0,
+            0
+          ],
+          "pointerCount": 1,
+          "pointerState": "single",
+          "gestureRevision": 3,
+          "lastGestureTransition": {
+            "from": "pinch",
+            "to": "single",
+            "pointerId": 3,
+            "revision": 3,
+            "basis": {
+              "x": 130,
+              "y": 400
+            },
+            "zoomTarget": 0.2679
+          },
+          "zoomBoundary": null,
+          "zoomControls": {
+            "zoomInDisabled": false,
+            "zoomOutDisabled": false
+          },
+          "viewReturn": {
+            "active": false,
+            "available": false,
+            "saved": null
+          }
+        }
+      }
+    },
+    {
+      "label": "macro-orbit: 再双指重建捏合基准而无旧差分",
+      "passed": true,
+      "details": {
+        "zoom": 0.2593,
+        "zoomTarget": 0.2679,
+        "mode": "tree-detail",
+        "distance": 9.9195,
+        "approximateMagnification": 1.45,
+        "focusWeight": 0.0385,
+        "microDetail": 0.122,
+        "detailPost": 0,
+        "lockupDetail": 0.2552,
+        "environmentWeight": 0.4828,
+        "yaw": -0.0868,
+        "pitch": 0.078,
+        "yawTarget": -0.126,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0.0561,
+          0.2961,
+          -0.0192
+        ],
+        "anchorTarget": [
+          0.059,
+          0.309,
+          -0.0202
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 2,
+        "pointerState": "pinch",
+        "gestureRevision": 4,
+        "lastGestureTransition": {
+          "from": "single",
+          "to": "pinch",
+          "pointerId": 4,
+          "revision": 4,
+          "basis": {
+            "x": 210,
+            "y": 400,
+            "distance": 100
+          },
+          "zoomTarget": 0.2679
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      }
+    },
+    {
+      "label": "macro-orbit: 取消后指针状态清空",
+      "passed": true,
+      "details": {
+        "zoom": 0.2638,
+        "zoomTarget": 0.2679,
+        "mode": "tree-detail",
+        "distance": 9.7758,
+        "approximateMagnification": 1.48,
+        "focusWeight": 0.0439,
+        "microDetail": 0.1488,
+        "detailPost": 0,
+        "lockupDetail": 0.2806,
+        "environmentWeight": 0.4658,
+        "yaw": -0.109,
+        "pitch": 0.078,
+        "yawTarget": -0.126,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0.0578,
+          0.3034,
+          -0.0198
+        ],
+        "anchorTarget": [
+          0.059,
+          0.309,
+          -0.0202
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 6,
+        "lastGestureTransition": {
+          "from": "single",
+          "to": "idle",
+          "pointerId": 4,
+          "revision": 6,
+          "basis": null,
+          "zoomTarget": 0.2679
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      }
+    },
+    {
+      "label": "micro-pan: 双指抬指零目标跳变并重建单指基准",
+      "passed": true,
+      "details": {
+        "before": {
+          "zoom": 0.7064,
+          "zoomTarget": 0.7879,
+          "mode": "flake",
+          "distance": 0.8669,
+          "approximateMagnification": 36.33,
+          "focusWeight": 1,
+          "microDetail": 0,
+          "detailPost": 1,
+          "lockupDetail": 1,
+          "environmentWeight": 0.03,
+          "yaw": 0,
+          "pitch": 0.078,
+          "yawTarget": 0,
+          "pitchTarget": 0.078,
+          "anchor": [
+            0,
+            0.05,
+            0
+          ],
+          "anchorTarget": [
+            0,
+            0.05,
+            0
+          ],
+          "pan": [
+            0,
+            0,
+            0
+          ],
+          "panTarget": [
+            0,
+            0,
+            0
+          ],
+          "pointerCount": 2,
+          "pointerState": "pinch",
+          "gestureRevision": 2,
+          "lastGestureTransition": {
+            "from": "single",
+            "to": "pinch",
+            "pointerId": 3,
+            "revision": 2,
+            "basis": {
+              "x": 200,
+              "y": 400,
+              "distance": 100
+            },
+            "zoomTarget": 0.66
+          },
+          "zoomBoundary": null,
+          "zoomControls": {
+            "zoomInDisabled": false,
+            "zoomOutDisabled": false
+          },
+          "viewReturn": {
+            "active": false,
+            "available": false,
+            "saved": null
+          }
+        },
+        "after": {
+          "zoom": 0.7493,
+          "zoomTarget": 0.7879,
+          "mode": "flake",
+          "distance": 0.8499,
+          "approximateMagnification": 37.05,
+          "focusWeight": 1,
+          "microDetail": 0,
+          "detailPost": 1,
+          "lockupDetail": 1,
+          "environmentWeight": 0.03,
+          "yaw": 0,
+          "pitch": 0.078,
+          "yawTarget": 0,
+          "pitchTarget": 0.078,
+          "anchor": [
+            0,
+            0.05,
+            0
+          ],
+          "anchorTarget": [
+            0,
+            0.05,
+            0
+          ],
+          "pan": [
+            0,
+            0,
+            0
+          ],
+          "panTarget": [
+            0,
+            0,
+            0
+          ],
+          "pointerCount": 1,
+          "pointerState": "single",
+          "gestureRevision": 3,
+          "lastGestureTransition": {
+            "from": "pinch",
+            "to": "single",
+            "pointerId": 3,
+            "revision": 3,
+            "basis": {
+              "x": 130,
+              "y": 400
+            },
+            "zoomTarget": 0.7879
+          },
+          "zoomBoundary": null,
+          "zoomControls": {
+            "zoomInDisabled": false,
+            "zoomOutDisabled": false
+          },
+          "viewReturn": {
+            "active": false,
+            "available": false,
+            "saved": null
+          }
+        }
+      }
+    },
+    {
+      "label": "micro-pan: 剩余手指按新基准继续平移或环绕",
+      "passed": true,
+      "details": {
+        "before": {
+          "zoom": 0.7493,
+          "zoomTarget": 0.7879,
+          "mode": "flake",
+          "distance": 0.8499,
+          "approximateMagnification": 37.05,
+          "focusWeight": 1,
+          "microDetail": 0,
+          "detailPost": 1,
+          "lockupDetail": 1,
+          "environmentWeight": 0.03,
+          "yaw": 0,
+          "pitch": 0.078,
+          "yawTarget": 0,
+          "pitchTarget": 0.078,
+          "anchor": [
+            0,
+            0.05,
+            0
+          ],
+          "anchorTarget": [
+            0,
+            0.05,
+            0
+          ],
+          "pan": [
+            0,
+            0,
+            0
+          ],
+          "panTarget": [
+            0,
+            0,
+            0
+          ],
+          "pointerCount": 1,
+          "pointerState": "single",
+          "gestureRevision": 3,
+          "lastGestureTransition": {
+            "from": "pinch",
+            "to": "single",
+            "pointerId": 3,
+            "revision": 3,
+            "basis": {
+              "x": 130,
+              "y": 400
+            },
+            "zoomTarget": 0.7879
+          },
+          "zoomBoundary": null,
+          "zoomControls": {
+            "zoomInDisabled": false,
+            "zoomOutDisabled": false
+          },
+          "viewReturn": {
+            "active": false,
+            "available": false,
+            "saved": null
+          }
+        },
+        "moved": {
+          "zoom": 0.7697,
+          "zoomTarget": 0.7879,
+          "mode": "flake",
+          "distance": 0.8419,
+          "approximateMagnification": 37.41,
+          "focusWeight": 1,
+          "microDetail": 0,
+          "detailPost": 1,
+          "lockupDetail": 1,
+          "environmentWeight": 0.03,
+          "yaw": 0,
+          "pitch": 0.078,
+          "yawTarget": 0,
+          "pitchTarget": 0.078,
+          "anchor": [
+            0,
+            0.05,
+            0
+          ],
+          "anchorTarget": [
+            0,
+            0.05,
+            0
+          ],
+          "pan": [
+            -0.0078,
+            0,
+            0
+          ],
+          "panTarget": [
+            -0.0275,
+            0,
+            0
+          ],
+          "pointerCount": 1,
+          "pointerState": "single",
+          "gestureRevision": 3,
+          "lastGestureTransition": {
+            "from": "pinch",
+            "to": "single",
+            "pointerId": 3,
+            "revision": 3,
+            "basis": {
+              "x": 130,
+              "y": 400
+            },
+            "zoomTarget": 0.7879
+          },
+          "zoomBoundary": null,
+          "zoomControls": {
+            "zoomInDisabled": false,
+            "zoomOutDisabled": false
+          },
+          "viewReturn": {
+            "active": false,
+            "available": false,
+            "saved": null
+          }
+        }
+      }
+    },
+    {
+      "label": "micro-pan: 再双指重建捏合基准而无旧差分",
+      "passed": true,
+      "details": {
+        "zoom": 0.7793,
+        "zoomTarget": 0.7879,
+        "mode": "flake",
+        "distance": 0.8381,
+        "approximateMagnification": 37.58,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.03,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          -0.019,
+          0,
+          0
+        ],
+        "panTarget": [
+          -0.0275,
+          0,
+          0
+        ],
+        "pointerCount": 2,
+        "pointerState": "pinch",
+        "gestureRevision": 4,
+        "lastGestureTransition": {
+          "from": "single",
+          "to": "pinch",
+          "pointerId": 4,
+          "revision": 4,
+          "basis": {
+            "x": 210,
+            "y": 400,
+            "distance": 100
+          },
+          "zoomTarget": 0.7879
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      }
+    },
+    {
+      "label": "micro-pan: 取消后指针状态清空",
+      "passed": true,
+      "details": {
+        "zoom": 0.7838,
+        "zoomTarget": 0.7879,
+        "mode": "flake",
+        "distance": 0.8363,
+        "approximateMagnification": 37.66,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.03,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          -0.0238,
+          0,
+          0
+        ],
+        "panTarget": [
+          -0.0275,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 6,
+        "lastGestureTransition": {
+          "from": "single",
+          "to": "idle",
+          "pointerId": 4,
+          "revision": 6,
+          "basis": null,
+          "zoomTarget": 0.7879
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      }
+    },
+    {
+      "label": "强制颜色：图标与热区保持",
+      "passed": true,
+      "details": [
+        {
+          "id": "zoom-in",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "放大细节",
+          "iconWidth": 22
+        },
+        {
+          "id": "zoom-out",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "缩小至全景",
+          "iconWidth": 22
+        },
+        {
+          "id": "zoom-reset",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "重置视角",
+          "iconWidth": 22
+        },
+        {
+          "id": "focus-snowflake",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "聚焦 XSY 签名雪花",
+          "iconWidth": 22
+        },
+        {
+          "id": "pause-toggle",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "暂停动画",
+          "iconWidth": 22
+        },
+        {
+          "id": "reading-toggle",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "关闭文字阅读",
+          "iconWidth": 22
+        }
+      ]
+    },
+    {
+      "label": "正式 verification 与 delivery 摘要同源一致",
+      "passed": true,
+      "details": {
+        "passed": true,
+        "assertionFailures": 0,
+        "scenarioCount": 79,
+        "focusTrajectories": 16,
+        "stabilityChannels": 4,
+        "screenshots": 159,
+        "sequences": 6,
+        "postcardScenarios": 15
+      }
+    },
+    {
+      "label": "原始手势证据 gesture-macro-orbit.json 全部通过",
+      "passed": true,
+      "details": {
+        "singleExpected": true,
+        "pinchPass": true,
+        "liftPass": true,
+        "remainingPass": true,
+        "rejoinPass": true,
+        "repinchPass": true,
+        "swapPass": true,
+        "cancelPass": true,
+        "restartPass": true,
+        "syntheticCancelPass": true,
+        "syntheticLostPass": true,
+        "boundaryPinchPass": true
+      }
+    },
+    {
+      "label": "原始手势证据 gesture-micro-pan.json 全部通过",
+      "passed": true,
+      "details": {
+        "singleExpected": true,
+        "pinchPass": true,
+        "liftPass": true,
+        "remainingPass": true,
+        "rejoinPass": true,
+        "repinchPass": true,
+        "swapPass": true,
+        "cancelPass": true,
+        "restartPass": true,
+        "syntheticCancelPass": true,
+        "syntheticLostPass": true,
+        "boundaryPinchPass": true
+      }
+    },
+    {
+      "label": "原始返回证据 view-return-detail-max.json 身份、目标与实际稳定位置一致",
+      "passed": true,
+      "details": {
+        "identityStable": true,
+        "restored": true,
+        "actualSettled": true
+      }
+    },
+    {
+      "label": "原始返回证据 view-return-landscape.json 身份、目标与实际稳定位置一致",
+      "passed": true,
+      "details": {
+        "identityStable": true,
+        "restored": true,
+        "actualSettled": true
+      }
+    },
+    {
+      "label": "原始返回证据 view-return-mobile-orbit.json 身份、目标与实际稳定位置一致",
+      "passed": true,
+      "details": {
+        "identityStable": true,
+        "restored": true,
+        "actualSettled": true
+      }
+    },
+    {
+      "label": "原始返回证据 view-return-overview.json 身份、目标与实际稳定位置一致",
+      "passed": true,
+      "details": {
+        "identityStable": true,
+        "restored": true,
+        "actualSettled": true
+      }
+    },
+    {
+      "label": "原始返回证据 view-return-reduced.json 身份、目标与实际稳定位置一致",
+      "passed": true,
+      "details": {
+        "identityStable": true,
+        "restored": true,
+        "actualSettled": true
+      }
+    },
+    {
+      "label": "六组固定帧数量与连续编号一致",
+      "passed": true,
+      "details": {
+        "sky-story-1440x900": {
+          "reported": 13,
+          "disk": 13,
+          "contiguous": true
+        },
+        "sequence-zoom": {
+          "reported": 77,
+          "disk": 77,
+          "contiguous": true
+        },
+        "wind-dynamic": {
+          "reported": 7,
+          "disk": 7,
+          "contiguous": true
+        },
+        "sequence-xsy": {
+          "reported": 17,
+          "disk": 17,
+          "contiguous": true
+        },
+        "sequence-lifecycle": {
+          "reported": 25,
+          "disk": 25,
+          "contiguous": true
+        },
+        "desktop-record": {
+          "reported": 49,
+          "disk": 49,
+          "contiguous": true
+        }
+      }
+    },
+    {
+      "label": "控制台错误为 0",
+      "passed": true,
+      "details": []
+    },
+    {
+      "label": "意外外部请求为 0",
+      "passed": true,
+      "details": []
+    },
+    {
+      "label": "主资源失败为 0",
+      "passed": true,
+      "details": []
+    }
+  ],
+  "failures": [],
+  "controls": {
+    "1440x900": {
+      "controls": [
+        {
+          "id": "zoom-in",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "放大细节",
+          "iconWidth": 22
+        },
+        {
+          "id": "zoom-out",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "缩小至全景",
+          "iconWidth": 22
+        },
+        {
+          "id": "zoom-reset",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "重置视角",
+          "iconWidth": 22
+        },
+        {
+          "id": "focus-snowflake",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "聚焦 XSY 签名雪花",
+          "iconWidth": 22
+        },
+        {
+          "id": "pause-toggle",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "暂停动画",
+          "iconWidth": 22
+        },
+        {
+          "id": "reading-toggle",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "打开文字阅读",
+          "iconWidth": 22
+        }
+      ],
+      "returned": {
+        "zoom": 0.14,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.7998,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.78,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "boundary": {
+        "zoomInDisabled": true,
+        "zoomOutDisabled": false
+      }
+    },
+    "390x844": {
+      "controls": [
+        {
+          "id": "zoom-in",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "放大细节",
+          "iconWidth": 22
+        },
+        {
+          "id": "zoom-out",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "缩小至全景",
+          "iconWidth": 22
+        },
+        {
+          "id": "zoom-reset",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "重置视角",
+          "iconWidth": 22
+        },
+        {
+          "id": "focus-snowflake",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "聚焦 XSY 签名雪花",
+          "iconWidth": 22
+        },
+        {
+          "id": "pause-toggle",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "暂停动画",
+          "iconWidth": 22
+        },
+        {
+          "id": "reading-toggle",
+          "width": 44,
+          "height": 44,
+          "inside": true,
+          "visibleIcons": 1,
+          "iconLayer": 1,
+          "plateLayer": 0,
+          "platePointerEvents": "none",
+          "disabled": false,
+          "label": "打开文字阅读",
+          "iconWidth": 22
+        }
+      ],
+      "returned": {
+        "zoom": 0.14,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 13.6918,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.78,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 0,
+        "lastGestureTransition": {
+          "from": "idle",
+          "to": "idle",
+          "pointerId": null
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "boundary": {
+        "zoomInDisabled": true,
+        "zoomOutDisabled": false
+      }
+    }
+  },
+  "gestures": {
+    "macro-orbit": {
+      "beforeLift": {
+        "zoom": 0.1863,
+        "zoomTarget": 0.2679,
+        "mode": "tree",
+        "distance": 12.2287,
+        "approximateMagnification": 1.12,
+        "focusWeight": 0.0011,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0.002,
+        "environmentWeight": 0.7217,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0.0232,
+          0.1518,
+          -0.008
+        ],
+        "anchorTarget": [
+          0.059,
+          0.309,
+          -0.0202
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 2,
+        "pointerState": "pinch",
+        "gestureRevision": 2,
+        "lastGestureTransition": {
+          "from": "single",
+          "to": "pinch",
+          "pointerId": 3,
+          "revision": 2,
+          "basis": {
+            "x": 200,
+            "y": 400,
+            "distance": 100
+          },
+          "zoomTarget": 0.14
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "afterLift": {
+        "zoom": 0.2293,
+        "zoomTarget": 0.2679,
+        "mode": "tree",
+        "distance": 10.866,
+        "approximateMagnification": 1.28,
+        "focusWeight": 0.0136,
+        "microDetail": 0.0078,
+        "detailPost": 0,
+        "lockupDetail": 0.1094,
+        "environmentWeight": 0.5925,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0.0435,
+          0.2407,
+          -0.0149
+        ],
+        "anchorTarget": [
+          0.059,
+          0.309,
+          -0.0202
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 1,
+        "pointerState": "single",
+        "gestureRevision": 3,
+        "lastGestureTransition": {
+          "from": "pinch",
+          "to": "single",
+          "pointerId": 3,
+          "revision": 3,
+          "basis": {
+            "x": 130,
+            "y": 400
+          },
+          "zoomTarget": 0.2679
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "moved": {
+        "zoom": 0.2497,
+        "zoomTarget": 0.2679,
+        "mode": "tree",
+        "distance": 10.2232,
+        "approximateMagnification": 1.39,
+        "focusWeight": 0.0285,
+        "microDetail": 0.0725,
+        "detailPost": 0,
+        "lockupDetail": 0.2038,
+        "environmentWeight": 0.5187,
+        "yaw": -0.0358,
+        "pitch": 0.078,
+        "yawTarget": -0.126,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0.0523,
+          0.2793,
+          -0.0179
+        ],
+        "anchorTarget": [
+          0.059,
+          0.309,
+          -0.0202
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 1,
+        "pointerState": "single",
+        "gestureRevision": 3,
+        "lastGestureTransition": {
+          "from": "pinch",
+          "to": "single",
+          "pointerId": 3,
+          "revision": 3,
+          "basis": {
+            "x": 130,
+            "y": 400
+          },
+          "zoomTarget": 0.2679
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "rejoined": {
+        "zoom": 0.2593,
+        "zoomTarget": 0.2679,
+        "mode": "tree-detail",
+        "distance": 9.9195,
+        "approximateMagnification": 1.45,
+        "focusWeight": 0.0385,
+        "microDetail": 0.122,
+        "detailPost": 0,
+        "lockupDetail": 0.2552,
+        "environmentWeight": 0.4828,
+        "yaw": -0.0868,
+        "pitch": 0.078,
+        "yawTarget": -0.126,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0.0561,
+          0.2961,
+          -0.0192
+        ],
+        "anchorTarget": [
+          0.059,
+          0.309,
+          -0.0202
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 2,
+        "pointerState": "pinch",
+        "gestureRevision": 4,
+        "lastGestureTransition": {
+          "from": "single",
+          "to": "pinch",
+          "pointerId": 4,
+          "revision": 4,
+          "basis": {
+            "x": 210,
+            "y": 400,
+            "distance": 100
+          },
+          "zoomTarget": 0.2679
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "cancelled": {
+        "zoom": 0.2638,
+        "zoomTarget": 0.2679,
+        "mode": "tree-detail",
+        "distance": 9.7758,
+        "approximateMagnification": 1.48,
+        "focusWeight": 0.0439,
+        "microDetail": 0.1488,
+        "detailPost": 0,
+        "lockupDetail": 0.2806,
+        "environmentWeight": 0.4658,
+        "yaw": -0.109,
+        "pitch": 0.078,
+        "yawTarget": -0.126,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0.0578,
+          0.3034,
+          -0.0198
+        ],
+        "anchorTarget": [
+          0.059,
+          0.309,
+          -0.0202
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 6,
+        "lastGestureTransition": {
+          "from": "single",
+          "to": "idle",
+          "pointerId": 4,
+          "revision": 6,
+          "basis": null,
+          "zoomTarget": 0.2679
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      }
+    },
+    "micro-pan": {
+      "beforeLift": {
+        "zoom": 0.7064,
+        "zoomTarget": 0.7879,
+        "mode": "flake",
+        "distance": 0.8669,
+        "approximateMagnification": 36.33,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.03,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 2,
+        "pointerState": "pinch",
+        "gestureRevision": 2,
+        "lastGestureTransition": {
+          "from": "single",
+          "to": "pinch",
+          "pointerId": 3,
+          "revision": 2,
+          "basis": {
+            "x": 200,
+            "y": 400,
+            "distance": 100
+          },
+          "zoomTarget": 0.66
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "afterLift": {
+        "zoom": 0.7493,
+        "zoomTarget": 0.7879,
+        "mode": "flake",
+        "distance": 0.8499,
+        "approximateMagnification": 37.05,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.03,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          0,
+          0,
+          0
+        ],
+        "panTarget": [
+          0,
+          0,
+          0
+        ],
+        "pointerCount": 1,
+        "pointerState": "single",
+        "gestureRevision": 3,
+        "lastGestureTransition": {
+          "from": "pinch",
+          "to": "single",
+          "pointerId": 3,
+          "revision": 3,
+          "basis": {
+            "x": 130,
+            "y": 400
+          },
+          "zoomTarget": 0.7879
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "moved": {
+        "zoom": 0.7697,
+        "zoomTarget": 0.7879,
+        "mode": "flake",
+        "distance": 0.8419,
+        "approximateMagnification": 37.41,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.03,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          -0.0078,
+          0,
+          0
+        ],
+        "panTarget": [
+          -0.0275,
+          0,
+          0
+        ],
+        "pointerCount": 1,
+        "pointerState": "single",
+        "gestureRevision": 3,
+        "lastGestureTransition": {
+          "from": "pinch",
+          "to": "single",
+          "pointerId": 3,
+          "revision": 3,
+          "basis": {
+            "x": 130,
+            "y": 400
+          },
+          "zoomTarget": 0.7879
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "rejoined": {
+        "zoom": 0.7793,
+        "zoomTarget": 0.7879,
+        "mode": "flake",
+        "distance": 0.8381,
+        "approximateMagnification": 37.58,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.03,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          -0.019,
+          0,
+          0
+        ],
+        "panTarget": [
+          -0.0275,
+          0,
+          0
+        ],
+        "pointerCount": 2,
+        "pointerState": "pinch",
+        "gestureRevision": 4,
+        "lastGestureTransition": {
+          "from": "single",
+          "to": "pinch",
+          "pointerId": 4,
+          "revision": 4,
+          "basis": {
+            "x": 210,
+            "y": 400,
+            "distance": 100
+          },
+          "zoomTarget": 0.7879
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      },
+      "cancelled": {
+        "zoom": 0.7838,
+        "zoomTarget": 0.7879,
+        "mode": "flake",
+        "distance": 0.8363,
+        "approximateMagnification": 37.66,
+        "focusWeight": 1,
+        "microDetail": 0,
+        "detailPost": 1,
+        "lockupDetail": 1,
+        "environmentWeight": 0.03,
+        "yaw": 0,
+        "pitch": 0.078,
+        "yawTarget": 0,
+        "pitchTarget": 0.078,
+        "anchor": [
+          0,
+          0.05,
+          0
+        ],
+        "anchorTarget": [
+          0,
+          0.05,
+          0
+        ],
+        "pan": [
+          -0.0238,
+          0,
+          0
+        ],
+        "panTarget": [
+          -0.0275,
+          0,
+          0
+        ],
+        "pointerCount": 0,
+        "pointerState": "idle",
+        "gestureRevision": 6,
+        "lastGestureTransition": {
+          "from": "single",
+          "to": "idle",
+          "pointerId": 4,
+          "revision": 6,
+          "basis": null,
+          "zoomTarget": 0.7879
+        },
+        "zoomBoundary": null,
+        "zoomControls": {
+          "zoomInDisabled": false,
+          "zoomOutDisabled": false
+        },
+        "viewReturn": {
+          "active": false,
+          "available": false,
+          "saved": null
+        }
+      }
+    }
+  },
+  "evidence": {
+    "summary": {
+      "passed": true,
+      "assertionFailures": 0,
+      "scenarioCount": 79,
+      "focusTrajectories": 16,
+      "stabilityChannels": 4,
+      "screenshots": 159,
+      "sequences": 6,
+      "postcardScenarios": 15
+    },
+    "gestureFiles": 2,
+    "returnFiles": 5,
+    "sequences": {
+      "sky-story-1440x900": {
+        "reported": 13,
+        "disk": 13,
+        "contiguous": true
+      },
+      "sequence-zoom": {
+        "reported": 77,
+        "disk": 77,
+        "contiguous": true
+      },
+      "wind-dynamic": {
+        "reported": 7,
+        "disk": 7,
+        "contiguous": true
+      },
+      "sequence-xsy": {
+        "reported": 17,
+        "disk": 17,
+        "contiguous": true
+      },
+      "sequence-lifecycle": {
+        "reported": 25,
+        "disk": 25,
+        "contiguous": true
+      },
+      "desktop-record": {
+        "reported": 49,
+        "disk": 49,
+        "contiguous": true
+      }
+    }
+  },
+  "observed": {
+    "errors": [],
+    "external": [],
+    "requestFailures": []
+  },
+  "summary": {
+    "passed": true,
+    "assertionFailures": 0,
+    "checks": 29,
+    "controlViewports": 2,
+    "gestureChannels": 2
+  }
+}

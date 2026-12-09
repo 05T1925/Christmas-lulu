@@ -309,7 +309,6 @@ export class Experience {
     this.paused = !this.paused;
     document.body.classList.toggle('is-paused', this.paused);
     if (this.pauseButton) {
-      this.pauseButton.textContent = this.paused ? '>' : 'Ⅱ';
       this.pauseButton.setAttribute('aria-label', this.paused ? '继续动画' : '暂停动画');
       this.pauseButton.setAttribute('aria-pressed', String(this.paused));
     }
