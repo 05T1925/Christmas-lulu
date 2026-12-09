@@ -37,6 +37,8 @@ function createSnowLayer(random, count, layer, index) {
       uGustB: { value: CONFIG.snow.gustStrength[1] },
       uPeriodA: { value: CONFIG.snow.gustPeriods[0] },
       uPeriodB: { value: CONFIG.snow.gustPeriods[1] },
+      uWindDir: { value: new THREE.Vector2(0.94, 0.342).normalize() },
+      uWindGust: { value: 0 },
     },
     vertexShader: /* glsl */ `
       attribute float aSize;
@@ -53,6 +55,8 @@ function createSnowLayer(random, count, layer, index) {
       uniform float uGustB;
       uniform float uPeriodA;
       uniform float uPeriodB;
+      uniform vec2 uWindDir;
+      uniform float uWindGust;
       varying float vAlpha;
       varying float vNear;
       void main() {
@@ -62,7 +66,8 @@ function createSnowLayer(random, count, layer, index) {
         float gust = sin(uTime / uPeriodA + phase * 0.12) * uGustA
                    + sin(uTime / uPeriodB + phase * 0.08) * uGustB;
         p.x += sin(uTime * (0.19 + aPhase * 0.17) + phase) * aDrift + gust;
-        p.z += cos(uTime * 0.16 + phase * 1.7) * aDrift * 0.32;
+        p.x += uWindDir.x * uWindGust * 0.08;
+        p.z += cos(uTime * 0.16 + phase * 1.7) * aDrift * 0.32 + uWindDir.y * uWindGust * 0.035;
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         float depth = max(-mv.z, 1.0);
         float rawSize = aSize * uPixelRatio * uSizeScale * (12.0 / depth);
@@ -117,10 +122,16 @@ export function createSnow(scene, quality) {
     focusIdentity: signatures.focusIdentity,
     get semanticDetail() { return signatures.semanticDetail; },
     get focusBounds() { return signatures.focusBounds; },
-    updateFocus(time) { signatures.updateFocus(time); },
-    update(time, camera, focusWeight = 0) {
-      for (const layer of layers) layer.material.uniforms.uTime.value = time;
-      signatures.update(time, camera, focusWeight);
+    updateFocus(time, wind) { signatures.updateFocus(time, wind); },
+    update(time, camera, focusWeight = 0, wind) {
+      for (const layer of layers) {
+        layer.material.uniforms.uTime.value = time;
+        if (wind) {
+          layer.material.uniforms.uWindDir.value.copy(wind.direction);
+          layer.material.uniforms.uWindGust.value = wind.air;
+        }
+      }
+      signatures.update(time, camera, focusWeight, wind);
     },
     setPixelRatio(pixelRatio, viewportHeight) {
       const sizeScale = Math.pow(viewportHeight / 900, 0.16);

@@ -8,21 +8,21 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
   context.rotate(angle);
   const armLength = 408 + random.range(-14, 10) - variant * 4;
 
-  // 主晶面保留在图集：亮侧、暗侧和中心脊线在 Flake 就成立。
+  // 细主骨架与极薄透光大面，不再用连续实心片覆盖整条枝臂。
   const plate = context.createLinearGradient(30, 0, 420, 0);
-  plate.addColorStop(0, 'rgba(160,197,211,.18)');
-  plate.addColorStop(0.65, 'rgba(173,207,219,.12)');
-  plate.addColorStop(1, 'rgba(173,207,219,.015)');
+  plate.addColorStop(0, 'rgba(160,197,211,.085)');
+  plate.addColorStop(0.65, 'rgba(173,207,219,.055)');
+  plate.addColorStop(1, 'rgba(173,207,219,0)');
   context.fillStyle = plate;
   context.beginPath();
-  context.moveTo(28, -11);
-  context.lineTo(360 + variant * 12, -5.5);
+  context.moveTo(28, -6);
+  context.lineTo(360 + variant * 12, -3.2);
   context.lineTo(armLength + 4, 0);
-  context.lineTo(352, 6.5);
-  context.lineTo(28, 10);
+  context.lineTo(352, 3.8);
+  context.lineTo(28, 6);
   context.closePath();
   context.fill();
-  context.fillStyle = 'rgba(215,232,237,.075)';
+  context.fillStyle = 'rgba(215,232,237,.035)';
   context.beginPath();
   context.moveTo(28, -11);
   context.lineTo(360 + variant * 12, -5.5);
@@ -30,80 +30,94 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
   context.lineTo(28, 0);
   context.closePath();
   context.fill();
-  context.strokeStyle = 'rgba(207,227,234,.42)';
-  context.lineWidth = 1.65;
+  context.strokeStyle = 'rgba(207,227,234,.56)';
+  context.lineWidth = 1.45;
   context.lineCap = 'round';
   context.beginPath();
   context.moveTo(28, 0);
   context.lineTo(armLength, 0);
   context.stroke();
 
-  for (const plateRadius of [142, 270]) {
-    const halfLength = plateRadius === 142 ? 48 : 57;
-    const halfWidth = plateRadius === 142 ? 24 : 31;
-    context.fillStyle = 'rgba(162,199,213,.24)';
-    context.strokeStyle = 'rgba(200,224,232,.28)';
+  for (const plateRadius of [134, 258]) {
+    const halfLength = plateRadius === 134 ? 43 : 51;
+    const halfWidth = plateRadius === 134 ? 22 : 27;
+    context.fillStyle = 'rgba(174,205,217,.20)';
+    context.strokeStyle = 'rgba(211,230,236,.38)';
     context.lineWidth = 0.85;
     context.beginPath();
     context.moveTo(plateRadius - halfLength, 0);
-    context.lineTo(plateRadius - 12, -halfWidth);
+    context.lineTo(plateRadius - 10, -halfWidth);
     context.lineTo(plateRadius + halfLength * 0.62, -halfWidth * 0.72);
     context.lineTo(plateRadius + halfLength, 0);
     context.lineTo(plateRadius + halfLength * 0.62, halfWidth * 0.72);
-    context.lineTo(plateRadius - 12, halfWidth);
+    context.lineTo(plateRadius - 10, halfWidth);
     context.closePath();
     context.fill();
-    context.fillStyle = 'rgba(226,238,241,.17)';
+    context.stroke();
+    context.fillStyle = 'rgba(226,238,241,.10)';
     context.beginPath();
     context.moveTo(plateRadius - halfLength, 0);
-    context.lineTo(plateRadius - 12, -halfWidth);
+    context.lineTo(plateRadius - 10, -halfWidth);
     context.lineTo(plateRadius + halfLength * 0.62, -halfWidth * 0.72);
     context.lineTo(plateRadius + halfLength, 0);
     context.closePath();
     context.fill();
+
+    // 镂空窗口贯穿既有底层，留下细边与局部扇区。
     context.save();
-    context.clip();
-    context.strokeStyle = 'rgba(214,231,236,.20)';
-    context.lineWidth = 0.65;
-    for (const offset of [-0.48, 0, 0.48]) {
+    context.globalCompositeOperation = 'destination-out';
+    for (const side of [-1, 1]) {
+      const wx = plateRadius + halfLength * 0.06;
+      const wy = side * halfWidth * 0.47;
+      context.fillStyle = 'rgba(0,0,0,.76)';
       context.beginPath();
-      context.moveTo(plateRadius - halfLength * 0.72, offset * halfWidth);
-      context.lineTo(plateRadius + halfLength * 0.72, offset * halfWidth * 0.35);
-      context.stroke();
+      context.moveTo(wx - halfLength * 0.34, wy);
+      context.lineTo(wx, wy - side * halfWidth * 0.23);
+      context.lineTo(wx + halfLength * 0.40, wy);
+      context.lineTo(wx, wy + side * halfWidth * 0.23);
+      context.closePath();
+      context.fill();
     }
     context.restore();
-    context.stroke();
-    context.strokeStyle = 'rgba(199,222,230,.16)';
+    context.strokeStyle = 'rgba(214,231,236,.19)';
+    context.lineWidth = 0.60;
+    for (const offset of [-0.58, 0.58]) {
+      context.beginPath();
+      context.moveTo(plateRadius - halfLength * 0.68, offset * halfWidth);
+      context.lineTo(plateRadius + halfLength * 0.68, offset * halfWidth * 0.34);
+      context.stroke();
+    }
+    context.strokeStyle = 'rgba(199,222,230,.20)';
     context.beginPath();
     context.moveTo(plateRadius - halfLength, 0);
     context.lineTo(plateRadius + halfLength, 0);
-    context.moveTo(plateRadius - 12, -halfWidth);
+    context.moveTo(plateRadius - 10, -halfWidth);
     context.lineTo(plateRadius + halfLength * 0.62, halfWidth * 0.72);
     context.stroke();
   }
 
-  const nodes = [104, 176, 248, 322];
+  const nodes = [96, 171, 253, 327];
   for (let nodeIndex = 0; nodeIndex < nodes.length; nodeIndex += 1) {
-    const radius = nodes[nodeIndex] + random.range(-8, 8);
+    const radius = nodes[nodeIndex] + random.range(-11, 11);
     for (const direction of [-1, 1]) {
-      const length = (58 + nodeIndex * 8) * random.range(0.88, 1.10);
+      const length = (56 + nodeIndex * 9) * random.range(0.84, 1.12);
       const end = [radius + length * random.range(0.50, 0.62), direction * length * random.range(0.54, 0.64)];
-      context.fillStyle = 'rgba(173,207,219,.16)';
+      context.fillStyle = 'rgba(173,207,219,.10)';
       context.beginPath();
       context.moveTo(radius - 13, 0);
       context.lineTo(end[0], end[1]);
       context.lineTo(radius + 18, direction * 5);
       context.closePath();
       context.fill();
-      context.fillStyle = 'rgba(218,233,238,.09)';
+      context.fillStyle = 'rgba(218,233,238,.045)';
       context.beginPath();
       context.moveTo(radius - 13, 0);
       context.lineTo(end[0], end[1]);
       context.lineTo(radius + 7, direction * 2);
       context.closePath();
       context.fill();
-      context.strokeStyle = `rgba(197,220,229,${0.34 + nodeIndex * 0.03})`;
-      context.lineWidth = 1.10;
+      context.strokeStyle = `rgba(197,220,229,${0.40 + nodeIndex * 0.035})`;
+      context.lineWidth = 1.05;
       context.beginPath();
       context.moveTo(radius, 0);
       context.lineTo(end[0], end[1]);
@@ -113,9 +127,9 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
 
   // 端部是晶面的一部分；字母随后从这片晶面刻成负形，而非独立标签。
   const terminal = 330 + (variant ? (armIndex % 2) * 8 : 0);
-  context.fillStyle = 'rgba(174,207,219,.25)';
-  context.strokeStyle = 'rgba(208,228,234,.30)';
-  context.lineWidth = 0.9;
+  context.fillStyle = 'rgba(174,207,219,.20)';
+  context.strokeStyle = 'rgba(218,234,239,.48)';
+  context.lineWidth = 1.0;
   context.beginPath();
   context.moveTo(terminal - 43, 0);
   context.lineTo(terminal - 19, -27);
@@ -126,7 +140,7 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
   context.closePath();
   context.fill();
   context.stroke();
-  context.fillStyle = 'rgba(226,238,241,.13)';
+  context.fillStyle = 'rgba(226,238,241,.075)';
   context.beginPath();
   context.moveTo(terminal - 43, 0);
   context.lineTo(terminal - 19, -27);
@@ -178,12 +192,14 @@ function drawSignatureTile(context, variant, tileSize) {
     const y = 512 + Math.sin(angle) * radius;
     context.save();
     context.globalCompositeOperation = 'destination-out';
-    context.fillStyle = 'rgba(0,0,0,.88)';
+    context.fillStyle = 'rgba(0,0,0,.60)';
     context.fillText(letters[index], x, y);
     context.restore();
-    context.strokeStyle = 'rgba(215,232,237,.34)';
-    context.lineWidth = 0.75;
+    context.strokeStyle = 'rgba(222,237,241,.72)';
+    context.lineWidth = 1.05;
     context.strokeText(letters[index], x, y);
+    context.fillStyle = 'rgba(207,228,234,.28)';
+    context.fillText(letters[index], x, y);
   }
 
   context.strokeStyle = 'rgba(240,216,165,.58)';
@@ -226,13 +242,17 @@ function createAtlas(quality) {
   return texture;
 }
 
-function positionFor(flake, time, out) {
+function positionFor(flake, time, out, wind) {
   const phase = flake.phase;
   out.set(
     flake.base[0] + Math.sin(time * 0.19 + phase) * flake.drift + Math.sin(time / 7.5) * 0.08,
     ((flake.base[1] - time * flake.speed) % CONFIG.snow.height + CONFIG.snow.height) % CONFIG.snow.height + CONFIG.snow.yMin,
     flake.base[2] + Math.cos(time * 0.16 + phase * 1.7) * flake.drift * 0.32,
   );
+  if (wind) {
+    out.x += wind.direction.x * wind.air * 0.035;
+    out.z += wind.direction.y * wind.air * 0.018;
+  }
   return out;
 }
 
@@ -422,8 +442,8 @@ export function createSignatureSnow(scene, quality) {
     thresholds: { flake: 0, glyph: 0, max: 0, full: 0 },
   };
 
-  function updateFocus(time) {
-    positionFor(flakes[signature.focusIndex], time, focusPosition);
+  function updateFocus(time, wind) {
+    positionFor(flakes[signature.focusIndex], time, focusPosition, wind);
   }
 
   function updateFocusBounds(camera, focusWeight) {
@@ -490,8 +510,8 @@ export function createSignatureSnow(scene, quality) {
       };
     },
     updateFocus,
-    update(time, camera, focusWeight) {
-      updateFocus(time);
+    update(time, camera, focusWeight, wind) {
+      updateFocus(time, wind);
       right.setFromMatrixColumn(camera.matrixWorld, 0);
       up.setFromMatrixColumn(camera.matrixWorld, 1);
       material.uniforms.uCameraRight.value.copy(right);
@@ -521,7 +541,7 @@ export function createSignatureSnow(scene, quality) {
 
       for (let index = 0; index < count; index += 1) {
         const flake = flakes[index];
-        positionFor(flake, time, sphere.center);
+        positionFor(flake, time, sphere.center, wind);
         sphere.center.toArray(offsets, index * 3);
         const isFocus = index === signature.focusIndex;
         const scale = flake.scale * (isFocus ? 1 + (signature.focusScale - 1) * focusWeight : 1);

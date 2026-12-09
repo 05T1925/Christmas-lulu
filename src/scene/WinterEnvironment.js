@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 
-export function createWinterEnvironment(scene, { enabled = true } = {}) {
+export function createWinterEnvironment(scene, { enabled = true, worldSnow = false } = {}) {
   const settings = CONFIG.environment;
   const material = new THREE.ShaderMaterial({
     uniforms: {
@@ -13,7 +13,7 @@ export function createWinterEnvironment(scene, { enabled = true } = {}) {
       uGather: { value: 1 },
       uHorizon: { value: settings.horizonY },
       uHorizonGlow: { value: settings.horizonGlow },
-      uSnowOpacity: { value: settings.snowOpacity },
+      uSnowOpacity: { value: settings.snowOpacity * (worldSnow ? 0.58 : 1) },
       uMountainOpacity: { value: settings.mountainOpacity },
       uForestOpacity: { value: settings.forestOpacity },
       uHorizonColor: { value: new THREE.Color(settings.colors.horizon) },
@@ -187,6 +187,7 @@ export function createWinterEnvironment(scene, { enabled = true } = {}) {
     getDiagnostics() {
       return {
         enabled,
+        worldSnow,
         visible: mesh.visible,
         weight: Number(weight.toFixed(4)),
         layers: ['horizon-light', 'three-mountain-ridges', 'sparse-fir-line', 'continuous-snowfield', 'contact-light-and-shadow', 'broken-depth-mist', 'sparse-snow-glints', 'existing-near-dust-and-snow'],

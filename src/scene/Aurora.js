@@ -73,6 +73,7 @@ export function createAurora(scene, quality) {
       uSpeed: { value: CONFIG.aurora.speed },
       uScale: { value: CONFIG.aurora.scale },
       uEnvironmentWeight: { value: 1 },
+      uWindShear: { value: 0 },
       uCyan: { value: new THREE.Color(CONFIG.palette.auroraCyan) },
       uIce: { value: new THREE.Color(CONFIG.palette.auroraIce) },
       uViolet: { value: new THREE.Color(CONFIG.palette.auroraViolet) },
@@ -91,6 +92,7 @@ export function createAurora(scene, quality) {
       uniform float uSpeed;
       uniform float uScale;
       uniform float uEnvironmentWeight;
+      uniform float uWindShear;
       uniform vec3 uCyan;
       uniform vec3 uIce;
       uniform vec3 uViolet;
@@ -131,7 +133,7 @@ export function createAurora(scene, quality) {
       }
       void main() {
         vec2 uv = vUv;
-        float x = (uv.x - 0.5) * uAspect * uScale;
+        float x = (uv.x - 0.5) * uAspect * uScale + uWindShear * 0.018;
         vec3 lowerNight = vec3(0.0010, 0.0027, 0.0065);
         vec3 upperNight = vec3(0.0020, 0.0060, 0.0130);
         vec3 color = mix(lowerNight, upperNight, smoothstep(0.0, 1.0, uv.y));
@@ -157,9 +159,10 @@ export function createAurora(scene, quality) {
   const starField = createStarField(scene, quality);
 
   return {
-    update(time, environmentWeight = 1) {
+    update(time, environmentWeight = 1, wind) {
       material.uniforms.uTime.value = time;
       material.uniforms.uEnvironmentWeight.value = environmentWeight;
+      material.uniforms.uWindShear.value = wind ? wind.sky : 0;
       starField.material.uniforms.uTime.value = time;
       starField.material.uniforms.uEnvironmentWeight.value = environmentWeight;
     },

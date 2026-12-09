@@ -21,16 +21,17 @@ const skipSoak = process.env.PHASE6_SKIP_SOAK === '1' || process.env.REVIEW_SKIP
 const exec = promisify(execFile);
 await mkdir(sequences, { recursive: true });
 await mkdir(trajectories, { recursive: true });
+await mkdir(path.join(output, 'postcards'), { recursive: true });
 await mkdir(deliverables, { recursive: true });
 
 const report = {
   phase: reviewPhase,
   timestamp: new Date().toISOString(),
-  baseRef: reviewPhase === 8 ? '453e8aee834d23d420de3104315a9688330be77f' : '5538b37f47aecfe15c6e3aae506a7fd76c4df47f',
-  implementationBaseline: reviewPhase === 8 ? '6227a332f733e5fb7ccb3cce41c6f944617b18ac' : 'dd158fe79f99d28f1fd92c211f78923bc4bb588e',
+  baseRef: reviewPhase === 9 ? '7022ab1698ca84973237f6f35ed703eaca4962fb' : reviewPhase === 8 ? '453e8aee834d23d420de3104315a9688330be77f' : '5538b37f47aecfe15c6e3aae506a7fd76c4df47f',
+  implementationBaseline: reviewPhase === 9 ? 'e8be71dc85d4ba01505defbfb280632ea0fc92c6' : reviewPhase === 8 ? '6227a332f733e5fb7ccb3cce41c6f944617b18ac' : 'dd158fe79f99d28f1fd92c211f78923bc4bb588e',
   baseURL,
   methodology: 'Chrome / Apple M3 Pro；rAF 为整帧代理，不是独立 GPU 耗时。移动为桌面浏览器模拟。连续证据为真实固定帧，不是视频。',
-  scenarios: {}, focus: {}, stability: {}, ab: {}, environmentROI: {}, failures: [], expectedFailures: {}, replay: {},
+  scenarios: {}, focus: {}, stability: {}, ab: {}, environmentROI: {}, failures: [], expectedFailures: {}, replay: {}, postcards: [],
 };
 function check(condition, label, scenario, details) {
   if (!condition) report.failures.push({ scenario, label, details });
@@ -119,6 +120,10 @@ function checkEnvironment(d, scenario, mode) {
   const env = d.environment;
   check(env.enabled && env.visible && env.sharedDrawCalls === 1, '雪原仍由单个共享环境绘制输出', scenario, env);
   check([env.contact?.x, env.contact?.y, env.contact?.gather].every(Number.isFinite), '树底接触投影与聚散状态为有限数值', scenario, env.contact);
+  if (reviewPhase === 9) {
+    check(d.snowfield?.enabled && d.snowfield?.worldSpace && d.snowfield?.visible, '世界空间雪面在当前尺度有效输出', scenario, d.snowfield);
+    check(d.wind && [...d.wind.direction, d.wind.gust, d.wind.near, d.wind.air, d.wind.sky].every(Number.isFinite), '共同风场方向与分层阵风为有限数值', scenario, d.wind);
+  }
   const expected = mode === 'overview' ? [0.99, 1] : ['tree', 'scatter'].includes(mode) ? [0.74, 0.82] : mode === 'tree-detail' ? [0.14, 0.22] : mode === 'threshold' ? [0.02, 0.06] : ['flake', 'glyph', 'max'].includes(mode) ? [0.02, 0.04] : null;
   if (expected) check(env.weight >= expected[0] && env.weight <= expected[1], '环境权重符合尺度语义', scenario, env.weight);
 }
@@ -134,7 +139,7 @@ async function runState({ name, zoom, state, mobile = false, width, height, mode
   check(diagnostics.focusIdentity.consistent && diagnostics.focusIdentity.sourceVariant === diagnostics.focusIdentity.focusVariant, '来源 flakeId 与母版一致', name, diagnostics.focusIdentity);
   check(diagnostics.performance.samples > 15 && diagnostics.performance.frameMsP50 > 0, '原始帧分布有效', name, diagnostics.performance);
   checkEnvironment(diagnostics, name, mode);
-  if (mode === 'overview') check(diagnostics.resources.geometries <= 22 && diagnostics.resources.textures <= 16 && diagnostics.drawCalls <= 38, '全景资源与 Draw Call 未超过基线', name, { resources: diagnostics.resources, drawCalls: diagnostics.drawCalls });
+  if (mode === 'overview') check(diagnostics.resources.geometries <= (reviewPhase === 9 ? 23 : 22) && diagnostics.resources.textures <= 16 && diagnostics.drawCalls <= (reviewPhase === 9 ? 39 : 38), '全景资源与 Draw Call 未超过当前预算', name, { resources: diagnostics.resources, drawCalls: diagnostics.drawCalls });
   if (mode === 'tree') check(!diagnostics.focusBounds.fullyOffscreen, '默认树中主签名雪初始可见', name, diagnostics.focusBounds);
   if (mode === 'scatter') check(diagnostics.gather === 0 && diagnostics.treeParticles > 0, '散开态保留真实星尘输出', name, diagnostics.gather);
   if (mode === 'tree-detail') {
@@ -150,7 +155,7 @@ async function runState({ name, zoom, state, mobile = false, width, height, mode
     check(semantic && Object.values(semantic.thresholds).every(Number.isFinite), '语义 LOD 阈值与 CPU 诊断一致', name, semantic);
     checkFraming(diagnostics, name, mode, mobile);
     check(layout.opacity < 0.01, '特写锁版退出', name, layout.opacity);
-    check(diagnostics.resources.geometries <= 19 && diagnostics.resources.textures <= 14, '微观资源预算未增加', name, diagnostics.resources);
+    check(diagnostics.resources.geometries <= (reviewPhase === 9 ? 20 : 19) && diagnostics.resources.textures <= (reviewPhase === 9 ? 15 : 14), '微观资源预算未超过当前限值', name, diagnostics.resources);
   }
   if (mode === 'max') check(diagnostics.zoom.zoom === 1, '真实最大倍率', name, diagnostics.zoom);
   if (mobile) check(diagnostics.signatureTextureMemory.tileSize === 1024 && diagnostics.signatureTextureMemory.estimatedMipmappedBytes <= 11200000, '移动图集保持 1024px 与约 10.67 MiB', name, diagnostics.signatureTextureMemory);
@@ -232,6 +237,66 @@ async function focusJourney(viewport, fraction) {
   if (fraction === .8) check(lifecycle.hidden.hidden && lifecycle.hidden.activeLoopCount === 0 && final.activeLoopCount === 1, '80% 后台恢复仅一个 RAF', name, lifecycle);
   report.focus[name] = { trace: path.relative(root, file), initialVisible: !initial.focusBounds.fullyOffscreen, metrics, lifecycle, final: { zoom: final.zoom, focusBounds: final.focusBounds }, observed };
 }
+async function savePostcardScenario({ name, query, width = 1440, height = 900, mobile = false, reduced = false, scale = 1, pause = false, repeat = 1, cancelFirst = false, fail = false }) {
+  const scenario = `postcard-${name}`;
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile, reducedMotion: reduced ? 'reduce' : 'no-preference', acceptDownloads: true });
+  if (fail) await context.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.toBlob;
+    let once = true;
+    HTMLCanvasElement.prototype.toBlob = function (callback, ...args) {
+      if (once) { once = false; callback(null); return; }
+      return original.call(this, callback, ...args);
+    };
+  });
+  const page = await context.newPage(); const observed = observe(page, scenario);
+  await page.goto(`${baseURL}/?${query}`, { waitUntil: 'networkidle' }); await ready(page, scenario); await page.waitForTimeout(250);
+  if (pause) await page.locator('#pause-toggle').click();
+  if (scale !== 1) { const cdp = await context.newCDPSession(page); await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: scale }); await page.waitForTimeout(250); }
+  const before = await diag(page);
+  if (scale === 1) await page.locator('#reading-toggle').click();
+  const saved = [];
+  for (let index = 0; index < repeat; index += 1) {
+    if (fail) {
+      await page.locator('#save-postcard').click();
+      await page.waitForFunction(() => document.getElementById('save-status').textContent.includes('保存失败'));
+      break;
+    }
+    const downloadPromise = page.waitForEvent('download', { timeout: 12000 });
+    await page.locator('#save-postcard').click();
+    const download = await downloadPromise;
+    if (cancelFirst && index === 0) {
+      await download.cancel();
+      saved.push({ cancelled: true, failure: await download.failure(), filename: download.suggestedFilename() });
+      continue;
+    }
+    const file = path.join(output, 'postcards', `${name}-${index + 1}.png`);
+    await download.saveAs(file);
+    saved.push({ path: path.relative(root, file), cancelled: false, failure: await download.failure(), filename: download.suggestedFilename() });
+  }
+  await page.waitForTimeout(1700);
+  const after = await diag(page);
+  const stateStable = before.time === after.time && before.paused === after.paused && before.camera.distance === after.camera.distance && before.activeLoopCount === after.activeLoopCount;
+  check(stateStable && after.postcard.activeObjectUrls === 0 && !after.postcard.saving, '保存前后相机、时间、播放、RAF 与对象 URL 稳定', scenario, { before: { time: before.time, camera: before.camera, paused: before.paused, loops: before.activeLoopCount }, after: { time: after.time, camera: after.camera, paused: after.paused, loops: after.activeLoopCount }, postcard: after.postcard });
+  if (fail) check(after.postcard.downloadCount === 0, 'PNG 编码失败未伪报下载', scenario, after.postcard);
+  else {
+    check(after.postcard.downloadCount === repeat && after.postcard.last?.filename === 'XSY-winter-postcard.png', '真实 PNG 下载次数与文件名正确', scenario, after.postcard);
+    check(saved.filter((item) => !item.cancelled).every((item) => item.failure === null), '保存下载无失败', scenario, saved);
+    const lastFile = saved.filter((item) => !item.cancelled).at(-1);
+    if (lastFile) {
+      const imagePage = await browser.newPage(); const analysis = await analyzeImages(imagePage, path.join(root, lastFile.path), path.join(root, lastFile.path)); await imagePage.close();
+      check(analysis.afterMetrics.mean > 1 && analysis.afterMetrics.nearWhiteRatio < .02 && after.postcard.last.width >= 700 && after.postcard.last.height >= 700, '明信片 PNG 非空、尺寸合理且未白化', scenario, { analysis, dimensions: after.postcard.last });
+    }
+  }
+  if (name === 'desktop-xs' + 'y') {
+    await page.keyboard.press('h'); const pure = await diag(page); const hidden = await page.locator('.controls').evaluate((element) => getComputedStyle(element).display === 'none'); await page.keyboard.press('Escape'); const restored = await diag(page);
+    check(pure.postcard.pureMode && hidden && !restored.postcard.pureMode, 'H 纯净模式与 Esc 恢复有效', scenario, { pure: pure.postcard, hidden, restored: restored.postcard });
+  }
+  checkObserved(observed, scenario);
+  const record = { name, query, viewport: { width, height }, mobile, reduced, scale, pause, repeat, cancelFirst, fail, saved, stateStable, diagnostics: after, observed };
+  report.postcards.push(record); report.scenarios[scenario] = record;
+  await context.close();
+}
+
 async function generateOG() {
   const source = await readFile(path.join(output, 'desktop-record.png')); const page = await browser.newPage();
   const data = await page.evaluate(async (base64) => { const image = new Image(); image.src = `data:image/png;base64,${base64}`; await image.decode(); const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const x = c.getContext('2d'); x.fillStyle = '#02060e'; x.fillRect(0, 0, 1200, 630); const scale = Math.min(1200 / image.width, 630 / image.height); x.drawImage(image, (1200 - image.width * scale) / 2, (630 - image.height * scale) / 2, image.width * scale, image.height * scale); return c.toDataURL('image/jpeg', .90).split(',')[1]; }, source.toString('base64'));
@@ -339,28 +404,50 @@ try {
   for (let index = 0; index < 56; index += 1) { const action = actions[Math.floor(random() * actions.length)]; commands.push(action); if (['+', '-', 'f', '0', 'p'].includes(action)) await replayPage.keyboard.press(action === '+' ? '=' : action); else if (action === 'drag') { await replayPage.mouse.move(450, 350); await replayPage.mouse.down(); await replayPage.mouse.move(450 + random() * 120, 350 + random() * 60, { steps: 3 }); await replayPage.mouse.up(); } else await replayPage.mouse.wheel(0, random() * 160 - 80); await replayPage.waitForTimeout(45); }
   if ((await diag(replayPage)).paused) await replayPage.keyboard.press('p'); await replayPage.keyboard.press('0'); await replayPage.waitForTimeout(650); const replayFinal = await diag(replayPage); checkObserved(replayObserved, 'random-replay'); await replayContext.close(); check(finiteState(replayFinal) && replayFinal.zoom.mode === 'tree' && !replayFinal.paused && replayFinal.activeLoopCount === 1, '固定随机序列恢复默认视角和播放', 'random-replay', replayFinal); report.replay = { seed: '0x58f31a2b', path: 'fixed-LCG-v1', replayPath: commands.join(','), commands, final: replayFinal, observed: replayObserved };
 
+  if (reviewPhase === 9) {
+    await savePostcardScenario({ name: 'desktop-overview', query: 'zoom=overview&freeze=1' });
+    await savePostcardScenario({ name: 'desktop-detail', query: 'zoom=detail&freeze=1' });
+    await savePostcardScenario({ name: 'desktop-flake', query: 'zoom=flake&freeze=1' });
+    await savePostcardScenario({ name: 'desktop-max', query: 'zoom=max&freeze=1' });
+    await savePostcardScenario({ name: 'desktop-xs' + 'y', query: 'state=xsy&freeze=1', repeat: 3, cancelFirst: true });
+    await savePostcardScenario({ name: 'mobile-max', query: 'zoom=max&freeze=1', width: 390, height: 844, mobile: true });
+    await savePostcardScenario({ name: 'desktop-detail-paused', query: 'zoom=detail&freeze=1', pause: true });
+    await savePostcardScenario({ name: 'mobile-reduced-max', query: 'zoom=max&freeze=1', width: 390, height: 844, mobile: true, reduced: true });
+    await savePostcardScenario({ name: 'mobile-200-max', query: 'zoom=max&freeze=1', width: 390, height: 844, mobile: true, scale: 2 });
+    await savePostcardScenario({ name: 'desktop-encode-failure', query: 'zoom=tree&freeze=1', fail: true });
+  }
+
   if (!skipSoak) { const soakContext = await browser.newContext({ viewport: { width: 1200, height: 800 } }); const soakPage = await soakContext.newPage(); const soakObserved = observe(soakPage, 'soak-5min'); await soakPage.goto(`${baseURL}/?state=tree`, { waitUntil: 'networkidle' }); await ready(soakPage, 'soak-5min'); await soakPage.evaluate(() => window.__AURORA__.resetPerformance()); const soakStart = Date.now(), soakInitial = await diag(soakPage); for (let iteration = 0; iteration < 10; iteration += 1) { await soakPage.waitForTimeout(30000); await soakPage.keyboard.press(iteration % 2 === 0 ? 'f' : '0'); await soakPage.waitForTimeout(250); await soakPage.keyboard.press('0'); if (iteration % 3 === 2) { await soakPage.keyboard.press('p'); await soakPage.waitForTimeout(100); await soakPage.keyboard.press('p'); } } await soakPage.keyboard.press('0'); await soakPage.waitForTimeout(400); const soakFinal = await diag(soakPage); await capture(soakPage, 'soak-5min-final.png'); checkObserved(soakObserved, 'soak-5min'); await soakContext.close(); const durationMs = Date.now() - soakStart; check(durationMs >= 300000 && soakFinal.resources.geometries === soakInitial.resources.geometries && soakFinal.resources.textures === soakInitial.resources.textures && soakFinal.renderedFrameCount > soakInitial.renderedFrameCount + 1000 && soakFinal.activeLoopCount === 1 && finiteState(soakFinal), '5 分钟资源、帧推进与单 RAF 稳定', 'soak-5min', { durationMs, initial: soakInitial.resources, final: soakFinal.resources }); report.scenarios['soak-5min'] = { durationMs, initial: soakInitial, final: soakFinal, observed: soakObserved }; }
 
   await composeAB(path.join(phase5, 'desktop-overview.png'), path.join(output, 'desktop-overview.png'), 'ab-overview.png'); const treeDetailAB = await composeAB(path.join(phase5, 'desktop-tree-detail.png'), path.join(output, 'desktop-tree-detail.png'), 'ab-tree-detail.png'); await composeAB(path.join(phase5, 'desktop-tree.png'), path.join(output, 'desktop-tree.png'), 'ab-ground.png', { roi: { x: 0, y: 470, width: 1440, height: 260 } }); await composeAB(path.join(phase5, 'desktop-flake.png'), path.join(output, 'desktop-flake.png'), 'ab-signature-flake.png');
   const previousRecord = JSON.parse(await readFile(path.join(phase5, 'verification.json'), 'utf8'));
   const previousKey = `phase${previousPhase}`, currentKey = `phase${reviewPhase}`;
   report.microComparison = { [previousKey]: { desktop: previousRecord.scenarios['desktop-tree-detail'].diagnostics.effectiveMicroParticles, mobile390: previousRecord.scenarios['mobile-390-tree-detail'].diagnostics.effectiveMicroParticles }, [currentKey]: { desktop: report.scenarios['desktop-tree-detail'].diagnostics.effectiveMicroParticles, mobile390: report.scenarios['mobile-390-tree-detail'].diagnostics.effectiveMicroParticles }, image: treeDetailAB };
-  if (reviewPhase === 8) check(report.microComparison[currentKey].desktop >= report.microComparison[previousKey].desktop * .85 && report.microComparison[currentKey].mobile390 >= report.microComparison[previousKey].mobile390 * .85, '枝团重分配后有效细粒保持同口径合理范围', 'micro-ab', report.microComparison);
+  if (reviewPhase >= 8) check(report.microComparison[currentKey].desktop >= report.microComparison[previousKey].desktop * (reviewPhase === 9 ? .95 : .85) && report.microComparison[currentKey].mobile390 >= report.microComparison[previousKey].mobile390 * (reviewPhase === 9 ? .95 : .85), '枝团光色调整后有效细粒保持同口径合理范围', 'micro-ab', report.microComparison);
   else check(report.microComparison[currentKey].desktop > report.microComparison[previousKey].desktop * 1.5 && report.microComparison[currentKey].mobile390 > report.microComparison[previousKey].mobile390 * 1.2 && treeDetailAB.afterMetrics.p95 >= treeDetailAB.beforeMetrics.p95, '细粒数量与树冠 P95 同时恢复而非仅计数增加', 'micro-ab', report.microComparison);
   const scatterMark = previousRecord.scenarios['desktop-record'].marks.find((mark) => mark.label === 'scatter') || previousRecord.scenarios['desktop-record'].marks.find((mark) => mark.gather === 0 || mark.diagnostics?.gather < 0.05); const beforeScatter = path.join(phase5, 'sequences', 'record-director', `frame-${String(scatterMark.frame).padStart(4, '0')}.jpg`); const afterScatterFrame = report.scenarios['desktop-record'].marks.find((mark) => mark.label === 'scatter').frame; const afterScatter = path.join(recordDirectory, `frame-${String(afterScatterFrame).padStart(4, '0')}.jpg`); await composeAB(beforeScatter, afterScatter, 'ab-scatter.png', { labels: [`PHASE ${previousPhase} RECORD SCATTER`, `PHASE ${reviewPhase} RECORD SCATTER`] });
   const interContext = await browser.newContext({ viewport: { width: 1440, height: 900 } }); const interPage = await interContext.newPage(); await interPage.goto(`${baseURL}/?state=xsy&freeze=1&font=inter`, { waitUntil: 'networkidle' }); await ready(interPage, 'title-inter'); await capture(interPage, 'desktop-title-inter.png'); const interDiag = await diag(interPage); check(interDiag.nameFont.family === 'Inter', 'Inter 同口径对照生效', 'title-inter', interDiag.nameFont); await interContext.close(); await composeAB(path.join(output, 'desktop-title-inter.png'), path.join(output, 'desktop-xs' + 'y.png'), 'ab-title-font.png', { labels: ['INTER 500', 'CINZEL 450'] });
   for (const [name, roi] of Object.entries({ sky: { x: 0, y: 40, width: 1440, height: 190 }, mountains: { x: 0, y: 245, width: 1440, height: 190 }, snowfield: { x: 0, y: 465, width: 1440, height: 175 }, tree: { x: 430, y: 130, width: 580, height: 430 } })) report.environmentROI[name] = await composeAB(path.join(phase5, 'desktop-overview.png'), path.join(output, 'desktop-overview.png'), `roi-${name}.png`, { roi, labels: [`PHASE ${previousPhase} ${name.toUpperCase()}`, `PHASE ${reviewPhase} ${name.toUpperCase()}`] });
-  if (reviewPhase === 8) {
+  if (reviewPhase >= 8) {
     await composeAB(path.join(phase5, 'desktop-glyph.png'), path.join(output, 'desktop-glyph.png'), 'ab-signature-glyph.png');
     await composeAB(path.join(phase5, 'desktop-max-glyph.png'), path.join(output, 'desktop-max-glyph.png'), 'ab-signature-max.png');
     await composeAB(path.join(phase5, 'desktop-xs' + 'y.png'), path.join(output, 'desktop-xs' + 'y.png'), 'ab-xsy.png');
     await composeAB(path.join(phase5, 'desktop-record.png'), path.join(output, 'desktop-record.png'), 'ab-record.png');
     for (const mode of ['overview', 'flake', 'glyph', 'max-glyph']) await composeAB(path.join(phase5, `mobile-390-${mode}.png`), path.join(output, `mobile-390-${mode}.png`), `ab-mobile-${mode}.png`);
     await composeAB(path.join(phase5, 'mobile-landscape-844x390.png'), path.join(output, 'mobile-landscape-844x390.png'), 'ab-landscape.png');
+    if (reviewPhase === 9) {
+      for (const mode of ['flake', 'glyph', 'max']) {
+        const finalName = mode === 'max' ? 'desktop-max-glyph' : `desktop-${mode}`;
+        await composeAB(path.join(output, 'slices', `${mode === 'max' ? 'desktop-max' : `desktop-${mode}`}-candidate1.png`), path.join(output, `${finalName}.png`), `ab-candidate1-${mode}.png`, { labels: ['CUTOUT CANDIDATE', 'FINAL NATURAL CRYSTAL'] });
+      }
+      await composeAB(path.join(output, 'slices', 'mobile-glyph-candidate1.png'), path.join(output, 'mobile-390-glyph.png'), 'ab-candidate1-mobile-glyph.png', { labels: ['MOBILE CUTOUT', 'MOBILE FINAL'] });
+      await composeAB(path.join(output, 'slices', 'mobile-max-candidate1.png'), path.join(output, 'mobile-390-max-glyph.png'), 'ab-candidate1-mobile-max.png', { labels: ['MOBILE CUTOUT', 'MOBILE FINAL'] });
+      await composeAB(path.join(phase5, 'desktop-tree.png'), path.join(output, 'desktop-tree.png'), 'ab-snowfield.png', { roi: { x: 0, y: 350, width: 1440, height: 350 }, labels: ['PHASE 8 ANALYTIC SNOW', 'PHASE 9 WORLD SNOW'] });
+    }
     report.p1 = {
       semantic: Object.fromEntries(['desktop-flake', 'desktop-glyph', 'desktop-max-glyph', 'mobile-390-flake', 'mobile-390-glyph', 'mobile-390-max-glyph'].map((name) => [name, report.scenarios[name].diagnostics.signatureSemanticDetail])),
       contact: Object.fromEntries(['desktop-overview', 'desktop-tree', 'desktop-scatter'].map((name) => [name, report.scenarios[name].diagnostics.environment.contact])),
-      notes: '主晶面保留在共享图集；三级枝、晶脊与细霜由同一投影尺寸连续驱动。树底接触、薄雾和碎光共用原环境绘制。',
+      notes: reviewPhase === 9 ? '细骨架、局部镂空盘片与不等距侧枝保留共享图集；端部字使用负形、边缘光与局部透光。三级枝、晶脊与细霜由同一投影尺寸连续驱动。' : '主晶面保留在共享图集；三级枝、晶脊与细霜由同一投影尺寸连续驱动。树底接触、薄雾和碎光共用原环境绘制。',
     };
   }
 
@@ -383,7 +470,8 @@ try {
   await writeFile(path.join(output, 'device-human-checklist.md'), `# 真机与真人验收清单\n\n当前状态：本执行环境未覆盖真实设备或真人参与者。以下项目需在正式发布前执行，不得以移动视口模拟替代。\n\n## 设备记录\n- 设备型号、系统、浏览器/WebView、视口、DPR、GPU/浏览器信息。\n- iPhone Safari、Android Chrome、微信 WebView；至少一个小屏与一个高 DPR 设备。\n- 首屏时间、首帧黑屏/白闪、Cinzel/OG 请求、HTTPS 与缓存。\n\n## 每台设备执行\n1. 保存全景、树冠、Flake、Glyph、Max、XSY 真实截图。\n2. 完成聚焦、30/50/80% 反向、双指、按钮、方向键（如适用）、Aa 阅读卡、暂停/继续和后台恢复。\n3. 检查 200% 阅读、低动态、强制颜色、字体失败与上下文丢失静态退路。\n4. 连续运行至少 5 分钟，记录帧节奏、发热、耗电、降频、黑位、色带、闪烁和文字可读性。\n\n## 真人任务（3–8 人，仅用于发现问题）\n- 静观描述、主动靠近、找到特殊雪花、返回完整雪景、中途改变主意、读出 XSY/Merry Christmas、保存喜欢画面。\n- 记录入口发现、迷路、误触、等待、返回时间、最想截图的瞬间、礼物/工具感受及任何晕眩或不适。\n\n## 发布边界\n- 只有用户明确授权后才上线；随后验证 HTTPS、刷新、og:url、og:image、真实聊天卡片和真实手机扫码。\n- 当前没有正式网址或二维码；固定帧不是视频，离线 HTML 未验证。\n`, 'utf8');
   await finalizeSequences();
   report.longTermSave.video.sequencePath = report.scenarios['desktop-record']?.directory || null;
-  report.summary = { passed: report.failures.length === 0 && !report.fatalError, assertionFailures: report.failures.length, scenarioCount: Object.keys(report.scenarios).length, focusTrajectories: Object.keys(report.focus).length, stabilityChannels: Object.keys(report.stability).length, screenshots: (await readdir(output)).filter((name) => name.endsWith('.png')).length, sequences: Object.values(report.scenarios).filter((scenario) => scenario.directory).length };
+  if (reviewPhase === 9) report.longTermSave.postcards = { available: report.postcards.some((item) => item.saved.some((entry) => entry.path)), directory: `artifacts/reviews/phase-${reviewPhase}/postcards`, scenarios: report.postcards.length, format: '当前真实渲染与本地字体合成的 PNG' };
+  report.summary = { passed: report.failures.length === 0 && !report.fatalError, assertionFailures: report.failures.length, scenarioCount: Object.keys(report.scenarios).length, focusTrajectories: Object.keys(report.focus).length, stabilityChannels: Object.keys(report.stability).length, screenshots: (await readdir(output)).filter((name) => name.endsWith('.png')).length, sequences: Object.values(report.scenarios).filter((scenario) => scenario.directory).length, postcardScenarios: report.postcards.length };
   await writeFile(path.join(output, 'verification.json'), JSON.stringify(report, null, 2));
   const sequenceEvidence = Object.fromEntries(Object.entries(report.scenarios).filter(([, value]) => value.directory).map(([key, value]) => [key, { path: value.directory, frames: value.frames }]));
   const delivery = {
@@ -392,6 +480,7 @@ try {
     focus: { before: { samples: 36, offscreenSamples: 4, maxCenterError: 1.346436350345053 }, after: Object.fromEntries(Object.entries(report.focus).map(([key, value]) => [key, { trace: value.trace, initialVisible: value.initialVisible, metrics: value.metrics }])) },
     microComparison: report.microComparison || null,
     p1: report.p1 || null,
+    postcards: report.postcards,
     deviceHumanCoverage: report.deviceHumanCoverage,
     longTermSave: report.longTermSave,
     recordTimeline: { gatherEnd: 4.4, holdEnd: 11.4, scatterEnd: 15.4, quietEnd: 16.2, regatherEnd: 20.2, nameStart: 20.0, nameDuration: 3.0, finalLockup: 26.5, quietSeconds: 0.8 },

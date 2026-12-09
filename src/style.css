@@ -212,6 +212,17 @@ button { font: inherit; }
   touch-action: manipulation;
 }
 .reading-actions button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.reading-actions button:disabled { cursor: wait; opacity: .58; }
+.save-status {
+  display: block;
+  min-height: 16px;
+  margin-top: 8px;
+  color: rgba(211, 226, 232, .66);
+  font-size: 10px;
+  line-height: 1.6;
+}
+body.is-pure .chrome { display: none !important; }
+body.is-pure #scene { cursor: none; }
 body.has-fallback .reading-panel { display: none; }
 @media (forced-colors: active) {
   .reading-panel { border-color: CanvasText; color: CanvasText; background: Canvas; }

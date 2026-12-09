@@ -6,9 +6,12 @@ import { createGround } from '../scene/Ground.js';
 import { createSnow } from '../scene/Snow.js';
 import { createAurora } from '../scene/Aurora.js';
 import { createWinterEnvironment } from '../scene/WinterEnvironment.js';
+import { createSnowfield } from '../scene/Snowfield.js';
+import { createWind } from '../scene/Wind.js';
 import { createNameReveal } from '../scene/NameReveal.js';
 import { createPostProcessing } from '../scene/PostProcessing.js';
 import { createInteraction } from './Interaction.js';
+import { createPostcard } from './Postcard.js';
 
 function percentile(sorted, ratio) {
   if (!sorted.length) return 0;
@@ -61,7 +64,10 @@ export class Experience {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(CONFIG.camera.fov, 1, CONFIG.camera.near, CONFIG.camera.far);
     this.aurora = createAurora(this.scene, this.quality);
-    this.environment = createWinterEnvironment(this.scene, { enabled: this.params.get('env') !== 'off' });
+    this.wind = createWind();
+    const worldSnow = this.params.get('snowfield') !== 'off';
+    this.environment = createWinterEnvironment(this.scene, { enabled: this.params.get('env') !== 'off', worldSnow });
+    this.snowfield = createSnowfield(this.scene, { enabled: worldSnow, wind: this.wind.state });
     this.ground = createGround(this.scene, this.quality);
     this.tree = createTree(this.scene, this.quality);
     this.snow = createSnow(this.scene, this.quality);
@@ -77,6 +83,7 @@ export class Experience {
     });
     if (this.reviewZoom) this.interaction.setReviewZoom(this.reviewZoom);
     this.setupReadingPanel();
+    this.setupPostcard();
 
     this.resize();
     this.post = createPostProcessing(this.renderer, this.scene, this.camera, this.width, this.height, this.pixelRatio);
@@ -131,6 +138,79 @@ export class Experience {
     window.visualViewport?.addEventListener('scroll', this.onReadingViewport, { passive: true });
     this.readingQuery.addEventListener?.('change', this.onReadingColorChange);
     this.updateReadingLayout();
+  }
+
+  setupPostcard() {
+    this.saveButton = document.getElementById('save-postcard');
+    this.saveStatus = document.getElementById('save-status');
+    this.postcardSaving = false;
+    this.postcardDownloadCount = 0;
+    this.lastPostcard = null;
+    this.postcardUrl = null;
+    this.pureMode = false;
+    this.onSavePostcard = () => { this.saveCurrentPostcard(); };
+    this.onPureKey = (event) => {
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target?.isContentEditable) return;
+      if (event.key.toLowerCase() === 'h') {
+        event.preventDefault();
+        this.pureMode = !this.pureMode;
+        document.body.classList.toggle('is-pure', this.pureMode);
+      } else if (event.key === 'Escape' && this.pureMode) {
+        this.pureMode = false;
+        document.body.classList.remove('is-pure');
+      }
+    };
+    this.saveButton?.addEventListener('click', this.onSavePostcard);
+    window.addEventListener('keydown', this.onPureKey);
+  }
+
+  renderForPostcard() {
+    if (!this.post || this.failed) throw new Error('当前场景不可导出');
+    const zoom = this.interaction.getDiagnostics();
+    this.post.render(this.time, 0, { detail: zoom.detailPost, nameStable: this.nameGather > 0.995 ? 1 : 0 });
+    return this.nameGather > 0.995 && zoom.lockupDetail < 0.05;
+  }
+
+  async saveCurrentPostcard() {
+    if (this.postcardSaving) return null;
+    this.postcardSaving = true;
+    if (this.saveButton) this.saveButton.disabled = true;
+    if (this.saveStatus) this.saveStatus.textContent = '正在生成当前画面的明信片…';
+    try {
+      const result = await createPostcard({
+        source: this.canvas,
+        width: this.width,
+        height: this.height,
+        render: () => this.renderForPostcard(),
+      });
+      if (this.postcardUrl) URL.revokeObjectURL(this.postcardUrl);
+      const url = URL.createObjectURL(result.blob);
+      this.postcardUrl = url;
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = result.filename;
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      this.postcardDownloadCount += 1;
+      this.lastPostcard = { width: result.width, height: result.height, filename: result.filename, text: result.text, titleSource: result.titleSource };
+      if (this.saveStatus) this.saveStatus.textContent = '已生成 PNG 下载';
+      this.announcer.textContent = '已生成当前画面的 PNG 明信片下载';
+      this.postcardUrlTimer = window.setTimeout(() => {
+        if (this.postcardUrl === url) {
+          URL.revokeObjectURL(url);
+          this.postcardUrl = null;
+        }
+      }, 1500);
+      return result;
+    } catch (error) {
+      if (this.saveStatus) this.saveStatus.textContent = `保存失败：${error.message}`;
+      this.announcer.textContent = `明信片保存失败：${error.message}`;
+      return null;
+    } finally {
+      this.postcardSaving = false;
+      if (this.saveButton) this.saveButton.disabled = false;
+    }
   }
 
   updateReadingLayout() {
@@ -385,7 +465,8 @@ export class Experience {
       if (!this.reducedMotion && !this.freezeTime) this.time += delta;
       this.updateGather(delta);
       this.updateNameGather();
-      this.snow.updateFocus(this.time);
+      this.wind.update(this.time);
+      this.snow.updateFocus(this.time, this.wind.state);
       this.updateCamera(delta);
       const zoom = this.interaction.getDiagnostics();
       if (this.record) {
@@ -394,10 +475,11 @@ export class Experience {
       }
       const motionScale = this.reducedMotion ? 0 : 1;
       this.tree.update(this.time, this.gather, this.camera, motionScale, zoom.microDetail, zoom.detailPost);
-      this.ground.update(this.time);
-      this.snow.update(this.time, this.camera, zoom.focusWeight);
+      this.ground.update(this.time, this.wind.state);
+      this.snow.update(this.time, this.camera, zoom.focusWeight, this.wind.state);
+      this.snowfield.update(this.time, zoom.environmentWeight);
       this.environment.update(zoom, this.camera, this.gather);
-      this.aurora.update(this.time, zoom.environmentWeight);
+      this.aurora.update(this.time, zoom.environmentWeight, this.wind.state);
       this.name.update(this.nameGather, zoom.lockupDetail, this.nameSweep);
       if (Math.abs(this.gather - this.lastCssGather) > 0.003) {
         document.documentElement.style.setProperty('--gather', this.gather.toFixed(3));
@@ -438,6 +520,14 @@ export class Experience {
         groundParticles: this.ground.count,
         snowParticles: this.snow.count,
         environment: this.environment.getDiagnostics(),
+        snowfield: this.snowfield.getDiagnostics(),
+        wind: {
+          direction: this.wind.state.direction.toArray().map((value) => Number(value.toFixed(4))),
+          gust: Number(this.wind.state.gust.toFixed(4)),
+          near: Number(this.wind.state.near.toFixed(4)),
+          air: Number(this.wind.state.air.toFixed(4)),
+          sky: Number(this.wind.state.sky.toFixed(4)),
+        },
         signatureSnowflakes: this.snow.signatureCount,
         signatureLodCounts: this.snow.lodCounts,
         culledSignatures: this.snow.culledSignatures,
@@ -455,6 +545,13 @@ export class Experience {
         nameLetterProgress: this.name.letterProgress.map((value) => Number(value.toFixed(4))),
         nameSweep: Number(this.nameSweep.toFixed(4)),
         nameSweepPlayed: this.name.sweepPlayed,
+        postcard: {
+          saving: this.postcardSaving,
+          downloadCount: this.postcardDownloadCount,
+          last: this.lastPostcard,
+          activeObjectUrls: this.postcardUrl ? 1 : 0,
+          pureMode: this.pureMode,
+        },
         dpr: this.pixelRatio,
         dprCap: this.quality.dprCap,
         viewport: { width: this.width, height: this.height },
@@ -519,6 +616,11 @@ export class Experience {
     this.readingToggle?.removeEventListener('click', this.onReadingToggle);
     this.readingPause?.removeEventListener('click', this.onReadingPause);
     this.readingReset?.removeEventListener('click', this.onReadingReset);
+    this.saveButton?.removeEventListener('click', this.onSavePostcard);
+    window.removeEventListener('keydown', this.onPureKey);
+    window.clearTimeout(this.postcardUrlTimer);
+    if (this.postcardUrl) URL.revokeObjectURL(this.postcardUrl);
+    this.postcardUrl = null;
     window.visualViewport?.removeEventListener('resize', this.onReadingViewport);
     window.visualViewport?.removeEventListener('scroll', this.onReadingViewport);
     this.readingQuery?.removeEventListener?.('change', this.onReadingColorChange);
@@ -534,6 +636,7 @@ export class Experience {
     this.tree.dispose();
     this.ground.dispose();
     this.snow.dispose();
+    this.snowfield.dispose();
     this.environment.dispose();
     this.aurora.dispose();
     this.post.dispose();

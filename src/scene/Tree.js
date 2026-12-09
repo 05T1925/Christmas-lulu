@@ -186,6 +186,7 @@ function createVolume(random, count, palette) {
   const positions = [], sizes = [], phases = [], alphas = [], colors = [], microCandidates = [];
   const color = new THREE.Color();
   const champagne = new THREE.Color(CONFIG.palette.champagne);
+  const snowLight = new THREE.Color('#e7eff1');
   for (let index = 0; index < count; index += 1) {
     const tiered = random() < CONFIG.tree.tierFraction;
     let heightRatio;
@@ -231,10 +232,12 @@ function createVolume(random, count, palette) {
     phases.push(random());
     const rimLight = outer ? Math.pow(0.5 + 0.5 * Math.cos(angle - 0.65), 2) : 0;
     const tipLight = outer ? Math.pow(clamp01((radialRatio - 0.68) / 0.35), 1.3) : 0;
-    const layerAlpha = random.range(...CONFIG.tree.alpha.volume) * (tiered ? (outer ? 1.35 + rimLight * (0.85 + tipLight * 0.25) : 1.02) : 0.88) * (rareHighlight ? 1.30 : 1);
+    const upwardSnow = outer ? Math.pow(0.5 + 0.5 * Math.sin(angle + 0.35), 2) : 0;
+    const layerAlpha = random.range(...CONFIG.tree.alpha.volume) * (tiered ? (outer ? 1.35 + rimLight * (0.85 + tipLight * 0.25) + upwardSnow * tipLight * 0.16 : 1.02) : 0.88) * (rareHighlight ? 1.30 : 1);
     alphas.push(layerAlpha);
     color.copy(random.pick(palette)).multiplyScalar(random.range(0.74, 1.02));
     if (rareHighlight) color.lerp(champagne, 0.12);
+    if (outer) color.lerp(snowLight, upwardSnow * tipLight * 0.06);
     colors.push(color.r, color.g, color.b);
   }
   return { positions, sizes, phases, alphas, colors, microCandidates };

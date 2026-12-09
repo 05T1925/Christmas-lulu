@@ -44,6 +44,8 @@ export function createGround(scene, quality) {
       uPixelRatio: { value: 1 },
       uSizeScale: { value: 1 },
       uDriftSpeed: { value: CONFIG.ground.driftSpeed },
+      uWindDir: { value: new THREE.Vector2(0.94, 0.342).normalize() },
+      uWindGust: { value: 0 },
     },
     vertexShader: /* glsl */ `
       attribute float aSize;
@@ -54,13 +56,16 @@ export function createGround(scene, quality) {
       uniform float uPixelRatio;
       uniform float uSizeScale;
       uniform float uDriftSpeed;
+      uniform vec2 uWindDir;
+      uniform float uWindGust;
       varying float vAlpha;
       varying vec3 vColor;
       void main() {
         vec3 p = position;
         float phase = aPhase * 6.2831853;
         p.y += sin(uTime * uDriftSpeed + phase) * 0.014;
-        p.x += sin(uTime * uDriftSpeed * 0.7 + phase * 2.0) * 0.009;
+        p.x += sin(uTime * uDriftSpeed * 0.7 + phase * 2.0) * 0.009 + uWindDir.x * uWindGust * 0.022;
+        p.z += uWindDir.y * uWindGust * 0.012;
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         float depth = max(-mv.z, 1.0);
         gl_PointSize = clamp(aSize * uPixelRatio * uSizeScale * (11.0 / depth), 0.6 * uPixelRatio, 3.2 * uPixelRatio);
@@ -130,8 +135,12 @@ export function createGround(scene, quality) {
 
   return {
     count: quality.ground,
-    update(time) {
+    update(time, wind) {
       material.uniforms.uTime.value = time;
+      if (wind) {
+        material.uniforms.uWindDir.value.copy(wind.direction);
+        material.uniforms.uWindGust.value = wind.near;
+      }
       glowMaterial.uniforms.uTime.value = time;
     },
     setPixelRatio(pixelRatio, viewportHeight) {
