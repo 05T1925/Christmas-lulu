@@ -120,6 +120,7 @@ export function createSnow(scene, quality) {
     textureSize: signatures.textureSize,
     textureMemory: signatures.textureMemory,
     focusIdentity: signatures.focusIdentity,
+    getFocusAnchor: (...args) => signatures.getFocusAnchor(...args),
     get semanticDetail() { return signatures.semanticDetail; },
     get focusBounds() { return signatures.focusBounds; },
     updateFocus(time, wind) { signatures.updateFocus(time, wind); },
@@ -132,6 +133,13 @@ export function createSnow(scene, quality) {
         }
       }
       signatures.update(time, camera, focusWeight, wind);
+    },
+    get windReceiver() {
+      return {
+        direction: layers[1].material.uniforms.uWindDir.value.toArray(),
+        air: layers[1].material.uniforms.uWindGust.value,
+        dualFrequencyGust: true,
+      };
     },
     setPixelRatio(pixelRatio, viewportHeight) {
       const sizeScale = Math.pow(viewportHeight / 900, 0.16);

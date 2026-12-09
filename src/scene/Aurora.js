@@ -170,6 +170,9 @@ export function createAurora(scene, quality) {
       material.uniforms.uAspect.value = width / height;
       starField.material.uniforms.uPixelRatio.value = pixelRatio;
     },
+    get windReceiver() {
+      return { sky: material.uniforms.uWindShear.value };
+    },
     dispose() {
       sky.geometry.dispose();
       material.dispose();

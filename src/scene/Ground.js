@@ -147,6 +147,12 @@ export function createGround(scene, quality) {
       material.uniforms.uPixelRatio.value = pixelRatio;
       material.uniforms.uSizeScale.value = Math.pow(viewportHeight / 900, 0.18);
     },
+    get windReceiver() {
+      return {
+        direction: material.uniforms.uWindDir.value.toArray(),
+        near: material.uniforms.uWindGust.value,
+      };
+    },
     dispose() {
       geometry.dispose();
       material.dispose();

@@ -1,0 +1,5144 @@
+{
+  "metrics": {
+    "samples": 35,
+    "offscreenSamples": 0,
+    "maxCenterError": 0.1457295473305248,
+    "identityStable": true
+  },
+  "lifecycle": {
+    "paused": {
+      "ready": true,
+      "failed": false,
+      "qualityTier": "mobile",
+      "treeParticles": 14600,
+      "microCapacity": 1536,
+      "activeMicroParticles": 1308,
+      "effectiveMicroParticles": 427.39,
+      "visibleMicroClusters": 334,
+      "groundParticles": 9000,
+      "snowParticles": 2400,
+      "environment": {
+        "enabled": true,
+        "worldSnow": true,
+        "visible": true,
+        "weight": 0.1182,
+        "layers": [
+          "horizon-light",
+          "three-mountain-ridges",
+          "sparse-fir-line",
+          "continuous-snowfield",
+          "contact-light-and-shadow",
+          "broken-depth-mist",
+          "sparse-snow-glints",
+          "existing-near-dust-and-snow"
+        ],
+        "sharedDrawCalls": 1,
+        "contact": {
+          "x": 0.4226,
+          "y": 0.0269,
+          "gather": 1
+        },
+        "horizonY": 0.515,
+        "parallaxYaw": 0,
+        "parallaxPitch": 0.078,
+        "rendering": "screen-space analytic depth with layered yaw parallax; no volumetric fog or terrain mesh"
+      },
+      "snowfield": {
+        "enabled": true,
+        "visible": true,
+        "weight": 0.1182,
+        "drawCalls": 1,
+        "vertices": 2401,
+        "triangles": 4608,
+        "worldSpace": true,
+        "windDirection": [
+          0.9397350320761653,
+          0.3419035967766474
+        ],
+        "windGust": 0.8089616159208957,
+        "ridgeTimeRate": 0,
+        "looseSnowTimeRate": 0.18
+      },
+      "wind": {
+        "direction": [
+          0.9397,
+          0.3419
+        ],
+        "gust": 0.809,
+        "near": 0.809,
+        "air": 0.8,
+        "sky": 0.7706,
+        "receivers": {
+          "ground": {
+            "direction": [
+              0.9397350320761653,
+              0.3419035967766474
+            ],
+            "near": 0.8089616159208957
+          },
+          "snow": {
+            "direction": [
+              0.9397350320761653,
+              0.3419035967766474
+            ],
+            "air": 0.800007117415331,
+            "dualFrequencyGust": true
+          },
+          "snowfield": {
+            "enabled": true,
+            "visible": true,
+            "weight": 0.1182,
+            "drawCalls": 1,
+            "vertices": 2401,
+            "triangles": 4608,
+            "worldSpace": true,
+            "windDirection": [
+              0.9397350320761653,
+              0.3419035967766474
+            ],
+            "windGust": 0.8089616159208957,
+            "ridgeTimeRate": 0,
+            "looseSnowTimeRate": 0.18
+          },
+          "aurora": {
+            "sky": 0.770609497932638
+          }
+        }
+      },
+      "signatureSnowflakes": 20,
+      "signatureLodCounts": [
+        0,
+        3,
+        2,
+        0
+      ],
+      "culledSignatures": 15,
+      "signatureAtlasPixels": [
+        2048,
+        1024
+      ],
+      "signatureTextureMemory": {
+        "tileSize": 1024,
+        "variants": 2,
+        "baseRGBABytes": 8388608,
+        "estimatedMipmappedBytes": 11184811
+      },
+      "focusBounds": {
+        "left": 417.81110314705285,
+        "top": 182.1768964689586,
+        "right": 450.5470251165891,
+        "bottom": 214.91281843849478,
+        "width": 32.735921969536264,
+        "height": 32.73592196953618,
+        "diameter": 32.735921969536264,
+        "centerX": 434.17906413182095,
+        "centerY": 198.5448574537267,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.02728573648463734
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      },
+      "signatureSemanticDetail": {
+        "pixelSize": 39.922,
+        "glyph": 0,
+        "micro": 0,
+        "thresholds": {
+          "flake": 215.737,
+          "glyph": 255.688,
+          "max": 295.639,
+          "full": 315.615
+        }
+      },
+      "nameParticles": 8000,
+      "nameCanvasPixels": [
+        900,
+        450
+      ],
+      "nameGather": 1,
+      "nameStable": true,
+      "nameFont": {
+        "family": "Cinzel",
+        "weight": 450,
+        "size": 320,
+        "tracking": 8
+      },
+      "nameLetterCounts": [
+        3268,
+        2302,
+        2430
+      ],
+      "nameLetterProgress": [
+        1,
+        1,
+        1
+      ],
+      "nameSweep": 0,
+      "nameSweepPlayed": false,
+      "actors": {
+        "contract": {
+          "count": 24,
+          "sourceFlakeId": "signature-0",
+          "sharedPointLayer": true,
+          "extraDrawCalls": 0,
+          "uniqueTargetCount": 24,
+          "sourceRegions": [
+            "arm-tip",
+            "inner-plate",
+            "outer-plate",
+            "frost-anchor",
+            "center"
+          ]
+        },
+        "actors": [
+          {
+            "actorId": "actor-00",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "arm-tip",
+            "targetLetter": "S",
+            "targetPointIndex": 3,
+            "sourceLocal": [
+              2.437047130303233e-17,
+              0.398
+            ],
+            "sourceWorld": [
+              0.8353,
+              0.103,
+              2.4342
+            ],
+            "sourceScreen": [
+              435.7393,
+              182.7327
+            ],
+            "currentScreen": [
+              421.7392,
+              260.9641
+            ],
+            "targetScreen": [
+              421.7392,
+              260.9641
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-01",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "arm-tip",
+            "targetLetter": "Y",
+            "targetPointIndex": 326,
+            "sourceLocal": [
+              0.3446781107062066,
+              0.199
+            ],
+            "sourceWorld": [
+              0.9197,
+              0.0427,
+              2.4389
+            ],
+            "sourceScreen": [
+              448.6529,
+              191.99
+            ],
+            "currentScreen": [
+              506.6853,
+              262.103
+            ],
+            "targetScreen": [
+              506.6853,
+              262.103
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-02",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "arm-tip",
+            "targetLetter": "Y",
+            "targetPointIndex": 3326,
+            "sourceLocal": [
+              0.34467811070620663,
+              -0.19899999999999995
+            ],
+            "sourceWorld": [
+              0.9095,
+              -0.0603,
+              2.4469
+            ],
+            "sourceScreen": [
+              447.0926,
+              207.8021
+            ],
+            "currentScreen": [
+              485.3028,
+              300.3253
+            ],
+            "targetScreen": [
+              485.3028,
+              300.3253
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-03",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "arm-tip",
+            "targetLetter": "S",
+            "targetPointIndex": 3378,
+            "sourceLocal": [
+              2.437047130303233e-17,
+              -0.398
+            ],
+            "sourceWorld": [
+              0.8149,
+              -0.103,
+              2.4503
+            ],
+            "sourceScreen": [
+              432.6188,
+              214.357
+            ],
+            "currentScreen": [
+              423.9073,
+              301.223
+            ],
+            "targetScreen": [
+              423.9073,
+              301.223
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-04",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "arm-tip",
+            "targetLetter": "X",
+            "targetPointIndex": 3093,
+            "sourceLocal": [
+              -0.3446781107062065,
+              -0.19900000000000015
+            ],
+            "sourceWorld": [
+              0.7305,
+              -0.0427,
+              2.4455
+            ],
+            "sourceScreen": [
+              419.7053,
+              205.0997
+            ],
+            "currentScreen": [
+              337.648,
+              300.6144
+            ],
+            "targetScreen": [
+              337.648,
+              300.6144
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-05",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "arm-tip",
+            "targetLetter": "X",
+            "targetPointIndex": 86,
+            "sourceLocal": [
+              -0.3446781107062066,
+              0.19900000000000007
+            ],
+            "sourceWorld": [
+              0.7407,
+              0.0603,
+              2.4375
+            ],
+            "sourceScreen": [
+              421.2655,
+              189.2876
+            ],
+            "currentScreen": [
+              338.6158,
+              262.0557
+            ],
+            "targetScreen": [
+              338.6158,
+              262.0557
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-06",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "inner-plate",
+            "targetLetter": "S",
+            "targetPointIndex": 1122,
+            "sourceLocal": [
+              8.021436534415164e-18,
+              0.131
+            ],
+            "sourceWorld": [
+              0.8284,
+              0.0339,
+              2.4396
+            ],
+            "sourceScreen": [
+              434.6926,
+              193.3404
+            ],
+            "currentScreen": [
+              413.2036,
+              270.856
+            ],
+            "targetScreen": [
+              413.2036,
+              270.856
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-07",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "inner-plate",
+            "targetLetter": "Y",
+            "targetPointIndex": 1634,
+            "sourceLocal": [
+              0.11344932789576147,
+              0.0655
+            ],
+            "sourceWorld": [
+              0.8562,
+              0.0141,
+              2.4411
+            ],
+            "sourceScreen": [
+              438.9431,
+              196.3874
+            ],
+            "currentScreen": [
+              467.8132,
+              278.3782
+            ],
+            "targetScreen": [
+              467.8132,
+              278.3782
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-08",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "inner-plate",
+            "targetLetter": "Y",
+            "targetPointIndex": 2554,
+            "sourceLocal": [
+              0.11344932789576148,
+              -0.06549999999999997
+            ],
+            "sourceWorld": [
+              0.8529,
+              -0.0199,
+              2.4438
+            ],
+            "sourceScreen": [
+              438.4295,
+              201.5918
+            ],
+            "currentScreen": [
+              472.2903,
+              294.7434
+            ],
+            "targetScreen": [
+              472.2903,
+              294.7434
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-09",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "inner-plate",
+            "targetLetter": "S",
+            "targetPointIndex": 3374,
+            "sourceLocal": [
+              8.021436534415164e-18,
+              -0.131
+            ],
+            "sourceWorld": [
+              0.8217,
+              -0.0339,
+              2.4449
+            ],
+            "sourceScreen": [
+              433.6655,
+              203.7493
+            ],
+            "currentScreen": [
+              422.828,
+              301.2138
+            ],
+            "targetScreen": [
+              422.828,
+              301.2138
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-10",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "inner-plate",
+            "targetLetter": "X",
+            "targetPointIndex": 2518,
+            "sourceLocal": [
+              -0.11344932789576144,
+              -0.06550000000000004
+            ],
+            "sourceWorld": [
+              0.7939,
+              -0.0141,
+              2.4433
+            ],
+            "sourceScreen": [
+              429.4151,
+              200.7024
+            ],
+            "currentScreen": [
+              378.5734,
+              294.5163
+            ],
+            "targetScreen": [
+              378.5734,
+              294.5163
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-11",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "inner-plate",
+            "targetLetter": "X",
+            "targetPointIndex": 1617,
+            "sourceLocal": [
+              -0.11344932789576147,
+              0.06550000000000002
+            ],
+            "sourceWorld": [
+              0.7973,
+              0.0199,
+              2.4407
+            ],
+            "sourceScreen": [
+              429.9286,
+              195.4979
+            ],
+            "currentScreen": [
+              373.3947,
+              278.0699
+            ],
+            "targetScreen": [
+              373.3947,
+              278.0699
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-12",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "outer-plate",
+            "targetLetter": "S",
+            "targetPointIndex": 9,
+            "sourceLocal": [
+              1.543054966925665e-17,
+              0.252
+            ],
+            "sourceWorld": [
+              0.8315,
+              0.0652,
+              2.4371
+            ],
+            "sourceScreen": [
+              435.1669,
+              188.5332
+            ],
+            "currentScreen": [
+              423.9903,
+              260.9969
+            ],
+            "targetScreen": [
+              423.9903,
+              260.9969
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-13",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "outer-plate",
+            "targetLetter": "Y",
+            "targetPointIndex": 1091,
+            "sourceLocal": [
+              0.21823840175367853,
+              0.126
+            ],
+            "sourceWorld": [
+              0.885,
+              0.027,
+              2.4401
+            ],
+            "sourceScreen": [
+              443.3434,
+              194.3945
+            ],
+            "currentScreen": [
+              492.1278,
+              270.1989
+            ],
+            "targetScreen": [
+              492.1278,
+              270.1989
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-14",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "outer-plate",
+            "targetLetter": "Y",
+            "targetPointIndex": 3327,
+            "sourceLocal": [
+              0.21823840175367856,
+              -0.12599999999999995
+            ],
+            "sourceWorld": [
+              0.8785,
+              -0.0382,
+              2.4452
+            ],
+            "sourceScreen": [
+              442.3555,
+              204.4062
+            ],
+            "currentScreen": [
+              485.2578,
+              300.2461
+            ],
+            "targetScreen": [
+              485.2578,
+              300.2461
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-15",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "outer-plate",
+            "targetLetter": "S",
+            "targetPointIndex": 3365,
+            "sourceLocal": [
+              1.543054966925665e-17,
+              -0.252
+            ],
+            "sourceWorld": [
+              0.8186,
+              -0.0652,
+              2.4473
+            ],
+            "sourceScreen": [
+              433.1912,
+              208.5565
+            ],
+            "currentScreen": [
+              419.8996,
+              301.2202
+            ],
+            "targetScreen": [
+              419.8996,
+              301.2202
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-16",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "outer-plate",
+            "targetLetter": "X",
+            "targetPointIndex": 3092,
+            "sourceLocal": [
+              -0.2182384017536785,
+              -0.12600000000000008
+            ],
+            "sourceWorld": [
+              0.7652,
+              -0.027,
+              2.4443
+            ],
+            "sourceScreen": [
+              425.0147,
+              202.6952
+            ],
+            "currentScreen": [
+              337.7728,
+              300.5314
+            ],
+            "targetScreen": [
+              337.7728,
+              300.5314
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-17",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "outer-plate",
+            "targetLetter": "X",
+            "targetPointIndex": 957,
+            "sourceLocal": [
+              -0.21823840175367853,
+              0.12600000000000003
+            ],
+            "sourceWorld": [
+              0.7716,
+              0.0382,
+              2.4392
+            ],
+            "sourceScreen": [
+              426.0026,
+              192.6835
+            ],
+            "currentScreen": [
+              352.2638,
+              269.0205
+            ],
+            "targetScreen": [
+              352.2638,
+              269.0205
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-18",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "frost-anchor",
+            "targetLetter": "X",
+            "targetPointIndex": 354,
+            "sourceLocal": [
+              0.01800000000000001,
+              0.185
+            ],
+            "sourceWorld": [
+              0.8345,
+              0.0474,
+              2.4385
+            ],
+            "sourceScreen": [
+              435.6194,
+              191.2656
+            ],
+            "currentScreen": [
+              397.0363,
+              262.3051
+            ],
+            "targetScreen": [
+              397.0363,
+              262.3051
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-19",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "frost-anchor",
+            "targetLetter": "Y",
+            "targetPointIndex": 1206,
+            "sourceLocal": [
+              0.16953520777580988,
+              0.11635640646055101
+            ],
+            "sourceWorld": [
+              0.8721,
+              0.0258,
+              2.4402
+            ],
+            "sourceScreen": [
+              441.3707,
+              194.5867
+            ],
+            "currentScreen": [
+              489.8529,
+              272.0497
+            ],
+            "targetScreen": [
+              489.8529,
+              272.0497
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-20",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "frost-anchor",
+            "targetLetter": "S",
+            "targetPointIndex": 2711,
+            "sourceLocal": [
+              0.14615252187363006,
+              -0.10285640646055098
+            ],
+            "sourceWorld": [
+              0.8604,
+              -0.0304,
+              2.4446
+            ],
+            "sourceScreen": [
+              439.5823,
+              203.2042
+            ],
+            "currentScreen": [
+              436.4723,
+              296.7915
+            ],
+            "targetScreen": [
+              436.4723,
+              296.7915
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-21",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "frost-anchor",
+            "targetLetter": "X",
+            "targetPointIndex": 3145,
+            "sourceLocal": [
+              -0.17459738560230095,
+              -0.12158845726811995
+            ],
+            "sourceWorld": [
+              0.7766,
+              -0.027,
+              2.4443
+            ],
+            "sourceScreen": [
+              426.7659,
+              202.691
+            ],
+            "currentScreen": [
+              352.7812,
+              300.6346
+            ],
+            "targetScreen": [
+              352.7812,
+              300.6346
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-22",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "frost-anchor",
+            "targetLetter": "Y",
+            "targetPointIndex": 213,
+            "sourceLocal": [
+              -0.15604482671904332,
+              0.10972243186433549
+            ],
+            "sourceWorld": [
+              0.7874,
+              0.0324,
+              2.4397
+            ],
+            "sourceScreen": [
+              428.4097,
+              193.574
+            ],
+            "currentScreen": [
+              445.7162,
+              262.2346
+            ],
+            "targetScreen": [
+              445.7162,
+              262.2346
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-23",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "center",
+            "targetLetter": "S",
+            "targetPointIndex": 2012,
+            "sourceLocal": [
+              0,
+              0
+            ],
+            "sourceWorld": [
+              0.8251,
+              0,
+              2.4422
+            ],
+            "sourceScreen": [
+              434.1791,
+              198.5449
+            ],
+            "currentScreen": [
+              426.7593,
+              285.8353
+            ],
+            "targetScreen": [
+              426.7593,
+              285.8353
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          }
+        ]
+      },
+      "postcard": {
+        "saving": false,
+        "downloadCount": 0,
+        "last": null,
+        "activeObjectUrls": 0,
+        "pureMode": false
+      },
+      "dpr": 1.35,
+      "dprCap": 1.35,
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "performance": {
+        "samples": 0,
+        "fpsAverage": 0,
+        "frameMsP50": 0,
+        "frameMsP95": 0,
+        "frameMsP99": 0,
+        "longFramesOver50Ms": 0,
+        "longestFrameMs": 0,
+        "longTaskCount": 0,
+        "longestLongTaskMs": 0,
+        "inputLatencySamples": 1,
+        "inputToRenderP50Ms": 12.3,
+        "inputToRenderP95Ms": 12.3,
+        "inputToRenderMaxMs": 12.3,
+        "inputLatencyMeaning": "输入事件到下一次包含新状态的 render 完成，不是屏幕显示或 GPU 独立耗时",
+        "includesFramesOver250Ms": true
+      },
+      "gather": 1,
+      "state": "tree",
+      "record": false,
+      "paused": true,
+      "reducedMotion": false,
+      "reading": {
+        "visible": false,
+        "manual": false,
+        "pageScale": 1,
+        "forcedColors": false,
+        "viewport": {
+          "width": 844,
+          "height": 390,
+          "offsetLeft": 0,
+          "offsetTop": 0
+        }
+      },
+      "hidden": false,
+      "animationActive": false,
+      "activeLoopCount": 0,
+      "renderedFrameCount": 84,
+      "resources": {
+        "geometries": 23,
+        "textures": 16
+      },
+      "time": 7.5,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "camera": {
+        "position": [
+          0.7455,
+          0.296,
+          5.9317
+        ],
+        "distance": 3.7365
+      },
+      "zoom": {
+        "zoom": 0.5035,
+        "zoomTarget": 0.66,
+        "mode": "tree-detail",
+        "distance": 3.7365,
+        "approximateMagnification": 7.45,
+        "focusWeight": 0.9035,
+        "microDetail": 0.9984,
+        "detailPost": 0.3974,
+        "lockupDetail": 1,
+        "environmentWeight": 0.1182,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "drawCalls": 34
+    },
+    "pausedInput": {
+      "ready": true,
+      "failed": false,
+      "qualityTier": "mobile",
+      "treeParticles": 14600,
+      "microCapacity": 1536,
+      "activeMicroParticles": 1308,
+      "effectiveMicroParticles": 427.39,
+      "visibleMicroClusters": 334,
+      "groundParticles": 9000,
+      "snowParticles": 2400,
+      "environment": {
+        "enabled": true,
+        "worldSnow": true,
+        "visible": true,
+        "weight": 0.1182,
+        "layers": [
+          "horizon-light",
+          "three-mountain-ridges",
+          "sparse-fir-line",
+          "continuous-snowfield",
+          "contact-light-and-shadow",
+          "broken-depth-mist",
+          "sparse-snow-glints",
+          "existing-near-dust-and-snow"
+        ],
+        "sharedDrawCalls": 1,
+        "contact": {
+          "x": 0.4226,
+          "y": 0.0269,
+          "gather": 1
+        },
+        "horizonY": 0.515,
+        "parallaxYaw": 0,
+        "parallaxPitch": 0.078,
+        "rendering": "screen-space analytic depth with layered yaw parallax; no volumetric fog or terrain mesh"
+      },
+      "snowfield": {
+        "enabled": true,
+        "visible": true,
+        "weight": 0.1182,
+        "drawCalls": 1,
+        "vertices": 2401,
+        "triangles": 4608,
+        "worldSpace": true,
+        "windDirection": [
+          0.9397350320761653,
+          0.3419035967766474
+        ],
+        "windGust": 0.8089616159208957,
+        "ridgeTimeRate": 0,
+        "looseSnowTimeRate": 0.18
+      },
+      "wind": {
+        "direction": [
+          0.9397,
+          0.3419
+        ],
+        "gust": 0.809,
+        "near": 0.809,
+        "air": 0.8,
+        "sky": 0.7706,
+        "receivers": {
+          "ground": {
+            "direction": [
+              0.9397350320761653,
+              0.3419035967766474
+            ],
+            "near": 0.8089616159208957
+          },
+          "snow": {
+            "direction": [
+              0.9397350320761653,
+              0.3419035967766474
+            ],
+            "air": 0.800007117415331,
+            "dualFrequencyGust": true
+          },
+          "snowfield": {
+            "enabled": true,
+            "visible": true,
+            "weight": 0.1182,
+            "drawCalls": 1,
+            "vertices": 2401,
+            "triangles": 4608,
+            "worldSpace": true,
+            "windDirection": [
+              0.9397350320761653,
+              0.3419035967766474
+            ],
+            "windGust": 0.8089616159208957,
+            "ridgeTimeRate": 0,
+            "looseSnowTimeRate": 0.18
+          },
+          "aurora": {
+            "sky": 0.770609497932638
+          }
+        }
+      },
+      "signatureSnowflakes": 20,
+      "signatureLodCounts": [
+        0,
+        3,
+        2,
+        0
+      ],
+      "culledSignatures": 15,
+      "signatureAtlasPixels": [
+        2048,
+        1024
+      ],
+      "signatureTextureMemory": {
+        "tileSize": 1024,
+        "variants": 2,
+        "baseRGBABytes": 8388608,
+        "estimatedMipmappedBytes": 11184811
+      },
+      "focusBounds": {
+        "left": 417.81110314705285,
+        "top": 182.1768964689586,
+        "right": 450.5470251165891,
+        "bottom": 214.91281843849478,
+        "width": 32.735921969536264,
+        "height": 32.73592196953618,
+        "diameter": 32.735921969536264,
+        "centerX": 434.17906413182095,
+        "centerY": 198.5448574537267,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.02728573648463734
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      },
+      "signatureSemanticDetail": {
+        "pixelSize": 39.922,
+        "glyph": 0,
+        "micro": 0,
+        "thresholds": {
+          "flake": 215.737,
+          "glyph": 255.688,
+          "max": 295.639,
+          "full": 315.615
+        }
+      },
+      "nameParticles": 8000,
+      "nameCanvasPixels": [
+        900,
+        450
+      ],
+      "nameGather": 1,
+      "nameStable": true,
+      "nameFont": {
+        "family": "Cinzel",
+        "weight": 450,
+        "size": 320,
+        "tracking": 8
+      },
+      "nameLetterCounts": [
+        3268,
+        2302,
+        2430
+      ],
+      "nameLetterProgress": [
+        1,
+        1,
+        1
+      ],
+      "nameSweep": 0,
+      "nameSweepPlayed": false,
+      "actors": {
+        "contract": {
+          "count": 24,
+          "sourceFlakeId": "signature-0",
+          "sharedPointLayer": true,
+          "extraDrawCalls": 0,
+          "uniqueTargetCount": 24,
+          "sourceRegions": [
+            "arm-tip",
+            "inner-plate",
+            "outer-plate",
+            "frost-anchor",
+            "center"
+          ]
+        },
+        "actors": [
+          {
+            "actorId": "actor-00",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "arm-tip",
+            "targetLetter": "S",
+            "targetPointIndex": 3,
+            "sourceLocal": [
+              2.437047130303233e-17,
+              0.398
+            ],
+            "sourceWorld": [
+              0.8353,
+              0.103,
+              2.4342
+            ],
+            "sourceScreen": [
+              435.7393,
+              182.7327
+            ],
+            "currentScreen": [
+              421.7392,
+              260.9641
+            ],
+            "targetScreen": [
+              421.7392,
+              260.9641
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-01",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "arm-tip",
+            "targetLetter": "Y",
+            "targetPointIndex": 326,
+            "sourceLocal": [
+              0.3446781107062066,
+              0.199
+            ],
+            "sourceWorld": [
+              0.9197,
+              0.0427,
+              2.4389
+            ],
+            "sourceScreen": [
+              448.6529,
+              191.99
+            ],
+            "currentScreen": [
+              506.6853,
+              262.103
+            ],
+            "targetScreen": [
+              506.6853,
+              262.103
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-02",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "arm-tip",
+            "targetLetter": "Y",
+            "targetPointIndex": 3326,
+            "sourceLocal": [
+              0.34467811070620663,
+              -0.19899999999999995
+            ],
+            "sourceWorld": [
+              0.9095,
+              -0.0603,
+              2.4469
+            ],
+            "sourceScreen": [
+              447.0926,
+              207.8021
+            ],
+            "currentScreen": [
+              485.3028,
+              300.3253
+            ],
+            "targetScreen": [
+              485.3028,
+              300.3253
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-03",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "arm-tip",
+            "targetLetter": "S",
+            "targetPointIndex": 3378,
+            "sourceLocal": [
+              2.437047130303233e-17,
+              -0.398
+            ],
+            "sourceWorld": [
+              0.8149,
+              -0.103,
+              2.4503
+            ],
+            "sourceScreen": [
+              432.6188,
+              214.357
+            ],
+            "currentScreen": [
+              423.9073,
+              301.223
+            ],
+            "targetScreen": [
+              423.9073,
+              301.223
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-04",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "arm-tip",
+            "targetLetter": "X",
+            "targetPointIndex": 3093,
+            "sourceLocal": [
+              -0.3446781107062065,
+              -0.19900000000000015
+            ],
+            "sourceWorld": [
+              0.7305,
+              -0.0427,
+              2.4455
+            ],
+            "sourceScreen": [
+              419.7053,
+              205.0997
+            ],
+            "currentScreen": [
+              337.648,
+              300.6144
+            ],
+            "targetScreen": [
+              337.648,
+              300.6144
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-05",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "arm-tip",
+            "targetLetter": "X",
+            "targetPointIndex": 86,
+            "sourceLocal": [
+              -0.3446781107062066,
+              0.19900000000000007
+            ],
+            "sourceWorld": [
+              0.7407,
+              0.0603,
+              2.4375
+            ],
+            "sourceScreen": [
+              421.2655,
+              189.2876
+            ],
+            "currentScreen": [
+              338.6158,
+              262.0557
+            ],
+            "targetScreen": [
+              338.6158,
+              262.0557
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-06",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "inner-plate",
+            "targetLetter": "S",
+            "targetPointIndex": 1122,
+            "sourceLocal": [
+              8.021436534415164e-18,
+              0.131
+            ],
+            "sourceWorld": [
+              0.8284,
+              0.0339,
+              2.4396
+            ],
+            "sourceScreen": [
+              434.6926,
+              193.3404
+            ],
+            "currentScreen": [
+              413.2036,
+              270.856
+            ],
+            "targetScreen": [
+              413.2036,
+              270.856
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-07",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "inner-plate",
+            "targetLetter": "Y",
+            "targetPointIndex": 1634,
+            "sourceLocal": [
+              0.11344932789576147,
+              0.0655
+            ],
+            "sourceWorld": [
+              0.8562,
+              0.0141,
+              2.4411
+            ],
+            "sourceScreen": [
+              438.9431,
+              196.3874
+            ],
+            "currentScreen": [
+              467.8132,
+              278.3782
+            ],
+            "targetScreen": [
+              467.8132,
+              278.3782
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-08",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "inner-plate",
+            "targetLetter": "Y",
+            "targetPointIndex": 2554,
+            "sourceLocal": [
+              0.11344932789576148,
+              -0.06549999999999997
+            ],
+            "sourceWorld": [
+              0.8529,
+              -0.0199,
+              2.4438
+            ],
+            "sourceScreen": [
+              438.4295,
+              201.5918
+            ],
+            "currentScreen": [
+              472.2903,
+              294.7434
+            ],
+            "targetScreen": [
+              472.2903,
+              294.7434
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-09",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "inner-plate",
+            "targetLetter": "S",
+            "targetPointIndex": 3374,
+            "sourceLocal": [
+              8.021436534415164e-18,
+              -0.131
+            ],
+            "sourceWorld": [
+              0.8217,
+              -0.0339,
+              2.4449
+            ],
+            "sourceScreen": [
+              433.6655,
+              203.7493
+            ],
+            "currentScreen": [
+              422.828,
+              301.2138
+            ],
+            "targetScreen": [
+              422.828,
+              301.2138
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-10",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "inner-plate",
+            "targetLetter": "X",
+            "targetPointIndex": 2518,
+            "sourceLocal": [
+              -0.11344932789576144,
+              -0.06550000000000004
+            ],
+            "sourceWorld": [
+              0.7939,
+              -0.0141,
+              2.4433
+            ],
+            "sourceScreen": [
+              429.4151,
+              200.7024
+            ],
+            "currentScreen": [
+              378.5734,
+              294.5163
+            ],
+            "targetScreen": [
+              378.5734,
+              294.5163
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-11",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "inner-plate",
+            "targetLetter": "X",
+            "targetPointIndex": 1617,
+            "sourceLocal": [
+              -0.11344932789576147,
+              0.06550000000000002
+            ],
+            "sourceWorld": [
+              0.7973,
+              0.0199,
+              2.4407
+            ],
+            "sourceScreen": [
+              429.9286,
+              195.4979
+            ],
+            "currentScreen": [
+              373.3947,
+              278.0699
+            ],
+            "targetScreen": [
+              373.3947,
+              278.0699
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-12",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "outer-plate",
+            "targetLetter": "S",
+            "targetPointIndex": 9,
+            "sourceLocal": [
+              1.543054966925665e-17,
+              0.252
+            ],
+            "sourceWorld": [
+              0.8315,
+              0.0652,
+              2.4371
+            ],
+            "sourceScreen": [
+              435.1669,
+              188.5332
+            ],
+            "currentScreen": [
+              423.9903,
+              260.9969
+            ],
+            "targetScreen": [
+              423.9903,
+              260.9969
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-13",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "outer-plate",
+            "targetLetter": "Y",
+            "targetPointIndex": 1091,
+            "sourceLocal": [
+              0.21823840175367853,
+              0.126
+            ],
+            "sourceWorld": [
+              0.885,
+              0.027,
+              2.4401
+            ],
+            "sourceScreen": [
+              443.3434,
+              194.3945
+            ],
+            "currentScreen": [
+              492.1278,
+              270.1989
+            ],
+            "targetScreen": [
+              492.1278,
+              270.1989
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-14",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "outer-plate",
+            "targetLetter": "Y",
+            "targetPointIndex": 3327,
+            "sourceLocal": [
+              0.21823840175367856,
+              -0.12599999999999995
+            ],
+            "sourceWorld": [
+              0.8785,
+              -0.0382,
+              2.4452
+            ],
+            "sourceScreen": [
+              442.3555,
+              204.4062
+            ],
+            "currentScreen": [
+              485.2578,
+              300.2461
+            ],
+            "targetScreen": [
+              485.2578,
+              300.2461
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-15",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "outer-plate",
+            "targetLetter": "S",
+            "targetPointIndex": 3365,
+            "sourceLocal": [
+              1.543054966925665e-17,
+              -0.252
+            ],
+            "sourceWorld": [
+              0.8186,
+              -0.0652,
+              2.4473
+            ],
+            "sourceScreen": [
+              433.1912,
+              208.5565
+            ],
+            "currentScreen": [
+              419.8996,
+              301.2202
+            ],
+            "targetScreen": [
+              419.8996,
+              301.2202
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-16",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "outer-plate",
+            "targetLetter": "X",
+            "targetPointIndex": 3092,
+            "sourceLocal": [
+              -0.2182384017536785,
+              -0.12600000000000008
+            ],
+            "sourceWorld": [
+              0.7652,
+              -0.027,
+              2.4443
+            ],
+            "sourceScreen": [
+              425.0147,
+              202.6952
+            ],
+            "currentScreen": [
+              337.7728,
+              300.5314
+            ],
+            "targetScreen": [
+              337.7728,
+              300.5314
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-17",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "outer-plate",
+            "targetLetter": "X",
+            "targetPointIndex": 957,
+            "sourceLocal": [
+              -0.21823840175367853,
+              0.12600000000000003
+            ],
+            "sourceWorld": [
+              0.7716,
+              0.0382,
+              2.4392
+            ],
+            "sourceScreen": [
+              426.0026,
+              192.6835
+            ],
+            "currentScreen": [
+              352.2638,
+              269.0205
+            ],
+            "targetScreen": [
+              352.2638,
+              269.0205
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-18",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "frost-anchor",
+            "targetLetter": "X",
+            "targetPointIndex": 354,
+            "sourceLocal": [
+              0.01800000000000001,
+              0.185
+            ],
+            "sourceWorld": [
+              0.8345,
+              0.0474,
+              2.4385
+            ],
+            "sourceScreen": [
+              435.6194,
+              191.2656
+            ],
+            "currentScreen": [
+              397.0363,
+              262.3051
+            ],
+            "targetScreen": [
+              397.0363,
+              262.3051
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-19",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "frost-anchor",
+            "targetLetter": "Y",
+            "targetPointIndex": 1206,
+            "sourceLocal": [
+              0.16953520777580988,
+              0.11635640646055101
+            ],
+            "sourceWorld": [
+              0.8721,
+              0.0258,
+              2.4402
+            ],
+            "sourceScreen": [
+              441.3707,
+              194.5867
+            ],
+            "currentScreen": [
+              489.8529,
+              272.0497
+            ],
+            "targetScreen": [
+              489.8529,
+              272.0497
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-20",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "frost-anchor",
+            "targetLetter": "S",
+            "targetPointIndex": 2711,
+            "sourceLocal": [
+              0.14615252187363006,
+              -0.10285640646055098
+            ],
+            "sourceWorld": [
+              0.8604,
+              -0.0304,
+              2.4446
+            ],
+            "sourceScreen": [
+              439.5823,
+              203.2042
+            ],
+            "currentScreen": [
+              436.4723,
+              296.7915
+            ],
+            "targetScreen": [
+              436.4723,
+              296.7915
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-21",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "frost-anchor",
+            "targetLetter": "X",
+            "targetPointIndex": 3145,
+            "sourceLocal": [
+              -0.17459738560230095,
+              -0.12158845726811995
+            ],
+            "sourceWorld": [
+              0.7766,
+              -0.027,
+              2.4443
+            ],
+            "sourceScreen": [
+              426.7659,
+              202.691
+            ],
+            "currentScreen": [
+              352.7812,
+              300.6346
+            ],
+            "targetScreen": [
+              352.7812,
+              300.6346
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-22",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "frost-anchor",
+            "targetLetter": "Y",
+            "targetPointIndex": 213,
+            "sourceLocal": [
+              -0.15604482671904332,
+              0.10972243186433549
+            ],
+            "sourceWorld": [
+              0.7874,
+              0.0324,
+              2.4397
+            ],
+            "sourceScreen": [
+              428.4097,
+              193.574
+            ],
+            "currentScreen": [
+              445.7162,
+              262.2346
+            ],
+            "targetScreen": [
+              445.7162,
+              262.2346
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          },
+          {
+            "actorId": "actor-23",
+            "sourceFlakeId": "signature-0",
+            "sourceRegion": "center",
+            "targetLetter": "S",
+            "targetPointIndex": 2012,
+            "sourceLocal": [
+              0,
+              0
+            ],
+            "sourceWorld": [
+              0.8251,
+              0,
+              2.4422
+            ],
+            "sourceScreen": [
+              434.1791,
+              198.5449
+            ],
+            "currentScreen": [
+              426.7593,
+              285.8353
+            ],
+            "targetScreen": [
+              426.7593,
+              285.8353
+            ],
+            "local": 1,
+            "fullyOffscreen": false,
+            "sourceOffscreen": false,
+            "targetOffscreen": false,
+            "finite": true,
+            "identityConsistent": true,
+            "sourceVisibility": 0,
+            "targetVisibility": 1
+          }
+        ]
+      },
+      "postcard": {
+        "saving": false,
+        "downloadCount": 0,
+        "last": null,
+        "activeObjectUrls": 0,
+        "pureMode": false
+      },
+      "dpr": 1.35,
+      "dprCap": 1.35,
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "performance": {
+        "samples": 0,
+        "fpsAverage": 0,
+        "frameMsP50": 0,
+        "frameMsP95": 0,
+        "frameMsP99": 0,
+        "longFramesOver50Ms": 0,
+        "longestFrameMs": 0,
+        "longTaskCount": 0,
+        "longestLongTaskMs": 0,
+        "inputLatencySamples": 1,
+        "inputToRenderP50Ms": 12.3,
+        "inputToRenderP95Ms": 12.3,
+        "inputToRenderMaxMs": 12.3,
+        "inputLatencyMeaning": "输入事件到下一次包含新状态的 render 完成，不是屏幕显示或 GPU 独立耗时",
+        "includesFramesOver250Ms": true
+      },
+      "gather": 1,
+      "state": "tree",
+      "record": false,
+      "paused": true,
+      "reducedMotion": false,
+      "reading": {
+        "visible": false,
+        "manual": false,
+        "pageScale": 1,
+        "forcedColors": false,
+        "viewport": {
+          "width": 844,
+          "height": 390,
+          "offsetLeft": 0,
+          "offsetTop": 0
+        }
+      },
+      "hidden": false,
+      "animationActive": false,
+      "activeLoopCount": 0,
+      "renderedFrameCount": 84,
+      "resources": {
+        "geometries": 23,
+        "textures": 16
+      },
+      "time": 7.5,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "camera": {
+        "position": [
+          0.7455,
+          0.296,
+          5.9317
+        ],
+        "distance": 3.7365
+      },
+      "zoom": {
+        "zoom": 0.5035,
+        "zoomTarget": 0.14,
+        "mode": "tree-detail",
+        "distance": 3.7365,
+        "approximateMagnification": 7.45,
+        "focusWeight": 0.9035,
+        "microDetail": 0.9984,
+        "detailPost": 0.3974,
+        "lockupDetail": 1,
+        "environmentWeight": 0.1182,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "drawCalls": 34
+    }
+  },
+  "final": {
+    "ready": true,
+    "failed": false,
+    "qualityTier": "mobile",
+    "treeParticles": 14600,
+    "microCapacity": 1536,
+    "activeMicroParticles": 0,
+    "effectiveMicroParticles": 0,
+    "visibleMicroClusters": 0,
+    "groundParticles": 9000,
+    "snowParticles": 2400,
+    "environment": {
+      "enabled": true,
+      "worldSnow": true,
+      "visible": true,
+      "weight": 0.78,
+      "layers": [
+        "horizon-light",
+        "three-mountain-ridges",
+        "sparse-fir-line",
+        "continuous-snowfield",
+        "contact-light-and-shadow",
+        "broken-depth-mist",
+        "sparse-snow-glints",
+        "existing-near-dust-and-snow"
+      ],
+      "sharedDrawCalls": 1,
+      "contact": {
+        "x": 0.5,
+        "y": 0.2537,
+        "gather": 1
+      },
+      "horizonY": 0.515,
+      "parallaxYaw": 0,
+      "parallaxPitch": 0.078,
+      "rendering": "screen-space analytic depth with layered yaw parallax; no volumetric fog or terrain mesh"
+    },
+    "snowfield": {
+      "enabled": true,
+      "visible": true,
+      "weight": 0.78,
+      "drawCalls": 1,
+      "vertices": 2401,
+      "triangles": 4608,
+      "worldSpace": true,
+      "windDirection": [
+        0.9397350320761653,
+        0.3419035967766474
+      ],
+      "windGust": 0.8089616159208957,
+      "ridgeTimeRate": 0,
+      "looseSnowTimeRate": 0.18
+    },
+    "wind": {
+      "direction": [
+        0.9397,
+        0.3419
+      ],
+      "gust": 0.809,
+      "near": 0.809,
+      "air": 0.8,
+      "sky": 0.7706,
+      "receivers": {
+        "ground": {
+          "direction": [
+            0.9397350320761653,
+            0.3419035967766474
+          ],
+          "near": 0.8089616159208957
+        },
+        "snow": {
+          "direction": [
+            0.9397350320761653,
+            0.3419035967766474
+          ],
+          "air": 0.800007117415331,
+          "dualFrequencyGust": true
+        },
+        "snowfield": {
+          "enabled": true,
+          "visible": true,
+          "weight": 0.78,
+          "drawCalls": 1,
+          "vertices": 2401,
+          "triangles": 4608,
+          "worldSpace": true,
+          "windDirection": [
+            0.9397350320761653,
+            0.3419035967766474
+          ],
+          "windGust": 0.8089616159208957,
+          "ridgeTimeRate": 0,
+          "looseSnowTimeRate": 0.18
+        },
+        "aurora": {
+          "sky": 0.770609497932638
+        }
+      }
+    },
+    "signatureSnowflakes": 20,
+    "signatureLodCounts": [
+      7,
+      6,
+      0,
+      0
+    ],
+    "culledSignatures": 7,
+    "signatureAtlasPixels": [
+      2048,
+      1024
+    ],
+    "signatureTextureMemory": {
+      "tileSize": 1024,
+      "variants": 2,
+      "baseRGBABytes": 8388608,
+      "estimatedMipmappedBytes": 11184811
+    },
+    "focusBounds": {
+      "left": 462.18910216085095,
+      "top": 204.89078249737912,
+      "right": 467.28607628351824,
+      "bottom": 209.98775662004633,
+      "width": 5.096974122667291,
+      "height": 5.096974122667206,
+      "diameter": 5.096974122667291,
+      "centerX": 464.7375892221846,
+      "centerY": 207.43926955871274,
+      "viewportWidth": 844,
+      "viewportHeight": 390,
+      "fullyOffscreen": false,
+      "centerErrorNormalized": 0.0957484569326143
+    },
+    "focusIdentity": {
+      "sourceFlakeId": "signature-0",
+      "focusFlakeId": "signature-0",
+      "sourceVariant": 0,
+      "focusVariant": 0,
+      "consistent": true
+    },
+    "signatureSemanticDetail": {
+      "pixelSize": 6.216,
+      "glyph": 0,
+      "micro": 0,
+      "thresholds": {
+        "flake": 215.737,
+        "glyph": 255.688,
+        "max": 295.639,
+        "full": 315.615
+      }
+    },
+    "nameParticles": 8000,
+    "nameCanvasPixels": [
+      900,
+      450
+    ],
+    "nameGather": 1,
+    "nameStable": true,
+    "nameFont": {
+      "family": "Cinzel",
+      "weight": 450,
+      "size": 320,
+      "tracking": 8
+    },
+    "nameLetterCounts": [
+      3268,
+      2302,
+      2430
+    ],
+    "nameLetterProgress": [
+      1,
+      1,
+      1
+    ],
+    "nameSweep": 0,
+    "nameSweepPlayed": false,
+    "actors": {
+      "contract": {
+        "count": 24,
+        "sourceFlakeId": "signature-0",
+        "sharedPointLayer": true,
+        "extraDrawCalls": 0,
+        "uniqueTargetCount": 24,
+        "sourceRegions": [
+          "arm-tip",
+          "inner-plate",
+          "outer-plate",
+          "frost-anchor",
+          "center"
+        ]
+      },
+      "actors": [
+        {
+          "actorId": "actor-00",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "arm-tip",
+          "targetLetter": "S",
+          "targetPointIndex": 3,
+          "sourceLocal": [
+            2.437047130303233e-17,
+            0.398
+          ],
+          "sourceWorld": [
+            0.8658,
+            0.025,
+            2.4403
+          ],
+          "sourceScreen": [
+            466.8446,
+            206.1429
+          ],
+          "currentScreen": [
+            421.7392,
+            260.9641
+          ],
+          "targetScreen": [
+            421.7392,
+            260.9641
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-01",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "arm-tip",
+          "targetLetter": "Y",
+          "targetPointIndex": 326,
+          "sourceLocal": [
+            0.3446781107062066,
+            0.199
+          ],
+          "sourceWorld": [
+            0.8671,
+            -0.0226,
+            2.444
+          ],
+          "sourceScreen": [
+            466.9138,
+            208.6158
+          ],
+          "currentScreen": [
+            506.6853,
+            262.103
+          ],
+          "targetScreen": [
+            506.6853,
+            262.103
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-02",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "arm-tip",
+          "targetLetter": "Y",
+          "targetPointIndex": 3326,
+          "sourceLocal": [
+            0.34467811070620663,
+            -0.19899999999999995
+          ],
+          "sourceWorld": [
+            0.8264,
+            -0.0476,
+            2.4459
+          ],
+          "sourceScreen": [
+            464.8068,
+            209.9122
+          ],
+          "currentScreen": [
+            485.3028,
+            300.3253
+          ],
+          "targetScreen": [
+            485.3028,
+            300.3253
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-03",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "arm-tip",
+          "targetLetter": "S",
+          "targetPointIndex": 3378,
+          "sourceLocal": [
+            2.437047130303233e-17,
+            -0.398
+          ],
+          "sourceWorld": [
+            0.7844,
+            -0.025,
+            2.4442
+          ],
+          "sourceScreen": [
+            462.6306,
+            208.7357
+          ],
+          "currentScreen": [
+            423.9073,
+            301.223
+          ],
+          "targetScreen": [
+            423.9073,
+            301.223
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-04",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "arm-tip",
+          "targetLetter": "X",
+          "targetPointIndex": 3093,
+          "sourceLocal": [
+            -0.3446781107062065,
+            -0.19900000000000015
+          ],
+          "sourceWorld": [
+            0.7831,
+            0.0226,
+            2.4404
+          ],
+          "sourceScreen": [
+            462.5614,
+            206.2627
+          ],
+          "currentScreen": [
+            337.648,
+            300.6144
+          ],
+          "targetScreen": [
+            337.648,
+            300.6144
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-05",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "arm-tip",
+          "targetLetter": "X",
+          "targetPointIndex": 86,
+          "sourceLocal": [
+            -0.3446781107062066,
+            0.19900000000000007
+          ],
+          "sourceWorld": [
+            0.8237,
+            0.0476,
+            2.4385
+          ],
+          "sourceScreen": [
+            464.6684,
+            204.9663
+          ],
+          "currentScreen": [
+            338.6158,
+            262.0557
+          ],
+          "targetScreen": [
+            338.6158,
+            262.0557
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-06",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "inner-plate",
+          "targetLetter": "S",
+          "targetPointIndex": 1122,
+          "sourceLocal": [
+            8.021436534415164e-18,
+            0.131
+          ],
+          "sourceWorld": [
+            0.8385,
+            0.0082,
+            2.4416
+          ],
+          "sourceScreen": [
+            465.4311,
+            207.0126
+          ],
+          "currentScreen": [
+            413.2036,
+            270.856
+          ],
+          "targetScreen": [
+            413.2036,
+            270.856
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-07",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "inner-plate",
+          "targetLetter": "Y",
+          "targetPointIndex": 1634,
+          "sourceLocal": [
+            0.11344932789576147,
+            0.0655
+          ],
+          "sourceWorld": [
+            0.8389,
+            -0.0075,
+            2.4428
+          ],
+          "sourceScreen": [
+            465.4539,
+            207.8265
+          ],
+          "currentScreen": [
+            467.8132,
+            278.3782
+          ],
+          "targetScreen": [
+            467.8132,
+            278.3782
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-08",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "inner-plate",
+          "targetLetter": "Y",
+          "targetPointIndex": 2554,
+          "sourceLocal": [
+            0.11344932789576148,
+            -0.06549999999999997
+          ],
+          "sourceWorld": [
+            0.8255,
+            -0.0157,
+            2.4434
+          ],
+          "sourceScreen": [
+            464.7604,
+            208.2532
+          ],
+          "currentScreen": [
+            472.2903,
+            294.7434
+          ],
+          "targetScreen": [
+            472.2903,
+            294.7434
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-09",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "inner-plate",
+          "targetLetter": "S",
+          "targetPointIndex": 3374,
+          "sourceLocal": [
+            8.021436534415164e-18,
+            -0.131
+          ],
+          "sourceWorld": [
+            0.8117,
+            -0.0082,
+            2.4429
+          ],
+          "sourceScreen": [
+            464.0441,
+            207.866
+          ],
+          "currentScreen": [
+            422.828,
+            301.2138
+          ],
+          "targetScreen": [
+            422.828,
+            301.2138
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-10",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "inner-plate",
+          "targetLetter": "X",
+          "targetPointIndex": 2518,
+          "sourceLocal": [
+            -0.11344932789576144,
+            -0.06550000000000004
+          ],
+          "sourceWorld": [
+            0.8112,
+            0.0075,
+            2.4416
+          ],
+          "sourceScreen": [
+            464.0213,
+            207.052
+          ],
+          "currentScreen": [
+            378.5734,
+            294.5163
+          ],
+          "targetScreen": [
+            378.5734,
+            294.5163
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-11",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "inner-plate",
+          "targetLetter": "X",
+          "targetPointIndex": 1617,
+          "sourceLocal": [
+            -0.11344932789576147,
+            0.06550000000000002
+          ],
+          "sourceWorld": [
+            0.8246,
+            0.0157,
+            2.441
+          ],
+          "sourceScreen": [
+            464.7148,
+            206.6253
+          ],
+          "currentScreen": [
+            373.3947,
+            278.0699
+          ],
+          "targetScreen": [
+            373.3947,
+            278.0699
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-12",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "outer-plate",
+          "targetLetter": "S",
+          "targetPointIndex": 9,
+          "sourceLocal": [
+            1.543054966925665e-17,
+            0.252
+          ],
+          "sourceWorld": [
+            0.8508,
+            0.0158,
+            2.441
+          ],
+          "sourceScreen": [
+            466.0717,
+            206.6184
+          ],
+          "currentScreen": [
+            423.9903,
+            260.9969
+          ],
+          "targetScreen": [
+            423.9903,
+            260.9969
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-13",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "outer-plate",
+          "targetLetter": "Y",
+          "targetPointIndex": 1091,
+          "sourceLocal": [
+            0.21823840175367853,
+            0.126
+          ],
+          "sourceWorld": [
+            0.8517,
+            -0.0143,
+            2.4433
+          ],
+          "sourceScreen": [
+            466.1155,
+            208.1842
+          ],
+          "currentScreen": [
+            492.1278,
+            270.1989
+          ],
+          "targetScreen": [
+            492.1278,
+            270.1989
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-14",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "outer-plate",
+          "targetLetter": "Y",
+          "targetPointIndex": 3327,
+          "sourceLocal": [
+            0.21823840175367856,
+            -0.12599999999999995
+          ],
+          "sourceWorld": [
+            0.8259,
+            -0.0301,
+            2.4446
+          ],
+          "sourceScreen": [
+            464.7814,
+            209.005
+          ],
+          "currentScreen": [
+            485.2578,
+            300.2461
+          ],
+          "targetScreen": [
+            485.2578,
+            300.2461
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-15",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "outer-plate",
+          "targetLetter": "S",
+          "targetPointIndex": 3365,
+          "sourceLocal": [
+            1.543054966925665e-17,
+            -0.252
+          ],
+          "sourceWorld": [
+            0.7993,
+            -0.0158,
+            2.4434
+          ],
+          "sourceScreen": [
+            463.4035,
+            208.2601
+          ],
+          "currentScreen": [
+            419.8996,
+            301.2202
+          ],
+          "targetScreen": [
+            419.8996,
+            301.2202
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-16",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "outer-plate",
+          "targetLetter": "X",
+          "targetPointIndex": 3092,
+          "sourceLocal": [
+            -0.2182384017536785,
+            -0.12600000000000008
+          ],
+          "sourceWorld": [
+            0.7985,
+            0.0143,
+            2.4411
+          ],
+          "sourceScreen": [
+            463.3597,
+            206.6943
+          ],
+          "currentScreen": [
+            337.7728,
+            300.5314
+          ],
+          "targetScreen": [
+            337.7728,
+            300.5314
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-17",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "outer-plate",
+          "targetLetter": "X",
+          "targetPointIndex": 957,
+          "sourceLocal": [
+            -0.21823840175367853,
+            0.12600000000000003
+          ],
+          "sourceWorld": [
+            0.8242,
+            0.0301,
+            2.4399
+          ],
+          "sourceScreen": [
+            464.6938,
+            205.8735
+          ],
+          "currentScreen": [
+            352.2638,
+            269.0205
+          ],
+          "targetScreen": [
+            352.2638,
+            269.0205
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-18",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "frost-anchor",
+          "targetLetter": "X",
+          "targetPointIndex": 354,
+          "sourceLocal": [
+            0.01800000000000001,
+            0.185
+          ],
+          "sourceWorld": [
+            0.8451,
+            0.0098,
+            2.4414
+          ],
+          "sourceScreen": [
+            465.7756,
+            206.932
+          ],
+          "currentScreen": [
+            397.0363,
+            262.3051
+          ],
+          "targetScreen": [
+            397.0363,
+            262.3051
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-19",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "frost-anchor",
+          "targetLetter": "Y",
+          "targetPointIndex": 1206,
+          "sourceLocal": [
+            0.16953520777580988,
+            0.11635640646055101
+          ],
+          "sourceWorld": [
+            0.8476,
+            -0.01,
+            2.443
+          ],
+          "sourceScreen": [
+            465.9058,
+            207.9578
+          ],
+          "currentScreen": [
+            489.8529,
+            272.0497
+          ],
+          "targetScreen": [
+            489.8529,
+            272.0497
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-20",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "frost-anchor",
+          "targetLetter": "S",
+          "targetPointIndex": 2711,
+          "sourceLocal": [
+            0.14615252187363006,
+            -0.10285640646055098
+          ],
+          "sourceWorld": [
+            0.8238,
+            -0.0213,
+            2.4439
+          ],
+          "sourceScreen": [
+            464.6691,
+            208.548
+          ],
+          "currentScreen": [
+            436.4723,
+            296.7915
+          ],
+          "targetScreen": [
+            436.4723,
+            296.7915
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-21",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "frost-anchor",
+          "targetLetter": "X",
+          "targetPointIndex": 3145,
+          "sourceLocal": [
+            -0.17459738560230095,
+            -0.12158845726811995
+          ],
+          "sourceWorld": [
+            0.8017,
+            0.0102,
+            2.4414
+          ],
+          "sourceScreen": [
+            463.5252,
+            206.911
+          ],
+          "currentScreen": [
+            352.7812,
+            300.6346
+          ],
+          "targetScreen": [
+            352.7812,
+            300.6346
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-22",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "frost-anchor",
+          "targetLetter": "Y",
+          "targetPointIndex": 213,
+          "sourceLocal": [
+            -0.15604482671904332,
+            0.10972243186433549
+          ],
+          "sourceWorld": [
+            0.8265,
+            0.0228,
+            2.4404
+          ],
+          "sourceScreen": [
+            464.8102,
+            206.2558
+          ],
+          "currentScreen": [
+            445.7162,
+            262.2346
+          ],
+          "targetScreen": [
+            445.7162,
+            262.2346
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        },
+        {
+          "actorId": "actor-23",
+          "sourceFlakeId": "signature-0",
+          "sourceRegion": "center",
+          "targetLetter": "S",
+          "targetPointIndex": 2012,
+          "sourceLocal": [
+            0,
+            0
+          ],
+          "sourceWorld": [
+            0.8251,
+            0,
+            2.4422
+          ],
+          "sourceScreen": [
+            464.7376,
+            207.4393
+          ],
+          "currentScreen": [
+            426.7593,
+            285.8353
+          ],
+          "targetScreen": [
+            426.7593,
+            285.8353
+          ],
+          "local": 1,
+          "fullyOffscreen": false,
+          "sourceOffscreen": false,
+          "targetOffscreen": false,
+          "finite": true,
+          "identityConsistent": true,
+          "sourceVisibility": 0,
+          "targetVisibility": 1
+        }
+      ]
+    },
+    "postcard": {
+      "saving": false,
+      "downloadCount": 0,
+      "last": null,
+      "activeObjectUrls": 0,
+      "pureMode": false
+    },
+    "dpr": 1.35,
+    "dprCap": 1.35,
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "performance": {
+      "samples": 0,
+      "fpsAverage": 0,
+      "frameMsP50": 0,
+      "frameMsP95": 0,
+      "frameMsP99": 0,
+      "longFramesOver50Ms": 0,
+      "longestFrameMs": 0,
+      "longTaskCount": 0,
+      "longestLongTaskMs": 0,
+      "inputLatencySamples": 3,
+      "inputToRenderP50Ms": 13.9,
+      "inputToRenderP95Ms": 13.9,
+      "inputToRenderMaxMs": 151.2,
+      "inputLatencyMeaning": "输入事件到下一次包含新状态的 render 完成，不是屏幕显示或 GPU 独立耗时",
+      "includesFramesOver250Ms": true
+    },
+    "gather": 1,
+    "state": "tree",
+    "record": false,
+    "paused": false,
+    "reducedMotion": false,
+    "reading": {
+      "visible": false,
+      "manual": false,
+      "pageScale": 1,
+      "forcedColors": false,
+      "viewport": {
+        "width": 844,
+        "height": 390,
+        "offsetLeft": 0,
+        "offsetTop": 0
+      }
+    },
+    "hidden": false,
+    "animationActive": true,
+    "activeLoopCount": 1,
+    "renderedFrameCount": 124,
+    "resources": {
+      "geometries": 23,
+      "textures": 16
+    },
+    "time": 7.5,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+    "camera": {
+      "position": [
+        0,
+        1.0454,
+        12.7352
+      ],
+      "distance": 12.774
+    },
+    "zoom": {
+      "zoom": 0.1409,
+      "zoomTarget": 0.14,
+      "mode": "tree",
+      "distance": 12.774,
+      "approximateMagnification": 1,
+      "focusWeight": 0,
+      "microDetail": 0,
+      "detailPost": 0,
+      "lockupDetail": 0,
+      "environmentWeight": 0.78,
+      "yaw": 0,
+      "pitch": 0.078,
+      "pointerCount": 0
+    },
+    "drawCalls": 39
+  },
+  "trace": [
+    {
+      "atMs": 0,
+      "phase": "initial",
+      "zoom": {
+        "zoom": 0.14,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.8,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.78,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.0474,
+          12.7611
+        ],
+        "distance": 12.8
+      },
+      "focusBounds": {
+        "left": 462.08834702895905,
+        "top": 204.8659860469795,
+        "right": 467.17254290281045,
+        "bottom": 209.95018192083091,
+        "width": 5.0841958738513995,
+        "height": 5.084195873851428,
+        "diameter": 5.084195873851428,
+        "centerX": 464.63044496588475,
+        "centerY": 207.40808398390521,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.09550841304158966
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 3,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.14,
+        "zoomTarget": 0.66,
+        "mode": "tree",
+        "distance": 12.8,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.78,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.0474,
+          12.7611
+        ],
+        "distance": 12.8
+      },
+      "focusBounds": {
+        "left": 462.08834702895905,
+        "top": 204.8659860469795,
+        "right": 467.17254290281045,
+        "bottom": 209.95018192083091,
+        "width": 5.0841958738513995,
+        "height": 5.084195873851428,
+        "diameter": 5.084195873851428,
+        "centerX": 464.63044496588475,
+        "centerY": 207.40808398390521,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.09550841304158966
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 25,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.2126,
+        "zoomTarget": 0.66,
+        "mode": "tree",
+        "distance": 10.7742,
+        "approximateMagnification": 1.2,
+        "focusWeight": 0.0063,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0.0502,
+        "environmentWeight": 0.6486,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0052,
+          0.8892,
+          10.7568
+        ],
+        "distance": 10.7742
+      },
+      "focusBounds": {
+        "left": 471.37316459454127,
+        "top": 207.11663690061917,
+        "right": 477.7319497559047,
+        "bottom": 213.47542206198256,
+        "width": 6.358785161363414,
+        "height": 6.358785161363386,
+        "diameter": 6.358785161363414,
+        "centerX": 474.552557175223,
+        "centerY": 210.29602948130088,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.11773771869140956
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 49,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.2754,
+        "zoomTarget": 0.66,
+        "mode": "tree-detail",
+        "distance": 9.0214,
+        "approximateMagnification": 1.53,
+        "focusWeight": 0.0598,
+        "microDetail": 0.2255,
+        "detailPost": 0,
+        "lockupDetail": 0.3481,
+        "environmentWeight": 0.4227,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0494,
+          0.75,
+          9.1401
+        ],
+        "distance": 9.0214
+      },
+      "focusBounds": {
+        "left": 479.47888603759293,
+        "top": 208.74001496536388,
+        "right": 487.9136932004345,
+        "bottom": 217.17482212820542,
+        "width": 8.434807162841594,
+        "height": 8.434807162841537,
+        "diameter": 8.434807162841594,
+        "centerX": 483.6962896190137,
+        "centerY": 212.95741854678465,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.13822315757627726
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 71,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.375,
+        "zoomTarget": 0.66,
+        "mode": "tree-detail",
+        "distance": 6.2407,
+        "approximateMagnification": 2.98,
+        "focusWeight": 0.3466,
+        "microDetail": 0.9473,
+        "detailPost": 0,
+        "lockupDetail": 0.9076,
+        "environmentWeight": 0.1808,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.286,
+          0.519,
+          7.0682
+        ],
+        "distance": 6.2407
+      },
+      "focusBounds": {
+        "left": 475.8641583334539,
+        "top": 204.85122317207689,
+        "right": 492.30158843284926,
+        "bottom": 221.28865327147227,
+        "width": 16.437430099395385,
+        "height": 16.437430099395385,
+        "diameter": 16.437430099395385,
+        "centerX": 484.08287338315154,
+        "centerY": 213.06993822177458,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.13908925226165986
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 94,
+      "phase": "outgoing",
+      "zoom": {
+        "zoom": 0.4145,
+        "zoomTarget": 0.66,
+        "mode": "tree-detail",
+        "distance": 5.4393,
+        "approximateMagnification": 3.95,
+        "focusWeight": 0.523,
+        "microDetail": 1,
+        "detailPost": 0.0105,
+        "lockupDetail": 0.9985,
+        "environmentWeight": 0.1737,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.4315,
+          0.4477,
+          6.6999
+        ],
+        "distance": 5.4393
+      },
+      "focusBounds": {
+        "left": 460.9245881619771,
+        "top": 198.99420607872696,
+        "right": 481.6181915980301,
+        "bottom": 219.68780951477993,
+        "width": 20.693603436052967,
+        "height": 20.693603436052967,
+        "diameter": 20.693603436052967,
+        "centerX": 471.2713898800036,
+        "centerY": 209.34100779675344,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.11038665581742
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 372,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.3796,
+        "zoomTarget": 0.14,
+        "mode": "tree-detail",
+        "distance": 6.1109,
+        "approximateMagnification": 3.09,
+        "focusWeight": 0.3661,
+        "microDetail": 0.9644,
+        "detailPost": 0,
+        "lockupDetail": 0.9246,
+        "environmentWeight": 0.18,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.302,
+          0.5079,
+          6.9864
+        ],
+        "distance": 6.1109
+      },
+      "focusBounds": {
+        "left": 474.8047964103681,
+        "top": 204.33416714732667,
+        "right": 491.8310406465344,
+        "bottom": 221.36041138349302,
+        "width": 17.026244236166292,
+        "height": 17.02624423616635,
+        "diameter": 17.02624423616635,
+        "centerX": 483.3179185284513,
+        "centerY": 212.84728926540984,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.13737546240374615
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 395,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.3462,
+        "zoomTarget": 0.14,
+        "mode": "tree-detail",
+        "distance": 7.0444,
+        "approximateMagnification": 2.38,
+        "focusWeight": 0.2365,
+        "microDetail": 0.7852,
+        "detailPost": 0,
+        "lockupDetail": 0.7743,
+        "environmentWeight": 0.2124,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.1951,
+          0.5871,
+          7.6006
+        ],
+        "distance": 7.0444
+      },
+      "focusBounds": {
+        "left": 480.4044404815643,
+        "top": 207.29027268311367,
+        "right": 493.6891345142209,
+        "bottom": 220.57496671577024,
+        "width": 13.284694032656603,
+        "height": 13.284694032656574,
+        "diameter": 13.284694032656603,
+        "centerX": 487.0467874978926,
+        "centerY": 213.93261969944194,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.1457295473305248
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 418,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.2928,
+        "zoomTarget": 0.14,
+        "mode": "tree-detail",
+        "distance": 8.5349,
+        "approximateMagnification": 1.68,
+        "focusWeight": 0.0904,
+        "microDetail": 0.3583,
+        "detailPost": 0,
+        "lockupDetail": 0.4549,
+        "environmentWeight": 0.3601,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0746,
+          0.7105,
+          8.7297
+        ],
+        "distance": 8.5349
+      },
+      "focusBounds": {
+        "left": 480.9223830339398,
+        "top": 208.84771029940788,
+        "right": 490.238652234647,
+        "bottom": 218.16397950011503,
+        "width": 9.316269200707211,
+        "height": 9.316269200707154,
+        "diameter": 9.316269200707211,
+        "centerX": 485.5805176342934,
+        "centerY": 213.50584489976146,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.14244454507743715
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 440,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.2715,
+        "zoomTarget": 0.14,
+        "mode": "tree-detail",
+        "distance": 9.1301,
+        "approximateMagnification": 1.5,
+        "focusWeight": 0.0541,
+        "microDetail": 0.1985,
+        "detailPost": 0,
+        "lockupDetail": 0.325,
+        "environmentWeight": 0.4372,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0446,
+          0.7587,
+          9.2344
+        ],
+        "distance": 9.1301
+      },
+      "focusBounds": {
+        "left": 479.08301114100976,
+        "top": 208.68649861755407,
+        "right": 487.34373374140347,
+        "bottom": 216.9472212179478,
+        "width": 8.260722600393706,
+        "height": 8.260722600393734,
+        "diameter": 8.260722600393734,
+        "centerX": 483.2133724412066,
+        "centerY": 212.81685991775095,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.13714123939973022
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 463,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.2532,
+        "zoomTarget": 0.14,
+        "mode": "tree-detail",
+        "distance": 9.6394,
+        "approximateMagnification": 1.38,
+        "focusWeight": 0.032,
+        "microDetail": 0.0896,
+        "detailPost": 0,
+        "lockupDetail": 0.2224,
+        "environmentWeight": 0.5054,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0264,
+          0.7995,
+          9.6881
+        ],
+        "distance": 9.6394
+      },
+      "focusBounds": {
+        "left": 476.9599259724734,
+        "top": 208.32530357360824,
+        "right": 484.4963164374775,
+        "bottom": 215.8616940386123,
+        "width": 7.536390465004104,
+        "height": 7.536390465004075,
+        "diameter": 7.536390465004104,
+        "centerX": 480.7281212049754,
+        "centerY": 212.0934988061103,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.13157333125868126
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 485,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.2238,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 10.4599,
+        "approximateMagnification": 1.24,
+        "focusWeight": 0.0107,
+        "microDetail": 0.0013,
+        "detailPost": 0,
+        "lockupDetail": 0.0878,
+        "environmentWeight": 0.6116,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0089,
+          0.8645,
+          10.4544
+        ],
+        "distance": 10.4599
+      },
+      "focusBounds": {
+        "left": 472.9698851375224,
+        "top": 207.48320680210054,
+        "right": 479.6056310953889,
+        "bottom": 214.11895275996696,
+        "width": 6.635745957866504,
+        "height": 6.635745957866419,
+        "diameter": 6.635745957866504,
+        "centerX": 476.2877581164556,
+        "centerY": 210.80107978103376,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.12162522885786513
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 507,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.2121,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 10.7865,
+        "approximateMagnification": 1.2,
+        "focusWeight": 0.0061,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0.049,
+        "environmentWeight": 0.65,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0051,
+          0.8902,
+          10.7687
+        ],
+        "distance": 10.7865
+      },
+      "focusBounds": {
+        "left": 471.3108990693776,
+        "top": 207.10231528350778,
+        "right": 477.6589597902818,
+        "bottom": 213.450376004412,
+        "width": 6.348060720904186,
+        "height": 6.348060720904215,
+        "diameter": 6.348060720904215,
+        "centerX": 474.4849294298297,
+        "centerY": 210.27634564395987,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.11758620681661533
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 530,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.2021,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 11.0675,
+        "approximateMagnification": 1.16,
+        "focusWeight": 0.0035,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0.0238,
+        "environmentWeight": 0.6804,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0029,
+          0.9122,
+          11.0424
+        ],
+        "distance": 11.0675
+      },
+      "focusBounds": {
+        "left": 469.8907804325737,
+        "top": 206.76773857073954,
+        "right": 476.0166350078998,
+        "bottom": 212.89359314606563,
+        "width": 6.125854575326116,
+        "height": 6.125854575326088,
+        "diameter": 6.125854575326116,
+        "centerX": 472.95370772023676,
+        "centerY": 209.8306658584026,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.11415568772128136
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 552,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.186,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 11.5161,
+        "approximateMagnification": 1.11,
+        "focusWeight": 0.0011,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0.0018,
+        "environmentWeight": 0.7223,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0009,
+          0.9473,
+          11.4838
+        ],
+        "distance": 11.5161
+      },
+      "focusBounds": {
+        "left": 467.68151562701206,
+        "top": 206.23694084902777,
+        "right": 473.49074370254226,
+        "bottom": 212.046168924558,
+        "width": 5.8092280755302,
+        "height": 5.809228075530228,
+        "diameter": 5.809228075530228,
+        "centerX": 470.58612966477716,
+        "centerY": 209.1415548867929,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.1088514122672016
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 573,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1796,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 11.6943,
+        "approximateMagnification": 1.1,
+        "focusWeight": 0.0006,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7364,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0005,
+          0.9612,
+          11.6603
+        ],
+        "distance": 11.6943
+      },
+      "focusBounds": {
+        "left": 466.83394589901883,
+        "top": 206.03089308504588,
+        "right": 472.52850335001295,
+        "bottom": 211.72545053603992,
+        "width": 5.694557450994125,
+        "height": 5.69455745099404,
+        "diameter": 5.694557450994125,
+        "centerX": 469.6812246245159,
+        "centerY": 208.87817181054288,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.1068240807575762
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 594,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1741,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 11.8486,
+        "approximateMagnification": 1.08,
+        "focusWeight": 0.0003,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7471,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0003,
+          0.9732,
+          11.8134
+        ],
+        "distance": 11.8486
+      },
+      "focusBounds": {
+        "left": 466.116691054151,
+        "top": 205.8558266325894,
+        "right": 471.71617998372653,
+        "bottom": 211.45531556216503,
+        "width": 5.599488929575557,
+        "height": 5.599488929575614,
+        "diameter": 5.599488929575614,
+        "centerX": 468.9164355189388,
+        "centerY": 208.65557109737722,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.10511066224074815
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 617,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1652,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.0956,
+        "approximateMagnification": 1.06,
+        "focusWeight": 0.0001,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7615,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0.0001,
+          0.9925,
+          12.0591
+        ],
+        "distance": 12.0956
+      },
+      "focusBounds": {
+        "left": 465.0036150821621,
+        "top": 205.58296184047526,
+        "right": 470.4589198668357,
+        "bottom": 211.03826662514885,
+        "width": 5.455304784673558,
+        "height": 5.4553047846735865,
+        "diameter": 5.4553047846735865,
+        "centerX": 467.7312674744989,
+        "centerY": 208.31061423281204,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.10245543499170959
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 639,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1617,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.1928,
+        "approximateMagnification": 1.05,
+        "focusWeight": 0.0001,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7661,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.0001,
+          12.1559
+        ],
+        "distance": 12.1928
+      },
+      "focusBounds": {
+        "left": 464.57807876745994,
+        "top": 205.4783367229859,
+        "right": 469.9791273662361,
+        "bottom": 210.8793853217621,
+        "width": 5.401048598776185,
+        "height": 5.401048598776214,
+        "diameter": 5.401048598776214,
+        "centerX": 467.27860306684806,
+        "centerY": 208.178861022374,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.10144129452825108
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 664,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1587,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.278,
+        "approximateMagnification": 1.04,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7696,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.0067,
+          12.2408
+        ],
+        "distance": 12.278
+      },
+      "focusBounds": {
+        "left": 464.2115211691116,
+        "top": 205.3884449486327,
+        "right": 469.5651776315671,
+        "bottom": 210.74210141108824,
+        "width": 5.35365646245549,
+        "height": 5.353656462455547,
+        "diameter": 5.353656462455547,
+        "centerX": 466.8883494003394,
+        "centerY": 208.06527317986047,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.10056697786555305
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 687,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1539,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.4132,
+        "approximateMagnification": 1.03,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7742,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.0172,
+          12.3755
+        ],
+        "distance": 12.4132
+      },
+      "focusBounds": {
+        "left": 463.64119084474055,
+        "top": 205.24813005668997,
+        "right": 468.92238306225124,
+        "bottom": 210.52932227420067,
+        "width": 5.281192217510693,
+        "height": 5.281192217510693,
+        "diameter": 5.281192217510693,
+        "centerX": 466.2817869534959,
+        "centerY": 207.88872616544532,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.09920804725258368
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 708,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1519,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.4669,
+        "approximateMagnification": 1.03,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7757,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.0214,
+          12.429
+        ],
+        "distance": 12.4669
+      },
+      "focusBounds": {
+        "left": 463.4187113032237,
+        "top": 205.19338561033166,
+        "right": 468.67166186691844,
+        "bottom": 210.44633617402638,
+        "width": 5.252950563694753,
+        "height": 5.252950563694725,
+        "diameter": 5.252950563694753,
+        "centerX": 466.04518658507106,
+        "centerY": 207.819860892179,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.09867797242621498
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 730,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1503,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.5134,
+        "approximateMagnification": 1.02,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7768,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.0251,
+          12.4753
+        ],
+        "distance": 12.5134
+      },
+      "focusBounds": {
+        "left": 463.22787481174987,
+        "top": 205.1464246344714,
+        "right": 468.4566083451031,
+        "bottom": 210.37515816782468,
+        "width": 5.22873353335325,
+        "height": 5.228733533353278,
+        "diameter": 5.228733533353278,
+        "centerX": 465.8422415784265,
+        "centerY": 207.76079140114803,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.09822329841249437
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 752,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1476,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.5876,
+        "approximateMagnification": 1.02,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7782,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.0308,
+          12.5493
+        ],
+        "distance": 12.5876
+      },
+      "focusBounds": {
+        "left": 462.926684495469,
+        "top": 205.0723041456267,
+        "right": 468.11720755814747,
+        "bottom": 210.26282720830517,
+        "width": 5.190523062678494,
+        "height": 5.190523062678466,
+        "diameter": 5.190523062678494,
+        "centerX": 465.5219460268082,
+        "centerY": 207.66756567696592,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.09750571453872002
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 774,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1465,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.6172,
+        "approximateMagnification": 1.01,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7787,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.0331,
+          12.5789
+        ],
+        "distance": 12.6172
+      },
+      "focusBounds": {
+        "left": 462.80761085109555,
+        "top": 205.04300023340588,
+        "right": 467.9830300664884,
+        "bottom": 210.21841944879873,
+        "width": 5.175419215392878,
+        "height": 5.17541921539285,
+        "diameter": 5.175419215392878,
+        "centerX": 465.39532045879196,
+        "centerY": 207.63070984110232,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.0972220250988983
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 796,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1456,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.6427,
+        "approximateMagnification": 1.01,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.779,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.0351,
+          12.6043
+        ],
+        "distance": 12.6427
+      },
+      "focusBounds": {
+        "left": 462.70570024902986,
+        "top": 205.0179198728403,
+        "right": 467.8681933810779,
+        "bottom": 210.1804130048883,
+        "width": 5.162493132048041,
+        "height": 5.1624931320479845,
+        "diameter": 5.162493132048041,
+        "centerX": 465.28694681505385,
+        "centerY": 207.5991664388643,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.09697922691236177
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 818,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1442,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.6835,
+        "approximateMagnification": 1.01,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7795,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.0383,
+          12.6449
+        ],
+        "distance": 12.6835
+      },
+      "focusBounds": {
+        "left": 462.544020173737,
+        "top": 204.9781298116037,
+        "right": 467.6860071688086,
+        "bottom": 210.12011680667536,
+        "width": 5.141986995071591,
+        "height": 5.1419869950716475,
+        "diameter": 5.1419869950716475,
+        "centerX": 465.1150136712728,
+        "centerY": 207.54912330913953,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.09659403126814735
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 840,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1436,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.6997,
+        "approximateMagnification": 1.01,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7796,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.0396,
+          12.6611
+        ],
+        "distance": 12.6997
+      },
+      "focusBounds": {
+        "left": 462.4798113617668,
+        "top": 204.9623277083048,
+        "right": 467.61365487417174,
+        "bottom": 210.09617122070972,
+        "width": 5.133843512404951,
+        "height": 5.133843512404923,
+        "diameter": 5.133843512404951,
+        "centerX": 465.04673311796927,
+        "centerY": 207.52924946450725,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.09644105685531075
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 861,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1431,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.7136,
+        "approximateMagnification": 1.01,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7797,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.0407,
+          12.675
+        ],
+        "distance": 12.7136
+      },
+      "focusBounds": {
+        "left": 462.42503024429124,
+        "top": 204.94884578350866,
+        "right": 467.55192603653796,
+        "bottom": 210.0757415757553,
+        "width": 5.126895792246728,
+        "height": 5.126895792246643,
+        "diameter": 5.126895792246728,
+        "centerX": 464.9884781404146,
+        "centerY": 207.51229367963197,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.09631054354580922
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 883,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1423,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.7361,
+        "approximateMagnification": 1.01,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7798,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.0424,
+          12.6973
+        ],
+        "distance": 12.7361
+      },
+      "focusBounds": {
+        "left": 462.33707673519535,
+        "top": 204.92719992538227,
+        "right": 467.45281774280767,
+        "bottom": 210.04294093299464,
+        "width": 5.115741007612314,
+        "height": 5.115741007612371,
+        "diameter": 5.115741007612371,
+        "centerX": 464.8949472390015,
+        "centerY": 207.48507042918845,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.09610099874815434
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 905,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.142,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.7449,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7799,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.0431,
+          12.7062
+        ],
+        "distance": 12.7449
+      },
+      "focusBounds": {
+        "left": 462.3023750020015,
+        "top": 204.91865962461802,
+        "right": 467.4137149505321,
+        "bottom": 210.02999957314873,
+        "width": 5.111339948530599,
+        "height": 5.111339948530713,
+        "diameter": 5.111339948530713,
+        "centerX": 464.8580449762668,
+        "centerY": 207.47432959888337,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.09601832364227034
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 926,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1417,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.7526,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7799,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.0437,
+          12.7138
+        ],
+        "distance": 12.7526
+      },
+      "focusBounds": {
+        "left": 462.27237032131245,
+        "top": 204.91127529397997,
+        "right": 467.37990492207047,
+        "bottom": 210.018809894738,
+        "width": 5.107534600758015,
+        "height": 5.1075346007580436,
+        "diameter": 5.1075346007580436,
+        "centerX": 464.8261376216915,
+        "centerY": 207.46504259435898,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.09594683903069093
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 948,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1415,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.7592,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.7799,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.0442,
+          12.7204
+        ],
+        "distance": 12.7592
+      },
+      "focusBounds": {
+        "left": 462.24658850439124,
+        "top": 204.90493023409041,
+        "right": 467.3508533259804,
+        "bottom": 210.00919505567944,
+        "width": 5.10426482158914,
+        "height": 5.104264821589027,
+        "diameter": 5.10426482158914,
+        "centerX": 464.7987209151858,
+        "centerY": 207.45706264488493,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.09588541517899811
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 969,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1411,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.7698,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.78,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.045,
+          12.731
+        ],
+        "distance": 12.7698
+      },
+      "focusBounds": {
+        "left": 462.205490657257,
+        "top": 204.89481580568668,
+        "right": 467.30454324837723,
+        "bottom": 209.99386839680696,
+        "width": 5.099052591120255,
+        "height": 5.099052591120284,
+        "diameter": 5.099052591120284,
+        "centerX": 464.7550169528171,
+        "centerY": 207.44434210124683,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.09578750167861576
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    },
+    {
+      "atMs": 991,
+      "phase": "return",
+      "zoom": {
+        "zoom": 0.1409,
+        "zoomTarget": 0.14,
+        "mode": "tree",
+        "distance": 12.774,
+        "approximateMagnification": 1,
+        "focusWeight": 0,
+        "microDetail": 0,
+        "detailPost": 0,
+        "lockupDetail": 0,
+        "environmentWeight": 0.78,
+        "yaw": 0,
+        "pitch": 0.078,
+        "pointerCount": 0
+      },
+      "camera": {
+        "position": [
+          0,
+          1.0454,
+          12.7352
+        ],
+        "distance": 12.774
+      },
+      "focusBounds": {
+        "left": 462.18910216085095,
+        "top": 204.89078249737912,
+        "right": 467.28607628351824,
+        "bottom": 209.98775662004633,
+        "width": 5.096974122667291,
+        "height": 5.096974122667206,
+        "diameter": 5.096974122667291,
+        "centerX": 464.7375892221846,
+        "centerY": 207.43926955871274,
+        "viewportWidth": 844,
+        "viewportHeight": 390,
+        "fullyOffscreen": false,
+        "centerErrorNormalized": 0.0957484569326143
+      },
+      "focusIdentity": {
+        "sourceFlakeId": "signature-0",
+        "focusFlakeId": "signature-0",
+        "sourceVariant": 0,
+        "focusVariant": 0,
+        "consistent": true
+      }
+    }
+  ]
+}

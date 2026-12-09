@@ -231,6 +231,7 @@ export const CONFIG = Object.freeze({
     pointSize: [0.34, 0.62],
     alpha: [0.28, 0.58],
     outlineBoost: 1.32,
+    actorCount: 24,
   },
   interaction: {
     tapSlop: 8,

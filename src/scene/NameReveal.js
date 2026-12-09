@@ -73,6 +73,54 @@ function sampleName(random, maxParticles, fontFamily) {
   };
 }
 
+function createActorBindings(points) {
+  const specs = [];
+  const letterForArm = [1, 2, 2, 1, 0, 0];
+  const add = (sourceRegion, local, targetLetter) => specs.push({
+    actorId: `actor-${String(specs.length).padStart(2, '0')}`,
+    sourceRegion,
+    sourceLocal: local,
+    targetLetter,
+  });
+  for (const [region, radius] of [['arm-tip', 0.398], ['inner-plate', 0.131], ['outer-plate', 0.252]]) {
+    for (let arm = 0; arm < 6; arm += 1) {
+      const angle = Math.PI / 2 - arm * Math.PI / 3;
+      add(region, [Math.cos(angle) * radius, Math.sin(angle) * radius], letterForArm[arm]);
+    }
+  }
+  const frost = [
+    [0, 0.185, 0.018, 0], [1, 0.205, -0.016, 2], [2, 0.178, 0.016, 1],
+    [4, 0.212, -0.018, 0], [5, 0.190, 0.017, 2],
+  ];
+  for (const [arm, radius, offset, targetLetter] of frost) {
+    const angle = Math.PI / 2 - arm * Math.PI / 3;
+    add('frost-anchor', [
+      Math.cos(angle) * radius + Math.sin(angle) * offset,
+      Math.sin(angle) * radius - Math.cos(angle) * offset,
+    ], targetLetter);
+  }
+  add('center', [0, 0], 1);
+
+  const used = new Set();
+  return specs.map((spec) => {
+    const sourceU = THREE.MathUtils.clamp(0.5 + spec.sourceLocal[0] * 1.6, 0, 1);
+    const sourceV = THREE.MathUtils.clamp(0.5 - spec.sourceLocal[1] * 1.6, 0, 1);
+    let targetPointIndex = -1;
+    let bestScore = Infinity;
+    for (let index = 0; index < points.length; index += 1) {
+      const point = points[index];
+      if (point.letter !== spec.targetLetter || used.has(index)) continue;
+      const score = (point.x - sourceU) ** 2 + (point.y - sourceV) ** 2 * 1.35 + (point.edge ? 0 : 0.002);
+      if (score < bestScore) {
+        bestScore = score;
+        targetPointIndex = index;
+      }
+    }
+    used.add(targetPointIndex);
+    return { ...spec, targetPointIndex };
+  });
+}
+
 export function createNameReveal(scene, quality, { fontOverride = null } = {}) {
   const random = createRandom(CONFIG.seed ^ 0x5be0cd19);
   const cinzelReady = document.fonts.check(`450 ${CONFIG.name.fontSize}px Cinzel`);
@@ -80,9 +128,12 @@ export function createNameReveal(scene, quality, { fontOverride = null } = {}) {
   const fontFamily = requested === 'Cinzel' && cinzelReady ? 'Cinzel' : 'Inter';
   const sampled = sampleName(random, quality.nameParticles, fontFamily);
   const points = sampled.points;
-  const glyph = [], scatter = [], sizes = [], alphas = [], phases = [], edges = [], letters = [], lights = [];
+  const actorBindings = createActorBindings(points);
+  const actorByPoint = new Map(actorBindings.map((actor) => [actor.targetPointIndex, actor]));
+  const glyph = [], scatter = [], sizes = [], alphas = [], phases = [], edges = [], letters = [], lights = [], actorFlags = [];
   const letterDelays = [[], [], []];
-  for (const point of points) {
+  for (let pointIndex = 0; pointIndex < points.length; pointIndex += 1) {
+    const point = points[pointIndex];
     glyph.push(point.x, point.y);
     if (random() < 0.42) {
       const arm = Math.floor(random() * 6);
@@ -102,6 +153,7 @@ export function createNameReveal(scene, quality, { fontOverride = null } = {}) {
     edges.push(point.edge);
     letters.push(point.letter);
     lights.push(point.light);
+    actorFlags.push(actorByPoint.has(pointIndex) ? 1 : 0);
     letterDelays[point.letter].push(point.letter * 0.12 + phase * 0.045);
   }
   const averageDelays = letterDelays.map((values) => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0);
@@ -115,6 +167,7 @@ export function createNameReveal(scene, quality, { fontOverride = null } = {}) {
   geometry.setAttribute('aEdge', new THREE.Float32BufferAttribute(edges, 1));
   geometry.setAttribute('aLetter', new THREE.Float32BufferAttribute(letters, 1));
   geometry.setAttribute('aLight', new THREE.Float32BufferAttribute(lights, 1));
+  geometry.setAttribute('aActor', new THREE.Float32BufferAttribute(actorFlags, 1));
   geometry.setDrawRange(0, points.length);
 
   const material = new THREE.ShaderMaterial({
@@ -135,6 +188,7 @@ export function createNameReveal(scene, quality, { fontOverride = null } = {}) {
       attribute float aEdge;
       attribute float aLetter;
       attribute float aLight;
+      attribute float aActor;
       uniform float uGather;
       uniform float uSweep;
       uniform vec2 uResolution;
@@ -153,13 +207,15 @@ export function createNameReveal(scene, quality, { fontOverride = null } = {}) {
         vec2 start = aScatter * uResolution;
         vec2 target = uTargetRect.xy + aGlyph * uTargetRect.zw;
         vec2 pixel = mix(start, target, local);
-        float arc = sin(local * 3.14159265) * (1.0 - local);
+        float arc = sin(local * 3.14159265) * (1.0 - local) * mix(1.0, 0.28, aActor);
         pixel.x += arc * (aPhase - 0.5) * 128.0 + arc * 68.0;
         pixel.y += arc * sin(aPhase * 6.2831853) * 62.0;
         vec2 ndc = vec2(pixel.x / uResolution.x * 2.0 - 1.0, 1.0 - pixel.y / uResolution.y * 2.0);
         gl_Position = vec4(ndc, 0.85, 1.0);
         gl_PointSize = clamp(aSize * uPixelRatio, 0.35 * uPixelRatio, 1.25 * uPixelRatio);
-        vAlpha = aAlpha * mix(0.12, 1.0, smoothstep(0.0, 0.16, local)) * uOpacity;
+        float sourcePresence = mix(0.12, 0.68, aActor);
+        float actorVisibility = mix(uOpacity, mix(1.0, uOpacity, smoothstep(0.02, 0.18, uGather)), aActor);
+        vAlpha = aAlpha * mix(sourcePresence, 1.0, smoothstep(0.0, 0.16, local)) * actorVisibility;
         vEdge = aEdge;
         vWarm = step(0.994, aPhase) * aEdge;
         vLight = aLight;
@@ -199,6 +255,73 @@ export function createNameReveal(scene, quality, { fontOverride = null } = {}) {
   let lastCssValue = -1;
   let letterProgress = [0, 0, 0];
   let sweepPlayed = false;
+  let actorSourceId = null;
+  const sourceWorld = new THREE.Vector3();
+  const projected = new THREE.Vector3();
+  const scatterAttribute = geometry.getAttribute('aScatter');
+  const glyphAttribute = geometry.getAttribute('aGlyph');
+  const actors = actorBindings.map((binding) => ({
+    ...binding,
+    sourceFlakeId: null,
+    sourceWorld: [0, 0, 0],
+    sourceScreen: [0, 0],
+    currentScreen: [0, 0],
+    targetScreen: [0, 0],
+    local: 0,
+    fullyOffscreen: false,
+    sourceOffscreen: false,
+    targetOffscreen: false,
+    finite: true,
+    identityConsistent: false,
+    sourceVisibility: 1,
+    targetVisibility: 0,
+  }));
+
+  function updateActors(gather, source) {
+    if (!source) return;
+    actorSourceId = source.focusIdentity.sourceFlakeId;
+    const resolution = material.uniforms.uResolution.value;
+    const targetRect = material.uniforms.uTargetRect.value;
+    for (const actor of actors) {
+      const pointIndex = actor.targetPointIndex;
+      source.getFocusAnchor(actor.sourceLocal, source.camera, source.focusWeight, sourceWorld);
+      sourceWorld.toArray(actor.sourceWorld);
+      projected.copy(sourceWorld).project(source.camera);
+      const sx = (projected.x * 0.5 + 0.5) * resolution.x;
+      const sy = (-projected.y * 0.5 + 0.5) * resolution.y;
+      actor.sourceScreen[0] = sx;
+      actor.sourceScreen[1] = sy;
+      scatterAttribute.array[pointIndex * 2] = sx / resolution.x;
+      scatterAttribute.array[pointIndex * 2 + 1] = sy / resolution.y;
+
+      const glyphX = glyphAttribute.array[pointIndex * 2];
+      const glyphY = glyphAttribute.array[pointIndex * 2 + 1];
+      const tx = targetRect.x + glyphX * targetRect.z;
+      const ty = targetRect.y + glyphY * targetRect.w;
+      const phase = phases[pointIndex];
+      const delay = letters[pointIndex] * 0.12 + phase * 0.045;
+      const raw = THREE.MathUtils.clamp((gather - delay) / 0.715, 0, 1);
+      const local = raw * raw * raw * (raw * (raw * 6 - 15) + 10);
+      const arc = Math.sin(local * Math.PI) * (1 - local) * 0.28;
+      const cx = THREE.MathUtils.lerp(sx, tx, local) + arc * (phase - 0.5) * 128 + arc * 68;
+      const cy = THREE.MathUtils.lerp(sy, ty, local) + arc * Math.sin(phase * Math.PI * 2) * 62;
+      actor.targetScreen[0] = tx;
+      actor.targetScreen[1] = ty;
+      actor.currentScreen[0] = cx;
+      actor.currentScreen[1] = cy;
+      actor.local = local;
+      actor.sourceFlakeId = actorSourceId;
+      actor.sourceOffscreen = sx < 0 || sx > resolution.x || sy < 0 || sy > resolution.y || projected.z > 1;
+      actor.targetOffscreen = tx < 0 || tx > resolution.x || ty < 0 || ty > resolution.y;
+      actor.fullyOffscreen = cx < 0 || cx > resolution.x || cy < 0 || cy > resolution.y;
+      actor.sourceVisibility = 1 - local;
+      actor.targetVisibility = local;
+      actor.identityConsistent = actor.sourceFlakeId === source.focusIdentity.focusFlakeId
+        && source.focusIdentity.consistent;
+      actor.finite = [...actor.sourceWorld, sx, sy, cx, cy, tx, ty, local].every(Number.isFinite);
+    }
+    scatterAttribute.needsUpdate = true;
+  }
 
   return {
     count: points.length,
@@ -208,11 +331,44 @@ export function createNameReveal(scene, quality, { fontOverride = null } = {}) {
     get letterProgress() { return [...letterProgress]; },
     get sweepPlayed() { return sweepPlayed; },
     get stable() { return material.uniforms.uGather.value > 0.995; },
-    update(gather, detail = 0, sweep = 0) {
+    get actorDiagnostics() {
+      return {
+        contract: {
+          count: actors.length,
+          sourceFlakeId: actorSourceId,
+          sharedPointLayer: true,
+          extraDrawCalls: 0,
+          uniqueTargetCount: new Set(actors.map((actor) => actor.targetPointIndex)).size,
+          sourceRegions: [...new Set(actors.map((actor) => actor.sourceRegion))],
+        },
+        actors: actors.map((actor) => ({
+          actorId: actor.actorId,
+          sourceFlakeId: actor.sourceFlakeId,
+          sourceRegion: actor.sourceRegion,
+          targetLetter: CONFIG.name.text[actor.targetLetter],
+          targetPointIndex: actor.targetPointIndex,
+          sourceLocal: [...actor.sourceLocal],
+          sourceWorld: actor.sourceWorld.map((value) => Number(value.toFixed(4))),
+          sourceScreen: actor.sourceScreen.map((value) => Number(value.toFixed(4))),
+          currentScreen: actor.currentScreen.map((value) => Number(value.toFixed(4))),
+          targetScreen: actor.targetScreen.map((value) => Number(value.toFixed(4))),
+          local: Number(actor.local.toFixed(4)),
+          fullyOffscreen: actor.fullyOffscreen,
+          sourceOffscreen: actor.sourceOffscreen,
+          targetOffscreen: actor.targetOffscreen,
+          finite: actor.finite,
+          identityConsistent: actor.identityConsistent,
+          sourceVisibility: Number(actor.sourceVisibility.toFixed(4)),
+          targetVisibility: Number(actor.targetVisibility.toFixed(4)),
+        })),
+      };
+    },
+    update(gather, detail = 0, sweep = 0, actorSource = null) {
       const visibility = Math.max(0, 1 - detail);
       material.uniforms.uGather.value = gather;
       material.uniforms.uSweep.value = sweep;
       material.uniforms.uOpacity.value = visibility;
+      updateActors(gather, actorSource);
       letterProgress = averageDelays.map((delay) => smootherstep((gather - delay) / 0.715));
       if (sweep >= 1) sweepPlayed = true;
       if (lockup && Math.abs(gather * visibility - lastCssValue) > 0.003) {

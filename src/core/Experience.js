@@ -27,6 +27,9 @@ export class Experience {
     this.reviewState = ['tree', 'scatter', 'xsy'].includes(this.params.get('state')) ? this.params.get('state') : null;
     this.reviewZoom = ['overview', 'tree', 'detail', 'threshold', 'flake', 'glyph', 'max'].includes(this.params.get('zoom')) ? this.params.get('zoom') : null;
     this.freezeTime = this.params.get('freeze') === '1';
+    const requestedName = this.params.get('name');
+    this.reviewName = requestedName === null ? null : requestedName === 'manual' ? 0 : THREE.MathUtils.clamp(Number(requestedName) || 0, 0, 1);
+    this.reviewSeek = this.params.get('seek') === '1';
     this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.reducedMotion = this.motionQuery.matches;
     this.quality = selectQuality();
@@ -36,7 +39,7 @@ export class Experience {
     this.intro = !this.record && !this.reducedMotion && !this.reviewState && !this.reviewZoom;
     this.gather = this.reducedMotion || ['tree', 'xsy'].includes(this.reviewState) || this.reviewZoom ? 1 : 0;
     this.targetGather = this.reviewState === 'scatter' ? 0 : 1;
-    this.nameGather = this.reducedMotion || this.reviewState === 'xsy' || this.reviewZoom || this.freezeTime ? 1 : 0;
+    this.nameGather = this.reviewName ?? (this.reducedMotion || this.reviewState === 'xsy' || this.reviewZoom || this.freezeTime ? 1 : 0);
     this.nameSweep = 0;
     this.ready = false;
     this.disposed = false;
@@ -72,6 +75,12 @@ export class Experience {
     this.tree = createTree(this.scene, this.quality);
     this.snow = createSnow(this.scene, this.quality);
     this.name = createNameReveal(this.scene, this.quality, { fontOverride: this.params.get('font') });
+    this.actorBridge = {
+      camera: this.camera,
+      focusWeight: 0,
+      focusIdentity: this.snow.focusIdentity,
+      getFocusAnchor: this.snow.getFocusAnchor,
+    };
     this.interaction = createInteraction({
       canvas,
       camera: this.camera,
@@ -339,6 +348,11 @@ export class Experience {
   }
 
   updateNameGather() {
+    if (this.reviewName !== null) {
+      this.nameGather = this.reviewName;
+      this.nameSweep = 0;
+      return;
+    }
     if (this.reducedMotion || this.reviewState === 'xsy' || this.reviewZoom || this.freezeTime) {
       this.nameGather = 1;
       this.nameSweep = 0;
@@ -480,7 +494,8 @@ export class Experience {
       this.snowfield.update(this.time, zoom.environmentWeight);
       this.environment.update(zoom, this.camera, this.gather);
       this.aurora.update(this.time, zoom.environmentWeight, this.wind.state);
-      this.name.update(this.nameGather, zoom.lockupDetail, this.nameSweep);
+      this.actorBridge.focusWeight = zoom.focusWeight;
+      this.name.update(this.nameGather, zoom.lockupDetail, this.nameSweep, this.actorBridge);
       if (Math.abs(this.gather - this.lastCssGather) > 0.003) {
         document.documentElement.style.setProperty('--gather', this.gather.toFixed(3));
         this.lastCssGather = this.gather;
@@ -527,6 +542,12 @@ export class Experience {
           near: Number(this.wind.state.near.toFixed(4)),
           air: Number(this.wind.state.air.toFixed(4)),
           sky: Number(this.wind.state.sky.toFixed(4)),
+          receivers: {
+            ground: this.ground.windReceiver,
+            snow: this.snow.windReceiver,
+            snowfield: this.snowfield.getDiagnostics(),
+            aurora: this.aurora.windReceiver,
+          },
         },
         signatureSnowflakes: this.snow.signatureCount,
         signatureLodCounts: this.snow.lodCounts,
@@ -545,6 +566,7 @@ export class Experience {
         nameLetterProgress: this.name.letterProgress.map((value) => Number(value.toFixed(4))),
         nameSweep: Number(this.nameSweep.toFixed(4)),
         nameSweepPlayed: this.name.sweepPlayed,
+        actors: this.name.actorDiagnostics,
         postcard: {
           saving: this.postcardSaving,
           downloadCount: this.postcardDownloadCount,
@@ -587,6 +609,20 @@ export class Experience {
         zoom: this.interaction.getDiagnostics(),
         drawCalls: this.renderer.info.render.calls,
       }),
+      seekName: (value) => {
+        if (this.reviewName === null || !Number.isFinite(value)) return false;
+        this.reviewName = THREE.MathUtils.clamp(value, 0, 1);
+        this.nameSweep = 0;
+        this.requestRender();
+        return true;
+      },
+      seekTime: (value) => {
+        if (!this.reviewSeek || !Number.isFinite(value)) return false;
+        this.time = Math.max(0, value);
+        this.updateNameGather();
+        this.requestRender();
+        return true;
+      },
       resetPerformance: () => {
         this.performance.windows = [];
         this.performance.frames = 0;

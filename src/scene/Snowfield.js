@@ -104,6 +104,10 @@ export function createSnowfield(scene, { enabled = false, wind } = {}) {
         vertices: positions.count,
         triangles: geometry.index ? geometry.index.count / 3 : positions.count / 3,
         worldSpace: true,
+        windDirection: material.uniforms.uWindDir.value.toArray(),
+        windGust: material.uniforms.uWindGust.value,
+        ridgeTimeRate: 0,
+        looseSnowTimeRate: 0.18,
       };
     },
     dispose() {

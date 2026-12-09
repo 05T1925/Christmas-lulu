@@ -1,0 +1,250 @@
+{
+  "phase": "10-independent",
+  "timestamp": "2026-12-09T10:58:55.098Z",
+  "methodology": "独立生产构建后的 Chrome 浏览器针对性复检；移动为视口与触摸模拟，不是真机。",
+  "checks": [
+    {
+      "label": "1440x900: 所有 seekName 被接受",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "1440x900: 24 个演员与唯一目标",
+      "passed": true,
+      "details": {
+        "count": 24,
+        "sourceFlakeId": "signature-0",
+        "sharedPointLayer": true,
+        "extraDrawCalls": 0,
+        "uniqueTargetCount": 24,
+        "sourceRegions": [
+          "arm-tip",
+          "inner-plate",
+          "outer-plate",
+          "frost-anchor",
+          "center"
+        ]
+      }
+    },
+    {
+      "label": "1440x900: 共享 Points 且无额外绘制声明",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "1440x900: 来源、目标、身份与可见性稳定",
+      "passed": true,
+      "details": {
+        "mappingStable": true,
+        "offscreen": 0,
+        "badIdentity": 0
+      }
+    },
+    {
+      "label": "1440x900: 起点、终点与返回一致",
+      "passed": true,
+      "details": {
+        "startResidual": 0,
+        "endResidual": 0,
+        "returnResidual": 0
+      }
+    },
+    {
+      "label": "1440x900: 正反向同进度位置一致",
+      "passed": true,
+      "details": {
+        "reverseResidual": 0
+      }
+    },
+    {
+      "label": "桌面：暂停中 seek 不生成新帧或改变时间线",
+      "passed": true,
+      "details": {
+        "pausedFrames": 135,
+        "seekFrames": 135,
+        "pausedGather": 0,
+        "seekGather": 0
+      }
+    },
+    {
+      "label": "390x844: 所有 seekName 被接受",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "390x844: 24 个演员与唯一目标",
+      "passed": true,
+      "details": {
+        "count": 24,
+        "sourceFlakeId": "signature-0",
+        "sharedPointLayer": true,
+        "extraDrawCalls": 0,
+        "uniqueTargetCount": 24,
+        "sourceRegions": [
+          "arm-tip",
+          "inner-plate",
+          "outer-plate",
+          "frost-anchor",
+          "center"
+        ]
+      }
+    },
+    {
+      "label": "390x844: 共享 Points 且无额外绘制声明",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "390x844: 来源、目标、身份与可见性稳定",
+      "passed": true,
+      "details": {
+        "mappingStable": true,
+        "offscreen": 0,
+        "badIdentity": 0
+      }
+    },
+    {
+      "label": "390x844: 起点、终点与返回一致",
+      "passed": true,
+      "details": {
+        "startResidual": 0,
+        "endResidual": 0,
+        "returnResidual": 0
+      }
+    },
+    {
+      "label": "390x844: 正反向同进度位置一致",
+      "passed": true,
+      "details": {
+        "reverseResidual": 0
+      }
+    },
+    {
+      "label": "聚焦前：演员来源位于当前晶体包围盒且身份一致",
+      "passed": true,
+      "details": {
+        "inside": true,
+        "source": "signature-0",
+        "focus": {
+          "sourceFlakeId": "signature-0",
+          "focusFlakeId": "signature-0",
+          "sourceVariant": 0,
+          "focusVariant": 0,
+          "consistent": true
+        }
+      }
+    },
+    {
+      "label": "控制台错误为 0",
+      "passed": true,
+      "details": []
+    },
+    {
+      "label": "意外外部请求为 0",
+      "passed": true,
+      "details": []
+    },
+    {
+      "label": "主资源失败为 0",
+      "passed": true,
+      "details": []
+    }
+  ],
+  "failures": [],
+  "viewports": {
+    "1440x900": {
+      "samples": 9,
+      "actorRows": 216,
+      "mappingStable": true,
+      "offscreen": 0,
+      "badIdentity": 0,
+      "startResidual": 0,
+      "endResidual": 0,
+      "returnResidual": 0,
+      "reverseResidual": 0,
+      "drawCalls": 39,
+      "contract": {
+        "count": 24,
+        "sourceFlakeId": "signature-0",
+        "sharedPointLayer": true,
+        "extraDrawCalls": 0,
+        "uniqueTargetCount": 24,
+        "sourceRegions": [
+          "arm-tip",
+          "inner-plate",
+          "outer-plate",
+          "frost-anchor",
+          "center"
+        ]
+      }
+    },
+    "390x844": {
+      "samples": 9,
+      "actorRows": 216,
+      "mappingStable": true,
+      "offscreen": 0,
+      "badIdentity": 0,
+      "startResidual": 0,
+      "endResidual": 0,
+      "returnResidual": 0,
+      "reverseResidual": 0,
+      "drawCalls": 39,
+      "contract": {
+        "count": 24,
+        "sourceFlakeId": "signature-0",
+        "sharedPointLayer": true,
+        "extraDrawCalls": 0,
+        "uniqueTargetCount": 24,
+        "sourceRegions": [
+          "arm-tip",
+          "inner-plate",
+          "outer-plate",
+          "frost-anchor",
+          "center"
+        ]
+      }
+    }
+  },
+  "focusedSource": {
+    "inside": true,
+    "source": "signature-0",
+    "focus": {
+      "sourceFlakeId": "signature-0",
+      "focusFlakeId": "signature-0",
+      "sourceVariant": 0,
+      "focusVariant": 0,
+      "consistent": true
+    },
+    "bounds": {
+      "left": 530.9999999999991,
+      "top": 261.00000000000006,
+      "right": 908.9999999999995,
+      "bottom": 638.9999999999999,
+      "width": 378.00000000000045,
+      "height": 377.99999999999983,
+      "diameter": 378.00000000000045,
+      "centerX": 719.9999999999993,
+      "centerY": 450,
+      "viewportWidth": 1440,
+      "viewportHeight": 900,
+      "fullyOffscreen": false,
+      "centerErrorNormalized": 8.033853797969339e-16
+    }
+  },
+  "lifecycle": {
+    "pausedFrames": 135,
+    "pausedSeekFrames": 135,
+    "activeLoopCount": 0
+  },
+  "observed": {
+    "errors": [],
+    "external": [],
+    "requestFailures": []
+  },
+  "summary": {
+    "passed": true,
+    "assertionFailures": 0,
+    "viewportCount": 2,
+    "checks": 17
+  }
+}

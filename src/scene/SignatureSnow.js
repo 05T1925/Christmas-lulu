@@ -510,6 +510,18 @@ export function createSignatureSnow(scene, quality) {
       };
     },
     updateFocus,
+    getFocusAnchor(local, camera, focusWeight, out) {
+      const flake = flakes[signature.focusIndex];
+      const scale = flake.scale * (1 + (signature.focusScale - 1) * focusWeight);
+      const roll = rolls[signature.focusIndex] * (1 - focusWeight);
+      const c = Math.cos(roll);
+      const s = Math.sin(roll);
+      const x = (local[0] * c - local[1] * s) * scale;
+      const y = (local[0] * s + local[1] * c) * scale;
+      right.setFromMatrixColumn(camera.matrixWorld, 0);
+      up.setFromMatrixColumn(camera.matrixWorld, 1);
+      return out.copy(focusPosition).addScaledVector(right, x).addScaledVector(up, y);
+    },
     update(time, camera, focusWeight, wind) {
       updateFocus(time, wind);
       right.setFromMatrixColumn(camera.matrixWorld, 0);
