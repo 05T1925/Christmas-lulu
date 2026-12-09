@@ -396,7 +396,7 @@ export class Experience {
       this.tree.update(this.time, this.gather, this.camera, motionScale, zoom.microDetail, zoom.detailPost);
       this.ground.update(this.time);
       this.snow.update(this.time, this.camera, zoom.focusWeight);
-      this.environment.update(zoom);
+      this.environment.update(zoom, this.camera, this.gather);
       this.aurora.update(this.time, zoom.environmentWeight);
       this.name.update(this.nameGather, zoom.lockupDetail, this.nameSweep);
       if (Math.abs(this.gather - this.lastCssGather) > 0.003) {
@@ -445,6 +445,7 @@ export class Experience {
         signatureTextureMemory: this.snow.textureMemory,
         focusBounds: this.snow.focusBounds,
         focusIdentity: this.snow.focusIdentity,
+        signatureSemanticDetail: this.snow.semanticDetail,
         nameParticles: this.name.count,
         nameCanvasPixels: this.name.canvasSize,
         nameGather: Number(this.nameGather.toFixed(4)),

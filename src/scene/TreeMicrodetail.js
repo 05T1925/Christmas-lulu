@@ -21,24 +21,31 @@ export function createTreeMicrodetail(group, volume, random, quality) {
   const fullPixel = quality.tier === 'desktop' ? CONFIG.tree.micro.fullPixelDesktop : CONFIG.tree.micro.fullPixel;
   const positions = [], offsets = [], scatter = [], sizes = [], parentSizes = [], phases = [], alphas = [], colors = [];
   const centers = [];
-  const palette = CONFIG.palette.silver.map((hex) => new THREE.Color(hex));
+  const candidates = volume.microCandidates?.length
+    ? volume.microCandidates
+    : Array.from({ length: volume.positions.length / 3 }, (_, index) => index);
   const color = new THREE.Color();
   volume.micro = new Array(volume.positions.length / 3).fill(0);
 
   for (let cluster = 0; cluster < clusterCount; cluster += 1) {
-    const parentIndex = Math.min(
-      volume.micro.length - 1,
-      Math.floor((cluster + 0.5) * volume.micro.length / clusterCount),
-    );
+    const parentIndex = candidates[Math.min(
+      candidates.length - 1,
+      Math.floor((cluster + 0.5) * candidates.length / clusterCount),
+    )];
     volume.micro[parentIndex] = 1;
     const center = new THREE.Vector3().fromArray(volume.positions, parentIndex * 3);
     centers.push({ position: center, size: volume.sizes[parentIndex] });
+    const radialLength = Math.max(0.001, Math.hypot(center.x, center.z));
+    const radialX = center.x / radialLength;
+    const radialZ = center.z / radialLength;
     for (let child = 0; child < children; child += 1) {
       positions.push(center.x, center.y, center.z);
+      const along = random.gaussian() * CONFIG.tree.micro.spread * 0.72;
+      const across = random.gaussian() * CONFIG.tree.micro.spread * 0.46;
       offsets.push(
-        random.gaussian() * CONFIG.tree.micro.spread,
-        random.gaussian() * CONFIG.tree.micro.spread * 0.65,
-        random.gaussian() * CONFIG.tree.micro.spread,
+        radialX * along - radialZ * across,
+        random.gaussian() * CONFIG.tree.micro.spread * 0.38,
+        radialZ * along + radialX * across,
       );
       const scattered = scatterPosition(random);
       scatter.push(scattered.x, scattered.y, scattered.z);
@@ -46,7 +53,7 @@ export function createTreeMicrodetail(group, volume, random, quality) {
       parentSizes.push(volume.sizes[parentIndex]);
       phases.push(random());
       alphas.push(random.range(...CONFIG.tree.micro.childAlpha));
-      color.copy(random.pick(palette)).multiplyScalar(random.range(0.82, 1.02));
+      color.fromArray(volume.colors, parentIndex * 3).multiplyScalar(random.range(0.94, 1.08));
       colors.push(color.r, color.g, color.b);
     }
   }

@@ -183,7 +183,7 @@ function createPointLayer({ positions, sizes, phases, alphas, colors, micro, ran
 }
 
 function createVolume(random, count, palette) {
-  const positions = [], sizes = [], phases = [], alphas = [], colors = [];
+  const positions = [], sizes = [], phases = [], alphas = [], colors = [], microCandidates = [];
   const color = new THREE.Color();
   const champagne = new THREE.Color(CONFIG.palette.champagne);
   for (let index = 0; index < count; index += 1) {
@@ -192,11 +192,13 @@ function createVolume(random, count, palette) {
     let angle;
     let radialRatio;
     let outer = false;
+    let branch = -1;
+    let tier = -1;
     if (tiered) {
-      const tier = Math.floor(random() * CONFIG.tree.tierCount);
-      heightRatio = clamp01((tier + 0.38 + random.gaussian() * 0.16) / CONFIG.tree.tierCount);
+      tier = Math.floor(random() * CONFIG.tree.tierCount);
+      heightRatio = clamp01((tier + 0.38 + random.gaussian() * 0.18) / CONFIG.tree.tierCount);
       if (random() < CONFIG.tree.branchCluster) {
-        const branch = Math.floor(random() * CONFIG.tree.branchCount);
+        branch = Math.floor(random() * CONFIG.tree.branchCount);
         const branchAngle = branch / CONFIG.tree.branchCount * TAU + tier * 0.47;
         angle = branchAngle + random.gaussian() * (0.24 + (1 - heightRatio) * 0.12);
       } else {
@@ -213,26 +215,29 @@ function createVolume(random, count, palette) {
     const radius = envelope * radialRatio * CONFIG.tree.volumeRadius;
     const bough = 1 + Math.sin(angle * 5 + heightRatio * 38) * CONFIG.tree.organic * 2.6
       + Math.sin(angle * 9 - heightRatio * 21) * CONFIG.tree.organic * 0.9;
+    const branchSag = branch >= 0 ? 0.010 + 0.018 * (0.5 + 0.5 * Math.sin(branch * 2.1 + tier * 1.7)) : 0;
     const droop = tiered
-      ? CONFIG.tree.tierDrop * Math.pow(radialRatio, 1.55) + (outer ? 0.025 * (1 - heightRatio) : 0)
+      ? CONFIG.tree.tierDrop * Math.pow(radialRatio, 1.55) + (outer ? 0.025 * (1 - heightRatio) : 0) + branchSag * radialRatio
       : 0;
     positions.push(
       Math.cos(angle) * radius * bough,
       CONFIG.tree.baseY + heightRatio * CONFIG.tree.height - droop + random.gaussian() * CONFIG.tree.volumeHeightJitter,
       Math.sin(angle) * radius * bough,
     );
+    if (tiered && radialRatio > 0.42) microCandidates.push(index);
     const rareHighlight = outer && random() < 0.036;
     const pointSize = random.range(...CONFIG.tree.pointSize.volume) * (outer ? 1.02 : 1.04) * (rareHighlight ? 1.34 : 1);
     sizes.push(pointSize);
     phases.push(random());
     const rimLight = outer ? Math.pow(0.5 + 0.5 * Math.cos(angle - 0.65), 2) : 0;
-    const layerAlpha = random.range(...CONFIG.tree.alpha.volume) * (tiered ? (outer ? 1.35 + rimLight * 0.95 : 1.02) : 0.88) * (rareHighlight ? 1.30 : 1);
+    const tipLight = outer ? Math.pow(clamp01((radialRatio - 0.68) / 0.35), 1.3) : 0;
+    const layerAlpha = random.range(...CONFIG.tree.alpha.volume) * (tiered ? (outer ? 1.35 + rimLight * (0.85 + tipLight * 0.25) : 1.02) : 0.88) * (rareHighlight ? 1.30 : 1);
     alphas.push(layerAlpha);
     color.copy(random.pick(palette)).multiplyScalar(random.range(0.74, 1.02));
     if (rareHighlight) color.lerp(champagne, 0.12);
     colors.push(color.r, color.g, color.b);
   }
-  return { positions, sizes, phases, alphas, colors };
+  return { positions, sizes, phases, alphas, colors, microCandidates };
 }
 
 function createRibbonPoints(random, count, palette, echo = false) {

@@ -9,6 +9,8 @@ export function createWinterEnvironment(scene, { enabled = true } = {}) {
       uYaw: { value: 0 },
       uPitch: { value: CONFIG.camera.defaultPitch },
       uWeight: { value: 1 },
+      uContact: { value: new THREE.Vector2(0.5, 0.28) },
+      uGather: { value: 1 },
       uHorizon: { value: settings.horizonY },
       uHorizonGlow: { value: settings.horizonGlow },
       uSnowOpacity: { value: settings.snowOpacity },
@@ -32,6 +34,8 @@ export function createWinterEnvironment(scene, { enabled = true } = {}) {
       uniform float uYaw;
       uniform float uPitch;
       uniform float uWeight;
+      uniform vec2 uContact;
+      uniform float uGather;
       uniform float uHorizon;
       uniform float uHorizonGlow;
       uniform float uSnowOpacity;
@@ -102,10 +106,16 @@ export function createWinterEnvironment(scene, { enabled = true } = {}) {
         float nearMask = softBelow(uv.y, nearHeight, 0.0035) * smoothstep(horizon - 0.072, horizon - 0.002, uv.y);
         color = composite(color, alpha, uMountainNear, nearMask * uMountainOpacity * 0.62, alpha);
 
+        // 中景薄雾只在地平线下方断续出现，近景和阅读区保持清晰。
+        float mistNoise = noise(x * 3.4 + uv.y * 18.0 + uYaw * 0.15);
+        float mistBand = exp(-pow((uv.y - horizon + 0.035) / 0.030, 2.0));
+        float mist = mistBand * smoothstep(0.34, 0.76, mistNoise) * 0.14;
+        color = composite(color, alpha, uHorizonColor * 1.04, mist, alpha);
+
         // L3：连续雪面位于山脊之后、林线之前；风向纹理保持静态，避免爬行。
-        float ground = softBelow(uv.y, horizon + 0.003, 0.007);
+        float ground = softBelow(uv.y, horizon + 0.003, 0.016);
         float depth = clamp((horizon - uv.y) / max(horizon, 0.001), 0.0, 1.0);
-        float groundOpacity = ground * smoothstep(0.0, 0.115, depth) * uSnowOpacity;
+        float groundOpacity = ground * smoothstep(0.0, 0.150, depth) * uSnowOpacity;
         float drift = noise((x + uYaw * 0.06) * 5.0 + uv.y * 10.0) - 0.5;
         float wind = pow(max(0.0, sin(x * 19.0 + uv.y * 73.0 + drift * 2.4)), 10.0);
         float undulation = noise(x * 3.2 + uv.y * 7.5) - 0.5;
@@ -121,13 +131,27 @@ export function createWinterEnvironment(scene, { enabled = true } = {}) {
         snow += vec3(0.0032, 0.0038, 0.0044) * (ridgeA * 0.68 + ridgeB * 0.52);
         snow -= vec3(0.0022, 0.0026, 0.0030) * (shadowA * 0.42 + shadowB * 0.34);
         snow += (drift * 0.0022 + wind * 0.0022 + undulation * 0.0024) * smoothstep(0.02, 0.48, depth);
+
+        // 树底接触：宽而淡的动机光配合柔和暗部，聚合时收拢、散开时变宽变淡。
+        vec2 contactDelta = (uv - uContact) * vec2(uAspect, 1.0);
+        float contactSpread = mix(1.35, 1.0, uGather);
+        vec2 contactP = contactDelta * vec2(3.0 / contactSpread, 7.5);
+        contactP.x += (noise(uv.x * 17.0 + uv.y * 8.0) - 0.5) * 0.30;
+        float contactShadow = exp(-dot(contactP, contactP) * 1.35) * ground;
+        float contactHalo = exp(-dot(contactP * vec2(0.62, 0.68), contactP * vec2(0.62, 0.68)) * 1.15) * ground;
+        float contactTexture = 0.68 + noise(uv.x * 24.0 + uv.y * 13.0) * 0.32;
+        snow *= 1.0 - contactShadow * (0.055 + uGather * 0.065);
+        snow += vec3(0.0060, 0.0080, 0.0095) * contactHalo * (1.0 - contactShadow * 0.72)
+          * (0.25 + uGather * 0.75) * contactTexture;
+
         vec2 grainGrid = vec2((uv.x + uYaw * 0.008) * 220.0, uv.y * 150.0);
         vec2 grainId = floor(grainGrid);
         vec2 grainPoint = vec2(hash(grainId.x + grainId.y * 31.0), hash(grainId.x * 2.0 + grainId.y * 17.0));
         vec2 grainDelta = fract(grainGrid) - grainPoint;
         float grain = (1.0 - smoothstep(0.0008, 0.0050, dot(grainDelta, grainDelta)))
-          * step(0.992, hash(grainId.x + grainId.y * 73.7)) * ground * smoothstep(0.08, 0.35, depth);
-        snow += vec3(0.15, 0.19, 0.21) * grain * 0.12;
+          * step(0.994, hash(grainId.x + grainId.y * 73.7)) * ground * smoothstep(0.08, 0.35, depth);
+        float grainDirection = 0.68 + 0.32 * cos((grainId.x + grainId.y) * 0.7 + uYaw);
+        snow += vec3(0.15, 0.19, 0.21) * grain * 0.16 * grainDirection;
         color = composite(color, alpha, snow, groundOpacity, alpha);
 
         // L2：稀疏远林只在天际线附近出现，大小和对比度服从主树。
@@ -155,6 +179,7 @@ export function createWinterEnvironment(scene, { enabled = true } = {}) {
   mesh.visible = enabled;
   scene.add(mesh);
   let weight = 1;
+  const contactPoint = new THREE.Vector3();
 
   return {
     get enabled() { return enabled; },
@@ -164,20 +189,28 @@ export function createWinterEnvironment(scene, { enabled = true } = {}) {
         enabled,
         visible: mesh.visible,
         weight: Number(weight.toFixed(4)),
-        layers: ['horizon-light', 'three-mountain-ridges', 'sparse-fir-line', 'continuous-snowfield', 'existing-near-dust-and-snow'],
+        layers: ['horizon-light', 'three-mountain-ridges', 'sparse-fir-line', 'continuous-snowfield', 'contact-light-and-shadow', 'broken-depth-mist', 'sparse-snow-glints', 'existing-near-dust-and-snow'],
         sharedDrawCalls: mesh.visible ? 1 : 0,
+        contact: {
+          x: Number(material.uniforms.uContact.value.x.toFixed(4)),
+          y: Number(material.uniforms.uContact.value.y.toFixed(4)),
+          gather: Number(material.uniforms.uGather.value.toFixed(4)),
+        },
         horizonY: Number(material.uniforms.uHorizon.value.toFixed(4)),
         parallaxYaw: Number(material.uniforms.uYaw.value.toFixed(4)),
         parallaxPitch: Number(material.uniforms.uPitch.value.toFixed(4)),
         rendering: 'screen-space analytic depth with layered yaw parallax; no volumetric fog or terrain mesh',
       };
     },
-    update(zoom) {
+    update(zoom, camera, gather = 1) {
       weight = zoom.environmentWeight;
       mesh.visible = enabled && weight > 0.002;
       material.uniforms.uWeight.value = weight;
       material.uniforms.uYaw.value = zoom.yaw;
       material.uniforms.uPitch.value = zoom.pitch;
+      material.uniforms.uGather.value = gather;
+      contactPoint.set(0, CONFIG.ground.y, 0).project(camera);
+      material.uniforms.uContact.value.set(contactPoint.x * 0.5 + 0.5, contactPoint.y * 0.5 + 0.5);
     },
     resize(width, height) {
       material.uniforms.uAspect.value = width / height;

@@ -4,42 +4,53 @@ import { createRandom } from '../utils/random.js';
 
 function createStarField(scene, quality) {
   const random = createRandom(CONFIG.seed ^ 0x3c6ef372);
-  const positions = [], sizes = [], alphas = [], phases = [];
+  const positions = [], sizes = [], alphas = [], phases = [], colors = [];
+  const starPalette = ['#9db3c3', '#c6d3d8', '#acbdd0'].map((hex) => new THREE.Color(hex));
   for (let index = 0; index < quality.stars; index += 1) {
     positions.push(random.range(-13, 13), random.range(-1.5, 11), random.range(-29, -14));
-    sizes.push(random.range(...CONFIG.aurora.starSize));
-    alphas.push(random.range(...CONFIG.aurora.starAlpha));
+    const bright = random() < 0.075;
+    sizes.push(bright ? random.range(1.05, 1.65) : random.range(...CONFIG.aurora.starSize));
+    alphas.push(bright ? random.range(0.18, 0.32) : random.range(...CONFIG.aurora.starAlpha));
     phases.push(random());
+    const color = random.pick(starPalette).multiplyScalar(random.range(0.78, 1.02));
+    colors.push(color.r, color.g, color.b);
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('aSize', new THREE.Float32BufferAttribute(sizes, 1));
   geometry.setAttribute('aAlpha', new THREE.Float32BufferAttribute(alphas, 1));
   geometry.setAttribute('aPhase', new THREE.Float32BufferAttribute(phases, 1));
+  geometry.setAttribute('aColor', new THREE.Float32BufferAttribute(colors, 3));
   const material = new THREE.ShaderMaterial({
     uniforms: { uTime: { value: 0 }, uPixelRatio: { value: 1 }, uEnvironmentWeight: { value: 1 } },
     vertexShader: /* glsl */ `
       attribute float aSize;
       attribute float aAlpha;
       attribute float aPhase;
+      attribute vec3 aColor;
       uniform float uTime;
       uniform float uPixelRatio;
       uniform float uEnvironmentWeight;
       varying float vAlpha;
+      varying vec3 vColor;
       void main() {
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         gl_Position = projectionMatrix * mv;
         gl_PointSize = aSize * uPixelRatio;
-        vAlpha = aAlpha * (0.88 + 0.12 * sin(uTime * 0.24 + aPhase * 6.2831853)) * mix(0.12, 1.0, uEnvironmentWeight);
+        float horizonExtinction = mix(0.18, 1.0, smoothstep(-1.0, 2.4, position.y));
+        float twinkle = 0.90 + 0.10 * sin(uTime * (0.13 + aPhase * 0.11) + aPhase * 19.0);
+        vAlpha = aAlpha * twinkle * horizonExtinction * mix(0.12, 1.0, uEnvironmentWeight);
+        vColor = aColor;
       }
     `,
     fragmentShader: /* glsl */ `
       varying float vAlpha;
+      varying vec3 vColor;
       void main() {
         float d = length(gl_PointCoord - 0.5);
         float alpha = (1.0 - smoothstep(0.08, 0.5, d)) * vAlpha;
         if (alpha < 0.002) discard;
-        gl_FragColor = vec4(vec3(0.66, 0.78, 0.88), alpha);
+        gl_FragColor = vec4(vColor, alpha);
       }
     `,
     transparent: true,

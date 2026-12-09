@@ -38,7 +38,7 @@ export const CONFIG = Object.freeze({
     near: 0.035,
     far: 90,
     distance: 12.8,
-    overviewDistance: 21.5,
+    overviewDistance: 19.6,
     height: 1.05,
     targetY: 0.05,
     fitPadding: 1.14,
@@ -54,7 +54,7 @@ export const CONFIG = Object.freeze({
     buttonStep: 0.12,
     presets: { overview: 0, tree: 0.14, detail: 0.38, threshold: 0.60, flake: 0.66, glyph: 0.92, max: 1 },
     distanceKeys: [
-      [0, 21.5],
+      [0, 19.6],
       [0.14, 12.8],
       [0.38, 6.1],
       [0.66, 1.0],
@@ -114,9 +114,9 @@ export const CONFIG = Object.freeze({
       echo: [0.035, 0.09],
       glints: [0.065, 0.17],
     },
-    ribbonOpacity: [0.028, 0.013, 0.008],
+    ribbonOpacity: [0.024, 0.011, 0.007],
     micro: {
-      spread: 0.058,
+      spread: 0.050,
       minPixel: 1.85,
       fullPixel: 3.9,
       fullPixelDesktop: 3.65,
@@ -143,8 +143,8 @@ export const CONFIG = Object.freeze({
     snowOpacity: 0.88,
     mountainOpacity: 0.90,
     forestOpacity: 0.56,
-    macroFloor: 0.025,
-    scaleWeights: [[0, 1], [0.14, 0.78], [0.38, 0.18], [0.66, 0.025], [1, 0.025]],
+    macroFloor: 0.030,
+    scaleWeights: [[0, 1], [0.14, 0.78], [0.38, 0.18], [0.66, 0.030], [1, 0.030]],
     colors: {
       horizon: '#162a38',
       snowNear: '#20333f',
@@ -188,6 +188,10 @@ export const CONFIG = Object.freeze({
       focusSpeed: 0.16,
       focusDrift: 0.12,
       lod: [5, 24, 140, 220],
+      semanticScale: {
+        desktop: [1.08, 1.28, 1.48, 1.58],
+        mobile: [1.02, 1.08, 1.14, 1.17],
+      },
     },
   },
   aurora: {

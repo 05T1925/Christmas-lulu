@@ -1,19 +1,6 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config.js';
-import { createRandom } from '../utils/random.js';
-
-function drawFrost(context, random, start, end, count, spread) {
-  for (let index = 0; index < count; index += 1) {
-    const t = random();
-    const x = start[0] + (end[0] - start[0]) * t;
-    const y = start[1] + (end[1] - start[1]) * t + random.gaussian() * spread * (0.45 + t * 0.55);
-    const radius = random.range(0.80, 1.80) * (1 - t * 0.24);
-    context.fillStyle = `rgba(211,231,237,${random.range(0.34, 0.70)})`;
-    context.beginPath();
-    context.arc(x, y, radius, 0, Math.PI * 2);
-    context.fill();
-  }
-}
+import { createRandom, smoothstep } from '../utils/random.js';
 
 function drawCrystalArm(context, random, angle, variant, armIndex) {
   context.save();
@@ -21,22 +8,30 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
   context.rotate(angle);
   const armLength = 408 + random.range(-14, 10) - variant * 4;
 
-  // 低亮结构层：中心脊线与薄板状晶面。
+  // 主晶面保留在图集：亮侧、暗侧和中心脊线在 Flake 就成立。
   const plate = context.createLinearGradient(30, 0, 420, 0);
-  plate.addColorStop(0, 'rgba(160,197,211,.110)');
-  plate.addColorStop(0.65, 'rgba(173,207,219,.074)');
-  plate.addColorStop(1, 'rgba(173,207,219,0)');
+  plate.addColorStop(0, 'rgba(160,197,211,.18)');
+  plate.addColorStop(0.65, 'rgba(173,207,219,.12)');
+  plate.addColorStop(1, 'rgba(173,207,219,.015)');
   context.fillStyle = plate;
   context.beginPath();
-  context.moveTo(28, -7);
-  context.lineTo(360 + variant * 12, -3.4);
+  context.moveTo(28, -11);
+  context.lineTo(360 + variant * 12, -5.5);
   context.lineTo(armLength + 4, 0);
-  context.lineTo(352, 4.2);
-  context.lineTo(28, 7);
+  context.lineTo(352, 6.5);
+  context.lineTo(28, 10);
   context.closePath();
   context.fill();
-  context.strokeStyle = 'rgba(207,227,234,.48)';
-  context.lineWidth = 2.0;
+  context.fillStyle = 'rgba(215,232,237,.075)';
+  context.beginPath();
+  context.moveTo(28, -11);
+  context.lineTo(360 + variant * 12, -5.5);
+  context.lineTo(armLength + 4, 0);
+  context.lineTo(28, 0);
+  context.closePath();
+  context.fill();
+  context.strokeStyle = 'rgba(207,227,234,.42)';
+  context.lineWidth = 1.65;
   context.lineCap = 'round';
   context.beginPath();
   context.moveTo(28, 0);
@@ -44,10 +39,10 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
   context.stroke();
 
   for (const plateRadius of [142, 270]) {
-    const halfLength = plateRadius === 142 ? 43 : 50;
-    const halfWidth = plateRadius === 142 ? 15 : 20;
-    context.fillStyle = 'rgba(179,211,222,.155)';
-    context.strokeStyle = 'rgba(200,224,232,.30)';
+    const halfLength = plateRadius === 142 ? 48 : 57;
+    const halfWidth = plateRadius === 142 ? 24 : 31;
+    context.fillStyle = 'rgba(162,199,213,.24)';
+    context.strokeStyle = 'rgba(200,224,232,.28)';
     context.lineWidth = 0.85;
     context.beginPath();
     context.moveTo(plateRadius - halfLength, 0);
@@ -58,7 +53,7 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
     context.lineTo(plateRadius - 12, halfWidth);
     context.closePath();
     context.fill();
-    context.fillStyle = 'rgba(226,238,241,.075)';
+    context.fillStyle = 'rgba(226,238,241,.17)';
     context.beginPath();
     context.moveTo(plateRadius - halfLength, 0);
     context.lineTo(plateRadius - 12, -halfWidth);
@@ -68,7 +63,7 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
     context.fill();
     context.save();
     context.clip();
-    context.strokeStyle = 'rgba(214,231,236,.18)';
+    context.strokeStyle = 'rgba(214,231,236,.20)';
     context.lineWidth = 0.65;
     for (const offset of [-0.48, 0, 0.48]) {
       context.beginPath();
@@ -78,7 +73,7 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
     }
     context.restore();
     context.stroke();
-    context.strokeStyle = 'rgba(199,222,230,.12)';
+    context.strokeStyle = 'rgba(199,222,230,.16)';
     context.beginPath();
     context.moveTo(plateRadius - halfLength, 0);
     context.lineTo(plateRadius + halfLength, 0);
@@ -93,56 +88,64 @@ function drawCrystalArm(context, random, angle, variant, armIndex) {
     for (const direction of [-1, 1]) {
       const length = (58 + nodeIndex * 8) * random.range(0.88, 1.10);
       const end = [radius + length * random.range(0.50, 0.62), direction * length * random.range(0.54, 0.64)];
-      context.fillStyle = 'rgba(173,207,219,.085)';
+      context.fillStyle = 'rgba(173,207,219,.16)';
       context.beginPath();
       context.moveTo(radius - 13, 0);
       context.lineTo(end[0], end[1]);
-      context.lineTo(radius + 18, direction * 4);
+      context.lineTo(radius + 18, direction * 5);
       context.closePath();
       context.fill();
-
-      context.strokeStyle = `rgba(197,220,229,${0.40 + nodeIndex * 0.035})`;
-      context.lineWidth = 1.25;
+      context.fillStyle = 'rgba(218,233,238,.09)';
+      context.beginPath();
+      context.moveTo(radius - 13, 0);
+      context.lineTo(end[0], end[1]);
+      context.lineTo(radius + 7, direction * 2);
+      context.closePath();
+      context.fill();
+      context.strokeStyle = `rgba(197,220,229,${0.34 + nodeIndex * 0.03})`;
+      context.lineWidth = 1.10;
       context.beginPath();
       context.moveTo(radius, 0);
       context.lineTo(end[0], end[1]);
       context.stroke();
-
-      // 三级枝杈只沿已有二级枝生长，局部成对密度形成蕨状差异。
-      for (const t of [0.34, 0.56, 0.78]) {
-        const bx = radius + (end[0] - radius) * t;
-        const by = end[1] * t;
-        for (const side of [-1, 1]) {
-          const twig = (13 + nodeIndex * 3 + random.range(-2, 3)) * (side === direction ? 1 : 0.68);
-          context.strokeStyle = 'rgba(190,215,225,.32)';
-          context.lineWidth = 0.78;
-          context.beginPath();
-          context.moveTo(bx, by);
-          context.lineTo(bx + twig * 0.55, by + side * twig * 0.48);
-          context.stroke();
-        }
-      }
-      drawFrost(context, random, [radius, 0], end, 22 + nodeIndex * 3, 2.8);
     }
   }
-  drawFrost(context, random, [38, 0], [410, 0], 105, 5.4);
 
-  // 稀疏定向锐闪层：每片母版仅两条枝出现，方向随主枝。
+  // 端部是晶面的一部分；字母随后从这片晶面刻成负形，而非独立标签。
+  const terminal = 330 + (variant ? (armIndex % 2) * 8 : 0);
+  context.fillStyle = 'rgba(174,207,219,.25)';
+  context.strokeStyle = 'rgba(208,228,234,.30)';
+  context.lineWidth = 0.9;
+  context.beginPath();
+  context.moveTo(terminal - 43, 0);
+  context.lineTo(terminal - 19, -27);
+  context.lineTo(terminal + 22, -23);
+  context.lineTo(terminal + 44, 0);
+  context.lineTo(terminal + 22, 23);
+  context.lineTo(terminal - 19, 27);
+  context.closePath();
+  context.fill();
+  context.stroke();
+  context.fillStyle = 'rgba(226,238,241,.13)';
+  context.beginPath();
+  context.moveTo(terminal - 43, 0);
+  context.lineTo(terminal - 19, -27);
+  context.lineTo(terminal + 22, -23);
+  context.lineTo(terminal + 44, 0);
+  context.closePath();
+  context.fill();
+
   if ((armIndex + variant) % 3 === 0) {
     const gx = 254 + variant * 18;
     const gy = armIndex % 2 === 0 ? 46 : -46;
-    context.strokeStyle = armIndex === 0 ? 'rgba(245,217,160,.68)' : 'rgba(229,240,242,.62)';
-    context.lineWidth = 0.85;
+    context.strokeStyle = armIndex === 0 ? 'rgba(245,217,160,.62)' : 'rgba(229,240,242,.56)';
+    context.lineWidth = 0.8;
     context.beginPath();
-    context.moveTo(gx - 11, gy);
-    context.lineTo(gx + 11, gy);
-    context.moveTo(gx, gy - 11);
-    context.lineTo(gx, gy + 11);
+    context.moveTo(gx - 10, gy);
+    context.lineTo(gx + 10, gy);
+    context.moveTo(gx, gy - 10);
+    context.lineTo(gx, gy + 10);
     context.stroke();
-    context.fillStyle = 'rgba(241,245,243,.82)';
-    context.beginPath();
-    context.arc(gx, gy, 1.65, 0, Math.PI * 2);
-    context.fill();
   }
   context.restore();
 }
@@ -165,18 +168,23 @@ function drawSignatureTile(context, variant, tileSize) {
   }
 
   const letters = ['X', 'S', 'Y', 'X', 'S', 'Y'];
-  context.font = '500 72px Inter, Arial, sans-serif';
+  context.font = '500 60px Inter, Arial, sans-serif';
   context.textAlign = 'center';
   context.textBaseline = 'middle';
-  context.shadowColor = 'rgba(202,226,233,.16)';
-  context.shadowBlur = 1.2;
   for (let index = 0; index < 6; index += 1) {
     const angle = -Math.PI / 2 + index * Math.PI / 3;
-    const radius = 324 + (variant ? (index % 2) * 12 : 0);
-    context.fillStyle = 'rgba(238,244,244,.68)';
-    context.fillText(letters[index], 512 + Math.cos(angle) * radius, 512 + Math.sin(angle) * radius);
+    const radius = 330 + (variant ? (index % 2) * 8 : 0);
+    const x = 512 + Math.cos(angle) * radius;
+    const y = 512 + Math.sin(angle) * radius;
+    context.save();
+    context.globalCompositeOperation = 'destination-out';
+    context.fillStyle = 'rgba(0,0,0,.88)';
+    context.fillText(letters[index], x, y);
+    context.restore();
+    context.strokeStyle = 'rgba(215,232,237,.34)';
+    context.lineWidth = 0.75;
+    context.strokeText(letters[index], x, y);
   }
-  context.shadowBlur = 0;
 
   context.strokeStyle = 'rgba(240,216,165,.58)';
   context.lineWidth = 1.8;
@@ -279,6 +287,7 @@ export function createSignatureSnow(scene, quality) {
       uFovScale: { value: 1 / (2 * Math.tan(THREE.MathUtils.degToRad(CONFIG.camera.fov * 0.5))) },
       uFocusWeight: { value: 0 },
       uLod: { value: new THREE.Vector4(...signature.lod) },
+      uSemantic: { value: new THREE.Vector4(500, 600, 700, 740) },
     },
     vertexShader: /* glsl */ `
       attribute vec3 aOffset;
@@ -315,19 +324,69 @@ export function createSignatureSnow(scene, quality) {
       uniform sampler2D uAtlas;
       uniform float uVariants;
       uniform vec4 uLod;
+      uniform vec4 uSemantic;
       varying vec2 vUv;
       varying float vVariant;
       varying float vPixelSize;
       varying float vVisible;
+
+      float segmentDistance(vec2 p, vec2 a, vec2 b) {
+        vec2 pa = p - a;
+        vec2 ba = b - a;
+        float h = clamp(dot(pa, ba) / max(dot(ba, ba), 0.00001), 0.0, 1.0);
+        return length(pa - ba * h);
+      }
+      float hash21(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
       void main() {
         if (vVisible < 0.5) discard;
         vec2 atlasUv = vec2((vUv.x + vVariant) / uVariants, vUv.y);
         vec4 crystal = texture2D(uAtlas, atlasUv);
+        vec2 p = (vUv - 0.5) * 2.0;
+        float glyphDetail = smoothstep(uSemantic.x, uSemantic.y, vPixelSize);
+        float microDetail = smoothstep(uSemantic.z, uSemantic.w, vPixelSize);
+        float tertiary = 0.0;
+        float spineMask = 0.0;
+        for (int arm = 0; arm < 6; arm++) {
+          float angle = -1.5707963 + float(arm) * 1.0471976;
+          float c = cos(-angle);
+          float s = sin(-angle);
+          vec2 q = mat2(c, -s, s, c) * p;
+          float spine = (1.0 - smoothstep(0.018, 0.040, abs(q.y)))
+            * smoothstep(0.035, 0.09, q.x) * (1.0 - smoothstep(0.74, 0.84, q.x));
+          spineMask = max(spineMask, spine);
+          for (int node = 0; node < 3; node++) {
+            float radius = 0.24 + float(node) * 0.17;
+            for (int sideIndex = 0; sideIndex < 2; sideIndex++) {
+              float side = sideIndex == 0 ? -1.0 : 1.0;
+              float variation = 0.84 + 0.16 * sin(float(arm) * 12.7 + float(node) * 4.3 + side * 1.9);
+              vec2 a = vec2(radius, 0.0);
+              vec2 b = vec2(radius + (0.085 + float(node) * 0.008) * variation, side * (0.060 + float(node) * 0.012) * variation);
+              float twig = 1.0 - smoothstep(0.0025, 0.0075, segmentDistance(q, a, b));
+              tertiary = max(tertiary, twig);
+            }
+          }
+        }
+        vec2 frostGrid = vUv * 128.0;
+        vec2 frostId = floor(frostGrid);
+        vec2 frostPoint = vec2(hash21(frostId), hash21(frostId + 17.3));
+        float frostDistance = length(fract(frostGrid) - frostPoint);
+        float frost = (1.0 - smoothstep(0.045, 0.125, frostDistance))
+          * step(0.965, hash21(frostId + 41.7)) * max(spineMask, tertiary) * microDetail;
+        float fineRidge = pow(0.5 + 0.5 * sin(p.x * 155.0 + p.y * 47.0), 8.0)
+          * spineMask * microDetail * 0.12;
+
         float d = length(vUv - 0.5);
         float soft = exp(-d * d * 38.0) * 0.44;
         float farMix = 1.0 - smoothstep(uLod.x, uLod.y, vPixelSize);
-        float alpha = mix(crystal.a * 0.78, soft, farMix);
-        vec3 color = mix(crystal.rgb, vec3(0.72, 0.84, 0.90), farMix);
+        float baseAlpha = crystal.a * 0.82;
+        float semanticAlpha = tertiary * glyphDetail * 0.16 + frost * 0.42 + fineRidge * 0.18;
+        float alpha = mix(baseAlpha + semanticAlpha, soft, farMix);
+        float directional = smoothstep(-0.65, 0.75, p.x * 0.78 + p.y * 0.32);
+        vec3 plateColor = crystal.rgb * mix(0.82, 1.08, directional);
+        vec3 color = mix(plateColor, vec3(0.72, 0.84, 0.90), farMix);
+        color = mix(color, vec3(0.80, 0.89, 0.92), clamp(semanticAlpha * 1.8, 0.0, 0.42));
         float detailFade = smoothstep(uLod.y, uLod.z, vPixelSize);
         alpha *= mix(0.76, 1.0, detailFade);
         if (alpha < 0.003) discard;
@@ -356,6 +415,12 @@ export function createSignatureSnow(scene, quality) {
   let lodCounts = [0, 0, 0, 0];
   let culled = 0;
   let focusBounds = null;
+  const semanticDetail = {
+    pixelSize: 0,
+    glyph: 0,
+    micro: 0,
+    thresholds: { flake: 0, glyph: 0, max: 0, full: 0 },
+  };
 
   function updateFocus(time) {
     positionFor(flakes[signature.focusIndex], time, focusPosition);
@@ -416,6 +481,14 @@ export function createSignatureSnow(scene, quality) {
     get lodCounts() { return [...lodCounts]; },
     get culledCount() { return culled; },
     get focusBounds() { return focusBounds; },
+    get semanticDetail() {
+      return {
+        pixelSize: Number(semanticDetail.pixelSize.toFixed(3)),
+        glyph: Number(semanticDetail.glyph.toFixed(4)),
+        micro: Number(semanticDetail.micro.toFixed(4)),
+        thresholds: { ...semanticDetail.thresholds },
+      };
+    },
     updateFocus,
     update(time, camera, focusWeight) {
       updateFocus(time);
@@ -429,6 +502,22 @@ export function createSignatureSnow(scene, quality) {
       frustum.setFromProjectionMatrix(matrix);
       lodCounts = [0, 0, 0, 0];
       culled = 0;
+      const narrow = camera.aspect < 0.8;
+      const viewportWidth = viewportHeight * camera.aspect;
+      const framing = narrow ? CONFIG.camera.framing.mobileWidth : CONFIG.camera.framing.desktopHeight;
+      const flakePlanePixels = (narrow ? viewportWidth : viewportHeight) * framing.flake / signature.crystalExtent;
+      const semanticScale = narrow ? signature.semanticScale.mobile : signature.semanticScale.desktop;
+      const semantic = material.uniforms.uSemantic.value;
+      semantic.set(
+        semanticScale[0] * flakePlanePixels,
+        semanticScale[1] * flakePlanePixels,
+        semanticScale[2] * flakePlanePixels,
+        semanticScale[3] * flakePlanePixels,
+      );
+      semanticDetail.thresholds.flake = Number(semantic.x.toFixed(3));
+      semanticDetail.thresholds.glyph = Number(semantic.y.toFixed(3));
+      semanticDetail.thresholds.max = Number(semantic.z.toFixed(3));
+      semanticDetail.thresholds.full = Number(semantic.w.toFixed(3));
 
       for (let index = 0; index < count; index += 1) {
         const flake = flakes[index];
@@ -449,6 +538,11 @@ export function createSignatureSnow(scene, quality) {
         const pixels = scale * viewportHeight * material.uniforms.uFovScale.value / depth;
         const lod = pixels < signature.lod[0] ? 0 : pixels < signature.lod[1] ? 1 : pixels < signature.lod[3] ? 2 : 3;
         lodCounts[lod] += 1;
+        if (isFocus) {
+          semanticDetail.pixelSize = pixels;
+          semanticDetail.glyph = smoothstep((pixels - semantic.x) / (semantic.y - semantic.x));
+          semanticDetail.micro = smoothstep((pixels - semantic.z) / (semantic.w - semantic.z));
+        }
       }
       updateFocusBounds(camera, focusWeight);
       geometry.getAttribute('aOffset').needsUpdate = true;

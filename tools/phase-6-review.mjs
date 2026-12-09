@@ -8,24 +8,26 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const output = path.join(root, 'artifacts', 'reviews', 'phase-6');
+const reviewPhase = Number(process.env.REVIEW_OUTPUT_PHASE || 6);
+const previousPhase = reviewPhase === 8 ? 6 : reviewPhase - 1;
+const output = path.join(root, 'artifacts', 'reviews', `phase-${reviewPhase}`);
 const sequences = path.join(output, 'sequences');
 const trajectories = path.join(output, 'focus-trajectories');
 const deliverables = path.join(root, 'artifacts', 'deliverables');
-const phase5 = path.join(root, 'artifacts', 'reviews', 'phase-5');
+const phase5 = path.join(root, 'artifacts', 'reviews', `phase-${previousPhase}`);
 const baseURL = process.env.BASE_URL || 'http://127.0.0.1:4173';
 const origin = new URL(baseURL).origin;
-const skipSoak = process.env.PHASE6_SKIP_SOAK === '1';
+const skipSoak = process.env.PHASE6_SKIP_SOAK === '1' || process.env.REVIEW_SKIP_SOAK === '1';
 const exec = promisify(execFile);
 await mkdir(sequences, { recursive: true });
 await mkdir(trajectories, { recursive: true });
 await mkdir(deliverables, { recursive: true });
 
 const report = {
-  phase: 6,
+  phase: reviewPhase,
   timestamp: new Date().toISOString(),
-  baseRef: '5538b37f47aecfe15c6e3aae506a7fd76c4df47f',
-  implementationBaseline: 'dd158fe79f99d28f1fd92c211f78923bc4bb588e',
+  baseRef: reviewPhase === 8 ? '453e8aee834d23d420de3104315a9688330be77f' : '5538b37f47aecfe15c6e3aae506a7fd76c4df47f',
+  implementationBaseline: reviewPhase === 8 ? '6227a332f733e5fb7ccb3cce41c6f944617b18ac' : 'dd158fe79f99d28f1fd92c211f78923bc4bb588e',
   baseURL,
   methodology: 'Chrome / Apple M3 Pro；rAF 为整帧代理，不是独立 GPU 耗时。移动为桌面浏览器模拟。连续证据为真实固定帧，不是视频。',
   scenarios: {}, focus: {}, stability: {}, ab: {}, environmentROI: {}, failures: [], expectedFailures: {}, replay: {},
@@ -116,6 +118,7 @@ function checkFraming(d, scenario, mode, mobile) {
 function checkEnvironment(d, scenario, mode) {
   const env = d.environment;
   check(env.enabled && env.visible && env.sharedDrawCalls === 1, '雪原仍由单个共享环境绘制输出', scenario, env);
+  check([env.contact?.x, env.contact?.y, env.contact?.gather].every(Number.isFinite), '树底接触投影与聚散状态为有限数值', scenario, env.contact);
   const expected = mode === 'overview' ? [0.99, 1] : ['tree', 'scatter'].includes(mode) ? [0.74, 0.82] : mode === 'tree-detail' ? [0.14, 0.22] : mode === 'threshold' ? [0.02, 0.06] : ['flake', 'glyph', 'max'].includes(mode) ? [0.02, 0.04] : null;
   if (expected) check(env.weight >= expected[0] && env.weight <= expected[1], '环境权重符合尺度语义', scenario, env.weight);
 }
@@ -131,6 +134,7 @@ async function runState({ name, zoom, state, mobile = false, width, height, mode
   check(diagnostics.focusIdentity.consistent && diagnostics.focusIdentity.sourceVariant === diagnostics.focusIdentity.focusVariant, '来源 flakeId 与母版一致', name, diagnostics.focusIdentity);
   check(diagnostics.performance.samples > 15 && diagnostics.performance.frameMsP50 > 0, '原始帧分布有效', name, diagnostics.performance);
   checkEnvironment(diagnostics, name, mode);
+  if (mode === 'overview') check(diagnostics.resources.geometries <= 22 && diagnostics.resources.textures <= 16 && diagnostics.drawCalls <= 38, '全景资源与 Draw Call 未超过基线', name, { resources: diagnostics.resources, drawCalls: diagnostics.drawCalls });
   if (mode === 'tree') check(!diagnostics.focusBounds.fullyOffscreen, '默认树中主签名雪初始可见', name, diagnostics.focusBounds);
   if (mode === 'scatter') check(diagnostics.gather === 0 && diagnostics.treeParticles > 0, '散开态保留真实星尘输出', name, diagnostics.gather);
   if (mode === 'tree-detail') {
@@ -140,8 +144,13 @@ async function runState({ name, zoom, state, mobile = false, width, height, mode
   if (mode === 'threshold') check(diagnostics.signatureLodCounts[2] + diagnostics.signatureLodCounts[3] > 0, 'LOD 阈值保留晶体细节', name, diagnostics.signatureLodCounts);
   if (['flake', 'glyph', 'max'].includes(mode)) {
     check(diagnostics.signatureLodCounts[3] > 0, '签名雪进入高清层', name, diagnostics.signatureLodCounts);
+    const semantic = diagnostics.signatureSemanticDetail;
+    const expectedSemantic = mode === 'flake' ? [0, 0] : mode === 'glyph' ? [1, 0] : [1, 1];
+    check(semantic && semantic.glyph === expectedSemantic[0] && semantic.micro === expectedSemantic[1], '签名雪语义细节随实际投影尺寸递进', name, semantic);
+    check(semantic && Object.values(semantic.thresholds).every(Number.isFinite), '语义 LOD 阈值与 CPU 诊断一致', name, semantic);
     checkFraming(diagnostics, name, mode, mobile);
     check(layout.opacity < 0.01, '特写锁版退出', name, layout.opacity);
+    check(diagnostics.resources.geometries <= 19 && diagnostics.resources.textures <= 14, '微观资源预算未增加', name, diagnostics.resources);
   }
   if (mode === 'max') check(diagnostics.zoom.zoom === 1, '真实最大倍率', name, diagnostics.zoom);
   if (mobile) check(diagnostics.signatureTextureMemory.tileSize === 1024 && diagnostics.signatureTextureMemory.estimatedMipmappedBytes <= 11200000, '移动图集保持 1024px 与约 10.67 MiB', name, diagnostics.signatureTextureMemory);
@@ -168,7 +177,7 @@ async function analyzeImages(page, beforeFile, afterFile, roi = null) {
     return { beforeMetrics: metrics(a), afterMetrics: metrics(b), meanAbsoluteDifference: difference / (a.length / 4 * 3) };
   }, { before64: beforeData.toString('base64'), after64: afterData.toString('base64'), roi, beforeMime: beforeFile.endsWith('.jpg') ? 'image/jpeg' : 'image/png', afterMime: afterFile.endsWith('.jpg') ? 'image/jpeg' : 'image/png' });
 }
-async function composeAB(before, after, name, { roi = null, labels = ['PHASE 5', 'PHASE 6'] } = {}) {
+async function composeAB(before, after, name, { roi = null, labels = [`PHASE ${previousPhase}`, `PHASE ${reviewPhase}`] } = {}) {
   const page = await browser.newPage(); const beforeData = await readFile(before), afterData = await readFile(after);
   const result = await page.evaluate(async ({ before64, after64, roi, labels, beforeMime, afterMime }) => {
     const load = async (base64, mime) => { const image = new Image(); image.src = `data:${mime};base64,${base64}`; await image.decode(); return image; };
@@ -333,11 +342,29 @@ try {
   if (!skipSoak) { const soakContext = await browser.newContext({ viewport: { width: 1200, height: 800 } }); const soakPage = await soakContext.newPage(); const soakObserved = observe(soakPage, 'soak-5min'); await soakPage.goto(`${baseURL}/?state=tree`, { waitUntil: 'networkidle' }); await ready(soakPage, 'soak-5min'); await soakPage.evaluate(() => window.__AURORA__.resetPerformance()); const soakStart = Date.now(), soakInitial = await diag(soakPage); for (let iteration = 0; iteration < 10; iteration += 1) { await soakPage.waitForTimeout(30000); await soakPage.keyboard.press(iteration % 2 === 0 ? 'f' : '0'); await soakPage.waitForTimeout(250); await soakPage.keyboard.press('0'); if (iteration % 3 === 2) { await soakPage.keyboard.press('p'); await soakPage.waitForTimeout(100); await soakPage.keyboard.press('p'); } } await soakPage.keyboard.press('0'); await soakPage.waitForTimeout(400); const soakFinal = await diag(soakPage); await capture(soakPage, 'soak-5min-final.png'); checkObserved(soakObserved, 'soak-5min'); await soakContext.close(); const durationMs = Date.now() - soakStart; check(durationMs >= 300000 && soakFinal.resources.geometries === soakInitial.resources.geometries && soakFinal.resources.textures === soakInitial.resources.textures && soakFinal.renderedFrameCount > soakInitial.renderedFrameCount + 1000 && soakFinal.activeLoopCount === 1 && finiteState(soakFinal), '5 分钟资源、帧推进与单 RAF 稳定', 'soak-5min', { durationMs, initial: soakInitial.resources, final: soakFinal.resources }); report.scenarios['soak-5min'] = { durationMs, initial: soakInitial, final: soakFinal, observed: soakObserved }; }
 
   await composeAB(path.join(phase5, 'desktop-overview.png'), path.join(output, 'desktop-overview.png'), 'ab-overview.png'); const treeDetailAB = await composeAB(path.join(phase5, 'desktop-tree-detail.png'), path.join(output, 'desktop-tree-detail.png'), 'ab-tree-detail.png'); await composeAB(path.join(phase5, 'desktop-tree.png'), path.join(output, 'desktop-tree.png'), 'ab-ground.png', { roi: { x: 0, y: 470, width: 1440, height: 260 } }); await composeAB(path.join(phase5, 'desktop-flake.png'), path.join(output, 'desktop-flake.png'), 'ab-signature-flake.png');
-  const previousRecord = JSON.parse(await readFile(path.join(phase5, 'verification.json'), 'utf8')); report.microComparison = { phase5: { desktop: previousRecord.scenarios['desktop-tree-detail'].diagnostics.effectiveMicroParticles, mobile390: previousRecord.scenarios['mobile-390-tree-detail'].diagnostics.effectiveMicroParticles }, phase6: { desktop: report.scenarios['desktop-tree-detail'].diagnostics.effectiveMicroParticles, mobile390: report.scenarios['mobile-390-tree-detail'].diagnostics.effectiveMicroParticles }, image: treeDetailAB }; check(report.microComparison.phase6.desktop > report.microComparison.phase5.desktop * 1.5 && report.microComparison.phase6.mobile390 > report.microComparison.phase5.mobile390 * 1.2 && treeDetailAB.afterMetrics.p95 >= treeDetailAB.beforeMetrics.p95, '细粒数量与树冠 P95 同时恢复而非仅计数增加', 'micro-ab', report.microComparison); const scatterMark = previousRecord.scenarios['desktop-record'].marks.find((mark) => mark.gather === 0); const beforeScatter = path.join(phase5, 'sequences', 'record-director', `frame-${String(scatterMark.frame).padStart(4, '0')}.jpg`); const afterScatterFrame = report.scenarios['desktop-record'].marks.find((mark) => mark.label === 'scatter').frame; const afterScatter = path.join(recordDirectory, `frame-${String(afterScatterFrame).padStart(4, '0')}.jpg`); await composeAB(beforeScatter, afterScatter, 'ab-scatter.png', { labels: ['PHASE 5 RECORD SCATTER', 'PHASE 6 RECORD SCATTER'] });
+  const previousRecord = JSON.parse(await readFile(path.join(phase5, 'verification.json'), 'utf8'));
+  const previousKey = `phase${previousPhase}`, currentKey = `phase${reviewPhase}`;
+  report.microComparison = { [previousKey]: { desktop: previousRecord.scenarios['desktop-tree-detail'].diagnostics.effectiveMicroParticles, mobile390: previousRecord.scenarios['mobile-390-tree-detail'].diagnostics.effectiveMicroParticles }, [currentKey]: { desktop: report.scenarios['desktop-tree-detail'].diagnostics.effectiveMicroParticles, mobile390: report.scenarios['mobile-390-tree-detail'].diagnostics.effectiveMicroParticles }, image: treeDetailAB };
+  if (reviewPhase === 8) check(report.microComparison[currentKey].desktop >= report.microComparison[previousKey].desktop * .85 && report.microComparison[currentKey].mobile390 >= report.microComparison[previousKey].mobile390 * .85, '枝团重分配后有效细粒保持同口径合理范围', 'micro-ab', report.microComparison);
+  else check(report.microComparison[currentKey].desktop > report.microComparison[previousKey].desktop * 1.5 && report.microComparison[currentKey].mobile390 > report.microComparison[previousKey].mobile390 * 1.2 && treeDetailAB.afterMetrics.p95 >= treeDetailAB.beforeMetrics.p95, '细粒数量与树冠 P95 同时恢复而非仅计数增加', 'micro-ab', report.microComparison);
+  const scatterMark = previousRecord.scenarios['desktop-record'].marks.find((mark) => mark.label === 'scatter') || previousRecord.scenarios['desktop-record'].marks.find((mark) => mark.gather === 0 || mark.diagnostics?.gather < 0.05); const beforeScatter = path.join(phase5, 'sequences', 'record-director', `frame-${String(scatterMark.frame).padStart(4, '0')}.jpg`); const afterScatterFrame = report.scenarios['desktop-record'].marks.find((mark) => mark.label === 'scatter').frame; const afterScatter = path.join(recordDirectory, `frame-${String(afterScatterFrame).padStart(4, '0')}.jpg`); await composeAB(beforeScatter, afterScatter, 'ab-scatter.png', { labels: [`PHASE ${previousPhase} RECORD SCATTER`, `PHASE ${reviewPhase} RECORD SCATTER`] });
   const interContext = await browser.newContext({ viewport: { width: 1440, height: 900 } }); const interPage = await interContext.newPage(); await interPage.goto(`${baseURL}/?state=xsy&freeze=1&font=inter`, { waitUntil: 'networkidle' }); await ready(interPage, 'title-inter'); await capture(interPage, 'desktop-title-inter.png'); const interDiag = await diag(interPage); check(interDiag.nameFont.family === 'Inter', 'Inter 同口径对照生效', 'title-inter', interDiag.nameFont); await interContext.close(); await composeAB(path.join(output, 'desktop-title-inter.png'), path.join(output, 'desktop-xs' + 'y.png'), 'ab-title-font.png', { labels: ['INTER 500', 'CINZEL 450'] });
-  for (const [name, roi] of Object.entries({ sky: { x: 0, y: 40, width: 1440, height: 190 }, mountains: { x: 0, y: 245, width: 1440, height: 190 }, snowfield: { x: 0, y: 465, width: 1440, height: 175 }, tree: { x: 430, y: 130, width: 580, height: 430 } })) report.environmentROI[name] = await composeAB(path.join(phase5, 'desktop-overview.png'), path.join(output, 'desktop-overview.png'), `roi-${name}.png`, { roi, labels: [`PHASE 5 ${name.toUpperCase()}`, `PHASE 6 ${name.toUpperCase()}`] });
+  for (const [name, roi] of Object.entries({ sky: { x: 0, y: 40, width: 1440, height: 190 }, mountains: { x: 0, y: 245, width: 1440, height: 190 }, snowfield: { x: 0, y: 465, width: 1440, height: 175 }, tree: { x: 430, y: 130, width: 580, height: 430 } })) report.environmentROI[name] = await composeAB(path.join(phase5, 'desktop-overview.png'), path.join(output, 'desktop-overview.png'), `roi-${name}.png`, { roi, labels: [`PHASE ${previousPhase} ${name.toUpperCase()}`, `PHASE ${reviewPhase} ${name.toUpperCase()}`] });
+  if (reviewPhase === 8) {
+    await composeAB(path.join(phase5, 'desktop-glyph.png'), path.join(output, 'desktop-glyph.png'), 'ab-signature-glyph.png');
+    await composeAB(path.join(phase5, 'desktop-max-glyph.png'), path.join(output, 'desktop-max-glyph.png'), 'ab-signature-max.png');
+    await composeAB(path.join(phase5, 'desktop-xs' + 'y.png'), path.join(output, 'desktop-xs' + 'y.png'), 'ab-xsy.png');
+    await composeAB(path.join(phase5, 'desktop-record.png'), path.join(output, 'desktop-record.png'), 'ab-record.png');
+    for (const mode of ['overview', 'flake', 'glyph', 'max-glyph']) await composeAB(path.join(phase5, `mobile-390-${mode}.png`), path.join(output, `mobile-390-${mode}.png`), `ab-mobile-${mode}.png`);
+    await composeAB(path.join(phase5, 'mobile-landscape-844x390.png'), path.join(output, 'mobile-landscape-844x390.png'), 'ab-landscape.png');
+    report.p1 = {
+      semantic: Object.fromEntries(['desktop-flake', 'desktop-glyph', 'desktop-max-glyph', 'mobile-390-flake', 'mobile-390-glyph', 'mobile-390-max-glyph'].map((name) => [name, report.scenarios[name].diagnostics.signatureSemanticDetail])),
+      contact: Object.fromEntries(['desktop-overview', 'desktop-tree', 'desktop-scatter'].map((name) => [name, report.scenarios[name].diagnostics.environment.contact])),
+      notes: '主晶面保留在共享图集；三级枝、晶脊与细霜由同一投影尺寸连续驱动。树底接触、薄雾和碎光共用原环境绘制。',
+    };
+  }
 
-  await generateOG(); await exec('npm', ['run', 'build'], { cwd: root }); report.ogRegeneratedFrom = 'artifacts/reviews/phase-6/desktop-record.png'; report.build = await collectBuild(); check(report.build.files.some((file) => file.path === 'assets/og-xsy.jpg') && report.build.files.some((file) => /Cinzel-.*\.ttf$/.test(file.path)) && report.build.files.some((file) => file.path === 'licenses/Cinzel-OFL.txt'), 'OG、Cinzel 与许可证进入最终静态包', 'build'); await verifySubpath(report.build);
+  await generateOG(); await exec('npm', ['run', 'build'], { cwd: root }); report.ogRegeneratedFrom = `artifacts/reviews/phase-${reviewPhase}/desktop-record.png`; report.build = await collectBuild(); check(report.build.files.some((file) => file.path === 'assets/og-xsy.jpg') && report.build.files.some((file) => /Cinzel-.*\.ttf$/.test(file.path)) && report.build.files.some((file) => file.path === 'licenses/Cinzel-OFL.txt'), 'OG、Cinzel 与许可证进入最终静态包', 'build'); await verifySubpath(report.build);
 } catch (error) {
   report.fatalError = error.message; report.failures.push({ scenario: 'fatal', label: error.message });
 } finally {
@@ -345,7 +372,7 @@ try {
     realDevice: false,
     realHuman: false,
     reason: '当前执行环境未提供真实 iPhone、Android、微信 WebView 或真人参与者；移动视口模拟不替代真机。',
-    checklist: 'artifacts/reviews/phase-6/device-human-checklist.md',
+    checklist: `artifacts/reviews/phase-${reviewPhase}/device-human-checklist.md`,
   };
   report.longTermSave = {
     poster: 'artifacts/deliverables/xsy-winter-letter.png',
@@ -360,17 +387,18 @@ try {
   await writeFile(path.join(output, 'verification.json'), JSON.stringify(report, null, 2));
   const sequenceEvidence = Object.fromEntries(Object.entries(report.scenarios).filter(([, value]) => value.directory).map(([key, value]) => [key, { path: value.directory, frames: value.frames }]));
   const delivery = {
-    phase: 6, status: report.summary.passed ? 'review-handoff' : 'review-blocked', generatedFrom: 'artifacts/reviews/phase-6/verification.json', baseRef: report.baseRef,
+    phase: reviewPhase, status: report.summary.passed ? 'review-handoff' : 'review-blocked', generatedFrom: `artifacts/reviews/phase-${reviewPhase}/verification.json`, baseRef: report.baseRef,
     summary: report.summary, build: report.build || null, subpath: report.subpath || null,
     focus: { before: { samples: 36, offscreenSamples: 4, maxCenterError: 1.346436350345053 }, after: Object.fromEntries(Object.entries(report.focus).map(([key, value]) => [key, { trace: value.trace, initialVisible: value.initialVisible, metrics: value.metrics }])) },
     microComparison: report.microComparison || null,
+    p1: report.p1 || null,
     deviceHumanCoverage: report.deviceHumanCoverage,
     longTermSave: report.longTermSave,
     recordTimeline: { gatherEnd: 4.4, holdEnd: 11.4, scatterEnd: 15.4, quietEnd: 16.2, regatherEnd: 20.2, nameStart: 20.0, nameDuration: 3.0, finalLockup: 26.5, quietSeconds: 0.8 },
     implementation: { environment: 'src/scene/WinterEnvironment.js', interaction: 'src/core/Interaction.js', signature: 'src/scene/SignatureSnow.js', reading: 'src/core/Experience.js + index.html + src/style.css', title: 'Cinzel 450 + Inter fallback；X→S→Y 与一次扫光保留', particleIdentityNarrative: '聚字仍为美术化来源，不宣称真实跨系统粒子追踪。' },
     performance: Object.fromEntries(['desktop-overview', 'desktop-tree', 'desktop-tree-detail', 'desktop-flake', 'desktop-max-glyph', 'mobile-390-tree-detail', 'mobile-390-max-glyph', 'desktop-record'].filter((name) => report.scenarios[name]).map((name) => { const d = report.scenarios[name].diagnostics; return [name, { performance: d.performance, drawCalls: d.drawCalls, dpr: d.dpr, resources: d.resources, effectiveMicroParticles: d.effectiveMicroParticles, textureMemory: d.signatureTextureMemory }]; })),
     soak: report.scenarios['soak-5min'] ? { durationMs: report.scenarios['soak-5min'].durationMs, initialFrames: report.scenarios['soak-5min'].initial.renderedFrameCount, finalFrames: report.scenarios['soak-5min'].final.renderedFrameCount, performance: report.scenarios['soak-5min'].final.performance, resourcesInitial: report.scenarios['soak-5min'].initial.resources, resourcesFinal: report.scenarios['soak-5min'].final.resources } : { completed: false },
-    evidence: { verification: 'artifacts/reviews/phase-6/verification.json', screenshots: report.summary.screenshots, sequences: sequenceEvidence, format: '真实 JPEG 固定帧，不是视频', ab: report.ab, environmentROI: report.environmentROI, stability: Object.fromEntries(Object.entries(report.stability).map(([key, value]) => [key, value.analysis])), replay: { seed: report.replay.seed, path: report.replay.path, replayPath: report.replay.replayPath } },
+    evidence: { verification: `artifacts/reviews/phase-${reviewPhase}/verification.json`, screenshots: report.summary.screenshots, sequences: sequenceEvidence, format: '真实 JPEG 固定帧，不是视频', ab: report.ab, environmentROI: report.environmentROI, stability: Object.fromEntries(Object.entries(report.stability).map(([key, value]) => [key, value.analysis])), replay: { seed: report.replay.seed, path: report.replay.path, replayPath: report.replay.replayPath } },
     unverified: ['iOS/Android/微信 WebView 真机', '真人收礼体验测试', '独立 GPU timer、发热与功耗', '线上 HTTPS/OG 与真实聊天卡片', '完整视频与平台压缩后的动态舒适度', '离线 HTML 的 file:// 与断网验证'], git: '未暂存、未提交、未推送、未发布',
   };
   await writeFile(path.join(output, 'delivery.json'), JSON.stringify(delivery, null, 2)); await browser.close();
