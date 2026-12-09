@@ -9,6 +9,7 @@ import { createWinterEnvironment } from '../scene/WinterEnvironment.js';
 import { createSnowfield } from '../scene/Snowfield.js';
 import { createWind } from '../scene/Wind.js';
 import { createNameReveal } from '../scene/NameReveal.js';
+import { createSkyStory } from '../scene/SkyStory.js';
 import { createPostProcessing } from '../scene/PostProcessing.js';
 import { createInteraction } from './Interaction.js';
 import { createPostcard } from './Postcard.js';
@@ -30,6 +31,8 @@ export class Experience {
     const requestedName = this.params.get('name');
     this.reviewName = requestedName === null ? null : requestedName === 'manual' ? 0 : THREE.MathUtils.clamp(Number(requestedName) || 0, 0, 1);
     this.reviewSeek = this.params.get('seek') === '1';
+    const requestedStory = this.params.get('story');
+    this.reviewStory = requestedStory === null ? null : requestedStory === 'manual' ? 0 : THREE.MathUtils.clamp(Number(requestedStory) || 0, 0, 1);
     this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.reducedMotion = this.motionQuery.matches;
     this.quality = selectQuality();
@@ -41,6 +44,7 @@ export class Experience {
     this.targetGather = this.reviewState === 'scatter' ? 0 : 1;
     this.nameGather = this.reviewName ?? (this.reducedMotion || this.reviewState === 'xsy' || this.reviewZoom || this.freezeTime ? 1 : 0);
     this.nameSweep = 0;
+    this.storyProgress = this.reviewStory ?? (this.reducedMotion || this.reviewState || this.reviewZoom || this.freezeTime ? 1 : 0);
     this.ready = false;
     this.disposed = false;
     this.failed = false;
@@ -75,6 +79,7 @@ export class Experience {
     this.tree = createTree(this.scene, this.quality);
     this.snow = createSnow(this.scene, this.quality);
     this.name = createNameReveal(this.scene, this.quality, { fontOverride: this.params.get('font') });
+    this.skyStory = createSkyStory(this.scene, { enabled: this.params.get('sky-story') !== 'off' });
     this.actorBridge = {
       camera: this.camera,
       focusWeight: 0,
@@ -285,6 +290,7 @@ export class Experience {
     this.ground.setPixelRatio(pixelRatio, height);
     this.snow.setPixelRatio(pixelRatio, height);
     this.name.resize(width, height, pixelRatio);
+    this.skyStory.resize(width, height, pixelRatio);
     this.updateReadingLayout();
     this.requestRender();
   }
@@ -348,6 +354,11 @@ export class Experience {
   }
 
   updateNameGather() {
+    if (this.reviewStory !== null && this.reviewName === null) {
+      this.nameGather = this.storyProgress >= 1 ? 1 : 0;
+      this.nameSweep = 0;
+      return;
+    }
     if (this.reviewName !== null) {
       this.nameGather = this.reviewName;
       this.nameSweep = 0;
@@ -363,6 +374,18 @@ export class Experience {
     this.nameGather = smootherstep((this.time - start) / duration);
     const sweepStart = start + duration + CONFIG.name.sweepDelay;
     this.nameSweep = smootherstep((this.time - sweepStart) / CONFIG.name.sweepDuration);
+  }
+
+  updateStoryProgress() {
+    if (this.reviewStory !== null) {
+      this.storyProgress = this.reviewStory;
+      return;
+    }
+    if (this.reducedMotion || this.reviewState || this.reviewZoom || this.freezeTime) {
+      this.storyProgress = 1;
+      return;
+    }
+    this.storyProgress = smootherstep(this.time / (this.record ? 4.2 : 5.4));
   }
 
   updateCamera(delta) {
@@ -415,6 +438,7 @@ export class Experience {
       this.gather = this.targetGather;
       this.nameGather = 1;
       this.nameSweep = 0;
+      this.storyProgress = 1;
     }
     this.requestRender();
   }
@@ -479,6 +503,7 @@ export class Experience {
       if (!this.reducedMotion && !this.freezeTime) this.time += delta;
       this.updateGather(delta);
       this.updateNameGather();
+      this.updateStoryProgress();
       this.wind.update(this.time);
       this.snow.updateFocus(this.time, this.wind.state);
       this.updateCamera(delta);
@@ -488,10 +513,13 @@ export class Experience {
         zoom.environmentWeight = Math.max(zoom.environmentWeight, THREE.MathUtils.lerp(CONFIG.environment.scaleWeights[1][1], 1, opening));
       }
       const motionScale = this.reducedMotion ? 0 : 1;
-      this.tree.update(this.time, this.gather, this.camera, motionScale, zoom.microDetail, zoom.detailPost);
+      this.skyStory.update(this.storyProgress, this.camera, this.time);
+      const skyState = this.skyStory.state;
+      const activeSkyStory = skyState.enabled && skyState.storyProgress < 0.9999 ? skyState : null;
+      this.tree.update(this.time, this.gather, this.camera, motionScale, zoom.microDetail, zoom.detailPost, activeSkyStory);
       this.ground.update(this.time, this.wind.state);
       this.snow.update(this.time, this.camera, zoom.focusWeight, this.wind.state);
-      this.snowfield.update(this.time, zoom.environmentWeight);
+      this.snowfield.update(this.time, zoom.environmentWeight, skyState.aftermathWeight);
       this.environment.update(zoom, this.camera, this.gather);
       this.aurora.update(this.time, zoom.environmentWeight, this.wind.state);
       this.actorBridge.focusWeight = zoom.focusWeight;
@@ -536,6 +564,7 @@ export class Experience {
         snowParticles: this.snow.count,
         environment: this.environment.getDiagnostics(),
         snowfield: this.snowfield.getDiagnostics(),
+        skyStory: this.skyStory.getDiagnostics(),
         wind: {
           direction: this.wind.state.direction.toArray().map((value) => Number(value.toFixed(4))),
           gust: Number(this.wind.state.gust.toFixed(4)),
@@ -609,6 +638,12 @@ export class Experience {
         zoom: this.interaction.getDiagnostics(),
         drawCalls: this.renderer.info.render.calls,
       }),
+      seekStory: (value) => {
+        if (this.reviewStory === null || !Number.isFinite(value)) return false;
+        this.reviewStory = THREE.MathUtils.clamp(value, 0, 1);
+        this.requestRender();
+        return true;
+      },
       seekName: (value) => {
         if (this.reviewName === null || !Number.isFinite(value)) return false;
         this.reviewName = THREE.MathUtils.clamp(value, 0, 1);
@@ -669,6 +704,7 @@ export class Experience {
     window.removeEventListener('pagehide', this.onPageHide);
     this.interaction.dispose();
     this.name.dispose();
+    this.skyStory.dispose();
     this.tree.dispose();
     this.ground.dispose();
     this.snow.dispose();

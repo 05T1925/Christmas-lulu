@@ -102,7 +102,9 @@ function createActorBindings(points) {
   add('center', [0, 0], 1);
 
   const used = new Set();
-  return specs.map((spec) => {
+  const selectedSpecs = specs.slice(0, CONFIG.name.actorCount);
+  if (selectedSpecs.length !== CONFIG.name.actorCount) throw new Error('主演锚点数量与配置不一致');
+  return selectedSpecs.map((spec) => {
     const sourceU = THREE.MathUtils.clamp(0.5 + spec.sourceLocal[0] * 1.6, 0, 1);
     const sourceV = THREE.MathUtils.clamp(0.5 - spec.sourceLocal[1] * 1.6, 0, 1);
     let targetPointIndex = -1;
@@ -116,6 +118,7 @@ function createActorBindings(points) {
         targetPointIndex = index;
       }
     }
+    if (targetPointIndex < 0) throw new Error(`主演 ${spec.actorId} 没有有效目标字形点`);
     used.add(targetPointIndex);
     return { ...spec, targetPointIndex };
   });

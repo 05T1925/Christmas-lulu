@@ -29,6 +29,7 @@ const pointVertexShader = /* glsl */ `
   uniform vec3 uScatterWind;
   uniform float uScatterWindSpeed;
   uniform float uGlobalFade;
+  uniform float uStoryResponse;
   varying vec3 vColor;
   varying float vAlpha;
 
@@ -60,7 +61,8 @@ const pointVertexShader = /* glsl */ `
     vec2 ndc = gl_Position.xy / max(gl_Position.w, 0.001);
     float onScreen = step(abs(ndc.x), 1.08) * step(abs(ndc.y), 1.08);
     float micro = aMicro * uMicroDetail * onScreen * smoothstep(uMinPixel, uFullPixel, size);
-    vAlpha = aAlpha * depthFade * twinkle * mix(1.06, 1.0, local) * (1.0 - micro * uParentFade) * uGlobalFade;
+    float storyRim = smoothstep(0.65, 1.85, length(position.xz)) * smoothstep(-2.1, 2.6, position.y);
+    vAlpha = aAlpha * depthFade * twinkle * mix(1.06, 1.0, local) * (1.0 - micro * uParentFade) * uGlobalFade * (1.0 + uStoryResponse * storyRim * 0.18);
     vColor = aColor;
   }
 `;
@@ -168,6 +170,7 @@ function createPointLayer({ positions, sizes, phases, alphas, colors, micro, ran
       uScatterWind: { value: new THREE.Vector3(...CONFIG.tree.scatterWind) },
       uScatterWindSpeed: { value: CONFIG.tree.scatterWindSpeed },
       uGlobalFade: { value: 1 },
+      uStoryResponse: { value: 0 },
     },
     vertexShader: pointVertexShader,
     fragmentShader: glint ? glintFragmentShader : pointFragmentShader,
@@ -437,11 +440,19 @@ function createTopStar() {
 
   return {
     group,
-    update(time, gather, camera, fade = 1) {
-      const appear = smoothstep((gather - 0.56) / 0.44) * fade;
+    instanceCount: 1,
+    update(time, gather, camera, fade = 1, story = null) {
+      const storyActive = story && story.storyProgress < 0.9999;
+      const gatheredAppear = smoothstep((gather - 0.56) / 0.44) * fade;
+      const appear = storyActive ? Math.max(gatheredAppear, 1 - smoothstep(story.storyProgress)) : gatheredAppear;
       const breath = 0.96 + Math.sin(time * 0.8) * 0.04;
-      group.scale.setScalar(Math.max(0.001, appear * breath));
-      group.position.y = CONFIG.tree.baseY + CONFIG.tree.height + offsetY + Math.sin(time * 0.55) * CONFIG.tree.star.floatAmount;
+      group.scale.setScalar(Math.max(0.001, appear * breath * (storyActive ? story.scale : 1)));
+      if (storyActive) group.position.copy(story.actorWorld);
+      else {
+        group.position.x = 0;
+        group.position.z = 0;
+        group.position.y = CONFIG.tree.baseY + CONFIG.tree.height + offsetY + Math.sin(time * 0.55) * CONFIG.tree.star.floatAmount;
+      }
       group.lookAt(camera.position);
       fillMaterial.opacity = appear * 0.68;
       outlineMaterial.opacity = appear * 0.68;
@@ -505,12 +516,13 @@ export function createTree(scene, quality) {
 
   return {
     group,
+    topStar: star,
     count,
     microCapacity: microdetail.capacity,
     get activeMicroParticles() { return microdetail.activeChildren; },
     get effectiveMicroParticles() { return microdetail.effectiveChildren; },
     get visibleMicroClusters() { return microdetail.visibleClusters; },
-    update(time, gather, camera, motionScale = 1, microDetail = 0, detailPost = 0) {
+    update(time, gather, camera, motionScale = 1, microDetail = 0, detailPost = 0, skyStory = null) {
       const globalFade = 1 - detailPost * 0.997;
       group.rotation.y = time * CONFIG.tree.spinSpeed * motionScale;
       group.rotation.z = Math.sin(time * 0.31) * 0.004 * motionScale;
@@ -521,13 +533,14 @@ export function createTree(scene, quality) {
         material.uniforms.uGather.value = gather;
         material.uniforms.uMicroDetail.value = microDetail;
         material.uniforms.uGlobalFade.value = globalFade;
+        material.uniforms.uStoryResponse.value = skyStory?.aftermathWeight || 0;
       }
       for (const material of ribbonMaterials) {
         material.uniforms.uTime.value = time;
         material.uniforms.uGather.value = gather;
         material.uniforms.uGlobalFade.value = globalFade;
       }
-      star.update(time, gather, camera, globalFade);
+      star.update(time, gather, camera, globalFade, skyStory);
       microdetail.update(time, gather, camera, microDetail * globalFade);
     },
     setPixelRatio(pixelRatio, viewportHeight) {

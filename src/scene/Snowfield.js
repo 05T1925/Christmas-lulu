@@ -21,6 +21,7 @@ export function createSnowfield(scene, { enabled = false, wind } = {}) {
       uWeight: { value: 1 },
       uWindDir: { value: new THREE.Vector2(0.94, 0.342).normalize() },
       uWindGust: { value: 0 },
+      uStoryResponse: { value: 0 },
       uHorizonColor: { value: new THREE.Color(CONFIG.environment.colors.horizon) },
       uSnowColor: { value: new THREE.Color('#263e4b') },
     },
@@ -36,6 +37,7 @@ export function createSnowfield(scene, { enabled = false, wind } = {}) {
       uniform float uWeight;
       uniform vec2 uWindDir;
       uniform float uWindGust;
+      uniform float uStoryResponse;
       uniform vec3 uHorizonColor;
       uniform vec3 uSnowColor;
       varying vec3 vWorld;
@@ -62,7 +64,8 @@ export function createSnowfield(scene, { enabled = false, wind } = {}) {
         float contactHalo = exp(-dot(p * vec2(0.30, 0.52), p * vec2(0.30, 0.52)));
         vec3 color = mix(uHorizonColor, uSnowColor, 1.0 - smoothstep(2.0, 16.0, distanceFromTree));
         color *= albedo * (1.0 - contact * 0.075);
-        color += vec3(0.0035, 0.0048, 0.0058) * contactHalo;
+        color += vec3(0.0035, 0.0048, 0.0058) * contactHalo * (1.0 + uStoryResponse * 0.32);
+        color += vec3(0.0020, 0.0026, 0.0030) * contact * uStoryResponse * (0.35 + ridge * 0.25);
         float looseSnow = pow(max(0.0, sin(dot(p, uWindDir) * 10.0 - uTime * 0.18)), 18.0)
           * noise(p * 1.7 + 8.0) * uWindGust * smoothstep(2.0, 8.0, distanceFromTree);
         color += vec3(0.008, 0.010, 0.012) * looseSnow;
@@ -85,11 +88,12 @@ export function createSnowfield(scene, { enabled = false, wind } = {}) {
 
   return {
     get enabled() { return enabled; },
-    update(time, environmentWeight) {
+    update(time, environmentWeight, storyResponse = 0) {
       weight = environmentWeight;
       mesh.visible = enabled && environmentWeight > 0.02;
       material.uniforms.uTime.value = time;
       material.uniforms.uWeight.value = environmentWeight;
+      material.uniforms.uStoryResponse.value = storyResponse;
       if (wind) {
         material.uniforms.uWindDir.value.copy(wind.direction);
         material.uniforms.uWindGust.value = wind.near;
@@ -108,6 +112,7 @@ export function createSnowfield(scene, { enabled = false, wind } = {}) {
         windGust: material.uniforms.uWindGust.value,
         ridgeTimeRate: 0,
         looseSnowTimeRate: 0.18,
+        storyResponse: Number(material.uniforms.uStoryResponse.value.toFixed(4)),
       };
     },
     dispose() {

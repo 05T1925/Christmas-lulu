@@ -1,0 +1,467 @@
+{
+  "phase": "11-independent",
+  "timestamp": "2026-12-09T12:32:18.434Z",
+  "methodology": "独立生产构建后的 Chrome 针对性复检；移动为视口与触摸模拟，不是真机。活动星图与安静长测分开记录。",
+  "checks": [
+    {
+      "label": "1440x900: 所有 seekStory 被接受",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "1440x900: 星图活动期共享两次绘制",
+      "passed": true,
+      "details": {
+        "enabled": true,
+        "storyProgress": 0.08,
+        "pathProgress": 0,
+        "actorId": "sky-star-0",
+        "topStarInstanceCount": 1,
+        "sourceScreen": [
+          70,
+          80
+        ],
+        "currentScreen": [
+          70,
+          80
+        ],
+        "targetScreen": [
+          720,
+          256.9837
+        ],
+        "lineWeight": 1,
+        "pointWeight": 0.65,
+        "aftermathWeight": 0,
+        "fullyOffscreen": false,
+        "finite": true,
+        "scale": 0.38,
+        "drawCalls": 2,
+        "geometryCount": 2,
+        "textureCount": 0,
+        "renderTargetCount": 0
+      }
+    },
+    {
+      "label": "1440x900: 星图期间原生正式标题未提前揭示",
+      "passed": true,
+      "details": {
+        "nameGather": 0,
+        "lockupOpacity": 0
+      }
+    },
+    {
+      "label": "1440x900: 活动期峰值为 25 geometries / 41 总 Draw Calls",
+      "passed": true,
+      "details": {
+        "resources": {
+          "geometries": 25,
+          "textures": 16
+        },
+        "drawCalls": 41
+      }
+    },
+    {
+      "label": "1440x900: 单顶星、有限值与全程可见",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "1440x900: 星落、余波与正式名字顺序正确",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "1440x900: 最终天空故事安静",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "1440x900: 正反向同进度主演位置一致",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "1440x900: actorCount 配置约束后的 24 个演员与唯一目标保持",
+      "passed": true,
+      "details": {
+        "count": 24,
+        "sourceFlakeId": "signature-0",
+        "sharedPointLayer": true,
+        "extraDrawCalls": 0,
+        "uniqueTargetCount": 24,
+        "sourceRegions": [
+          "arm-tip",
+          "inner-plate",
+          "outer-plate",
+          "frost-anchor",
+          "center"
+        ]
+      }
+    },
+    {
+      "label": "390x844: 所有 seekStory 被接受",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "390x844: 星图活动期共享两次绘制",
+      "passed": true,
+      "details": {
+        "enabled": true,
+        "storyProgress": 0.08,
+        "pathProgress": 0,
+        "actorId": "sky-star-0",
+        "topStarInstanceCount": 1,
+        "sourceScreen": [
+          20,
+          150
+        ],
+        "currentScreen": [
+          20,
+          150
+        ],
+        "targetScreen": [
+          195,
+          252.9206
+        ],
+        "lineWeight": 1,
+        "pointWeight": 0.65,
+        "aftermathWeight": 0,
+        "fullyOffscreen": false,
+        "finite": true,
+        "scale": 0.38,
+        "drawCalls": 2,
+        "geometryCount": 2,
+        "textureCount": 0,
+        "renderTargetCount": 0
+      }
+    },
+    {
+      "label": "390x844: 星图期间原生正式标题未提前揭示",
+      "passed": true,
+      "details": {
+        "nameGather": 0,
+        "lockupOpacity": 0
+      }
+    },
+    {
+      "label": "390x844: 活动期峰值为 25 geometries / 41 总 Draw Calls",
+      "passed": true,
+      "details": {
+        "resources": {
+          "geometries": 25,
+          "textures": 16
+        },
+        "drawCalls": 41
+      }
+    },
+    {
+      "label": "390x844: 单顶星、有限值与全程可见",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "390x844: 星落、余波与正式名字顺序正确",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "390x844: 最终天空故事安静",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "390x844: 正反向同进度主演位置一致",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "390x844: actorCount 配置约束后的 24 个演员与唯一目标保持",
+      "passed": true,
+      "details": {
+        "count": 24,
+        "sourceFlakeId": "signature-0",
+        "sharedPointLayer": true,
+        "extraDrawCalls": 0,
+        "uniqueTargetCount": 24,
+        "sourceRegions": [
+          "arm-tip",
+          "inner-plate",
+          "outer-plate",
+          "frost-anchor",
+          "center"
+        ]
+      }
+    },
+    {
+      "label": "sky-story=off: 无星图几何、单顶星且余波为零",
+      "passed": true,
+      "details": {
+        "enabled": false,
+        "storyProgress": 1,
+        "pathProgress": 1,
+        "actorId": "sky-star-0",
+        "topStarInstanceCount": 1,
+        "sourceScreen": [
+          720,
+          450
+        ],
+        "currentScreen": [
+          720,
+          256.9837
+        ],
+        "targetScreen": [
+          720,
+          256.9837
+        ],
+        "lineWeight": 0,
+        "pointWeight": 0,
+        "aftermathWeight": 0,
+        "fullyOffscreen": false,
+        "finite": true,
+        "scale": 1,
+        "drawCalls": 0,
+        "geometryCount": 0,
+        "textureCount": 0,
+        "renderTargetCount": 0
+      }
+    },
+    {
+      "label": "低动态：直接显示最终单顶星、完整名字与安静天空",
+      "passed": true,
+      "details": {
+        "enabled": true,
+        "storyProgress": 1,
+        "pathProgress": 1,
+        "actorId": "sky-star-0",
+        "topStarInstanceCount": 1,
+        "sourceScreen": [
+          20,
+          150
+        ],
+        "currentScreen": [
+          195,
+          149.6102
+        ],
+        "targetScreen": [
+          195,
+          149.6102
+        ],
+        "lineWeight": 0,
+        "pointWeight": 0,
+        "aftermathWeight": 0,
+        "fullyOffscreen": false,
+        "finite": true,
+        "scale": 1,
+        "drawCalls": 0,
+        "geometryCount": 2,
+        "textureCount": 0,
+        "renderTargetCount": 0
+      }
+    },
+    {
+      "label": "控制台错误为 0",
+      "passed": true,
+      "details": []
+    },
+    {
+      "label": "意外外部请求为 0",
+      "passed": true,
+      "details": []
+    },
+    {
+      "label": "主资源失败为 0",
+      "passed": true,
+      "details": []
+    }
+  ],
+  "failures": [],
+  "viewports": {
+    "1440x900": {
+      "samples": 8,
+      "activePeak": {
+        "geometries": 25,
+        "textures": 16,
+        "drawCalls": 41
+      },
+      "finalQuiet": {
+        "enabled": true,
+        "storyProgress": 1,
+        "pathProgress": 1,
+        "actorId": "sky-star-0",
+        "topStarInstanceCount": 1,
+        "sourceScreen": [
+          70,
+          80
+        ],
+        "currentScreen": [
+          720,
+          256.9837
+        ],
+        "targetScreen": [
+          720,
+          256.9837
+        ],
+        "lineWeight": 0,
+        "pointWeight": 0,
+        "aftermathWeight": 0,
+        "fullyOffscreen": false,
+        "finite": true,
+        "scale": 1,
+        "drawCalls": 0,
+        "geometryCount": 2,
+        "textureCount": 0,
+        "renderTargetCount": 0
+      },
+      "titleAtConstellation": {
+        "nameGather": 0,
+        "lockupOpacity": 0
+      },
+      "reverseMidResidual": 0,
+      "actorContract": {
+        "count": 24,
+        "sourceFlakeId": "signature-0",
+        "sharedPointLayer": true,
+        "extraDrawCalls": 0,
+        "uniqueTargetCount": 24,
+        "sourceRegions": [
+          "arm-tip",
+          "inner-plate",
+          "outer-plate",
+          "frost-anchor",
+          "center"
+        ]
+      }
+    },
+    "390x844": {
+      "samples": 8,
+      "activePeak": {
+        "geometries": 25,
+        "textures": 16,
+        "drawCalls": 41
+      },
+      "finalQuiet": {
+        "enabled": true,
+        "storyProgress": 1,
+        "pathProgress": 1,
+        "actorId": "sky-star-0",
+        "topStarInstanceCount": 1,
+        "sourceScreen": [
+          20,
+          150
+        ],
+        "currentScreen": [
+          195,
+          252.9206
+        ],
+        "targetScreen": [
+          195,
+          252.9206
+        ],
+        "lineWeight": 0,
+        "pointWeight": 0,
+        "aftermathWeight": 0,
+        "fullyOffscreen": false,
+        "finite": true,
+        "scale": 1,
+        "drawCalls": 0,
+        "geometryCount": 2,
+        "textureCount": 0,
+        "renderTargetCount": 0
+      },
+      "titleAtConstellation": {
+        "nameGather": 0,
+        "lockupOpacity": 0
+      },
+      "reverseMidResidual": 0,
+      "actorContract": {
+        "count": 24,
+        "sourceFlakeId": "signature-0",
+        "sharedPointLayer": true,
+        "extraDrawCalls": 0,
+        "uniqueTargetCount": 24,
+        "sourceRegions": [
+          "arm-tip",
+          "inner-plate",
+          "outer-plate",
+          "frost-anchor",
+          "center"
+        ]
+      }
+    }
+  },
+  "fallbacks": {
+    "off": {
+      "enabled": false,
+      "storyProgress": 1,
+      "pathProgress": 1,
+      "actorId": "sky-star-0",
+      "topStarInstanceCount": 1,
+      "sourceScreen": [
+        720,
+        450
+      ],
+      "currentScreen": [
+        720,
+        256.9837
+      ],
+      "targetScreen": [
+        720,
+        256.9837
+      ],
+      "lineWeight": 0,
+      "pointWeight": 0,
+      "aftermathWeight": 0,
+      "fullyOffscreen": false,
+      "finite": true,
+      "scale": 1,
+      "drawCalls": 0,
+      "geometryCount": 0,
+      "textureCount": 0,
+      "renderTargetCount": 0
+    },
+    "reducedMotion": {
+      "skyStory": {
+        "enabled": true,
+        "storyProgress": 1,
+        "pathProgress": 1,
+        "actorId": "sky-star-0",
+        "topStarInstanceCount": 1,
+        "sourceScreen": [
+          20,
+          150
+        ],
+        "currentScreen": [
+          195,
+          149.6102
+        ],
+        "targetScreen": [
+          195,
+          149.6102
+        ],
+        "lineWeight": 0,
+        "pointWeight": 0,
+        "aftermathWeight": 0,
+        "fullyOffscreen": false,
+        "finite": true,
+        "scale": 1,
+        "drawCalls": 0,
+        "geometryCount": 2,
+        "textureCount": 0,
+        "renderTargetCount": 0
+      },
+      "nameGather": 1
+    }
+  },
+  "observed": {
+    "errors": [],
+    "external": [],
+    "requestFailures": []
+  },
+  "summary": {
+    "passed": true,
+    "assertionFailures": 0,
+    "viewportCount": 2,
+    "checks": 23
+  }
+}
