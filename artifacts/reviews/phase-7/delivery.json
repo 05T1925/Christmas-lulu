@@ -1,0 +1,221 @@
+{
+  "phase": 7,
+  "status": "local-candidate-awaiting-authorization",
+  "generatedFrom": "artifacts/reviews/phase-7/verification.json",
+  "summary": {
+    "passed": true,
+    "assertionFailures": 0,
+    "implementationChanged": false,
+    "reusedPhase6Review": true,
+    "localPreflightPassed": true,
+    "realDeviceVerified": false,
+    "realHumanVerified": false,
+    "published": false,
+    "note": "通过项仅为本地候选预检，不是真机、真人、线上或最终发布验收。"
+  },
+  "implementationChanged": false,
+  "build": {
+    "totalBytes": 1036707,
+    "totalGzipBytes": 452882,
+    "fileCount": 13,
+    "files": [
+      {
+        "path": "assets/Cinzel-Dzu6Mfm8.ttf",
+        "bytes": 125468,
+        "gzipBytes": 60008
+      },
+      {
+        "path": "assets/index-D86vROQ8.css",
+        "bytes": 8797,
+        "gzipBytes": 2694
+      },
+      {
+        "path": "assets/index-h-dKMtu-.js",
+        "bytes": 665309,
+        "gzipBytes": 167536
+      },
+      {
+        "path": "assets/inter-latin-500-normal-BL9OpVg8.woff",
+        "bytes": 31284,
+        "gzipBytes": 31143
+      },
+      {
+        "path": "assets/inter-latin-500-normal-Cerq10X2.woff2",
+        "bytes": 24272,
+        "gzipBytes": 24253
+      },
+      {
+        "path": "assets/og-xsy.jpg",
+        "bytes": 87289,
+        "gzipBytes": 85690
+      },
+      {
+        "path": "assets/pinyon-script-latin-400-normal-3W0BoeAr.woff",
+        "bytes": 32736,
+        "gzipBytes": 32750
+      },
+      {
+        "path": "assets/pinyon-script-latin-400-normal-HCoaxbyT.woff2",
+        "bytes": 39044,
+        "gzipBytes": 39077
+      },
+      {
+        "path": "index.html",
+        "bytes": 8178,
+        "gzipBytes": 3120
+      },
+      {
+        "path": "licenses/Cinzel-OFL.txt",
+        "bytes": 4383,
+        "gzipBytes": 1973
+      },
+      {
+        "path": "licenses/Inter-OFL.txt",
+        "bytes": 4477,
+        "gzipBytes": 1995
+      },
+      {
+        "path": "licenses/Pinyon-Script-OFL.txt",
+        "bytes": 4389,
+        "gzipBytes": 1976
+      },
+      {
+        "path": "licenses/Three.js-MIT.txt",
+        "bytes": 1081,
+        "gzipBytes": 667
+      }
+    ]
+  },
+  "phase6Baseline": {
+    "verification": "artifacts/reviews/phase-6/verification.json",
+    "delivery": "artifacts/reviews/phase-6/delivery.json",
+    "summary": {
+      "passed": true,
+      "assertionFailures": 0,
+      "scenarioCount": 39,
+      "focusTrajectories": 16,
+      "stabilityChannels": 4,
+      "screenshots": 84,
+      "sequences": 4
+    },
+    "soak": {
+      "durationMs": 303596,
+      "initialFrames": 74,
+      "finalFrames": 18254,
+      "performance": {
+        "samples": 18180,
+        "fpsAverage": 60.01,
+        "frameMsP50": 16.7,
+        "frameMsP95": 16.7,
+        "frameMsP99": 16.8,
+        "longFramesOver50Ms": 0,
+        "longestFrameMs": 33.3,
+        "longTaskCount": 0,
+        "longestLongTaskMs": 0,
+        "inputLatencySamples": 17,
+        "inputToRenderP50Ms": 6.5,
+        "inputToRenderP95Ms": 14.6,
+        "inputToRenderMaxMs": 15.6,
+        "inputLatencyMeaning": "输入事件到下一次包含新状态的 render 完成，不是屏幕显示或 GPU 独立耗时",
+        "includesFramesOver250Ms": true
+      },
+      "resourcesInitial": {
+        "geometries": 22,
+        "textures": 16
+      },
+      "resourcesFinal": {
+        "geometries": 22,
+        "textures": 16
+      }
+    },
+    "note": "实现未修改，复用第六阶段39场景、16轨迹、4通道与5分钟审核；本阶段不重复长测。"
+  },
+  "desktopPreflight": {
+    "errors": [],
+    "requestFailures": [],
+    "externalRequests": [],
+    "readingText": "A WINTER LETTER\nFor XSY\nMerry Christmas\n暂停\n重置",
+    "paused": true,
+    "resumed": false,
+    "note": "真实本机 Chrome，不是手机或真人测试。"
+  },
+  "subpath": {
+    "url": "http://127.0.0.1:49231/Christmas-lulu/",
+    "ready": true,
+    "failed": false,
+    "font": {
+      "family": "Cinzel",
+      "weight": 450,
+      "size": 320,
+      "tracking": 8
+    },
+    "consoleErrors": [],
+    "requestFailures": [],
+    "externalRequests": [],
+    "ogImageStatus": 200,
+    "fontStatus": 200,
+    "licenseStatus": 200,
+    "realFileCopy": true
+  },
+  "deviceHumanCoverage": {
+    "realDeviceVerified": false,
+    "realHumanVerified": false,
+    "desktopChromePreflight": true,
+    "missing": [
+      "iPhone Safari",
+      "Android Chrome",
+      "微信 WebView",
+      "小屏与高 DPR 真机",
+      "3–8 位真人参与者"
+    ],
+    "reason": "当前执行环境未提供真实手机、微信或经同意的真人参与者；不补造反馈。",
+    "checklist": "artifacts/reviews/phase-6/device-human-checklist.md"
+  },
+  "publication": {
+    "authorization": false,
+    "published": false,
+    "finalURL": null,
+    "onlineOGVerified": false,
+    "shareCardVerified": false,
+    "qrCodeVerified": false,
+    "nextStep": "需用户单独明确发布授权后，加载官方 sites 发布流程并执行 HTTPS、OG、聊天卡片、真实手机与扫码验证。"
+  },
+  "longTermSave": {
+    "poster": "artifacts/deliverables/xsy-winter-letter.png",
+    "og": "public/assets/og-xsy.jpg",
+    "fixedFrames": "artifacts/reviews/phase-6/final-sequences/2026-12-08T11-47-37-828Z/record-director",
+    "video": {
+      "available": false,
+      "encoderAvailable": false,
+      "reason": "本机未提供 FFmpeg；第六阶段真实固定帧保留，不伪造 MP4。"
+    },
+    "qrCode": {
+      "available": false,
+      "reason": "没有发布授权和正式 HTTPS 网址。"
+    },
+    "offlineHtml": {
+      "available": false,
+      "reason": "未制作，未进行 file://、断网、字体与许可证验证。"
+    }
+  },
+  "unverified": [
+    "真实设备与微信 WebView",
+    "真人收礼体验",
+    "线上 HTTPS/OG/分享卡片/二维码",
+    "完整视频与平台压缩",
+    "离线 HTML file:// 与断网",
+    "独立 GPU、发热、耗电与降频"
+  ],
+  "git": {
+    "head": "453e8aee834d23d420de3104315a9688330be77f",
+    "originMain": "453e8aee834d23d420de3104315a9688330be77f",
+    "staged": null,
+    "status": [
+      "## main...origin/main",
+      "?? tools/phase-7-review.mjs"
+    ],
+    "committedByThisWindow": false,
+    "pushedByThisWindow": false,
+    "publishedByThisWindow": false
+  }
+}
