@@ -78,7 +78,13 @@ export class Experience {
     this.wind = createWind();
     const worldSnow = this.params.get('snowfield') !== 'off';
     this.environment = createWinterEnvironment(this.scene, { enabled: this.params.get('env') !== 'off', worldSnow });
-    this.snowfield = createSnowfield(this.scene, { enabled: worldSnow, wind: this.wind.state });
+    this.snowfield = createSnowfield(this.scene, {
+      enabled: worldSnow,
+      wind: this.wind.state,
+      creekEnabled: this.params.get('creek') !== 'off',
+      reflectionEnabled: this.params.get('creek-reflection') === 'on',
+      afterglowEnabled: this.params.get('creek-afterglow') !== 'off',
+    });
     this.ground = createGround(this.scene, this.quality);
     this.tree = createTree(this.scene, this.quality, { branchesEnabled: this.params.get('crown-branches') === 'on' });
     this.snow = createSnow(this.scene, this.quality, { shapeEnabled: this.params.get('snow-shapes') === 'on' });
@@ -526,7 +532,7 @@ export class Experience {
       this.tree.update(this.time, this.gather, this.camera, motionScale, zoom.microDetail, zoom.detailPost, activeSkyStory);
       this.ground.update(this.time, this.wind.state);
       this.snow.update(this.time, this.camera, zoom.focusWeight, this.wind.state);
-      this.snowfield.update(this.time, zoom.environmentWeight, skyState.aftermathWeight);
+      this.snowfield.update(this.time, zoom.environmentWeight, skyState.aftermathWeight, this.camera);
       this.environment.update(zoom, this.camera, this.gather);
       this.aurora.update(this.time, zoom.environmentWeight, this.wind.state, this.camera);
       this.actorBridge.focusWeight = zoom.focusWeight;

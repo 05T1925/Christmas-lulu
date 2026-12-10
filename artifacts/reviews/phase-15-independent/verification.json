@@ -1,0 +1,678 @@
+{
+  "phase": "15-independent",
+  "timestamp": "2026-12-10T07:33:59.404Z",
+  "methodology": "独立生产构建后的 Chrome 针对性复检；移动为视口与触摸模拟，不是真机。未重复五分钟长测。",
+  "checks": [
+    {
+      "label": "默认冰溪：静态与余波开启、视角反光撤回",
+      "passed": true,
+      "details": {
+        "enabled": true,
+        "reflectionEnabled": false,
+        "afterglowEnabled": true,
+        "curve": "x=-0.20-0.22z-0.055z²；世界空间，非屏幕贴片",
+        "samples": [
+          {
+            "world": [
+              -0.32375,
+              -2.2820908833856555,
+              0.5
+            ],
+            "centerX": -0.32375,
+            "width": 0.38802640236953423,
+            "mask": 0.2782318486269622,
+            "screen": [
+              687.9351553731643,
+              684.1313771448629
+            ],
+            "viewDepth": 12.483238924282787,
+            "onScreen": true,
+            "viewResponse": 0,
+            "afterglow": 0,
+            "finite": true
+          },
+          {
+            "world": [
+              -0.65375,
+              -2.293071005404754,
+              1.5
+            ],
+            "centerX": -0.65375,
+            "width": 0.3616992155419457,
+            "mask": 1,
+            "screen": [
+              649.6366312493078,
+              713.9988815322706
+            ],
+            "viewDepth": 11.487134963643351,
+            "onScreen": true,
+            "viewResponse": 0,
+            "afterglow": 0,
+            "finite": true
+          },
+          {
+            "world": [
+              -1.09375,
+              -2.333594883498788,
+              2.5
+            ],
+            "centerX": -1.09375,
+            "width": 0.3568629081808655,
+            "mask": 0.16,
+            "screen": [
+              591.1301707401768,
+              752.9427754595815
+            ],
+            "viewDepth": 10.493333080013716,
+            "onScreen": true,
+            "viewResponse": 0,
+            "afterglow": 0,
+            "finite": true
+          },
+          {
+            "world": [
+              -1.64375,
+              -2.363965817838048,
+              3.5
+            ],
+            "centerX": -1.64375,
+            "width": 0.31615596348121966,
+            "mask": 1,
+            "screen": [
+              506.0479717495324,
+              798.7466243855558
+            ],
+            "viewDepth": 9.498740069543597,
+            "onScreen": true,
+            "viewResponse": 0,
+            "afterglow": 0,
+            "finite": true
+          },
+          {
+            "world": [
+              -2.30375,
+              -2.378032895133872,
+              4.5
+            ],
+            "centerX": -2.30375,
+            "width": 0.2771934280666398,
+            "mask": 0.9546378623868291,
+            "screen": [
+              385.02213128387973,
+              852.961437389038
+            ],
+            "viewDepth": 8.502876647336539,
+            "onScreen": true,
+            "viewResponse": 0,
+            "afterglow": 0,
+            "finite": true
+          },
+          {
+            "world": [
+              -3.0737499999999995,
+              -2.368471555599445,
+              5.5
+            ],
+            "centerX": -3.0737499999999995,
+            "width": 0.36697417330905113,
+            "mask": 0.8880680118146512,
+            "screen": [
+              213.64566405674321,
+              917.7953681219532
+            ],
+            "viewDepth": 7.505172076867052,
+            "onScreen": false,
+            "viewResponse": 0,
+            "afterglow": 0,
+            "finite": true
+          },
+          {
+            "world": [
+              -3.95375,
+              -2.3912048512469743,
+              6.5
+            ],
+            "centerX": -3.95375,
+            "width": 0.38094156239373544,
+            "mask": 0.9779136699093105,
+            "screen": [
+              -30.889330976954046,
+              1008.4106907224415
+            ],
+            "viewDepth": 6.509983934471362,
+            "onScreen": false,
+            "viewResponse": 0,
+            "afterglow": 0,
+            "finite": true
+          }
+        ],
+        "visibleSampleCount": 5,
+        "estimatedMaskCoverage": 0.6785739422027582,
+        "resourceDelta": {
+          "geometries": 0,
+          "textures": 0,
+          "renderTargets": 0,
+          "drawCalls": 0
+        },
+        "normalModel": "现有雪面世界法线；诊断为向上法线近似",
+        "reflectionModel": "低强度粗糙 Fresnel 色板响应，不是 SSR 或真实平面反射"
+      }
+    },
+    {
+      "label": "冰溪世界坐标与遮罩采样有限且非负",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "全新安静资源保持 23 / 16 / 39",
+      "passed": true,
+      "details": {
+        "resources": {
+          "geometries": 23,
+          "textures": 16
+        },
+        "drawCalls": 39
+      }
+    },
+    {
+      "label": "creek=off 完整关闭静态冰溪",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "默认静态冰溪与回退存在实际像素差分",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "视角反光仅限显式审核开关复现",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "story=0 冰溪余波生命周期正确",
+      "passed": true,
+      "details": {
+        "sum": 0
+      }
+    },
+    {
+      "label": "story=0.5 冰溪余波生命周期正确",
+      "passed": true,
+      "details": {
+        "sum": 0
+      }
+    },
+    {
+      "label": "story=0.85 冰溪余波生命周期正确",
+      "passed": true,
+      "details": {
+        "sum": 2.1919089817147035
+      }
+    },
+    {
+      "label": "story=1 冰溪余波生命周期正确",
+      "passed": true,
+      "details": {
+        "sum": 0
+      }
+    },
+    {
+      "label": "手机模拟中冰溪仍有有限世界投影样本",
+      "passed": true,
+      "details": [
+        {
+          "world": [
+            -0.32375,
+            -2.2820908833856555,
+            0.5
+          ],
+          "centerX": -0.32375,
+          "width": 0.38802640236953423,
+          "mask": 0.2782318486269622,
+          "screen": [
+            166.9357475309205,
+            626.9198165653212
+          ],
+          "viewDepth": 13.375279963469886,
+          "onScreen": true,
+          "viewResponse": 0,
+          "afterglow": 0,
+          "finite": true
+        },
+        {
+          "world": [
+            -0.65375,
+            -2.293071005404754,
+            1.5
+          ],
+          "centerX": -0.65375,
+          "width": 0.3616992155419457,
+          "mask": 1,
+          "screen": [
+            133.76967748100677,
+            651.732273310399
+          ],
+          "viewDepth": 12.37917600283045,
+          "onScreen": true,
+          "viewResponse": 0,
+          "afterglow": 0,
+          "finite": true
+        },
+        {
+          "world": [
+            -1.09375,
+            -2.333594883498788,
+            2.5
+          ],
+          "centerX": -1.09375,
+          "width": 0.3568629081808655,
+          "mask": 0.16,
+          "screen": [
+            83.6174021916076,
+            683.8343914303017
+          ],
+          "viewDepth": 11.385374119200815,
+          "onScreen": true,
+          "viewResponse": 0,
+          "afterglow": 0,
+          "finite": true
+        },
+        {
+          "world": [
+            -1.64375,
+            -2.363965817838048,
+            3.5
+          ],
+          "centerX": -1.64375,
+          "width": 0.31615596348121966,
+          "mask": 1,
+          "screen": [
+            11.585294644393587,
+            720.9701003467782
+          ],
+          "viewDepth": 10.390781108730696,
+          "onScreen": true,
+          "viewResponse": 0,
+          "afterglow": 0,
+          "finite": true
+        },
+        {
+          "world": [
+            -2.30375,
+            -2.378032895133872,
+            4.5
+          ],
+          "centerX": -2.30375,
+          "width": 0.2771934280666398,
+          "mask": 0.9546378623868291,
+          "screen": [
+            -89.30791577560917,
+            764.0080462065098
+          ],
+          "viewDepth": 9.394917686523637,
+          "onScreen": false,
+          "viewResponse": 0,
+          "afterglow": 0,
+          "finite": true
+        },
+        {
+          "world": [
+            -3.0737499999999995,
+            -2.368471555599445,
+            5.5
+          ],
+          "centerX": -3.0737499999999995,
+          "width": 0.36697417330905113,
+          "mask": 0.8880680118146512,
+          "screen": [
+            -229.4044696451821,
+            814.085997921658
+          ],
+          "viewDepth": 8.39721311605415,
+          "onScreen": false,
+          "viewResponse": 0,
+          "afterglow": 0,
+          "finite": true
+        },
+        {
+          "world": [
+            -3.95375,
+            -2.3912048512469743,
+            6.5
+          ],
+          "centerX": -3.95375,
+          "width": 0.38094156239373544,
+          "mask": 0.9779136699093105,
+          "screen": [
+            -424.3059345001763,
+            882.5566231748263
+          ],
+          "viewDepth": 7.402024973658461,
+          "onScreen": false,
+          "viewResponse": 0,
+          "afterglow": 0,
+          "finite": true
+        }
+      ]
+    },
+    {
+      "label": "Flake 中冰溪与余波连续退场",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "低动态最终态不保留冰溪余波",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "记录昵称修改前阅读卡基线为 For XSY",
+      "passed": true,
+      "details": "For XSY"
+    },
+    {
+      "label": "正式 verification 与 delivery 摘要同源一致",
+      "passed": true,
+      "details": {
+        "passed": true,
+        "assertionFailures": 0,
+        "scenarioCount": 105,
+        "focusTrajectories": 16,
+        "stabilityChannels": 4,
+        "screenshots": 380,
+        "sequences": 8,
+        "postcardScenarios": 15
+      }
+    },
+    {
+      "label": "正式报告明确视角反光未采纳",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "八组固定帧数量与连续编号一致",
+      "passed": true,
+      "details": {
+        "sky-story-1440x900": {
+          "reported": 13,
+          "disk": 13,
+          "contiguous": true
+        },
+        "air-static-10s": {
+          "reported": 51,
+          "disk": 51,
+          "contiguous": true
+        },
+        "crown-motion": {
+          "reported": 30,
+          "disk": 30,
+          "contiguous": true
+        },
+        "sequence-zoom": {
+          "reported": 77,
+          "disk": 77,
+          "contiguous": true
+        },
+        "wind-dynamic": {
+          "reported": 7,
+          "disk": 7,
+          "contiguous": true
+        },
+        "sequence-xsy": {
+          "reported": 19,
+          "disk": 19,
+          "contiguous": true
+        },
+        "sequence-lifecycle": {
+          "reported": 25,
+          "disk": 25,
+          "contiguous": true
+        },
+        "desktop-record": {
+          "reported": 48,
+          "disk": 48,
+          "contiguous": true
+        }
+      }
+    },
+    {
+      "label": "控制台错误为 0",
+      "passed": true,
+      "details": []
+    },
+    {
+      "label": "意外外部请求为 0",
+      "passed": true,
+      "details": []
+    },
+    {
+      "label": "主资源失败为 0",
+      "passed": true,
+      "details": []
+    }
+  ],
+  "failures": [],
+  "states": {
+    "default": {
+      "enabled": true,
+      "reflectionEnabled": false,
+      "afterglowEnabled": true,
+      "curve": "x=-0.20-0.22z-0.055z²；世界空间，非屏幕贴片",
+      "samples": [
+        {
+          "world": [
+            -0.32375,
+            -2.2820908833856555,
+            0.5
+          ],
+          "centerX": -0.32375,
+          "width": 0.38802640236953423,
+          "mask": 0.2782318486269622,
+          "screen": [
+            687.9351553731643,
+            684.1313771448629
+          ],
+          "viewDepth": 12.483238924282787,
+          "onScreen": true,
+          "viewResponse": 0,
+          "afterglow": 0,
+          "finite": true
+        },
+        {
+          "world": [
+            -0.65375,
+            -2.293071005404754,
+            1.5
+          ],
+          "centerX": -0.65375,
+          "width": 0.3616992155419457,
+          "mask": 1,
+          "screen": [
+            649.6366312493078,
+            713.9988815322706
+          ],
+          "viewDepth": 11.487134963643351,
+          "onScreen": true,
+          "viewResponse": 0,
+          "afterglow": 0,
+          "finite": true
+        },
+        {
+          "world": [
+            -1.09375,
+            -2.333594883498788,
+            2.5
+          ],
+          "centerX": -1.09375,
+          "width": 0.3568629081808655,
+          "mask": 0.16,
+          "screen": [
+            591.1301707401768,
+            752.9427754595815
+          ],
+          "viewDepth": 10.493333080013716,
+          "onScreen": true,
+          "viewResponse": 0,
+          "afterglow": 0,
+          "finite": true
+        },
+        {
+          "world": [
+            -1.64375,
+            -2.363965817838048,
+            3.5
+          ],
+          "centerX": -1.64375,
+          "width": 0.31615596348121966,
+          "mask": 1,
+          "screen": [
+            506.0479717495324,
+            798.7466243855558
+          ],
+          "viewDepth": 9.498740069543597,
+          "onScreen": true,
+          "viewResponse": 0,
+          "afterglow": 0,
+          "finite": true
+        },
+        {
+          "world": [
+            -2.30375,
+            -2.378032895133872,
+            4.5
+          ],
+          "centerX": -2.30375,
+          "width": 0.2771934280666398,
+          "mask": 0.9546378623868291,
+          "screen": [
+            385.02213128387973,
+            852.961437389038
+          ],
+          "viewDepth": 8.502876647336539,
+          "onScreen": true,
+          "viewResponse": 0,
+          "afterglow": 0,
+          "finite": true
+        },
+        {
+          "world": [
+            -3.0737499999999995,
+            -2.368471555599445,
+            5.5
+          ],
+          "centerX": -3.0737499999999995,
+          "width": 0.36697417330905113,
+          "mask": 0.8880680118146512,
+          "screen": [
+            213.64566405674321,
+            917.7953681219532
+          ],
+          "viewDepth": 7.505172076867052,
+          "onScreen": false,
+          "viewResponse": 0,
+          "afterglow": 0,
+          "finite": true
+        },
+        {
+          "world": [
+            -3.95375,
+            -2.3912048512469743,
+            6.5
+          ],
+          "centerX": -3.95375,
+          "width": 0.38094156239373544,
+          "mask": 0.9779136699093105,
+          "screen": [
+            -30.889330976954046,
+            1008.4106907224415
+          ],
+          "viewDepth": 6.509983934471362,
+          "onScreen": false,
+          "viewResponse": 0,
+          "afterglow": 0,
+          "finite": true
+        }
+      ],
+      "visibleSampleCount": 5,
+      "estimatedMaskCoverage": 0.6785739422027582,
+      "resourceDelta": {
+        "geometries": 0,
+        "textures": 0,
+        "renderTargets": 0,
+        "drawCalls": 0
+      },
+      "normalModel": "现有雪面世界法线；诊断为向上法线近似",
+      "reflectionModel": "低强度粗糙 Fresnel 色板响应，不是 SSR 或真实平面反射"
+    },
+    "afterglow-0": 0,
+    "afterglow-0.5": 0,
+    "afterglow-0.85": 2.1919089817147035,
+    "afterglow-1": 0,
+    "readingRecipientBaseline": "For XSY"
+  },
+  "evidence": {
+    "summary": {
+      "passed": true,
+      "assertionFailures": 0,
+      "scenarioCount": 105,
+      "focusTrajectories": 16,
+      "stabilityChannels": 4,
+      "screenshots": 380,
+      "sequences": 8,
+      "postcardScenarios": 15
+    },
+    "sequences": {
+      "sky-story-1440x900": {
+        "reported": 13,
+        "disk": 13,
+        "contiguous": true
+      },
+      "air-static-10s": {
+        "reported": 51,
+        "disk": 51,
+        "contiguous": true
+      },
+      "crown-motion": {
+        "reported": 30,
+        "disk": 30,
+        "contiguous": true
+      },
+      "sequence-zoom": {
+        "reported": 77,
+        "disk": 77,
+        "contiguous": true
+      },
+      "wind-dynamic": {
+        "reported": 7,
+        "disk": 7,
+        "contiguous": true
+      },
+      "sequence-xsy": {
+        "reported": 19,
+        "disk": 19,
+        "contiguous": true
+      },
+      "sequence-lifecycle": {
+        "reported": 25,
+        "disk": 25,
+        "contiguous": true
+      },
+      "desktop-record": {
+        "reported": 48,
+        "disk": 48,
+        "contiguous": true
+      }
+    }
+  },
+  "observed": {
+    "errors": [],
+    "external": [],
+    "requestFailures": []
+  },
+  "summary": {
+    "passed": true,
+    "assertionFailures": 0,
+    "checks": 20
+  }
+}

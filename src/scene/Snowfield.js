@@ -1,7 +1,27 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 
-export function createSnowfield(scene, { enabled = false, wind } = {}) {
+const creekCenterX = (z) => -0.20 - 0.22 * z - 0.055 * z * z;
+const creekWidth = (z) => 0.34 + 0.045 * Math.sin(z * 1.17) + 0.025 * Math.sin(z * 2.31 + 0.8);
+const creekHash = (x, y) => { const value = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123; return value - Math.floor(value); };
+function creekNoise(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y); let fx = x - ix, fy = y - iy;
+  fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+  const a = THREE.MathUtils.lerp(creekHash(ix, iy), creekHash(ix + 1, iy), fx);
+  const b = THREE.MathUtils.lerp(creekHash(ix, iy + 1), creekHash(ix + 1, iy + 1), fx);
+  return THREE.MathUtils.lerp(a, b, fy);
+}
+function creekMaskAt(x, z, weight, enabled) {
+  if (!enabled) return 0;
+  const center = creekCenterX(z), width = creekWidth(z), side = x - center, distance = Math.abs(side);
+  const smooth = (a, b, value) => THREE.MathUtils.smoothstep(value, a, b);
+  const body = (1 - smooth(width * 0.38, width, distance)) * smooth(0.12, 1.10, z) * (1 - smooth(7, 9, z));
+  const broken = THREE.MathUtils.lerp(0.16, 1, smooth(0.28, 0.70, creekNoise(z * 1.15 + 4.2, side * 2.4 + 4.2)));
+  const edge = Math.exp(-Math.pow((side + width) * 15, 2)) * smooth(0.42, 0.70, creekNoise(z * 1.65, 2.7));
+  return Math.min(1, body * broken + edge * 0.55) * smooth(0.04, 0.14, weight);
+}
+
+export function createSnowfield(scene, { enabled = false, wind, creekEnabled = true, reflectionEnabled = true, afterglowEnabled = true } = {}) {
   const geometry = new THREE.PlaneGeometry(36, 36, 48, 48);
   geometry.rotateX(-Math.PI / 2);
   const positions = geometry.getAttribute('position');
@@ -22,13 +42,18 @@ export function createSnowfield(scene, { enabled = false, wind } = {}) {
       uWindDir: { value: new THREE.Vector2(0.94, 0.342).normalize() },
       uWindGust: { value: 0 },
       uStoryResponse: { value: 0 },
+      uCreekEnabled: { value: creekEnabled ? 1 : 0 },
+      uCreekReflection: { value: reflectionEnabled ? 1 : 0 },
+      uCreekAfterglow: { value: afterglowEnabled ? 1 : 0 },
       uHorizonColor: { value: new THREE.Color(CONFIG.environment.colors.horizon) },
       uSnowColor: { value: new THREE.Color('#263e4b') },
     },
     vertexShader: /* glsl */ `
       varying vec3 vWorld;
+      varying vec3 vWorldNormal;
       void main() {
         vWorld = (modelMatrix * vec4(position, 1.0)).xyz;
+        vWorldNormal = normalize(mat3(modelMatrix) * normal);
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }
     `,
@@ -38,9 +63,13 @@ export function createSnowfield(scene, { enabled = false, wind } = {}) {
       uniform vec2 uWindDir;
       uniform float uWindGust;
       uniform float uStoryResponse;
+      uniform float uCreekEnabled;
+      uniform float uCreekReflection;
+      uniform float uCreekAfterglow;
       uniform vec3 uHorizonColor;
       uniform vec3 uSnowColor;
       varying vec3 vWorld;
+      varying vec3 vWorldNormal;
 
       float hash21(vec2 p) {
         return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -66,6 +95,38 @@ export function createSnowfield(scene, { enabled = false, wind } = {}) {
         color *= albedo * (1.0 - contact * 0.075);
         color += vec3(0.0035, 0.0048, 0.0058) * contactHalo * (1.0 + uStoryResponse * 0.32);
         color += vec3(0.0020, 0.0026, 0.0030) * contact * uStoryResponse * (0.35 + ridge * 0.25);
+
+        if (uCreekEnabled > 0.5) {
+        float creekZ = p.y;
+        float creekX = -0.20 - 0.22 * creekZ - 0.055 * creekZ * creekZ;
+        float creekWidth = 0.34 + 0.045 * sin(creekZ * 1.17) + 0.025 * sin(creekZ * 2.31 + 0.8);
+        float creekSide = p.x - creekX;
+        float creekDistance = abs(creekSide);
+        float creekBody = (1.0 - smoothstep(creekWidth * 0.38, creekWidth, creekDistance))
+          * smoothstep(0.12, 1.10, creekZ) * (1.0 - smoothstep(7.0, 9.0, creekZ));
+        float brokenSnow = mix(0.16, 1.0, smoothstep(0.28, 0.70, noise(vec2(creekZ * 1.15, creekSide * 2.4) + 4.2)));
+        float singleEdge = exp(-pow((creekSide + creekWidth) * 15.0, 2.0))
+          * smoothstep(0.42, 0.70, noise(vec2(creekZ * 1.65, 2.7)));
+        float creekScale = smoothstep(0.04, 0.14, uWeight) * uCreekEnabled;
+        float creekMask = clamp(creekBody * brokenSnow + singleEdge * 0.55, 0.0, 1.0) * creekScale;
+        vec3 iceColor = color * vec3(0.55, 0.72, 0.82) + vec3(0.0008, 0.0018, 0.0026);
+        color = mix(color, iceColor, creekMask * 0.75);
+        color += vec3(0.0080, 0.0100, 0.0120) * singleEdge * creekScale * 0.65;
+        float crackField = noise(vec2(creekZ * 2.4, creekSide * 8.0));
+        float crackAA = max(fwidth(crackField) * 1.5, 0.006);
+        float crack = 1.0 - smoothstep(0.012, 0.012 + crackAA, abs(crackField - 0.5));
+        float footprint = max(fwidth(p.x), fwidth(p.y));
+        float detailFade = (1.0 - smoothstep(0.035, 0.09, footprint)) * smoothstep(0.08, 0.18, uWeight);
+        color += vec3(0.0015, 0.0020, 0.0024) * crack * detailFade * creekBody * uCreekEnabled;
+        if (uCreekReflection > 0.5) {
+        vec3 viewDirection = normalize(cameraPosition - vWorld);
+        float roughFresnel = pow(1.0 - max(dot(normalize(vWorldNormal), viewDirection), 0.0), 3.0);
+        float reflection = roughFresnel * creekMask * (0.35 + 0.65 * noise(vec2(creekZ * 0.8, creekSide * 3.0)));
+        color += vec3(0.0040, 0.0060, 0.0070) * reflection;
+        }
+        float localAfterglow = exp(-pow((creekZ - 2.1) * 0.48, 2.0));
+        color += vec3(0.0040, 0.0050, 0.0060) * creekMask * localAfterglow * uStoryResponse * uCreekAfterglow;
+        }
         float looseSnow = pow(max(0.0, sin(dot(p, uWindDir) * 10.0 - uTime * 0.18)), 18.0)
           * noise(p * 1.7 + 8.0) * uWindGust * smoothstep(2.0, 8.0, distanceFromTree);
         color += vec3(0.008, 0.010, 0.012) * looseSnow;
@@ -85,11 +146,49 @@ export function createSnowfield(scene, { enabled = false, wind } = {}) {
   mesh.visible = enabled;
   scene.add(mesh);
   let weight = 1;
+  let lastCamera = null;
+  const sampleWorld = new THREE.Vector3();
+  const projected = new THREE.Vector3();
+  function creekDiagnostics() {
+    const samples = [];
+    for (const z of [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5]) {
+      const x = creekCenterX(z), width = creekWidth(z);
+      const broad = Math.sin(x * 0.42 + z * 0.18) * 0.070 + Math.cos(z * 0.54 - x * 0.16) * 0.045;
+      const ridge = Math.pow(0.5 + 0.5 * Math.sin(x * 0.82 + z * 1.95), 5) * 0.035;
+      const y = CONFIG.ground.y - 0.055 + broad + ridge;
+      const mask = creekMaskAt(x, z, weight, creekEnabled);
+      let screen = null, viewDepth = null, viewResponse = 0, onScreen = false;
+      if (lastCamera) {
+        sampleWorld.set(x, y, z);
+        projected.copy(sampleWorld).project(lastCamera);
+        screen = [(projected.x * 0.5 + 0.5) * window.innerWidth, (-projected.y * 0.5 + 0.5) * window.innerHeight];
+        onScreen = projected.z >= -1 && projected.z <= 1 && screen[0] >= 0 && screen[0] <= window.innerWidth && screen[1] >= 0 && screen[1] <= window.innerHeight;
+        viewDepth = -sampleWorld.clone().applyMatrix4(lastCamera.matrixWorldInverse).z;
+        const direction = lastCamera.position.clone().sub(sampleWorld).normalize();
+        const fresnel = Math.pow(1 - Math.max(direction.y, 0), 3);
+        viewResponse = fresnel * mask * (reflectionEnabled ? 1 : 0);
+      }
+      const afterglow = mask * Math.exp(-Math.pow((z - 2.1) * 0.48, 2)) * material.uniforms.uStoryResponse.value * (afterglowEnabled ? 1 : 0);
+      samples.push({ world: [x, y, z], centerX: x, width, mask, screen, viewDepth, onScreen, viewResponse, afterglow, finite: [x, y, z, width, mask, viewResponse, afterglow].every(Number.isFinite) });
+    }
+    const visible = samples.filter((sample) => sample.onScreen);
+    return {
+      enabled: creekEnabled, reflectionEnabled, afterglowEnabled,
+      curve: 'x=-0.20-0.22z-0.055z²；世界空间，非屏幕贴片',
+      samples,
+      visibleSampleCount: visible.length,
+      estimatedMaskCoverage: visible.length ? visible.reduce((sum, sample) => sum + sample.mask, 0) / visible.length : 0,
+      resourceDelta: { geometries: 0, textures: 0, renderTargets: 0, drawCalls: 0 },
+      normalModel: '现有雪面世界法线；诊断为向上法线近似',
+      reflectionModel: '低强度粗糙 Fresnel 色板响应，不是 SSR 或真实平面反射',
+    };
+  }
 
   return {
     get enabled() { return enabled; },
-    update(time, environmentWeight, storyResponse = 0) {
+    update(time, environmentWeight, storyResponse = 0, camera = null) {
       weight = environmentWeight;
+      lastCamera = camera || lastCamera;
       mesh.visible = enabled && environmentWeight > 0.02;
       material.uniforms.uTime.value = time;
       material.uniforms.uWeight.value = environmentWeight;
@@ -113,6 +212,7 @@ export function createSnowfield(scene, { enabled = false, wind } = {}) {
         ridgeTimeRate: 0,
         looseSnowTimeRate: 0.18,
         storyResponse: Number(material.uniforms.uStoryResponse.value.toFixed(4)),
+        creek: creekDiagnostics(),
       };
     },
     dispose() {
