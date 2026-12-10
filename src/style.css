@@ -499,6 +499,9 @@ body.has-fallback #scene { display: none; }
   .fallback-lockup em { font-size: 32px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
+  body.has-landscape-direction .identity-lockup { bottom: max(8px, env(safe-area-inset-bottom)); }
+  body.has-landscape-direction .xsy-target { width: clamp(126px, 36dvh, 162px); height: clamp(42px, 12dvh, 54px); }
+  body.has-landscape-direction .identity-script { margin-top: 8px; font-size: 34px; }
   .controls {
     top: 50%;
     gap: 8px;

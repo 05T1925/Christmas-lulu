@@ -35,6 +35,7 @@ export function createInteraction({
   let gestureRevision = 0;
   let lastGestureTransition = { from: 'idle', to: 'idle', pointerId: null };
   let isReduced = reducedMotion;
+  let landscapeStrength = 0;
   let previousView = null;
   let focusSession = false;
   let boundaryAnnouncement = null;
@@ -96,6 +97,14 @@ export function createInteraction({
     const enter = smoothstep((zoom - CONFIG.tree.micro.startZoom) / (CONFIG.tree.micro.fullZoom - CONFIG.tree.micro.startZoom));
     const leave = 1 - smoothstep((zoom - 0.50) / 0.15);
     return enter * leave;
+  }
+
+  function panoramaCompositionWeight() {
+    return 1 - smoothstep((zoom - CONFIG.camera.presets.detail) / (CONFIG.camera.presets.flake - CONFIG.camera.presets.detail));
+  }
+
+  function compositionOffset(distance) {
+    return 0.90 * landscapeStrength * panoramaCompositionWeight() * (distance / Math.max(baseDistance, 0.001));
   }
 
   function environmentWeight() {
@@ -456,6 +465,7 @@ export function createInteraction({
       const focus = focusWeight();
       target.copy(anchor).lerp(focusPosition, focus).add(panOffset);
       const distance = distanceAt(zoom);
+      target.y -= compositionOffset(distance);
       direction.set(
         Math.sin(yaw) * Math.cos(pitch),
         Math.sin(pitch),
@@ -466,6 +476,8 @@ export function createInteraction({
       camera.updateMatrixWorld();
     },
     setBaseDistance(value) { baseDistance = value; },
+    setLandscapeComposition(value) { landscapeStrength = clamp01(value); },
+    compositionOffset,
     setReviewZoom(name) {
       if (!(name in CONFIG.camera.presets)) return false;
       clearPreviousView();
@@ -496,6 +508,11 @@ export function createInteraction({
         detailPost: Number(smoothstep((zoom - 0.40) / 0.24).toFixed(4)),
         lockupDetail: Number(smoothstep((zoom - 0.18) / 0.24).toFixed(4)),
         environmentWeight: Number(environmentWeight().toFixed(4)),
+        composition: {
+          landscapeStrength: Number(landscapeStrength.toFixed(4)),
+          panoramaWeight: Number(panoramaCompositionWeight().toFixed(4)),
+          liftWorld: Number(compositionOffset(distance).toFixed(4)),
+        },
         yaw: Number(yaw.toFixed(4)),
         pitch: Number(pitch.toFixed(4)),
         yawTarget: Number(yawTarget.toFixed(4)),

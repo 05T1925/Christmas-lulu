@@ -1,0 +1,978 @@
+{
+  "phase": "13-independent",
+  "timestamp": "2026-12-10T02:53:40.269Z",
+  "methodology": "独立生产构建后的 Chrome 针对性复检；移动为视口与 DPR 模拟，不是真机。未重复五分钟长测。",
+  "checks": [
+    {
+      "label": "默认作品：雪幕撤回、极光采纳、桌面横屏权重为零",
+      "passed": true,
+      "details": {
+        "snow": false,
+        "aurora": true,
+        "composition": {
+          "landscapeStrength": 0,
+          "panoramaWeight": 1,
+          "liftWorld": 0
+        }
+      }
+    },
+    {
+      "label": "默认安静资源保持 23 / 16 / 39",
+      "passed": true,
+      "details": {
+        "resources": {
+          "geometries": 23,
+          "textures": 16
+        },
+        "drawCalls": 39
+      }
+    },
+    {
+      "label": "默认雪幕与显式关闭的定格像素一致",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "审核显式开启时雪幕候选可复现且非默认",
+      "passed": true,
+      "details": {
+        "enabled": true,
+        "candidates": 12
+      }
+    },
+    {
+      "label": "极光回退开关保持原强度预算",
+      "passed": true,
+      "details": {
+        "structureEnabled": false,
+        "intensity": 0.08,
+        "viewDirection": [
+          0,
+          -0.07792093205630146
+        ],
+        "responseUv": [
+          0.045,
+          0.028
+        ],
+        "envelopeSpread": {
+          "lower": 36,
+          "upper": 18,
+          "gain": 0.9
+        },
+        "drawCalls": 1,
+        "starDrawCalls": 1,
+        "geometryCount": 2,
+        "textureCount": 0,
+        "renderTargetCount": 0
+      }
+    },
+    {
+      "label": "默认极光与回退画面存在实际结构差分",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "844x390: 树底与 kicker 分离、顶星与控件安全",
+      "passed": true,
+      "details": {
+        "projection": {
+          "topStar": {
+            "x": 422,
+            "y": 20.921,
+            "depth": 0.9952,
+            "visible": true
+          },
+          "treeTop": {
+            "x": 422,
+            "y": 40.538,
+            "depth": 0.9952,
+            "visible": true
+          },
+          "treeBase": {
+            "x": 422,
+            "y": 245.945,
+            "depth": 0.9953,
+            "visible": true
+          },
+          "treeOutline": {
+            "left": 338.079,
+            "right": 505.921,
+            "top": 39.816,
+            "bottom": 263.122,
+            "interpretation": "保守几何轮廓，不是逐粒子真实包围盒"
+          },
+          "viewport": {
+            "width": 844,
+            "height": 390
+          }
+        },
+        "camera": {
+          "landscapeStrength": 1,
+          "panoramaWeight": 1,
+          "liftWorld": 0.9
+        },
+        "dpr": 1,
+        "resources": {
+          "geometries": 23,
+          "textures": 16
+        },
+        "drawCalls": 39,
+        "kicker": {
+          "top": 275.09375,
+          "bottom": 287.09375
+        },
+        "outlineGap": 11.971749999999986,
+        "topStarMargin": 20.921,
+        "controlsInside": true
+      }
+    },
+    {
+      "label": "844x390: 回退恢复第十二阶段构图",
+      "passed": true,
+      "details": {
+        "before": -71.04775000000001,
+        "after": 11.971749999999986
+      }
+    },
+    {
+      "label": "844x390: Flake 不继承全景修正",
+      "passed": true,
+      "details": {
+        "landscapeStrength": 1,
+        "panoramaWeight": 0,
+        "liftWorld": 0
+      }
+    },
+    {
+      "label": "740x360: 树底与 kicker 分离、顶星与控件安全",
+      "passed": true,
+      "details": {
+        "projection": {
+          "topStar": {
+            "x": 370,
+            "y": 19.312,
+            "depth": 0.9952,
+            "visible": true
+          },
+          "treeTop": {
+            "x": 370,
+            "y": 37.419,
+            "depth": 0.9952,
+            "visible": true
+          },
+          "treeBase": {
+            "x": 370,
+            "y": 227.026,
+            "depth": 0.9953,
+            "visible": true
+          },
+          "treeOutline": {
+            "left": 292.535,
+            "right": 447.465,
+            "top": 36.753,
+            "bottom": 242.882,
+            "interpretation": "保守几何轮廓，不是逐粒子真实包围盒"
+          },
+          "viewport": {
+            "width": 740,
+            "height": 360
+          }
+        },
+        "camera": {
+          "landscapeStrength": 1,
+          "panoramaWeight": 1,
+          "liftWorld": 0.9
+        },
+        "dpr": 1,
+        "resources": {
+          "geometries": 23,
+          "textures": 16
+        },
+        "drawCalls": 39,
+        "kicker": {
+          "top": 248.703125,
+          "bottom": 260.703125
+        },
+        "outlineGap": 5.821124999999995,
+        "topStarMargin": 19.312,
+        "controlsInside": true
+      }
+    },
+    {
+      "label": "740x360: 回退恢复第十二阶段构图",
+      "passed": true,
+      "details": {
+        "before": -77.46474999999998,
+        "after": 5.821124999999995
+      }
+    },
+    {
+      "label": "740x360: Flake 不继承全景修正",
+      "passed": true,
+      "details": {
+        "landscapeStrength": 1,
+        "panoramaWeight": 0,
+        "liftWorld": 0
+      }
+    },
+    {
+      "label": "896x414: 树底与 kicker 分离、顶星与控件安全",
+      "passed": true,
+      "details": {
+        "projection": {
+          "topStar": {
+            "x": 448,
+            "y": 23.814,
+            "depth": 0.9952,
+            "visible": true
+          },
+          "treeTop": {
+            "x": 448,
+            "y": 44.629,
+            "depth": 0.9952,
+            "visible": true
+          },
+          "treeBase": {
+            "x": 448,
+            "y": 262.585,
+            "depth": 0.9953,
+            "visible": true
+          },
+          "treeOutline": {
+            "left": 358.933,
+            "right": 537.067,
+            "top": 43.873,
+            "bottom": 281.093,
+            "interpretation": "保守几何轮廓，不是逐粒子真实包围盒"
+          },
+          "viewport": {
+            "width": 896,
+            "height": 414
+          }
+        },
+        "camera": {
+          "landscapeStrength": 0.9617,
+          "panoramaWeight": 1,
+          "liftWorld": 0.8655
+        },
+        "dpr": 1,
+        "resources": {
+          "geometries": 23,
+          "textures": 16
+        },
+        "drawCalls": 39,
+        "kicker": {
+          "top": 296.21875,
+          "bottom": 308.21875
+        },
+        "outlineGap": 15.125749999999982,
+        "topStarMargin": 23.814,
+        "controlsInside": true
+      }
+    },
+    {
+      "label": "896x414: 回退恢复第十二阶段构图",
+      "passed": true,
+      "details": {
+        "before": -65.91375,
+        "after": 15.125749999999982
+      }
+    },
+    {
+      "label": "896x414: Flake 不继承全景修正",
+      "passed": true,
+      "details": {
+        "landscapeStrength": 0.9617,
+        "panoramaWeight": 0,
+        "liftWorld": 0
+      }
+    },
+    {
+      "label": "桌面不继承横屏平移",
+      "passed": true,
+      "details": {
+        "landscapeStrength": 0,
+        "panoramaWeight": 1,
+        "liftWorld": 0
+      }
+    },
+    {
+      "label": "审核 review-dpr=3 为实际渲染 DPR 且资源不变",
+      "passed": true,
+      "details": {
+        "projection": {
+          "topStar": {
+            "x": 195,
+            "y": 149.61,
+            "depth": 0.9956,
+            "visible": true
+          },
+          "treeTop": {
+            "x": 195,
+            "y": 188.762,
+            "depth": 0.9956,
+            "visible": true
+          },
+          "treeBase": {
+            "x": 195,
+            "y": 599.665,
+            "depth": 0.9957,
+            "visible": true
+          },
+          "treeOutline": {
+            "left": 25.996,
+            "right": 364.004,
+            "top": 187.913,
+            "bottom": 645.282,
+            "interpretation": "保守几何轮廓，不是逐粒子真实包围盒"
+          },
+          "viewport": {
+            "width": 390,
+            "height": 844
+          }
+        },
+        "camera": {
+          "landscapeStrength": 0,
+          "panoramaWeight": 1,
+          "liftWorld": 0
+        },
+        "dpr": 3,
+        "resources": {
+          "geometries": 23,
+          "textures": 16
+        },
+        "drawCalls": 39,
+        "kicker": {
+          "top": 659.390625,
+          "bottom": 671.390625
+        },
+        "outlineGap": 14.108624999999961,
+        "topStarMargin": 149.61,
+        "controlsInside": true
+      }
+    },
+    {
+      "label": "正式 verification 与 delivery 摘要同源一致",
+      "passed": true,
+      "details": {
+        "passed": true,
+        "assertionFailures": 0,
+        "scenarioCount": 92,
+        "focusTrajectories": 16,
+        "stabilityChannels": 4,
+        "screenshots": 240,
+        "sequences": 7,
+        "postcardScenarios": 15
+      }
+    },
+    {
+      "label": "原始手势 gesture-macro-orbit.json 全部通过",
+      "passed": true,
+      "details": {
+        "singleExpected": true,
+        "pinchPass": true,
+        "liftPass": true,
+        "remainingPass": true,
+        "rejoinPass": true,
+        "repinchPass": true,
+        "swapPass": true,
+        "cancelPass": true,
+        "restartPass": true,
+        "syntheticCancelPass": true,
+        "syntheticLostPass": true,
+        "boundaryPinchPass": true
+      }
+    },
+    {
+      "label": "原始手势 gesture-micro-pan.json 全部通过",
+      "passed": true,
+      "details": {
+        "singleExpected": true,
+        "pinchPass": true,
+        "liftPass": true,
+        "remainingPass": true,
+        "rejoinPass": true,
+        "repinchPass": true,
+        "swapPass": true,
+        "cancelPass": true,
+        "restartPass": true,
+        "syntheticCancelPass": true,
+        "syntheticLostPass": true,
+        "boundaryPinchPass": true
+      }
+    },
+    {
+      "label": "原始返回 view-return-detail-max.json 契约一致",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "原始返回 view-return-landscape.json 契约一致",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "原始返回 view-return-mobile-orbit.json 契约一致",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "原始返回 view-return-overview.json 契约一致",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "原始返回 view-return-reduced.json 契约一致",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "air-dpr-1: 实际 DPR 与资源口径一致",
+      "passed": true,
+      "details": {
+        "dpr": 1,
+        "curve": "artifacts/reviews/phase-13/dynamic-air/air-dpr-1-curve.json",
+        "samples": 31,
+        "visibleStructuredPeak": 2,
+        "performance": {
+          "samples": 297,
+          "fpsAverage": 60,
+          "frameMsP50": 16.7,
+          "frameMsP95": 16.7,
+          "frameMsP99": 16.8,
+          "longFramesOver50Ms": 0,
+          "longestFrameMs": 16.8,
+          "longTaskCount": 0,
+          "longestLongTaskMs": 0,
+          "inputLatencySamples": 28,
+          "inputToRenderP50Ms": 5,
+          "inputToRenderP95Ms": 14.4,
+          "inputToRenderMaxMs": 17.7,
+          "inputLatencyMeaning": "输入事件到下一次包含新状态的 render 完成，不是屏幕显示或 GPU 独立耗时",
+          "includesFramesOver250Ms": true
+        },
+        "resources": {
+          "geometries": 23,
+          "textures": 16
+        },
+        "drawCalls": 39
+      }
+    },
+    {
+      "label": "air-dpr-2: 实际 DPR 与资源口径一致",
+      "passed": true,
+      "details": {
+        "dpr": 2,
+        "curve": "artifacts/reviews/phase-13/dynamic-air/air-dpr-2-curve.json",
+        "samples": 31,
+        "visibleStructuredPeak": 2,
+        "performance": {
+          "samples": 301,
+          "fpsAverage": 60,
+          "frameMsP50": 16.7,
+          "frameMsP95": 16.8,
+          "frameMsP99": 16.8,
+          "longFramesOver50Ms": 0,
+          "longestFrameMs": 16.8,
+          "longTaskCount": 0,
+          "longestLongTaskMs": 0,
+          "inputLatencySamples": 28,
+          "inputToRenderP50Ms": 3.7,
+          "inputToRenderP95Ms": 13.6,
+          "inputToRenderMaxMs": 14.3,
+          "inputLatencyMeaning": "输入事件到下一次包含新状态的 render 完成，不是屏幕显示或 GPU 独立耗时",
+          "includesFramesOver250Ms": true
+        },
+        "resources": {
+          "geometries": 23,
+          "textures": 16
+        },
+        "drawCalls": 39
+      }
+    },
+    {
+      "label": "air-dpr-3: 实际 DPR 与资源口径一致",
+      "passed": true,
+      "details": {
+        "dpr": 3,
+        "curve": "artifacts/reviews/phase-13/dynamic-air/air-dpr-3-curve.json",
+        "samples": 31,
+        "visibleStructuredPeak": 2,
+        "performance": {
+          "samples": 302,
+          "fpsAverage": 60,
+          "frameMsP50": 16.7,
+          "frameMsP95": 16.7,
+          "frameMsP99": 16.8,
+          "longFramesOver50Ms": 0,
+          "longestFrameMs": 16.8,
+          "longTaskCount": 0,
+          "longestLongTaskMs": 0,
+          "inputLatencySamples": 28,
+          "inputToRenderP50Ms": 3.5,
+          "inputToRenderP95Ms": 13.9,
+          "inputToRenderMaxMs": 16.1,
+          "inputLatencyMeaning": "输入事件到下一次包含新状态的 render 完成，不是屏幕显示或 GPU 独立耗时",
+          "includesFramesOver250Ms": true
+        },
+        "resources": {
+          "geometries": 23,
+          "textures": 16
+        },
+        "drawCalls": 39
+      }
+    },
+    {
+      "label": "静止 51 帧的最大均值相邻跳变小于 0.05 / 255",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "七组固定帧数量与连续编号一致",
+      "passed": true,
+      "details": {
+        "sky-story-1440x900": {
+          "reported": 13,
+          "disk": 13,
+          "contiguous": true
+        },
+        "air-static-10s": {
+          "reported": 51,
+          "disk": 51,
+          "contiguous": true
+        },
+        "sequence-zoom": {
+          "reported": 77,
+          "disk": 77,
+          "contiguous": true
+        },
+        "wind-dynamic": {
+          "reported": 7,
+          "disk": 7,
+          "contiguous": true
+        },
+        "sequence-xsy": {
+          "reported": 19,
+          "disk": 19,
+          "contiguous": true
+        },
+        "sequence-lifecycle": {
+          "reported": 25,
+          "disk": 25,
+          "contiguous": true
+        },
+        "desktop-record": {
+          "reported": 48,
+          "disk": 48,
+          "contiguous": true
+        }
+      }
+    },
+    {
+      "label": "控制台错误为 0",
+      "passed": true,
+      "details": []
+    },
+    {
+      "label": "意外外部请求为 0",
+      "passed": true,
+      "details": []
+    },
+    {
+      "label": "主资源失败为 0",
+      "passed": true,
+      "details": []
+    }
+  ],
+  "failures": [],
+  "switches": {},
+  "landscapes": {
+    "844x390": {
+      "on": {
+        "projection": {
+          "topStar": {
+            "x": 422,
+            "y": 20.921,
+            "depth": 0.9952,
+            "visible": true
+          },
+          "treeTop": {
+            "x": 422,
+            "y": 40.538,
+            "depth": 0.9952,
+            "visible": true
+          },
+          "treeBase": {
+            "x": 422,
+            "y": 245.945,
+            "depth": 0.9953,
+            "visible": true
+          },
+          "treeOutline": {
+            "left": 338.079,
+            "right": 505.921,
+            "top": 39.816,
+            "bottom": 263.122,
+            "interpretation": "保守几何轮廓，不是逐粒子真实包围盒"
+          },
+          "viewport": {
+            "width": 844,
+            "height": 390
+          }
+        },
+        "camera": {
+          "landscapeStrength": 1,
+          "panoramaWeight": 1,
+          "liftWorld": 0.9
+        },
+        "dpr": 1,
+        "resources": {
+          "geometries": 23,
+          "textures": 16
+        },
+        "drawCalls": 39,
+        "kicker": {
+          "top": 275.09375,
+          "bottom": 287.09375
+        },
+        "outlineGap": 11.971749999999986,
+        "topStarMargin": 20.921,
+        "controlsInside": true
+      },
+      "off": {
+        "projection": {
+          "topStar": {
+            "x": 422,
+            "y": 60.188,
+            "depth": 0.9952,
+            "visible": true
+          },
+          "treeTop": {
+            "x": 422,
+            "y": 79.587,
+            "depth": 0.9952,
+            "visible": true
+          },
+          "treeBase": {
+            "x": 422,
+            "y": 282.745,
+            "depth": 0.9954,
+            "visible": true
+          },
+          "treeOutline": {
+            "left": 338.533,
+            "right": 505.467,
+            "top": 79.118,
+            "bottom": 306.579,
+            "interpretation": "保守几何轮廓，不是逐粒子真实包围盒"
+          },
+          "viewport": {
+            "width": 844,
+            "height": 390
+          }
+        },
+        "camera": {
+          "landscapeStrength": 0,
+          "panoramaWeight": 1,
+          "liftWorld": 0
+        },
+        "dpr": 1,
+        "resources": {
+          "geometries": 23,
+          "textures": 16
+        },
+        "drawCalls": 39,
+        "kicker": {
+          "top": 235.53125,
+          "bottom": 247.53125
+        },
+        "outlineGap": -71.04775000000001,
+        "topStarMargin": 60.188,
+        "controlsInside": true
+      },
+      "flake": {
+        "landscapeStrength": 1,
+        "panoramaWeight": 0,
+        "liftWorld": 0
+      }
+    },
+    "740x360": {
+      "on": {
+        "projection": {
+          "topStar": {
+            "x": 370,
+            "y": 19.312,
+            "depth": 0.9952,
+            "visible": true
+          },
+          "treeTop": {
+            "x": 370,
+            "y": 37.419,
+            "depth": 0.9952,
+            "visible": true
+          },
+          "treeBase": {
+            "x": 370,
+            "y": 227.026,
+            "depth": 0.9953,
+            "visible": true
+          },
+          "treeOutline": {
+            "left": 292.535,
+            "right": 447.465,
+            "top": 36.753,
+            "bottom": 242.882,
+            "interpretation": "保守几何轮廓，不是逐粒子真实包围盒"
+          },
+          "viewport": {
+            "width": 740,
+            "height": 360
+          }
+        },
+        "camera": {
+          "landscapeStrength": 1,
+          "panoramaWeight": 1,
+          "liftWorld": 0.9
+        },
+        "dpr": 1,
+        "resources": {
+          "geometries": 23,
+          "textures": 16
+        },
+        "drawCalls": 39,
+        "kicker": {
+          "top": 248.703125,
+          "bottom": 260.703125
+        },
+        "outlineGap": 5.821124999999995,
+        "topStarMargin": 19.312,
+        "controlsInside": true
+      },
+      "off": {
+        "projection": {
+          "topStar": {
+            "x": 370,
+            "y": 55.559,
+            "depth": 0.9952,
+            "visible": true
+          },
+          "treeTop": {
+            "x": 370,
+            "y": 73.464,
+            "depth": 0.9952,
+            "visible": true
+          },
+          "treeBase": {
+            "x": 370,
+            "y": 260.995,
+            "depth": 0.9954,
+            "visible": true
+          },
+          "treeOutline": {
+            "left": 292.953,
+            "right": 447.047,
+            "top": 73.032,
+            "bottom": 282.996,
+            "interpretation": "保守几何轮廓，不是逐粒子真实包围盒"
+          },
+          "viewport": {
+            "width": 740,
+            "height": 360
+          }
+        },
+        "camera": {
+          "landscapeStrength": 0,
+          "panoramaWeight": 1,
+          "liftWorld": 0
+        },
+        "dpr": 1,
+        "resources": {
+          "geometries": 23,
+          "textures": 16
+        },
+        "drawCalls": 39,
+        "kicker": {
+          "top": 205.53125,
+          "bottom": 217.53125
+        },
+        "outlineGap": -77.46474999999998,
+        "topStarMargin": 55.559,
+        "controlsInside": true
+      },
+      "flake": {
+        "landscapeStrength": 1,
+        "panoramaWeight": 0,
+        "liftWorld": 0
+      }
+    },
+    "896x414": {
+      "on": {
+        "projection": {
+          "topStar": {
+            "x": 448,
+            "y": 23.814,
+            "depth": 0.9952,
+            "visible": true
+          },
+          "treeTop": {
+            "x": 448,
+            "y": 44.629,
+            "depth": 0.9952,
+            "visible": true
+          },
+          "treeBase": {
+            "x": 448,
+            "y": 262.585,
+            "depth": 0.9953,
+            "visible": true
+          },
+          "treeOutline": {
+            "left": 358.933,
+            "right": 537.067,
+            "top": 43.873,
+            "bottom": 281.093,
+            "interpretation": "保守几何轮廓，不是逐粒子真实包围盒"
+          },
+          "viewport": {
+            "width": 896,
+            "height": 414
+          }
+        },
+        "camera": {
+          "landscapeStrength": 0.9617,
+          "panoramaWeight": 1,
+          "liftWorld": 0.8655
+        },
+        "dpr": 1,
+        "resources": {
+          "geometries": 23,
+          "textures": 16
+        },
+        "drawCalls": 39,
+        "kicker": {
+          "top": 296.21875,
+          "bottom": 308.21875
+        },
+        "outlineGap": 15.125749999999982,
+        "topStarMargin": 23.814,
+        "controlsInside": true
+      },
+      "off": {
+        "projection": {
+          "topStar": {
+            "x": 448,
+            "y": 63.892,
+            "depth": 0.9952,
+            "visible": true
+          },
+          "treeTop": {
+            "x": 448,
+            "y": 84.484,
+            "depth": 0.9952,
+            "visible": true
+          },
+          "treeBase": {
+            "x": 448,
+            "y": 300.144,
+            "depth": 0.9954,
+            "visible": true
+          },
+          "treeOutline": {
+            "left": 359.397,
+            "right": 536.603,
+            "top": 83.986,
+            "bottom": 325.445,
+            "interpretation": "保守几何轮廓，不是逐粒子真实包围盒"
+          },
+          "viewport": {
+            "width": 896,
+            "height": 414
+          }
+        },
+        "camera": {
+          "landscapeStrength": 0,
+          "panoramaWeight": 1,
+          "liftWorld": 0
+        },
+        "dpr": 1,
+        "resources": {
+          "geometries": 23,
+          "textures": 16
+        },
+        "drawCalls": 39,
+        "kicker": {
+          "top": 259.53125,
+          "bottom": 271.53125
+        },
+        "outlineGap": -65.91375,
+        "topStarMargin": 63.892,
+        "controlsInside": true
+      },
+      "flake": {
+        "landscapeStrength": 0.9617,
+        "panoramaWeight": 0,
+        "liftWorld": 0
+      }
+    }
+  },
+  "evidence": {
+    "summary": {
+      "passed": true,
+      "assertionFailures": 0,
+      "scenarioCount": 92,
+      "focusTrajectories": 16,
+      "stabilityChannels": 4,
+      "screenshots": 240,
+      "sequences": 7,
+      "postcardScenarios": 15
+    },
+    "sequences": {
+      "sky-story-1440x900": {
+        "reported": 13,
+        "disk": 13,
+        "contiguous": true
+      },
+      "air-static-10s": {
+        "reported": 51,
+        "disk": 51,
+        "contiguous": true
+      },
+      "sequence-zoom": {
+        "reported": 77,
+        "disk": 77,
+        "contiguous": true
+      },
+      "wind-dynamic": {
+        "reported": 7,
+        "disk": 7,
+        "contiguous": true
+      },
+      "sequence-xsy": {
+        "reported": 19,
+        "disk": 19,
+        "contiguous": true
+      },
+      "sequence-lifecycle": {
+        "reported": 25,
+        "disk": 25,
+        "contiguous": true
+      },
+      "desktop-record": {
+        "reported": 48,
+        "disk": 48,
+        "contiguous": true
+      }
+    }
+  },
+  "observed": {
+    "errors": [],
+    "external": [],
+    "requestFailures": []
+  },
+  "summary": {
+    "passed": true,
+    "assertionFailures": 0,
+    "checks": 33,
+    "landscapeViewports": 3
+  }
+}

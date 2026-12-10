@@ -28,12 +28,13 @@ await mkdir(deliverables, { recursive: true });
 const report = {
   phase: reviewPhase,
   timestamp: new Date().toISOString(),
-  baseRef: reviewPhase === 12 ? 'e10280a9dd3b12a9227289bc551ba638f7d41f50' : reviewPhase === 11 ? '8935ca0a6ab762fd48fe6eb89dbb43b9cd2ad5d4' : reviewPhase === 10 ? 'b7c12bffb406b2bdd75118576727bf30fa891ee3' : reviewPhase >= 9 ? '7022ab1698ca84973237f6f35ed703eaca4962fb' : reviewPhase === 8 ? '453e8aee834d23d420de3104315a9688330be77f' : '5538b37f47aecfe15c6e3aae506a7fd76c4df47f',
-  implementationBaseline: reviewPhase === 12 ? 'e10280a9dd3b12a9227289bc551ba638f7d41f50' : reviewPhase === 11 ? '55f6365c8e7df308d15dd2de2659c73c145b7a02' : reviewPhase === 10 ? '3334179077744d3d62ab939b1ead8be82f3a8e87' : reviewPhase >= 9 ? 'e8be71dc85d4ba01505defbfb280632ea0fc92c6' : reviewPhase === 8 ? '6227a332f733e5fb7ccb3cce41c6f944617b18ac' : 'dd158fe79f99d28f1fd92c211f78923bc4bb588e',
+  baseRef: reviewPhase === 13 ? '140fbfa6cfd105f7d41a02a81c573728f09c95f0' : reviewPhase === 12 ? 'e10280a9dd3b12a9227289bc551ba638f7d41f50' : reviewPhase === 11 ? '8935ca0a6ab762fd48fe6eb89dbb43b9cd2ad5d4' : reviewPhase === 10 ? 'b7c12bffb406b2bdd75118576727bf30fa891ee3' : reviewPhase >= 9 ? '7022ab1698ca84973237f6f35ed703eaca4962fb' : reviewPhase === 8 ? '453e8aee834d23d420de3104315a9688330be77f' : '5538b37f47aecfe15c6e3aae506a7fd76c4df47f',
+  implementationBaseline: reviewPhase === 13 ? '140fbfa6cfd105f7d41a02a81c573728f09c95f0' : reviewPhase === 12 ? 'e10280a9dd3b12a9227289bc551ba638f7d41f50' : reviewPhase === 11 ? '55f6365c8e7df308d15dd2de2659c73c145b7a02' : reviewPhase === 10 ? '3334179077744d3d62ab939b1ead8be82f3a8e87' : reviewPhase >= 9 ? 'e8be71dc85d4ba01505defbfb280632ea0fc92c6' : reviewPhase === 8 ? '6227a332f733e5fb7ccb3cce41c6f944617b18ac' : 'dd158fe79f99d28f1fd92c211f78923bc4bb588e',
   baseURL,
   methodology: 'Chrome / Apple M3 Pro；rAF 为整帧代理，不是独立 GPU 耗时。移动为桌面浏览器模拟。连续证据为真实固定帧，不是视频。',
-  scenarios: {}, focus: {}, stability: {}, ab: {}, environmentROI: {}, failures: [], expectedFailures: {}, replay: {}, postcards: [], actors: {}, motion: {}, wind: null, sky: {}, starBeam: null, ui: {}, gestures: {}, viewReturns: {}, storyPerformance: null,
+  scenarios: {}, focus: {}, stability: {}, ab: {}, environmentROI: {}, failures: [], expectedFailures: {}, replay: {}, postcards: [], actors: {}, motion: {}, wind: null, sky: {}, starBeam: null, ui: {}, gestures: {}, viewReturns: {}, storyPerformance: null, air: { snow: {}, aurora: {}, landscape: {} }, airDynamics: {},
 };
+if (reviewPhase >= 13) report.baselineEvidence = `artifacts/reviews/phase-12/verification.json`;
 function check(condition, label, scenario, details) {
   if (!condition) report.failures.push({ scenario, label, details });
 }
@@ -58,6 +59,8 @@ function finiteState(d) {
   const values = [...d.camera.position, d.camera.distance, d.zoom.zoom, d.zoom.zoomTarget, d.zoom.focusWeight, d.environment.weight, d.nameGather, d.nameSweep, ...d.nameLetterProgress];
   if (d.focusBounds) values.push(d.focusBounds.left, d.focusBounds.top, d.focusBounds.width, d.focusBounds.height, d.focusBounds.centerErrorNormalized);
   if (d.skyStory) values.push(d.skyStory.storyProgress, d.skyStory.pathProgress, d.skyStory.lineWeight, d.skyStory.aftermathWeight, ...d.skyStory.sourceScreen, ...d.skyStory.currentScreen, ...d.skyStory.targetScreen);
+  if (d.composition) values.push(d.composition.topStar.x, d.composition.topStar.y, d.composition.treeBase.x, d.composition.treeBase.y, d.composition.treeOutline.left, d.composition.treeOutline.right, d.composition.treeOutline.top, d.composition.treeOutline.bottom);
+  if (d.aurora) values.push(...d.aurora.viewDirection);
   return values.every(Number.isFinite);
 }
 async function ready(page, scenario) {
@@ -93,7 +96,7 @@ async function layoutMetrics(page) {
     const lockup = document.getElementById('identity-lockup');
     const items = [...lockup.querySelectorAll('.identity-kicker, .xsy-target, .identity-script')].map((element) => {
       const r = element.getBoundingClientRect();
-      return { className: element.className, inside: r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1 };
+      return { className: element.className, bounds: { left: r.left, right: r.right, top: r.top, bottom: r.bottom }, inside: r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1 };
     });
     const buttons = [...document.querySelectorAll('.controls button')].map((button) => {
       const r = button.getBoundingClientRect();
@@ -153,6 +156,19 @@ async function runState({ name, zoom, state, mobile = false, width, height, mode
   check(diagnostics.nameStable && diagnostics.nameParticles >= (mobile ? 7000 : 8000), 'Cinzel 聚字稳定', name, diagnostics.nameParticles);
   check(diagnostics.nameFont.family === 'Cinzel' && diagnostics.nameFont.weight === 450, '默认 Cinzel 450 保持', name, diagnostics.nameFont);
   check(diagnostics.focusIdentity.consistent && diagnostics.focusIdentity.sourceVariant === diagnostics.focusIdentity.focusVariant, '来源 flakeId 与母版一致', name, diagnostics.focusIdentity);
+  if (reviewPhase >= 13) {
+    check(diagnostics.ordinarySnow.count === diagnostics.snowParticles && diagnostics.ordinarySnow.layerCounts.join(',') === (diagnostics.qualityTier === 'mobile' ? '1500,800,100' : '3000,1600,180') && !diagnostics.ordinarySnow.enabled && diagnostics.ordinarySnow.drawCalls === 3 && diagnostics.ordinarySnow.textureCount === 0, '默认保留第十二阶段软雪与固定粒子/绘制预算', name, diagnostics.ordinarySnow);
+    check(diagnostics.aurora.structureEnabled && diagnostics.aurora.drawCalls === 1 && diagnostics.aurora.textureCount === 0 && diagnostics.aurora.renderTargetCount === 0, '极光共享单绘制结构小样无额外纹理或 RenderTarget', name, diagnostics.aurora);
+    const landscape = width / height > 1.8 && height <= 500;
+    if (['flake', 'glyph', 'max'].includes(mode)) check(diagnostics.zoom.composition.panoramaWeight === 0 && diagnostics.zoom.composition.liftWorld === 0, 'Flake/Glyph/Max 不继承全景横屏修正', name, diagnostics.zoom.composition);
+    else if (landscape) check(diagnostics.zoom.composition.landscapeStrength > 0 && diagnostics.zoom.composition.liftWorld > 0, '矮横屏全景共享连续构图修正', name, diagnostics.zoom.composition);
+    else check(diagnostics.zoom.composition.landscapeStrength === 0 && diagnostics.zoom.composition.liftWorld === 0, '桌面与竖屏不受横屏修正影响', name, diagnostics.zoom.composition);
+    if (landscape && lockup && layout.opacity > .98) {
+      const kicker = layout.items.find((item) => item.className === 'identity-kicker');
+      const outlineGap = kicker.bounds.top - diagnostics.composition.treeOutline.bottom;
+      check(outlineGap >= 4 && diagnostics.composition.topStar.y >= 16, '横屏树底保守轮廓与 kicker 分离且顶星安全', name, { outlineGap, topStar: diagnostics.composition.topStar, kicker: kicker.bounds });
+    }
+  }
   if (reviewPhase >= 11) check(diagnostics.skyStory.storyProgress === 1 && diagnostics.skyStory.topStarInstanceCount === 1 && diagnostics.skyStory.lineWeight === 0 && diagnostics.skyStory.pointWeight === 0 && diagnostics.skyStory.aftermathWeight === 0, '默认与低动态最终态仅一颗顶星且天空故事安静', name, diagnostics.skyStory);
   check(diagnostics.performance.samples > 15 && diagnostics.performance.frameMsP50 > 0, '原始帧分布有效', name, diagnostics.performance);
   checkEnvironment(diagnostics, name, mode);
@@ -396,6 +412,178 @@ async function skyStoryJourney(viewport) {
   report.scenarios[name] = { ...report.sky[name], directory: directory ? path.relative(root, directory) : undefined, frames: directory ? frameIndex : undefined, lifecycle, observed };
   await context.close();
 }
+async function compositionMetrics(page, d) {
+  return page.evaluate((diagnostics) => {
+    const rect = (selector) => { const r = document.querySelector(selector).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
+    const kicker = rect('.identity-kicker'), xsy = rect('.xsy-target'), script = rect('.identity-script'), lockup = rect('.identity-lockup'), controls = rect('.controls');
+    const viewport = window.visualViewport;
+    const pixelsPerUnit = diagnostics.viewport.height / (2 * Math.tan(40 * Math.PI / 360) * Math.max(diagnostics.camera.distance, 0.001));
+    return {
+      projection: diagnostics.composition,
+      camera: diagnostics.zoom.composition,
+      dom: { kicker, xsy, script, lockup, controls },
+      visualViewport: viewport ? { width: viewport.width, height: viewport.height, offsetLeft: viewport.offsetLeft, offsetTop: viewport.offsetTop, scale: viewport.scale } : null,
+      baseGap: kicker.top - diagnostics.composition.treeBase.y,
+      outlineGap: kicker.top - diagnostics.composition.treeOutline.bottom,
+      topStarCenterMargin: diagnostics.composition.topStar.y,
+      estimatedStarTopMargin: diagnostics.composition.topStar.y - 0.235 * pixelsPerUnit,
+      bottomMargin: diagnostics.viewport.height - script.bottom,
+      lockupOpacity: Number(getComputedStyle(document.getElementById('identity-lockup')).opacity),
+      controlsVisible: controls.width > 0 && controls.height > 0,
+      controlsGap: controls.left - diagnostics.composition.treeOutline.right,
+    };
+  }, d);
+}
+async function skyStructure(page, beforeFile, afterFile) {
+  const beforeData = await readFile(beforeFile), afterData = await readFile(afterFile);
+  return page.evaluate(async ({ before64, after64 }) => {
+    const load = async (base64) => { const image = new Image(); image.src = `data:image/png;base64,${base64}`; await image.decode(); return image; };
+    const a = await load(before64), b = await load(after64);
+    const width = a.width, height = Math.floor(a.height * 0.45);
+    const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height; const context = canvas.getContext('2d');
+    const read = (image) => {
+      context.clearRect(0, 0, width, height); context.drawImage(image, 0, 0, width, height, 0, 0, width, height);
+      const data = context.getImageData(0, 0, width, height).data, luminances = [], rows = Array(height).fill(0), columns = Array(width).fill(0);
+      let mean = 0, chroma = 0, nearWhite = 0;
+      for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) {
+        const index = (y * width + x) * 4, r = data[index], g = data[index + 1], blue = data[index + 2];
+        const luma = 0.2126 * r + 0.7152 * g + 0.0722 * blue;
+        luminances.push(luma); rows[y] += luma / width; columns[x] += luma / height; mean += luma; chroma += Math.max(r, g, blue) - Math.min(r, g, blue); if (luma > 245) nearWhite += 1;
+      }
+      luminances.sort((x, y) => x - y); const count = width * height;
+      const derivative = (values) => values.slice(1).reduce((sum, value, index) => sum + Math.abs(value - values[index]), 0) / Math.max(1, values.length - 1);
+      return { mean: mean / count, p95: luminances[Math.floor(count * 0.95)], chromaMean: chroma / count, nearWhiteRatio: nearWhite / count, rowDerivative: derivative(rows), columnDerivative: derivative(columns), verticalToHorizontalStructure: derivative(columns) / Math.max(derivative(rows), 0.0001) };
+    };
+    return { before: read(a), after: read(b), roi: { x: 0, y: 0, width, height }, interpretation: '顶部 45% 实际 PNG 的灰度/色度/行列导数，不是独立 GPU 或完整色带审计' };
+  }, { before64: beforeData.toString('base64'), after64: afterData.toString('base64') });
+}
+async function visualABGroup(group, viewport) {
+  const key = `${viewport.width}x${viewport.height}`, name = `${group}-ab-${key}`;
+  const context = await browser.newContext({ viewport, deviceScaleFactor: viewport.width < 900 ? 2 : 1, isMobile: viewport.width < 900, hasTouch: viewport.width < 900 });
+  const page = await context.newPage(); const observed = observe(page, name);
+  const analysisPage = await browser.newPage();
+  const directory = path.join(output, 'candidate-evidence', group, key); await mkdir(directory, { recursive: true });
+  const standard = [
+    ['overview', 'zoom=overview&freeze=1'], ['tree', 'zoom=tree&freeze=1'], ['detail', 'zoom=detail&freeze=1'], ['scatter', 'state=scatter&freeze=1'],
+    ['flake', 'zoom=flake&freeze=1'], ['glyph', 'zoom=glyph&freeze=1'], ['max', 'zoom=max&freeze=1'], ['xsy', 'state=xsy&freeze=1'],
+  ];
+  const states = group === 'landscape' ? [standard[0], standard[1], standard[2], standard[4], standard[6], ['story-mid', 'zoom=overview&story=.5&freeze=1'], ['aftermath', 'zoom=overview&story=.85&freeze=1'], standard[7], ['record-tail', 'record=1&seek=1&freeze=1']] : standard;
+  const cases = [];
+  for (const [state, stateQuery] of states) {
+    const captures = [];
+    for (const enabled of [false, true]) {
+      const own = group === 'snow' ? `snow-shapes=${enabled ? 'on' : 'off'}` : group === 'aurora' ? `aurora-structure=${enabled ? 'on' : 'off'}` : `landscape-direction=${enabled ? 'on' : 'off'}`;
+      const others = group === 'snow' ? 'aurora-structure=off&landscape-direction=off' : group === 'aurora' ? 'snow-shapes=off&landscape-direction=off' : 'snow-shapes=off&aurora-structure=off';
+      await page.goto(`${baseURL}/?${stateQuery}&${own}&${others}`, { waitUntil: 'networkidle' }); await ready(page, `${name}-${state}`);
+      if (state === 'record-tail') { await page.evaluate(() => window.__AURORA__.seekTime(26.5)); await page.waitForTimeout(200); }
+      await page.waitForTimeout(120); const diagnostics = await diag(page);
+      const composition = group === 'landscape' ? await compositionMetrics(page, diagnostics) : null;
+      const file = path.join(directory, `${state}-${enabled ? 'after' : 'before'}.png`); await page.screenshot({ path: file, scale: 'css' });
+      captures.push({ file, diagnostics, composition });
+    }
+    const [before, after] = captures, abName = `ab-${group}-${key}-${state}.png`;
+    await composeAB(before.file, after.file, abName, { labels: [`${group.toUpperCase()} OFF / BASELINE`, `${group.toUpperCase()} ON / CANDIDATE`] });
+    const resourcesStable = before.diagnostics.resources.geometries === after.diagnostics.resources.geometries && before.diagnostics.resources.textures === after.diagnostics.resources.textures && before.diagnostics.drawCalls === after.diagnostics.drawCalls;
+    const particlesStable = before.diagnostics.snowParticles === after.diagnostics.snowParticles && before.diagnostics.signatureSnowflakes === after.diagnostics.signatureSnowflakes;
+    check(resourcesStable && particlesStable, `${group} 独立 A/B 不增加粒子、几何、纹理或 Draw Call`, `${name}-${state}`, { before: before.diagnostics.resources, after: after.diagnostics.resources, calls: [before.diagnostics.drawCalls, after.diagnostics.drawCalls] });
+    const entry = { state, before: path.relative(root, before.file), after: path.relative(root, after.file), ab: `artifacts/reviews/phase-${reviewPhase}/${abName}`, meanAbsoluteDifference: report.ab[abName].meanAbsoluteDifference, resourcesStable, particlesStable };
+    if (group === 'snow') {
+      check(!before.diagnostics.ordinarySnow.enabled && after.diagnostics.ordinarySnow.enabled && before.diagnostics.ordinarySnow.candidateCount === after.diagnostics.ordinarySnow.candidateCount && after.diagnostics.ordinarySnow.candidateCount > 0, '雪幕候选只切换现有粒子的形态权重', `${name}-${state}`, after.diagnostics.ordinarySnow);
+      entry.snow = { candidateCount: after.diagnostics.ordinarySnow.candidateCount, visibleStructured: after.diagnostics.ordinarySnow.visibleStructured, pointSizeCssRange: after.diagnostics.ordinarySnow.pointSizeCssRange, shapeFadeCssPixels: after.diagnostics.ordinarySnow.shapeFadeCssPixels };
+    } else if (group === 'aurora') {
+      const structure = await skyStructure(analysisPage, before.file, after.file); entry.skyStructure = structure;
+      check(structure.after.mean <= structure.before.mean + 0.05 && structure.after.p95 <= structure.before.p95 + 0.25 && structure.after.chromaMean <= structure.before.chromaMean + 0.05 && structure.after.nearWhiteRatio <= 0.002, '极光候选不提高灰度、P95、色度或过曝预算', `${name}-${state}`, structure);
+      if (['overview', 'tree', 'detail', 'scatter', 'xsy'].includes(state)) check(report.ab[abName].meanAbsoluteDifference > 0.005 && Number.isFinite(structure.after.verticalToHorizontalStructure), '极光灰度结构有真实差分且行列结构有限', `${name}-${state}`, report.ab[abName].meanAbsoluteDifference);
+    } else {
+      const beforeComposition = before.composition;
+      const afterComposition = after.composition; entry.composition = { before: beforeComposition, after: afterComposition };
+      if (['overview', 'tree', 'xsy', 'record-tail'].includes(state)) {
+        const controlsPass = state === 'record-tail' ? !afterComposition.controlsVisible : afterComposition.controlsVisible && afterComposition.controlsGap > 0;
+        check(afterComposition.outlineGap >= 4 && afterComposition.baseGap >= 12 && afterComposition.topStarCenterMargin >= 16 && afterComposition.estimatedStarTopMargin >= 6 && controlsPass, '横屏全景树底、锁版、顶星与控件可见性共享安全构图', `${name}-${state}`, afterComposition);
+      }
+      if (state === 'detail') check(afterComposition.camera.panoramaWeight === 1 && afterComposition.camera.liftWorld > 0 && afterComposition.lockupOpacity < .08 && !afterComposition.projection.topStar.visible, 'Tree Detail 保留近景树冠裁剪、共享构图平移且锁版退出', `${name}-${state}`, afterComposition);
+      if (['flake', 'max'].includes(state)) check(afterComposition.camera.panoramaWeight === 0 && afterComposition.camera.liftWorld === 0, '横屏特写不继承全景修正', `${name}-${state}`, afterComposition.camera);
+    }
+    cases.push(entry);
+  }
+  await analysisPage.close(); checkObserved(observed, name);
+  const adopted = group !== 'snow';
+  report.air[group][key] = { adopted, cases };
+  report.scenarios[name] = { adopted, cases: cases.length, observed };
+  await context.close();
+}
+async function analyzeAirSequence(files) {
+  const encoded = await Promise.all(files.map((file) => readFile(file)));
+  const page = await browser.newPage();
+  const result = await page.evaluate(async ({ paths }) => {
+    const read = async (base64) => {
+      const image = new Image(); image.src = `data:image/jpeg;base64,${base64}`; await image.decode();
+      const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height; const context = canvas.getContext('2d'); context.drawImage(image, 0, 0);
+      const data = context.getImageData(0, 0, image.width, image.height).data; let mean = 0, nearWhite = 0;
+      for (let index = 0; index < data.length; index += 4) { const luma = 0.2126 * data[index] + 0.7152 * data[index + 1] + 0.0722 * data[index + 2]; mean += luma; if (luma > 245) nearWhite += 1; }
+      return { data, mean: mean / (data.length / 4), nearWhiteRatio: nearWhite / (data.length / 4) };
+    };
+    const frames = []; for (const base64 of paths) frames.push(await read(base64));
+    const adjacent = [];
+    for (let index = 1; index < frames.length; index += 1) {
+      const a = frames[index - 1], b = frames[index]; let difference = 0, samples = 0;
+      for (let pixel = 0; pixel < a.data.length; pixel += 8) { difference += (Math.abs(a.data[pixel] - b.data[pixel]) + Math.abs(a.data[pixel + 1] - b.data[pixel + 1]) + Math.abs(a.data[pixel + 2] - b.data[pixel + 2])) / 3; samples += 1; }
+      adjacent.push({ index, meanAbsoluteDifference: difference / samples, meanJump: b.mean - a.mean });
+    }
+    return { frames: frames.map((frame) => ({ mean: frame.mean, nearWhiteRatio: frame.nearWhiteRatio })), adjacent, maxMeanJump: Math.max(0, ...adjacent.map((entry) => Math.abs(entry.meanJump))), maxAdjacentDifference: Math.max(0, ...adjacent.map((entry) => entry.meanAbsoluteDifference)), maxNearWhiteRatio: Math.max(0, ...frames.map((frame) => frame.nearWhiteRatio)) };
+  }, { paths: encoded.map((data) => data.toString('base64')) });
+  await page.close(); return result;
+}
+function auroraMatchesCamera(d) {
+  const direction = d.camera.target.map((value, index) => value - d.camera.position[index]);
+  const length = Math.hypot(...direction) || 1;
+  return Math.abs(d.aurora.viewDirection[0] - direction[0] / length) < .002 && Math.abs(d.aurora.viewDirection[1] - direction[1] / length) < .002;
+}
+async function staticAirTenSeconds() {
+  const name = 'air-static-10s'; const context = await browser.newContext({ viewport: { width: 900, height: 600 } });
+  const page = await context.newPage(); const observed = observe(page, name);
+  await page.goto(`${baseURL}/?state=tree&name=1&review-dpr=1`, { waitUntil: 'networkidle' }); await ready(page, name);
+  await page.evaluate(() => window.__AURORA__.resetPerformance());
+  const directory = path.join(output, 'dynamic-air', 'static-10s'); await mkdir(directory, { recursive: true }); const files = []; const samples = [];
+  for (let index = 0; index <= 50; index += 1) {
+    if (index > 0) await page.waitForTimeout(200);
+    const file = path.join(directory, `frame-${String(index).padStart(4, '0')}.jpg`); await page.screenshot({ path: file, type: 'jpeg', quality: 76, scale: 'css' }); files.push(file);
+    if (index % 5 === 0) { const d = await diag(page); samples.push({ time: d.time, aurora: d.aurora, snow: { enabled: d.ordinarySnow.enabled, visibleStructured: d.ordinarySnow.visibleStructured }, resources: d.resources, drawCalls: d.drawCalls }); }
+  }
+  const analysis = await analyzeAirSequence(files);
+  await page.locator('#pause-toggle').click(); const paused = await diag(page); await page.waitForTimeout(250); const pausedAfter = await diag(page); await page.locator('#pause-toggle').click(); await page.waitForTimeout(120); const final = await diag(page);
+  check(analysis.maxMeanJump < 2 && analysis.maxAdjacentDifference < 6 && analysis.maxNearWhiteRatio < .02, '静止 10 秒无异常亮度跳变、频闪代理或过曝', name, { maxMeanJump: analysis.maxMeanJump, maxAdjacentDifference: analysis.maxAdjacentDifference, maxNearWhiteRatio: analysis.maxNearWhiteRatio });
+  check(paused.paused && pausedAfter.renderedFrameCount === paused.renderedFrameCount && pausedAfter.aurora.viewDirection.every((value, index) => value === paused.aurora.viewDirection[index]) && final.activeLoopCount === 1, '新增天空动态暂停冻结且恢复仅一个 RAF', name, { paused: paused.time, pausedAfter: pausedAfter.time, loops: final.activeLoopCount });
+  checkObserved(observed, name);
+  report.airDynamics.static = { directory: path.relative(root, directory), frames: files.length, durationTargetMs: 10000, analysis, samples, performance: final.performance };
+  report.scenarios[name] = { ...report.airDynamics.static, observed }; await context.close();
+}
+async function airDprJourney(dpr) {
+  const name = `air-dpr-${dpr}`; const context = await browser.newContext({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1, hasTouch: true });
+  const page = await context.newPage(); const observed = observe(page, name);
+  await page.goto(`${baseURL}/?state=tree&name=1&review-dpr=${dpr}&snow-shapes=on`, { waitUntil: 'networkidle' }); await ready(page, name);
+  await page.evaluate(() => window.__AURORA__.resetPerformance());
+  const initial = await diag(page); await capture(page, `${name}-static.png`); await page.waitForTimeout(1500);
+  const curve = []; const cdp = await context.newCDPSession(page);
+  const sample = async (phase) => { const d = await diag(page); curve.push({ phase, dpr: d.dpr, zoom: d.zoom.zoom, zoomTarget: d.zoom.zoomTarget, yaw: d.zoom.yaw, viewDirection: d.aurora.viewDirection, cameraConsistent: auroraMatchesCamera(d), visibleStructured: d.ordinarySnow.visibleStructured, resources: d.resources, drawCalls: d.drawCalls, snow: d.ordinarySnow.samples }); };
+  await sample('static');
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 420, y: 290, id: 1 }] });
+  for (let index = 1; index <= 10; index += 1) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 420 + index * 3, y: 290, id: 1 }] }); await page.waitForTimeout(70); await sample('orbit'); }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [{ x: 450, y: 290, id: 1 }] });
+  for (const [phase, deltaY] of [['push', -16], ['pull', 16]]) for (let index = 0; index < 10; index += 1) { await page.locator('#scene').dispatchEvent('wheel', { deltaY, clientX: 450, clientY: 300 }); await page.waitForTimeout(60); await sample(phase); }
+  await page.waitForTimeout(250); const returned = await diag(page); await capture(page, `${name}-return.png`);
+  await page.locator('#pause-toggle').click(); const paused = await diag(page); await page.waitForTimeout(160); const pausedAfter = await diag(page); await page.locator('#pause-toggle').click();
+  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); }); const hidden = await diag(page);
+  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); }); await page.waitForTimeout(120); const final = await diag(page);
+  const finite = curve.every((entry) => entry.cameraConsistent && entry.snow.every((snow) => snow.finite && snow.projectedSize >= .649 && snow.projectedSize <= 11.001 && snow.shapeWeight >= 0 && snow.shapeWeight <= 1 && snow.nearWeight >= 0 && snow.nearWeight <= 1 && Math.abs(snow.alpha) <= .54));
+  check(initial.dpr === dpr && finite, `DPR ${dpr} 下真实投影尺寸、视图深度、形态与 alpha 曲线连续有限`, name, { actualDpr: initial.dpr, finite, samples: curve.length });
+  check(Math.abs(returned.zoom.zoomTarget - initial.zoom.zoomTarget) < .00011 && curve.some((entry) => entry.phase === 'orbit' && Math.abs(entry.viewDirection[0] - initial.aurora.viewDirection[0]) > .001), '缓慢环绕有弱方向响应，推进/拉远可逆且不误判主动输入', name, { initial: initial.zoom, returned: returned.zoom, initialDirection: initial.aurora.viewDirection });
+  check(pausedAfter.renderedFrameCount === paused.renderedFrameCount && hidden.activeLoopCount === 0 && final.activeLoopCount === 1, `DPR ${dpr} 暂停、后台与恢复不复制 RAF`, name, { paused: paused.paused, hidden: hidden.activeLoopCount, final: final.activeLoopCount });
+  checkObserved(observed, name);
+  const directory = path.join(output, 'dynamic-air'); const file = path.join(directory, `${name}-curve.json`); await writeFile(file, JSON.stringify({ dpr, curve, initial, returned, paused, hidden, final }, null, 2));
+  report.airDynamics[name] = { dpr, curve: path.relative(root, file), samples: curve.length, visibleStructuredPeak: Math.max(...curve.map((entry) => entry.visibleStructured)), performance: final.performance, resources: final.resources, drawCalls: final.drawCalls };
+  report.scenarios[name] = { ...report.airDynamics[name], observed }; await context.close();
+}
 async function defaultStoryPerformance() {
   const name = 'default-story-performance';
   const context = await browser.newContext({ viewport: { width: 1200, height: 800 } });
@@ -595,6 +783,7 @@ async function viewReturnJourney({ name, query, viewport = { width: 1440, height
   check(identityStable, '聚焦与返回不更换雪花演员、顶星或故事进度', name, { before: beforeDiag.focusIdentity, after: returnedDiag.focusIdentity, story: returnedDiag.skyStory });
   if (detailToMax) check(focused.zoomTarget === 1 && before.zoomTarget === CONFIG.camera.presets.detail && returned.zoomTarget === CONFIG.camera.presets.detail, 'Tree Detail→Max→返回保留原细节层级', name, { before: before.zoomTarget, focused: focused.zoomTarget, returned: returned.zoomTarget });
   if (reduced) check(returnedDiag.reducedMotion && returnedDiag.activeLoopCount === 0, '低动态返回直接到位且不新增持续 RAF', name, { zoom: returned.zoom, loops: returnedDiag.activeLoopCount });
+  if (reviewPhase >= 13) check([beforeDiag, focusedDiag, returnedDiag].every((d) => auroraMatchesCamera(d)), '极光在聚焦与返回时读取同一实际相机方向', name, { before: beforeDiag.aurora.viewDirection, focused: focusedDiag.aurora.viewDirection, returned: returnedDiag.aurora.viewDirection });
   checkObserved(observed, name);
   const directory = path.join(output, 'view-return-trajectories'); await mkdir(directory, { recursive: true }); const file = path.join(directory, `${name}.json`);
   await writeFile(file, JSON.stringify({ before, focused, returned, repeatCycle, identityStable, restored, actualSettled, beforeDiag, focusedDiag, returnedDiag }, null, 2));
@@ -897,6 +1086,12 @@ try {
     await viewReturnJourney({ name: 'view-return-landscape', query: 'zoom=tree&freeze=1', viewport: { width: 844, height: 390 }, mobileOrbit: true });
     await viewReturnJourney({ name: 'view-return-reduced', query: 'zoom=tree&freeze=1', viewport: { width: 390, height: 844 }, reduced: true });
   }
+  if (reviewPhase >= 13) {
+    for (const group of ['snow', 'aurora']) for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) await visualABGroup(group, viewport);
+    for (const viewport of [{ width: 844, height: 390 }, { width: 740, height: 360 }, { width: 896, height: 414 }]) await visualABGroup('landscape', viewport);
+    await staticAirTenSeconds();
+    for (const dpr of [1, 2, 3]) await airDprJourney(dpr);
+  }
 
   const keyboardContext = await browser.newContext({ viewport: { width: 1440, height: 900 } }); const keyboardPage = await keyboardContext.newPage(); const keyboardObserved = observe(keyboardPage, 'keyboard-equivalence');
   await keyboardPage.goto(`${baseURL}/?zoom=tree&freeze=1`, { waitUntil: 'networkidle' }); await ready(keyboardPage, 'keyboard-equivalence'); await keyboardPage.locator('#scene').focus(); const keyBefore = await diag(keyboardPage); await keyboardPage.keyboard.press('ArrowRight'); await keyboardPage.waitForTimeout(350); const keyAfter = await diag(keyboardPage);
@@ -1046,6 +1241,8 @@ try {
     wind: report.wind,
     sky: report.sky,
     storyPerformance: report.storyPerformance,
+    air: report.air,
+    airDynamics: report.airDynamics,
     ui: report.ui,
     gestures: report.gestures,
     viewReturns: report.viewReturns,
@@ -1055,10 +1252,10 @@ try {
     deviceHumanCoverage: report.deviceHumanCoverage,
     longTermSave: report.longTermSave,
     recordTimeline: { gatherEnd: 4.4, holdEnd: 11.4, scatterEnd: 15.4, quietEnd: 16.2, regatherEnd: 20.2, nameStart: 20.0, nameDuration: 3.0, finalLockup: 26.5, quietSeconds: 0.8 },
-    implementation: { environment: 'src/scene/WinterEnvironment.js', interaction: 'src/core/Interaction.js', signature: 'src/scene/SignatureSnow.js', reading: 'src/core/Experience.js + index.html + src/style.css', title: 'Cinzel 450 + Inter fallback；X→S→Y 与一次扫光保留', particleIdentityNarrative: reviewPhase >= 10 ? '24 个主演点复用 NameReveal 同一 Points，从当前 focusFlakeId 的真实局部锚点进入唯一 XSY 目标；其余群体仍为美术化聚字。' : '聚字仍为美术化来源，不宣称真实跨系统粒子追踪。', skyStory: reviewPhase >= 11 ? '原创 XSY 星群 → sky-star-0 连续落成唯一顶星 → 一次局部低亮余波 → 安静；不叠加流星。' : '无天空事件。', uiInteraction: reviewPhase >= 12 ? '显式图标层与 44px 热区；单指/双指/取消基准重建；边界禁用与节流文本；聚焦按钮复用为单槽会话内视角返回，重置清空历史。' : '第十一阶段交互基线。' },
+    implementation: { environment: 'src/scene/WinterEnvironment.js', interaction: 'src/core/Interaction.js', signature: 'src/scene/SignatureSnow.js', reading: 'src/core/Experience.js + index.html + src/style.css', title: 'Cinzel 450 + Inter fallback；X→S→Y 与一次扫光保留', particleIdentityNarrative: reviewPhase >= 10 ? '24 个主演点复用 NameReveal 同一 Points，从当前 focusFlakeId 的真实局部锚点进入唯一 XSY 目标；其余群体仍为美术化聚字。' : '聚字仍为美术化来源，不宣称真实跨系统粒子追踪。', skyStory: reviewPhase >= 11 ? '原创 XSY 星群 → sky-star-0 连续落成唯一顶星 → 一次局部低亮余波 → 安静；不叠加流星。' : '无天空事件。', uiInteraction: reviewPhase >= 12 ? '显式图标层与 44px 热区；单指/双指/取消基准重建；边界禁用与节流文本；聚焦按钮复用为单槽会话内视角返回，重置清空历史。' : '第十一阶段交互基线。', airDirection: reviewPhase >= 13 ? '雪幕候选因手机与近景零差分默认不采纳，仅 snow-shapes=on 保留审核复现；极光采用非对称低亮帘幕与弱相机方向响应，aurora-structure=off 可回退；短且宽画幅采用共享相机目标平移与轻微锁版收紧，Flake/Glyph/Max 不继承。' : '无空气层次或横屏构图修改。' },
     performance: Object.fromEntries(['desktop-overview', 'desktop-tree', 'desktop-tree-detail', 'desktop-flake', 'desktop-max-glyph', 'mobile-390-tree-detail', 'mobile-390-max-glyph', 'desktop-record'].filter((name) => report.scenarios[name]).map((name) => { const d = report.scenarios[name].diagnostics; return [name, { performance: d.performance, drawCalls: d.drawCalls, dpr: d.dpr, resources: d.resources, effectiveMicroParticles: d.effectiveMicroParticles, textureMemory: d.signatureTextureMemory }]; })),
     soak: report.scenarios['soak-5min'] ? { durationMs: report.scenarios['soak-5min'].durationMs, initialFrames: report.scenarios['soak-5min'].initial.renderedFrameCount, finalFrames: report.scenarios['soak-5min'].final.renderedFrameCount, performance: report.scenarios['soak-5min'].final.performance, resourcesInitial: report.scenarios['soak-5min'].initial.resources, resourcesFinal: report.scenarios['soak-5min'].final.resources } : { completed: false },
-    evidence: { verification: `artifacts/reviews/phase-${reviewPhase}/verification.json`, screenshots: report.summary.screenshots, sequences: sequenceEvidence, format: '真实 JPEG 固定帧，不是视频', storyPerformance: report.storyPerformance ? { activePeak: report.storyPerformance.activePeak, postStoryRetained: report.storyPerformance.postStoryRetained, quietFinal: report.storyPerformance.quietFinal, performance: report.storyPerformance.performance } : null, ui: report.ui, gestures: report.gestures, viewReturns: report.viewReturns, ab: report.ab, environmentROI: report.environmentROI, stability: Object.fromEntries(Object.entries(report.stability).map(([key, value]) => [key, value.analysis])), replay: { seed: report.replay.seed, path: report.replay.path, replayPath: report.replay.replayPath } },
+    evidence: { verification: `artifacts/reviews/phase-${reviewPhase}/verification.json`, screenshots: report.summary.screenshots, sequences: sequenceEvidence, format: '真实 JPEG 固定帧，不是视频', air: report.air, airDynamics: report.airDynamics, storyPerformance: report.storyPerformance ? { activePeak: report.storyPerformance.activePeak, postStoryRetained: report.storyPerformance.postStoryRetained, quietFinal: report.storyPerformance.quietFinal, performance: report.storyPerformance.performance } : null, ui: report.ui, gestures: report.gestures, viewReturns: report.viewReturns, ab: report.ab, environmentROI: report.environmentROI, stability: Object.fromEntries(Object.entries(report.stability).map(([key, value]) => [key, value.analysis])), replay: { seed: report.replay.seed, path: report.replay.path, replayPath: report.replay.replayPath } },
     unverified: ['iOS/Android/微信 WebView 真机', '真人收礼体验测试', '独立 GPU timer、发热与功耗', '线上 HTTPS/OG 与真实聊天卡片', '完整视频与平台压缩后的动态舒适度', '离线 HTML 的 file:// 与断网验证'], git: '未暂存、未提交、未推送、未发布',
   };
   await writeFile(path.join(output, 'delivery.json'), JSON.stringify(delivery, null, 2)); await browser.close();

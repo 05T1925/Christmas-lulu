@@ -24,6 +24,8 @@ export class Experience {
     this.canvas = canvas;
     this.onError = onError;
     this.params = new URLSearchParams(window.location.search);
+    this.landscapeDirection = this.params.get('landscape-direction') !== 'off';
+    document.body.classList.toggle('has-landscape-direction', this.landscapeDirection);
     this.record = this.params.get('record') === '1';
     this.reviewState = ['tree', 'scatter', 'xsy'].includes(this.params.get('state')) ? this.params.get('state') : null;
     this.reviewZoom = ['overview', 'tree', 'detail', 'threshold', 'flake', 'glyph', 'max'].includes(this.params.get('zoom')) ? this.params.get('zoom') : null;
@@ -31,6 +33,8 @@ export class Experience {
     const requestedName = this.params.get('name');
     this.reviewName = requestedName === null ? null : requestedName === 'manual' ? 0 : THREE.MathUtils.clamp(Number(requestedName) || 0, 0, 1);
     this.reviewSeek = this.params.get('seek') === '1';
+    const requestedDpr = Number(this.params.get('review-dpr'));
+    this.reviewDpr = [1, 2, 3].includes(requestedDpr) && (this.reviewSeek || this.reviewState || this.reviewZoom || this.freezeTime || this.record) ? requestedDpr : null;
     const requestedStory = this.params.get('story');
     this.reviewStory = requestedStory === null ? null : requestedStory === 'manual' ? 0 : THREE.MathUtils.clamp(Number(requestedStory) || 0, 0, 1);
     this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -70,14 +74,14 @@ export class Experience {
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(CONFIG.camera.fov, 1, CONFIG.camera.near, CONFIG.camera.far);
-    this.aurora = createAurora(this.scene, this.quality);
+    this.aurora = createAurora(this.scene, this.quality, { structureEnabled: this.params.get('aurora-structure') !== 'off' });
     this.wind = createWind();
     const worldSnow = this.params.get('snowfield') !== 'off';
     this.environment = createWinterEnvironment(this.scene, { enabled: this.params.get('env') !== 'off', worldSnow });
     this.snowfield = createSnowfield(this.scene, { enabled: worldSnow, wind: this.wind.state });
     this.ground = createGround(this.scene, this.quality);
     this.tree = createTree(this.scene, this.quality);
-    this.snow = createSnow(this.scene, this.quality);
+    this.snow = createSnow(this.scene, this.quality, { shapeEnabled: this.params.get('snow-shapes') === 'on' });
     this.name = createNameReveal(this.scene, this.quality, { fontOverride: this.params.get('font') });
     this.skyStory = createSkyStory(this.scene, { enabled: this.params.get('sky-story') !== 'off' });
     this.actorBridge = {
@@ -264,7 +268,7 @@ export class Experience {
     const bounds = this.canvas.getBoundingClientRect();
     const width = Math.max(1, Math.round(bounds.width || window.innerWidth));
     const height = Math.max(1, Math.round(bounds.height || window.innerHeight));
-    const pixelRatio = Math.min(Math.max(window.devicePixelRatio || 1, 1), this.quality.dprCap);
+    const pixelRatio = this.reviewDpr ?? Math.min(Math.max(window.devicePixelRatio || 1, 1), this.quality.dprCap);
     this.width = width;
     this.height = height;
     this.pixelRatio = pixelRatio;
@@ -281,6 +285,9 @@ export class Experience {
     this.renderer.setPixelRatio(pixelRatio);
     this.renderer.setSize(width, height, false);
     this.interaction.setBaseDistance(this.baseDistance);
+    const shortViewport = 1 - smootherstep((height - 390) / 140);
+    const wideViewport = smootherstep((aspect - 1.45) / 0.55);
+    this.interaction.setLandscapeComposition(this.landscapeDirection ? shortViewport * wideViewport : 0);
     this.snow.updateFocus(this.time);
     this.interaction.update(1, this.time, this.snow.focusPosition);
     this.post?.resize(width, height, pixelRatio);
@@ -397,12 +404,13 @@ export class Experience {
     const overviewDistance = Math.max(CONFIG.camera.overviewDistance, this.baseDistance * 1.6);
     const radius = THREE.MathUtils.lerp(this.baseDistance, overviewDistance, opening)
       + Math.sin(this.time * 0.14) * CONFIG.record.cameraBreath;
+    const lift = this.interaction.compositionOffset(radius);
     this.camera.position.set(
       Math.sin(orbit) * radius,
-      CONFIG.camera.height + Math.sin(this.time * 0.09) * 0.08,
+      CONFIG.camera.height + Math.sin(this.time * 0.09) * 0.08 - lift,
       Math.cos(orbit) * radius,
     );
-    this.camera.lookAt(0, CONFIG.camera.targetY, 0);
+    this.camera.lookAt(0, CONFIG.camera.targetY - lift, 0);
     this.camera.updateMatrixWorld();
   }
 
@@ -520,7 +528,7 @@ export class Experience {
       this.snow.update(this.time, this.camera, zoom.focusWeight, this.wind.state);
       this.snowfield.update(this.time, zoom.environmentWeight, skyState.aftermathWeight);
       this.environment.update(zoom, this.camera, this.gather);
-      this.aurora.update(this.time, zoom.environmentWeight, this.wind.state);
+      this.aurora.update(this.time, zoom.environmentWeight, this.wind.state, this.camera);
       this.actorBridge.focusWeight = zoom.focusWeight;
       this.name.update(this.nameGather, zoom.lockupDetail, this.nameSweep, this.actorBridge);
       if (Math.abs(this.gather - this.lastCssGather) > 0.003) {
@@ -540,6 +548,37 @@ export class Experience {
     } catch (error) {
       this.fail(error, '雪景渲染遇到问题，已切换为静态作品。请重新尝试。');
     }
+  }
+
+  compositionDiagnostics() {
+    const project = (world) => {
+      const point = world.clone().project(this.camera);
+      return {
+        x: Number(((point.x * 0.5 + 0.5) * this.width).toFixed(3)),
+        y: Number(((-point.y * 0.5 + 0.5) * this.height).toFixed(3)),
+        depth: Number(point.z.toFixed(4)),
+        visible: point.z >= -1 && point.z <= 1 && Math.abs(point.x) <= 1 && Math.abs(point.y) <= 1,
+      };
+    };
+    const starWorld = this.tree.topStar.group.getWorldPosition(new THREE.Vector3());
+    const baseWorld = new THREE.Vector3(0, CONFIG.tree.baseY, 0);
+    const outline = [];
+    for (const [y, radius] of [[CONFIG.tree.baseY, CONFIG.tree.radius], [CONFIG.tree.baseY + CONFIG.tree.height * 0.45, CONFIG.tree.radius * 0.72], [CONFIG.tree.baseY + CONFIG.tree.height, 0.08]]) {
+      outline.push(project(new THREE.Vector3(-radius, y, 0)), project(new THREE.Vector3(radius, y, 0)), project(new THREE.Vector3(0, y, -radius)), project(new THREE.Vector3(0, y, radius)));
+    }
+    return {
+      topStar: project(starWorld),
+      treeTop: project(new THREE.Vector3(0, CONFIG.tree.baseY + CONFIG.tree.height, 0)),
+      treeBase: project(baseWorld),
+      treeOutline: {
+        left: Math.min(...outline.map((point) => point.x)),
+        right: Math.max(...outline.map((point) => point.x)),
+        top: Math.min(...outline.map((point) => point.y)),
+        bottom: Math.max(...outline.map((point) => point.y)),
+        interpretation: '保守几何轮廓，不是逐粒子真实包围盒',
+      },
+      viewport: { width: this.width, height: this.height },
+    };
   }
 
   gpuDescription() {
@@ -562,8 +601,11 @@ export class Experience {
         groundParticles: this.ground.count,
         snowParticles: this.snow.count,
         environment: this.environment.getDiagnostics(),
+        ordinarySnow: this.snow.getDiagnostics(),
+        aurora: this.aurora.getDiagnostics(),
         snowfield: this.snowfield.getDiagnostics(),
         skyStory: this.skyStory.getDiagnostics(),
+        composition: this.compositionDiagnostics(),
         wind: {
           direction: this.wind.state.direction.toArray().map((value) => Number(value.toFixed(4))),
           gust: Number(this.wind.state.gust.toFixed(4)),
@@ -632,6 +674,7 @@ export class Experience {
         gpu: this.gpuDescription(),
         camera: {
           position: this.camera.position.toArray().map((value) => Number(value.toFixed(4))),
+          target: this.interaction.target.toArray().map((value) => Number(value.toFixed(4))),
           distance: Number(this.camera.position.distanceTo(this.interaction.target).toFixed(4)),
         },
         zoom: this.interaction.getDiagnostics(),
@@ -702,6 +745,7 @@ export class Experience {
     this.canvas.removeEventListener('webglcontextlost', this.onContextLost);
     window.removeEventListener('pagehide', this.onPageHide);
     this.interaction.dispose();
+    document.body.classList.remove('has-landscape-direction');
     this.name.dispose();
     this.skyStory.dispose();
     this.tree.dispose();

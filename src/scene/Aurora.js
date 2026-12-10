@@ -64,7 +64,7 @@ function createStarField(scene, quality) {
   return { stars, material };
 }
 
-export function createAurora(scene, quality) {
+export function createAurora(scene, quality, { structureEnabled = true } = {}) {
   const material = new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
@@ -74,6 +74,8 @@ export function createAurora(scene, quality) {
       uScale: { value: CONFIG.aurora.scale },
       uEnvironmentWeight: { value: 1 },
       uWindShear: { value: 0 },
+      uStructureEnabled: { value: structureEnabled ? 1 : 0 },
+      uViewDirection: { value: new THREE.Vector2() },
       uCyan: { value: new THREE.Color(CONFIG.palette.auroraCyan) },
       uIce: { value: new THREE.Color(CONFIG.palette.auroraIce) },
       uViolet: { value: new THREE.Color(CONFIG.palette.auroraViolet) },
@@ -93,6 +95,8 @@ export function createAurora(scene, quality) {
       uniform float uScale;
       uniform float uEnvironmentWeight;
       uniform float uWindShear;
+      uniform float uStructureEnabled;
+      uniform vec2 uViewDirection;
       uniform vec3 uCyan;
       uniform vec3 uIce;
       uniform vec3 uViolet;
@@ -129,11 +133,20 @@ export function createAurora(scene, quality) {
         float breaks = smoothstep(0.24, 0.70, horizontalFlow);
         float rays = 0.12 + 0.58 * verticalTexture + 0.30 * horizontalFlow;
         float fine = 0.82 + 0.18 * noise(vec2(x * 28.0 - time, seed));
+        if (uStructureEnabled > 0.5) {
+          float spread = height < 0.0 ? 36.0 : 18.0;
+          envelope = exp(-height * height * spread) * 0.90;
+          float longRay = fbm(vec2(x * 9.5 + seed + time * 0.32, uv.y * 0.28));
+          float rayMix = mix(verticalTexture, longRay, 0.38);
+          rays = 0.08 + 0.42 * rayMix + 0.24 * horizontalFlow + 0.18 * longRay;
+          fine = 0.84 + 0.16 * noise(vec2(x * 23.0 - time * 0.7, seed));
+        }
         return envelope * rays * mix(0.30, 1.0, breaks) * fine;
       }
       void main() {
         vec2 uv = vUv;
-        float x = (uv.x - 0.5) * uAspect * uScale + uWindShear * 0.018;
+        vec2 curtainUv = vUv + vec2(uViewDirection.x * 0.045, uViewDirection.y * 0.028) * uStructureEnabled;
+        float x = (curtainUv.x - 0.5) * uAspect * uScale + uWindShear * 0.018;
         vec3 lowerNight = vec3(0.0010, 0.0027, 0.0065);
         vec3 upperNight = vec3(0.0020, 0.0060, 0.0130);
         vec3 color = mix(lowerNight, upperNight, smoothstep(0.0, 1.0, uv.y));
@@ -141,8 +154,8 @@ export function createAurora(scene, quality) {
         color += vec3(0.0035, 0.0070, 0.0120) * atmosphere;
 
         float edge = smoothstep(0.0, 0.16, uv.x) * (1.0 - smoothstep(0.84, 1.0, uv.x));
-        float first = curtain(uv, x, 0.71, 1.7);
-        float second = curtain(uv, x * 0.83, 0.85, 4.3) * 0.45;
+        float first = curtain(curtainUv, x, 0.71, 1.7);
+        float second = curtain(curtainUv, x * 0.83, 0.85, 4.3) * 0.45;
         float shimmer = 0.93 + 0.07 * sin(uTime * 0.05 + x * 3.0);
         vec3 aurora = mix(uCyan, uIce, uv.y) * first + uViolet * second;
         color += aurora * uIntensity * edge * shimmer * mix(0.10, 1.0, uEnvironmentWeight);
@@ -157,9 +170,14 @@ export function createAurora(scene, quality) {
   sky.renderOrder = -1000;
   scene.add(sky);
   const starField = createStarField(scene, quality);
+  const viewDirection = new THREE.Vector3();
 
   return {
-    update(time, environmentWeight = 1, wind) {
+    update(time, environmentWeight = 1, wind, camera) {
+      if (camera) {
+        camera.getWorldDirection(viewDirection);
+        material.uniforms.uViewDirection.value.set(viewDirection.x, viewDirection.y);
+      }
       material.uniforms.uTime.value = time;
       material.uniforms.uEnvironmentWeight.value = environmentWeight;
       material.uniforms.uWindShear.value = wind ? wind.sky : 0;
@@ -172,6 +190,20 @@ export function createAurora(scene, quality) {
     },
     get windReceiver() {
       return { sky: material.uniforms.uWindShear.value };
+    },
+    getDiagnostics() {
+      return {
+        structureEnabled,
+        intensity: material.uniforms.uIntensity.value,
+        viewDirection: material.uniforms.uViewDirection.value.toArray(),
+        responseUv: [0.045, 0.028],
+        envelopeSpread: { lower: 36, upper: 18, gain: 0.90 },
+        drawCalls: 1,
+        starDrawCalls: 1,
+        geometryCount: 2,
+        textureCount: 0,
+        renderTargetCount: 0,
+      };
     },
     dispose() {
       sky.geometry.dispose();
