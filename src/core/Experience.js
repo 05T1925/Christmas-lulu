@@ -80,7 +80,7 @@ export class Experience {
     this.environment = createWinterEnvironment(this.scene, { enabled: this.params.get('env') !== 'off', worldSnow });
     this.snowfield = createSnowfield(this.scene, { enabled: worldSnow, wind: this.wind.state });
     this.ground = createGround(this.scene, this.quality);
-    this.tree = createTree(this.scene, this.quality);
+    this.tree = createTree(this.scene, this.quality, { branchesEnabled: this.params.get('crown-branches') === 'on' });
     this.snow = createSnow(this.scene, this.quality, { shapeEnabled: this.params.get('snow-shapes') === 'on' });
     this.name = createNameReveal(this.scene, this.quality, { fontOverride: this.params.get('font') });
     this.skyStory = createSkyStory(this.scene, { enabled: this.params.get('sky-story') !== 'off' });
@@ -594,6 +594,7 @@ export class Experience {
         failed: this.failed,
         qualityTier: this.quality.tier,
         treeParticles: this.tree.count,
+        tree: this.tree.getDiagnostics(),
         microCapacity: this.tree.microCapacity,
         activeMicroParticles: this.tree.activeMicroParticles,
         effectiveMicroParticles: Number(this.tree.effectiveMicroParticles.toFixed(2)),
@@ -699,6 +700,12 @@ export class Experience {
         this.updateNameGather();
         this.requestRender();
         return true;
+      },
+      seekOrbit: (value) => {
+        if (!this.reviewSeek || !Number.isFinite(value)) return false;
+        const accepted = this.interaction.setReviewOrbit(value);
+        this.requestRender();
+        return accepted;
       },
       resetPerformance: () => {
         this.performance.windows = [];

@@ -478,6 +478,12 @@ export function createInteraction({
     setBaseDistance(value) { baseDistance = value; },
     setLandscapeComposition(value) { landscapeStrength = clamp01(value); },
     compositionOffset,
+    setReviewOrbit(value) {
+      if (!Number.isFinite(value)) return false;
+      yaw = yawTarget = CONFIG.camera.defaultYaw + value;
+      pitch = pitchTarget = CONFIG.camera.defaultPitch;
+      return true;
+    },
     setReviewZoom(name) {
       if (!(name in CONFIG.camera.presets)) return false;
       clearPreviousView();

@@ -2,6 +2,12 @@ import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 import { createRandom } from '../utils/random.js';
 
+function microHash(values) {
+  let hash = 2166136261;
+  for (const value of values) hash = Math.imul(hash ^ Math.round(value * 1000000), 16777619);
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
 function scatterPosition(random) {
   const [minRadius, maxRadius] = CONFIG.tree.scatterRadius;
   const radius = random.range(minRadius, maxRadius);
@@ -59,6 +65,7 @@ export function createTreeMicrodetail(group, volume, random, quality) {
   }
 
   const geometry = new THREE.BufferGeometry();
+  const fingerprints = { position: microHash(positions), offset: microHash(offsets), scatter: microHash(scatter), size: microHash(sizes), phase: microHash(phases), alpha: microHash(alphas), color: microHash(colors) };
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('aOffset', new THREE.Float32BufferAttribute(offsets, 3));
   geometry.setAttribute('aScatter', new THREE.Float32BufferAttribute(scatter, 3));
@@ -160,6 +167,7 @@ export function createTreeMicrodetail(group, volume, random, quality) {
     get activeChildren() { return activeChildren; },
     get effectiveChildren() { return activationWeight; },
     get visibleClusters() { return visibleClusters; },
+    getDiagnostics() { return { clusterCount, children, capacity: clusterCount * children, activeChildren, activationWeight, visibleClusters, fingerprints }; },
     update(time, gather, camera, microDetail) {
       material.uniforms.uTime.value = time;
       material.uniforms.uGather.value = gather;
