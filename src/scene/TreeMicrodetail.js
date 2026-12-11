@@ -21,11 +21,13 @@ function scatterPosition(random) {
   );
 }
 
-export function createTreeMicrodetail(group, volume, random, quality) {
+export function createTreeMicrodetail(group, volume, random, quality, { rimeEnabled = true, windDirection = [0.94, 0.342] } = {}) {
   const clusterCount = Math.min(quality.microClusters, volume.positions.length / 3);
   const children = quality.microChildren;
   const fullPixel = quality.tier === 'desktop' ? CONFIG.tree.micro.fullPixelDesktop : CONFIG.tree.micro.fullPixel;
   const positions = [], offsets = [], scatter = [], sizes = [], parentSizes = [], phases = [], alphas = [], colors = [];
+  const rime = [], rimeDirections = [];
+  const wind = new THREE.Vector2(...windDirection).normalize();
   const centers = [];
   const candidates = volume.microCandidates?.length
     ? volume.microCandidates
@@ -40,10 +42,13 @@ export function createTreeMicrodetail(group, volume, random, quality) {
     )];
     volume.micro[parentIndex] = 1;
     const center = new THREE.Vector3().fromArray(volume.positions, parentIndex * 3);
-    centers.push({ position: center, size: volume.sizes[parentIndex] });
     const radialLength = Math.max(0.001, Math.hypot(center.x, center.z));
     const radialX = center.x / radialLength;
     const radialZ = center.z / radialLength;
+    const heightRatio = (center.y - CONFIG.tree.baseY) / CONFIG.tree.height;
+    const radialRatio = radialLength / Math.max(0.001, CONFIG.tree.radius * Math.pow(Math.max(0, 1 - heightRatio), 0.82));
+    const windward = 0.5 + 0.5 * (radialX * wind.x + radialZ * wind.y);
+    centers.push({ position: center, size: volume.sizes[parentIndex], radialX, radialZ, windward, tier: Math.floor(heightRatio * CONFIG.tree.tierCount), radialRatio });
     for (let child = 0; child < children; child += 1) {
       positions.push(center.x, center.y, center.z);
       const along = random.gaussian() * CONFIG.tree.micro.spread * 0.72;
@@ -61,11 +66,36 @@ export function createTreeMicrodetail(group, volume, random, quality) {
       alphas.push(random.range(...CONFIG.tree.micro.childAlpha));
       color.fromArray(volume.colors, parentIndex * 3).multiplyScalar(random.range(0.94, 1.08));
       colors.push(color.r, color.g, color.b);
+      rime.push(0);
+      rimeDirections.push(0, 1, 0);
     }
   }
 
   const geometry = new THREE.BufferGeometry();
   const fingerprints = { position: microHash(positions), offset: microHash(offsets), scatter: microHash(scatter), size: microHash(sizes), phase: microHash(phases), alpha: microHash(alphas), color: microHash(colors) };
+  const eligible = centers.map((center, index) => ({ ...center, index })).filter((center) => center.tier === 3 && center.radialRatio > 0.62 && center.windward > 0.62);
+  eligible.sort((a, b) => (b.windward - a.windward) || (Math.sin(a.index * 91.17) - Math.sin(b.index * 91.17)));
+  const selectedClusters = rimeEnabled ? eligible.slice(0, Math.min(quality.tier === 'desktop' ? 6 : 4, eligible.length)) : [];
+  let selectedChildren = 0;
+  for (const cluster of selectedClusters) {
+    const direction = new THREE.Vector3(wind.x * 0.72 + cluster.radialX * 0.28, 0.18, wind.y * 0.72 + cluster.radialZ * 0.28).normalize();
+    for (const child of [1, 3]) {
+      if (child >= children) continue;
+      const index = cluster.index * children + child, offset = index * 3;
+      const variation = 0.5 + 0.5 * Math.sin((cluster.index + 1) * 17.13 + child * 4.71);
+      const length = (0.018 + variation * 0.014) * cluster.windward;
+      const side = child === 1 ? -1 : 1;
+      offsets[offset] += direction.x * length + -direction.z * side * 0.004;
+      offsets[offset + 1] += direction.y * length;
+      offsets[offset + 2] += direction.z * length + direction.x * side * 0.004;
+      rime[index] = cluster.windward;
+      rimeDirections[offset] = direction.x; rimeDirections[offset + 1] = direction.y; rimeDirections[offset + 2] = direction.z;
+      selectedChildren += 1;
+    }
+  }
+  const outputFingerprints = { ...fingerprints, offset: microHash(offsets) };
+  const rimeBytes = (rime.length + rimeDirections.length) * 4;
+  const rimeClusterIds = selectedClusters.map((cluster) => cluster.index);
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('aOffset', new THREE.Float32BufferAttribute(offsets, 3));
   geometry.setAttribute('aScatter', new THREE.Float32BufferAttribute(scatter, 3));
@@ -74,6 +104,8 @@ export function createTreeMicrodetail(group, volume, random, quality) {
   geometry.setAttribute('aPhase', new THREE.Float32BufferAttribute(phases, 1));
   geometry.setAttribute('aAlpha', new THREE.Float32BufferAttribute(alphas, 1));
   geometry.setAttribute('aColor', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setAttribute('aRime', new THREE.Float32BufferAttribute(rime, 1));
+  geometry.setAttribute('aRimeDirection', new THREE.Float32BufferAttribute(rimeDirections, 3));
 
   const material = new THREE.ShaderMaterial({
     uniforms: {
@@ -89,6 +121,7 @@ export function createTreeMicrodetail(group, volume, random, quality) {
       uOrganic: { value: CONFIG.tree.organic },
       uMinPixel: { value: CONFIG.tree.micro.minPixel },
       uFullPixel: { value: fullPixel },
+      uRimeZoom: { value: 0.38 },
     },
     vertexShader: /* glsl */ `
       attribute vec3 aOffset;
@@ -98,6 +131,9 @@ export function createTreeMicrodetail(group, volume, random, quality) {
       attribute float aPhase;
       attribute float aAlpha;
       attribute vec3 aColor;
+      attribute float aRime;
+      attribute vec3 aRimeDirection;
+      uniform float uRimeZoom;
       uniform float uTime;
       uniform float uGather;
       uniform float uPixelRatio;
@@ -112,6 +148,8 @@ export function createTreeMicrodetail(group, volume, random, quality) {
       uniform float uFullPixel;
       varying vec3 vColor;
       varying float vAlpha;
+      varying float vRime;
+      varying vec2 vRimeDir;
       void main() {
         float local = clamp((uGather - aPhase * uGatherDelay) / uGatherWindow, 0.0, 1.0);
         local = local * local * (3.0 - 2.0 * local);
@@ -122,6 +160,12 @@ export function createTreeMicrodetail(group, volume, random, quality) {
         float parentPixels = aParentSize * uPixelRatio * uSizeScale * (uPointScale / max(-centerMv.z, 0.5));
         float activation = uMicroDetail * smoothstep(uMinPixel, uFullPixel, parentPixels) * onScreen;
         activation *= smoothstep(0.96, 1.0, uGather);
+        float rimeSemantic = smoothstep(0.10, 0.17, uRimeZoom) * (1.0 - smoothstep(0.50, 0.66, uRimeZoom));
+        float rimeActivation = aRime * rimeSemantic * smoothstep(uMinPixel, uFullPixel, parentPixels) * onScreen * smoothstep(0.96, 1.0, uGather);
+        activation = max(activation, rimeActivation);
+        vec3 viewRime = normalMatrix * aRimeDirection;
+        vRimeDir = normalize(viewRime.xy + vec2(0.00001));
+        vRime = aRime * activation;
 
         vec3 p = mix(aScatter, position + aOffset * activation, local);
         float arc = sin(local * 3.14159265);
@@ -138,9 +182,16 @@ export function createTreeMicrodetail(group, volume, random, quality) {
     fragmentShader: /* glsl */ `
       varying vec3 vColor;
       varying float vAlpha;
+      varying float vRime;
+      varying vec2 vRimeDir;
       void main() {
         float d = length(gl_PointCoord - 0.5);
-        float alpha = (1.0 - smoothstep(0.08, 0.5, d)) * vAlpha;
+        vec2 q = gl_PointCoord - 0.5;
+        float along = dot(q, vRimeDir);
+        float across = dot(q, vec2(-vRimeDir.y, vRimeDir.x));
+        float needle = (1.0 - smoothstep(0.035, 0.14, abs(across))) * (1.0 - smoothstep(0.16, 0.5, abs(along)));
+        float soft = 1.0 - smoothstep(0.08, 0.5, d);
+        float alpha = mix(soft, max(soft * 0.70, needle * 0.72), vRime) * vAlpha;
         if (alpha < 0.0015) discard;
         gl_FragColor = vec4(vColor, alpha);
       }
@@ -161,23 +212,28 @@ export function createTreeMicrodetail(group, volume, random, quality) {
   let activeChildren = 0;
   let activationWeight = 0;
   let visibleClusters = 0;
+  let effectiveRimeChildren = 0;
 
   return {
     capacity: clusterCount * children,
     get activeChildren() { return activeChildren; },
     get effectiveChildren() { return activationWeight; },
     get visibleClusters() { return visibleClusters; },
-    getDiagnostics() { return { clusterCount, children, capacity: clusterCount * children, activeChildren, activationWeight, visibleClusters, fingerprints }; },
-    update(time, gather, camera, microDetail) {
+    getDiagnostics() { return { clusterCount, children, capacity: clusterCount * children, activeChildren, activationWeight, visibleClusters, fingerprints, rime: { enabled: rimeEnabled, tier: 3, selectedClusters: rimeClusterIds, selectedChildren, effectiveChildren: effectiveRimeChildren, windDirection: wind.toArray(), fixedWindward: true, attributeBytes: rimeBytes, baseFingerprints: fingerprints, outputFingerprints } }; },
+    update(time, gather, camera, microDetail, semanticZoom = 0.38) {
       material.uniforms.uTime.value = time;
       material.uniforms.uGather.value = gather;
       material.uniforms.uMicroDetail.value = microDetail;
+      material.uniforms.uRimeZoom.value = semanticZoom;
       activeChildren = 0;
       activationWeight = 0;
       visibleClusters = 0;
-      if (microDetail < 0.005 || gather < 0.96) return;
+      effectiveRimeChildren = 0;
+      if (microDetail < 0.005 && rimeClusterIds.length === 0) return;
+      if (gather < 0.96) return;
+      const rimeSemantic = THREE.MathUtils.smoothstep(semanticZoom, 0.10, 0.17) * (1 - THREE.MathUtils.smoothstep(semanticZoom, 0.50, 0.66));
       group.updateMatrixWorld(true);
-      for (const center of centers) {
+      for (const [clusterIndex, center] of centers.entries()) {
         world.copy(center.position).applyMatrix4(group.matrixWorld);
         projected.copy(world).project(camera);
         if (projected.z < -1 || projected.z > 1 || Math.abs(projected.x) > 1.08 || Math.abs(projected.y) > 1.08) continue;
@@ -188,6 +244,7 @@ export function createTreeMicrodetail(group, volume, random, quality) {
         if (pixel > CONFIG.tree.micro.minPixel) activeChildren += children;
         const t = Math.min(1, Math.max(0, (pixel - CONFIG.tree.micro.minPixel) / (fullPixel - CONFIG.tree.micro.minPixel)));
         activationWeight += microDetail * t * t * (3 - 2 * t) * children;
+        if (rimeClusterIds.includes(clusterIndex)) effectiveRimeChildren += 2 * rimeSemantic * t * t * (3 - 2 * t);
       }
     },
     setPixelRatio(pixelRatio, viewportHeight) {

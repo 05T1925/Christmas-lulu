@@ -37,6 +37,7 @@ export class Experience {
     const requestedName = this.params.get('name');
     this.reviewName = requestedName === null ? null : requestedName === 'manual' ? 0 : THREE.MathUtils.clamp(Number(requestedName) || 0, 0, 1);
     this.reviewSeek = this.params.get('seek') === '1';
+    this.reviewTime = null;
     const requestedDpr = Number(this.params.get('review-dpr'));
     this.reviewDpr = [1, 2, 3].includes(requestedDpr) && (this.reviewSeek || this.reviewState || this.reviewZoom || this.freezeTime || this.record) ? requestedDpr : null;
     const requestedStory = this.params.get('story');
@@ -94,7 +95,7 @@ export class Experience {
       afterglowEnabled: this.params.get('creek-afterglow') !== 'off',
     });
     this.ground = createGround(this.scene, this.quality);
-    this.tree = createTree(this.scene, this.quality, { branchesEnabled: this.params.get('crown-branches') === 'on' });
+    this.tree = createTree(this.scene, this.quality, { branchesEnabled: this.params.get('crown-branches') === 'on', rimeEnabled: this.params.get('rime') === 'on', sheddingEnabled: this.params.get('branch-shedding') === 'on' });
     this.snow = createSnow(this.scene, this.quality, { shapeEnabled: this.params.get('snow-shapes') === 'on' });
     this.name = createNameReveal(this.scene, this.quality, { fontOverride: this.params.get('font') || fontOverride });
     this.skyStory = createSkyStory(this.scene, { enabled: this.params.get('sky-story') !== 'off' });
@@ -682,6 +683,7 @@ export class Experience {
     this.lastNow = now;
     const delta = Math.min(rawDelta, CONFIG.motion.maxDelta);
     try {
+      if (this.reviewTime !== null) this.time = this.reviewTime;
       if (this.ready && !this.reducedMotion && !this.freezeTime) this.time += delta;
       if (!this.record) this.tour.update(delta);
       this.updateGather(delta);
@@ -699,7 +701,10 @@ export class Experience {
       this.skyStory.update(this.storyProgress, this.camera, this.time);
       const skyState = this.skyStory.state;
       const activeSkyStory = skyState.enabled && skyState.storyProgress < 0.9999 ? skyState : null;
-      this.tree.update(this.time, this.gather, this.camera, motionScale, zoom.microDetail, zoom.detailPost, activeSkyStory);
+      this.tree.update(this.time, this.gather, this.camera, motionScale, zoom.microDetail, zoom.detailPost, activeSkyStory, zoom.zoom, {
+        wind: this.wind.state,
+        allow: !this.reducedMotion && this.storyProgress >= 0.9999 && this.nameGather >= 0.995 && this.gather > 0.96 && zoom.zoom < CONFIG.camera.presets.flake,
+      });
       this.ground.update(this.time, this.wind.state);
       this.snow.update(this.time, this.camera, zoom.focusWeight, this.wind.state);
       this.snowfield.update(this.time, zoom.environmentWeight, skyState.aftermathWeight, this.camera);
@@ -776,6 +781,7 @@ export class Experience {
           fontDecision: this.fontDecision,
         },
         failed: this.failed,
+        failureReason: this.failureReason || null,
         qualityTier: this.quality.tier,
         treeParticles: this.tree.count,
         tree: this.tree.getDiagnostics(),
@@ -890,8 +896,12 @@ export class Experience {
       seekTime: (value) => {
         if (!this.reviewSeek || !Number.isFinite(value)) return false;
         this.time = Math.max(0, value);
+        if (this.freezeTime) this.reviewTime = this.time;
         this.updateNameGather();
-        this.requestRender();
+        if (this.freezeTime) {
+          this.stop();
+          this.frame(performance.now());
+        } else this.requestRender();
         return true;
       },
       seekOrbit: (value) => {
@@ -916,6 +926,7 @@ export class Experience {
   fail(error, message) {
     if (this.failed) return;
     this.failed = true;
+    this.failureReason = error?.message || String(error);
     if (this.openingPoster) this.openingPoster.hidden = false;
     this.stop();
     this.onError(error, message);

@@ -3,6 +3,7 @@ import { CONFIG } from '../config.js';
 import { clamp01, createRandom, smoothstep } from '../utils/random.js';
 import { createRadialTexture } from '../utils/textures.js';
 import { createTreeMicrodetail } from './TreeMicrodetail.js';
+import { windGustAt } from './Wind.js';
 
 const TAU = Math.PI * 2;
 
@@ -30,6 +31,11 @@ const pointVertexShader = /* glsl */ `
   uniform float uScatterWindSpeed;
   uniform float uGlobalFade;
   uniform float uStoryResponse;
+#ifdef USE_SHED
+  attribute float aShedSource;
+  uniform vec4 uShedEvents;
+  uniform vec2 uShedWind;
+#endif
   varying vec3 vColor;
   varying float vAlpha;
 
@@ -50,6 +56,19 @@ const pointVertexShader = /* glsl */ `
     p += uScatterWind * (1.0 - local) * (0.42 + 0.58 * sin(uTime * uScatterWindSpeed + phase));
     p.xz *= 1.0 + sin(uTime * 0.72) * 0.006 * local;
 
+#ifdef USE_SHED
+    float shedBirth = aShedSource < 1.5 ? uShedEvents.x : uShedEvents.y;
+    float shedAge = (uTime - shedBirth) / uShedEvents.z;
+    float shedWeight = 0.0;
+    if (aShedSource > 0.5) {
+      shedWeight = step(0.0, shedAge) * (1.0 - step(1.0, shedAge)) * smoothstep(0.0, 0.08, shedAge) * uShedEvents.w;
+      vec2 powderSpread = vec2(sin(aPhase * 6.2831853), cos(aPhase * 6.2831853)) * shedAge * 0.10;
+      vec3 powder = position;
+      powder.xz += uShedWind * shedAge * 0.52 + powderSpread;
+      powder.y -= shedAge * shedAge * 0.88;
+      p = mix(p, powder, shedWeight);
+    }
+#endif
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     float depth = max(-mv.z, 1.0);
     float size = aSize * uPixelRatio * uSizeScale * (uPointScale / depth);
@@ -63,6 +82,9 @@ const pointVertexShader = /* glsl */ `
     float micro = aMicro * uMicroDetail * onScreen * smoothstep(uMinPixel, uFullPixel, size);
     float storyRim = smoothstep(0.65, 1.85, length(position.xz)) * smoothstep(-2.1, 2.6, position.y);
     vAlpha = aAlpha * depthFade * twinkle * mix(1.06, 1.0, local) * (1.0 - micro * uParentFade) * uGlobalFade * (1.0 + uStoryResponse * storyRim * 0.18);
+#ifdef USE_SHED
+    vAlpha *= mix(1.0, 1.0 - smoothstep(0.28, 1.0, shedAge), shedWeight);
+#endif
     vColor = aColor;
   }
 `;
@@ -169,7 +191,7 @@ function scatterPosition(random) {
   );
 }
 
-function createPointLayer({ positions, sizes, phases, alphas, colors, micro, random, glint = false }) {
+function createPointLayer({ positions, sizes, phases, alphas, colors, micro, random, glint = false, shedding = false }) {
   const count = positions.length / 3;
   const scatter = new Float32Array(positions.length);
   for (let index = 0; index < count; index += 1) {
@@ -187,6 +209,7 @@ function createPointLayer({ positions, sizes, phases, alphas, colors, micro, ran
   geometry.setAttribute('aMicro', new THREE.Float32BufferAttribute(micro || new Float32Array(count), 1));
 
   const material = new THREE.ShaderMaterial({
+    defines: shedding ? { USE_SHED: 1 } : {},
     uniforms: {
       uTime: { value: 0 },
       uGather: { value: 0 },
@@ -213,6 +236,10 @@ function createPointLayer({ positions, sizes, phases, alphas, colors, micro, ran
     depthTest: true,
     blending: THREE.AdditiveBlending,
   });
+  if (shedding) {
+    material.uniforms.uShedEvents = { value: new THREE.Vector4(-1000, -1000, 2.2, 0) };
+    material.uniforms.uShedWind = { value: new THREE.Vector2() };
+  }
   const points = new THREE.Points(geometry, material);
   points.frustumCulled = false;
   points.renderOrder = glint ? 3 : 1;
@@ -562,7 +589,86 @@ function meshEvidence(name, ribbon) {
   return { name, vertices: attributes.position.count, triangles: ribbon.mesh.geometry.index.count / 3, fingerprints: { position: hashValues(attributes.position.array), scatter: hashValues(attributes.aScatter.array), delay: hashValues(attributes.aDelay.array), color: hashValues(attributes.aColor.array) } };
 }
 
-export function createTree(scene, quality, { branchesEnabled = false } = {}) {
+function buildSheddingEvents() {
+  const events = [];
+  let armed = true, lastBirth = -Infinity;
+  for (let time = 0; time <= 3600; time += 0.05) {
+    const gust = windGustAt(time);
+    if (gust < 0.56) armed = true;
+    if (armed && gust >= 0.72 && time >= 9 && time - lastBirth >= 8) {
+      const index = events.length;
+      events.push({ id: `gust-shed-${String(index + 1).padStart(3, '0')}`, birth: Number(time.toFixed(2)), lifetime: 2.2, sourceIndex: index % 2, sourceMask: 1 << (index % 2) });
+      armed = false; lastBirth = time;
+    }
+  }
+  return events;
+}
+
+function createBranchShedding(volume, layer, group, enabled) {
+  const candidates = volume.microCandidates || [];
+  const assignments = new Int8Array(volume.positions.length / 3);
+  const sources = [];
+  const used = new Set();
+  for (const [sourceIndex, targetHeight, targetAngle] of [[0, 0.42, 1.25], [1, 0.62, 1.85]]) {
+    let best = -1, bestScore = Infinity;
+    for (const index of candidates) {
+      const offset = index * 3, x = volume.positions[offset], y = volume.positions[offset + 1], z = volume.positions[offset + 2];
+      const h = (y - CONFIG.tree.baseY) / CONFIG.tree.height, angle = Math.atan2(z, x);
+      const angleDistance = Math.abs(Math.atan2(Math.sin(angle - targetAngle), Math.cos(angle - targetAngle)));
+      const score = Math.abs(h - targetHeight) * 3 + angleDistance;
+      if (score < bestScore) { best = index; bestScore = score; }
+    }
+    if (best < 0) continue;
+    const center = new THREE.Vector3().fromArray(volume.positions, best * 3);
+    const nearest = candidates.filter((index) => !used.has(index)).map((index) => {
+      const offset = index * 3;
+      const dx = volume.positions[offset] - center.x, dy = volume.positions[offset + 1] - center.y, dz = volume.positions[offset + 2] - center.z;
+      return { index, distance: dx * dx + dy * dy + dz * dz };
+    }).sort((a, b) => a.distance - b.distance).slice(0, 6);
+    for (const item of nearest) { assignments[item.index] = sourceIndex + 1; used.add(item.index); }
+    sources.push({ sourceIndex, parentPointIndex: best, position: center.toArray(), particleIndices: nearest.map((item) => item.index) });
+  }
+  layer.points.geometry.setAttribute('aShedSource', new THREE.BufferAttribute(assignments, 1));
+  const material = layer.material;
+  const events = buildSheddingEvents();
+  const world = new THREE.Vector3();
+  const projected = new THREE.Vector3();
+  let diagnostics = { enabled, sources, fixedParticleCount: sources.reduce((sum, source) => sum + source.particleIndices.length, 0), attributeBytes: assignments.byteLength, resourceDelta: { geometries: 0, textures: 0, renderTargets: 0, drawCalls: 0 }, activeParticles: [], activeEvents: [], recentEvents: [], nextEvent: null, coolingSeconds: 8, hysteresis: [0.56, 0.72] };
+  return {
+    update(time, wind, allow, camera) {
+      const births = [-1000, -1000];
+      for (const event of events) {
+        if (event.birth > time) break;
+        births[event.sourceIndex] = event.birth;
+      }
+      material.uniforms.uShedEvents.value.set(births[0], births[1], 2.2, enabled && allow ? 1 : 0);
+      const rotation = group.rotation.y, cos = Math.cos(rotation), sin = Math.sin(rotation);
+      material.uniforms.uShedWind.value.set(wind.direction.x * cos - wind.direction.y * sin, wind.direction.x * sin + wind.direction.y * cos);
+      const activeEvents = events.filter((event) => time >= event.birth && time <= event.birth + event.lifetime && (enabled && allow));
+      const activeParticles = [];
+      group.updateMatrixWorld(true);
+      for (const source of sources) {
+        const age = (time - births[source.sourceIndex]) / 2.2;
+        if (!(enabled && allow) || age < 0 || age > 1) continue;
+        const phaseEvent = events.find((event) => event.birth === births[source.sourceIndex] && event.sourceIndex === source.sourceIndex);
+        for (const particleIndex of source.particleIndices) {
+          const offset = particleIndex * 3, phase = volume.phases[particleIndex];
+          world.set(
+            volume.positions[offset] + material.uniforms.uShedWind.value.x * age * 0.52 + Math.sin(phase * TAU) * age * 0.10,
+            volume.positions[offset + 1] - age * age * 0.88,
+            volume.positions[offset + 2] + material.uniforms.uShedWind.value.y * age * 0.52 + Math.cos(phase * TAU) * age * 0.10,
+          ).applyMatrix4(group.matrixWorld);
+          projected.copy(world).project(camera);
+          activeParticles.push({ particleIndex, eventId: phaseEvent?.id || null, sourceIndex: source.sourceIndex, age: Number(age.toFixed(4)), world: world.toArray(), screen: [(projected.x * 0.5 + 0.5) * window.innerWidth, (-projected.y * 0.5 + 0.5) * window.innerHeight], alphaScale: Number((1 - THREE.MathUtils.smoothstep(age, 0.28, 1)).toFixed(4)), size: volume.sizes[particleIndex], finite: [...world.toArray(), projected.x, projected.y, projected.z].every(Number.isFinite) });
+        }
+      }
+      diagnostics = { ...diagnostics, activeEvents: activeEvents.map((event) => ({ ...event, age: Number(((time - event.birth) / event.lifetime).toFixed(4)) })), activeParticles, recentEvents: events.filter((event) => event.birth <= time).slice(-4), nextEvent: events.find((event) => event.birth > time) || null, time: Number(time.toFixed(4)), allowed: Boolean(allow), windDirection: wind.direction.toArray() };
+    },
+    getDiagnostics() { return diagnostics; },
+  };
+}
+
+export function createTree(scene, quality, { branchesEnabled = false, rimeEnabled = true, sheddingEnabled = false } = {}) {
   const random = createRandom(CONFIG.seed);
   const group = new THREE.Group();
   scene.add(group);
@@ -583,8 +689,9 @@ export function createTree(scene, quality, { branchesEnabled = false } = {}) {
   };
 
   const volume = createVolume(random, quality.tree.volume, palette);
-  const microdetail = createTreeMicrodetail(group, volume, random, quality);
-  addLayer(volume, false, 'volume');
+  volume.shedding = true;
+  const microdetail = createTreeMicrodetail(group, volume, random, quality, { rimeEnabled });
+  const volumeLayer = addLayer(volume, false, 'volume');
   const ribbonData = createRibbonPoints(random, quality.tree.ribbon, ribbonPalette, false, branchesEnabled ? crownSpec : null);
   addLayer(ribbonData, false, 'ribbon');
   addLayer(createRibbonPoints(random, quality.tree.echo, palette, true), false, 'echo');
@@ -608,6 +715,7 @@ export function createTree(scene, quality, { branchesEnabled = false } = {}) {
     meshEvidences.push(meshEvidence(`mesh-${index}`, ribbon));
   }
 
+  const shedding = createBranchShedding(volume, volumeLayer, group, sheddingEnabled);
   const star = createTopStar();
   scene.add(star.group);
   const count = Object.values(quality.tree).reduce((sum, value) => sum + value, 0);
@@ -642,9 +750,10 @@ export function createTree(scene, quality, { branchesEnabled = false } = {}) {
         layers: layerEvidences,
         meshes: meshEvidences,
         microdetail: microdetail.getDiagnostics(),
+        shedding: shedding.getDiagnostics(),
       };
     },
-    update(time, gather, camera, motionScale = 1, microDetail = 0, detailPost = 0, skyStory = null) {
+    update(time, gather, camera, motionScale = 1, microDetail = 0, detailPost = 0, skyStory = null, semanticZoom = 0.38, sheddingOptions = null) {
       const globalFade = 1 - detailPost * 0.997;
       group.rotation.y = time * CONFIG.tree.spinSpeed * motionScale;
       group.rotation.z = Math.sin(time * 0.31) * 0.004 * motionScale;
@@ -663,7 +772,8 @@ export function createTree(scene, quality, { branchesEnabled = false } = {}) {
         material.uniforms.uGlobalFade.value = globalFade;
       }
       star.update(time, gather, camera, globalFade, skyStory);
-      microdetail.update(time, gather, camera, microDetail * globalFade);
+      microdetail.update(time, gather, camera, microDetail * globalFade, semanticZoom);
+      if (sheddingOptions?.wind) shedding.update(time, sheddingOptions.wind, Boolean(sheddingOptions.allow), camera);
     },
     setPixelRatio(pixelRatio, viewportHeight) {
       const sizeScale = Math.pow(viewportHeight / 900, 0.18);
