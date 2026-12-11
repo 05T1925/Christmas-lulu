@@ -13,6 +13,7 @@ import { createSkyStory } from '../scene/SkyStory.js';
 import { createPostProcessing } from '../scene/PostProcessing.js';
 import { createInteraction } from './Interaction.js';
 import { createPostcard } from './Postcard.js';
+import { createWinterTour } from './WinterTour.js';
 
 function percentile(sorted, ratio) {
   if (!sorted.length) return 0;
@@ -20,9 +21,12 @@ function percentile(sorted, ratio) {
 }
 
 export class Experience {
-  constructor({ canvas, onError }) {
+  constructor({ canvas, onError, fontOverride = null, fontDecision = null, bootTimeline = null, markBoot = null }) {
     this.canvas = canvas;
     this.onError = onError;
+    this.bootTimeline = bootTimeline;
+    this.fontDecision = fontDecision;
+    this.markBoot = markBoot || (() => {});
     this.params = new URLSearchParams(window.location.search);
     this.landscapeDirection = this.params.get('landscape-direction') !== 'off';
     document.body.classList.toggle('has-landscape-direction', this.landscapeDirection);
@@ -43,8 +47,8 @@ export class Experience {
     this.raf = null;
     this.lastNow = 0;
     this.time = this.reducedMotion || this.reviewState || this.reviewZoom ? 7.5 : 0;
-    this.intro = !this.record && !this.reducedMotion && !this.reviewState && !this.reviewZoom;
-    this.gather = this.reducedMotion || ['tree', 'xsy'].includes(this.reviewState) || this.reviewZoom ? 1 : 0;
+    this.intro = false;
+    this.gather = this.reviewState === 'scatter' ? 0 : 1;
     this.targetGather = this.reviewState === 'scatter' ? 0 : 1;
     this.nameGather = this.reviewName ?? (this.reducedMotion || this.reviewState === 'xsy' || this.reviewZoom || this.freezeTime ? 1 : 0);
     this.nameSweep = 0;
@@ -61,6 +65,10 @@ export class Experience {
     };
     document.body.classList.toggle('is-record', this.record);
     document.body.classList.toggle('is-review', this.freezeTime);
+    this.openingPoster = document.getElementById('opening-poster');
+    const posterAllowed = !this.record && !this.reviewState && !this.reviewZoom && !this.freezeTime && !this.reviewSeek;
+    if (this.openingPoster) this.openingPoster.hidden = !posterAllowed;
+    this.posterAudit = posterAllowed && this.params.get('poster-audit') === '1';
 
     this.renderer = new THREE.WebGLRenderer({
       canvas,
@@ -88,7 +96,7 @@ export class Experience {
     this.ground = createGround(this.scene, this.quality);
     this.tree = createTree(this.scene, this.quality, { branchesEnabled: this.params.get('crown-branches') === 'on' });
     this.snow = createSnow(this.scene, this.quality, { shapeEnabled: this.params.get('snow-shapes') === 'on' });
-    this.name = createNameReveal(this.scene, this.quality, { fontOverride: this.params.get('font') });
+    this.name = createNameReveal(this.scene, this.quality, { fontOverride: this.params.get('font') || fontOverride });
     this.skyStory = createSkyStory(this.scene, { enabled: this.params.get('sky-story') !== 'off' });
     this.actorBridge = {
       camera: this.camera,
@@ -104,6 +112,13 @@ export class Experience {
       onToggle: () => this.toggle(),
       onPause: () => this.togglePause(),
       onInput: (inputAt) => this.requestRender(inputAt),
+      onViewInput: () => this.tour?.takeover(),
+    });
+    this.tour = createWinterTour({
+      interaction: this.interaction,
+      getReducedMotion: () => this.reducedMotion,
+      onChange: () => this.updateTourUI(),
+      onRequestRender: () => this.requestRender(),
     });
     if (this.reviewZoom) this.interaction.setReviewZoom(this.reviewZoom);
     this.setupReadingPanel();
@@ -111,6 +126,7 @@ export class Experience {
 
     this.resize();
     this.post = createPostProcessing(this.renderer, this.scene, this.camera, this.width, this.height, this.pixelRatio);
+    this.markBoot('warmup-done');
 
     this.onResize = () => this.resize();
     this.onVisibility = () => this.handleVisibility();
@@ -161,18 +177,80 @@ export class Experience {
     window.visualViewport?.addEventListener('resize', this.onReadingViewport, { passive: true });
     window.visualViewport?.addEventListener('scroll', this.onReadingViewport, { passive: true });
     this.readingQuery.addEventListener?.('change', this.onReadingColorChange);
+    this.tourToggle = document.getElementById('tour-toggle');
+    this.tourExit = document.getElementById('tour-exit');
+    this.tourLive = document.getElementById('tour-live');
+    this.tourLiveToggle = document.getElementById('tour-live-toggle');
+    this.tourLiveExit = document.getElementById('tour-live-exit');
+    this.tourLiveStatus = document.getElementById('tour-live-status');
+    this.tourDetails = document.getElementById('tour-details');
+    this.tourStatus = document.getElementById('tour-status');
+    this.tourChapterButtons = [...document.querySelectorAll('[data-tour-chapter]')];
+    this.onTourToggle = () => {
+      if (this.paused) this.togglePause();
+      this.tour.toggle();
+    };
+    this.onTourExit = () => { this.tour.exit(); };
+    this.tourToggle?.addEventListener('click', this.onTourToggle);
+    this.tourExit?.addEventListener('click', this.onTourExit);
+    this.tourLiveToggle?.addEventListener('click', this.onTourToggle);
+    this.tourLiveExit?.addEventListener('click', this.onTourExit);
+    this.tourChapterHandlers = this.tourChapterButtons.map((button) => {
+      const handler = () => this.tour.seekChapter(Number(button.dataset.tourChapter));
+      button.addEventListener('click', handler);
+      return [button, handler];
+    });
+    this.updateTourUI();
+    this.updateReadingLayout();
+  }
+
+  updateTourUI() {
+    if (!this.tour || !this.tourToggle) return;
+    const state = this.tour.getDiagnostics();
+    const labels = { idle: '冬日信导览', playing: '暂停导览', paused: '继续导览', takeover: '继续导览', complete: '重播导览' };
+    const statusText = {
+      idle: '导览未开始', playing: `第${state.chapterIndex + 1}章 · ${state.chapter}`,
+      paused: '导览已暂停；继续时从当前位置播放', takeover: '已接管镜头；只有继续导览才恢复', complete: '导览已完成，可重播或自由探索',
+    };
+    this.tourToggle.textContent = labels[state.status];
+    this.tourToggle.setAttribute('aria-label', labels[state.status]);
+    const liveActive = ['playing', 'paused', 'takeover'].includes(state.status);
+    if (state.status !== 'idle') this.readingManual = false;
+    if (this.tourLive) this.tourLive.hidden = !liveActive;
+    if (this.tourLiveToggle) { this.tourLiveToggle.textContent = labels[state.status]; this.tourLiveToggle.setAttribute('aria-label', labels[state.status]); }
+    if (this.tourLiveStatus) this.tourLiveStatus.textContent = statusText[state.status];
+    if (this.tourExit) this.tourExit.hidden = state.status === 'idle';
+    if (this.tourDetails) this.tourDetails.hidden = state.status === 'idle';
+    if (this.tourStatus) this.tourStatus.textContent = statusText[state.status];
+    for (const button of this.tourChapterButtons || []) {
+      const current = Number(button.dataset.tourChapter) === state.chapterIndex && state.status !== 'idle';
+      button.classList.toggle('is-current', current);
+      if (current) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
+    }
+    document.body.classList.toggle('is-tour-active', state.status !== 'idle');
     this.updateReadingLayout();
   }
 
   setupPostcard() {
     this.saveButton = document.getElementById('save-postcard');
+    this.shareButton = document.getElementById('share-postcard');
     this.saveStatus = document.getElementById('save-status');
     this.postcardSaving = false;
+    this.postcardOperation = null;
     this.postcardDownloadCount = 0;
+    this.postcardShareCount = 0;
+    this.postcardShareCancelCount = 0;
     this.lastPostcard = null;
+    this.postcardCache = null;
+    this.postcardCacheReuseCount = 0;
+    this.lastShare = null;
+    this.lastShareError = null;
+    this.shareAvailable = typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && typeof File === 'function';
+    if (this.shareButton) this.shareButton.hidden = !this.shareAvailable;
     this.postcardUrl = null;
     this.pureMode = false;
     this.onSavePostcard = () => { this.saveCurrentPostcard(); };
+    this.onSharePostcard = () => { this.shareCurrentPostcard(); };
     this.onPureKey = (event) => {
       if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target?.isContentEditable) return;
       if (event.key.toLowerCase() === 'h') {
@@ -185,6 +263,7 @@ export class Experience {
       }
     };
     this.saveButton?.addEventListener('click', this.onSavePostcard);
+    this.shareButton?.addEventListener('click', this.onSharePostcard);
     window.addEventListener('keydown', this.onPureKey);
   }
 
@@ -195,18 +274,41 @@ export class Experience {
     return this.nameGather > 0.995 && zoom.lockupDetail < 0.05;
   }
 
+  postcardStateKey() {
+    return JSON.stringify({
+      width: this.width, height: this.height, pixelRatio: this.pixelRatio,
+      time: this.time, gather: this.gather, name: this.nameGather, sweep: this.nameSweep,
+      story: this.storyProgress, paused: this.paused,
+      camera: this.camera.position.toArray(), target: this.interaction.target.toArray(),
+      zoom: this.interaction.getDiagnostics().zoom,
+    });
+  }
+
+  async createCurrentPostcard() {
+    const key = this.postcardStateKey();
+    if (this.postcardCache?.key === key) {
+      this.postcardCacheReuseCount += 1;
+      return this.postcardCache.result;
+    }
+    const result = await createPostcard({
+      source: this.canvas,
+      width: this.width,
+      height: this.height,
+      render: () => this.renderForPostcard(),
+    });
+    this.postcardCache = { key: this.postcardStateKey(), result };
+    return result;
+  }
+
   async saveCurrentPostcard() {
     if (this.postcardSaving) return null;
     this.postcardSaving = true;
+    this.postcardOperation = 'download';
     if (this.saveButton) this.saveButton.disabled = true;
+    if (this.shareButton) this.shareButton.disabled = true;
     if (this.saveStatus) this.saveStatus.textContent = '正在生成当前画面的明信片…';
     try {
-      const result = await createPostcard({
-        source: this.canvas,
-        width: this.width,
-        height: this.height,
-        render: () => this.renderForPostcard(),
-      });
+      const result = await this.createCurrentPostcard();
       if (this.postcardUrl) URL.revokeObjectURL(this.postcardUrl);
       const url = URL.createObjectURL(result.blob);
       this.postcardUrl = url;
@@ -233,7 +335,55 @@ export class Experience {
       return null;
     } finally {
       this.postcardSaving = false;
+      this.postcardOperation = null;
       if (this.saveButton) this.saveButton.disabled = false;
+      if (this.shareButton) this.shareButton.disabled = !this.shareAvailable;
+    }
+  }
+
+  async shareCurrentPostcard() {
+    if (this.postcardSaving || !this.shareAvailable) return null;
+    this.postcardSaving = true;
+    this.postcardOperation = 'share';
+    this.lastShareError = null;
+    if (this.saveButton) this.saveButton.disabled = true;
+    if (this.shareButton) this.shareButton.disabled = true;
+    if (this.saveStatus) this.saveStatus.textContent = '正在准备当前画面的系统分享…';
+    try {
+      const result = await this.createCurrentPostcard();
+      const file = new File([result.blob], result.filename, { type: 'image/png' });
+      if (!navigator.canShare({ files: [file] })) {
+        this.shareAvailable = false;
+        if (this.shareButton) this.shareButton.hidden = true;
+        if (this.saveStatus) this.saveStatus.textContent = '当前环境不支持文件分享，请使用保存明信片';
+        return null;
+      }
+      await navigator.share({ files: [file] });
+      this.postcardShareCount += 1;
+      this.lastShare = { filename: result.filename, width: result.width, height: result.height, text: result.text, titleSource: result.titleSource };
+      this.lastPostcard = this.lastShare;
+      if (this.saveStatus) this.saveStatus.textContent = '已交给系统';
+      this.announcer.textContent = '当前明信片已交给系统分享';
+      return result;
+    } catch (error) {
+      if (error?.name === 'AbortError') {
+        this.postcardShareCancelCount += 1;
+        this.lastShareError = null;
+        if (this.saveStatus) this.saveStatus.textContent = '已取消分享';
+      } else {
+        this.lastShareError = error?.name || 'ShareError';
+        const message = error?.name === 'NotAllowedError' ? '系统未允许打开分享，请使用保存明信片'
+          : error?.name === 'DataError' ? '图片数据未被系统接受，请使用保存明信片'
+            : `分享未完成：${error?.message || '请使用保存明信片'}`;
+        if (this.saveStatus) this.saveStatus.textContent = message;
+        this.announcer.textContent = message;
+      }
+      return null;
+    } finally {
+      this.postcardSaving = false;
+      this.postcardOperation = null;
+      if (this.saveButton) this.saveButton.disabled = false;
+      if (this.shareButton) this.shareButton.disabled = !this.shareAvailable;
     }
   }
 
@@ -247,7 +397,8 @@ export class Experience {
     this.readingToggle?.setAttribute('aria-label', visible ? '关闭文字阅读' : '打开文字阅读');
     document.body.classList.toggle('is-reading-zoom', scale >= 1.75);
     if (!visible) return;
-    const width = Math.min(330, Math.max(150, (viewport?.width || this.width || window.innerWidth) - 24));
+    const reserveControls = this.tour?.active && scale < 1.75 ? 70 : 0;
+    const width = Math.min(330, Math.max(150, (viewport?.width || this.width || window.innerWidth) - 24 - reserveControls));
     const height = Math.max(120, (viewport?.height || this.height || window.innerHeight) - 24);
     this.readingPanel.style.left = `${(viewport?.offsetLeft || 0) + 12}px`;
     this.readingPanel.style.top = `${(viewport?.offsetTop || 0) + 12}px`;
@@ -256,7 +407,7 @@ export class Experience {
     if (this.readingPause) {
       this.readingPause.textContent = this.paused ? '继续' : '暂停';
       this.readingPause.setAttribute('aria-label', this.paused ? '继续动画' : '暂停动画');
-      this.readingPause.setAttribute('aria-pressed', String(this.paused));
+      this.readingPause.removeAttribute('aria-pressed');
     }
   }
 
@@ -310,6 +461,7 @@ export class Experience {
 
   toggle() {
     if (this.record || this.failed) return;
+    this.tour?.takeover();
     this.intro = false;
     this.targetGather = this.gather > 0.5 ? 0 : 1;
     if (this.reducedMotion) this.gather = this.targetGather;
@@ -320,10 +472,12 @@ export class Experience {
   togglePause() {
     if (this.record || this.failed) return;
     this.paused = !this.paused;
+    if (this.paused) this.tour?.pause();
     document.body.classList.toggle('is-paused', this.paused);
     if (this.pauseButton) {
       this.pauseButton.setAttribute('aria-label', this.paused ? '继续动画' : '暂停动画');
-      this.pauseButton.setAttribute('aria-pressed', String(this.paused));
+      this.pauseButton.classList.toggle('is-paused', this.paused);
+      this.pauseButton.removeAttribute('aria-pressed');
     }
     this.updateReadingLayout();
     if (this.announcer) this.announcer.textContent = this.paused ? '雪景已暂停' : '雪景继续播放';
@@ -348,6 +502,10 @@ export class Experience {
       this.gather = this.recordGather(this.time);
       return;
     }
+    if (this.tour && ['playing', 'paused'].includes(this.tour.status)) {
+      this.gather = 1;
+      return;
+    }
     if (this.reducedMotion || this.reviewState) {
       this.gather = this.targetGather;
       return;
@@ -366,6 +524,11 @@ export class Experience {
   }
 
   updateNameGather() {
+    if (this.tour?.active) {
+      this.nameGather = this.tour.narrative.name;
+      this.nameSweep = 0;
+      return;
+    }
     if (this.reviewStory !== null && this.reviewName === null) {
       this.nameGather = this.storyProgress >= 1 ? 1 : 0;
       this.nameSweep = 0;
@@ -389,6 +552,10 @@ export class Experience {
   }
 
   updateStoryProgress() {
+    if (this.tour?.active) {
+      this.storyProgress = this.tour.narrative.story;
+      return;
+    }
     if (this.reviewStory !== null) {
       this.storyProgress = this.reviewStory;
       return;
@@ -445,7 +612,7 @@ export class Experience {
   handleMotionPreference(reduced) {
     this.reducedMotion = reduced;
     this.interaction.setReducedMotion(reduced);
-    if (reduced) {
+    if (reduced && !this.tour?.active) {
       this.time = 7.5;
       this.intro = false;
       this.gather = this.targetGather;
@@ -462,6 +629,8 @@ export class Experience {
     window.__AURORA_READY__ = true;
     window.clearTimeout(window.__auroraBootGuard);
     document.body.classList.add('is-ready');
+    if (this.openingPoster) this.openingPoster.hidden = true;
+    this.markBoot('poster-handoff');
     const loading = document.getElementById('loading');
     loading?.classList.add('is-ready');
     this.readyTimer = window.setTimeout(() => { if (loading) loading.hidden = true; }, 800);
@@ -513,7 +682,8 @@ export class Experience {
     this.lastNow = now;
     const delta = Math.min(rawDelta, CONFIG.motion.maxDelta);
     try {
-      if (!this.reducedMotion && !this.freezeTime) this.time += delta;
+      if (this.ready && !this.reducedMotion && !this.freezeTime) this.time += delta;
+      if (!this.record) this.tour.update(delta);
       this.updateGather(delta);
       this.updateNameGather();
       this.updateStoryProgress();
@@ -543,6 +713,8 @@ export class Experience {
       }
       this.renderer.info.reset();
       this.post.render(this.time, delta, { detail: zoom.detailPost, nameStable: this.nameGather > 0.995 ? 1 : 0 });
+      if (this.posterAudit && !this.ready) this.firstCompositeImage = this.canvas.toDataURL('image/png');
+      this.markBoot('first-composite-frame');
       this.renderedFrameCount += 1;
       if (this.pendingInputAt !== null) {
         this.performance.inputLatencies.push(performance.now() - this.pendingInputAt);
@@ -550,7 +722,7 @@ export class Experience {
       }
       this.markReady();
       this.recordPerformance(rawDelta);
-      if (!this.reducedMotion && !this.paused) this.raf = requestAnimationFrame((next) => this.frame(next));
+      if ((!this.reducedMotion || this.tour.playing) && !this.paused) this.raf = requestAnimationFrame((next) => this.frame(next));
     } catch (error) {
       this.fail(error, '雪景渲染遇到问题，已切换为静态作品。请重新尝试。');
     }
@@ -597,6 +769,12 @@ export class Experience {
     window.__AURORA__ = {
       getDiagnostics: () => ({
         ready: this.ready,
+        boot: {
+          timeline: this.bootTimeline,
+          posterVisible: Boolean(this.openingPoster && !this.openingPoster.hidden),
+          openingState: { gather: 1, name: this.reducedMotion ? 1 : 0, story: this.reducedMotion ? 1 : 0 },
+          fontDecision: this.fontDecision,
+        },
         failed: this.failed,
         qualityTier: this.quality.tier,
         treeParticles: this.tree.count,
@@ -644,11 +822,20 @@ export class Experience {
         nameSweep: Number(this.nameSweep.toFixed(4)),
         nameSweepPlayed: this.name.sweepPlayed,
         actors: this.name.actorDiagnostics,
+        tour: { ...this.tour.getDiagnostics(), liveControlsVisible: Boolean(this.tourLive && !this.tourLive.hidden) },
         postcard: {
           saving: this.postcardSaving,
+          operation: this.postcardOperation,
           downloadCount: this.postcardDownloadCount,
+          shareAvailable: this.shareAvailable,
+          shareCount: this.postcardShareCount,
+          shareCancelCount: this.postcardShareCancelCount,
+          lastShare: this.lastShare,
+          lastShareError: this.lastShareError,
           last: this.lastPostcard,
           activeObjectUrls: this.postcardUrl ? 1 : 0,
+          cachedPostcards: this.postcardCache ? 1 : 0,
+          cacheReuseCount: this.postcardCacheReuseCount,
           pureMode: this.pureMode,
         },
         dpr: this.pixelRatio,
@@ -713,6 +900,7 @@ export class Experience {
         this.requestRender();
         return accepted;
       },
+      getFirstCompositeFrame: () => this.posterAudit ? this.firstCompositeImage || null : null,
       resetPerformance: () => {
         this.performance.windows = [];
         this.performance.frames = 0;
@@ -728,6 +916,7 @@ export class Experience {
   fail(error, message) {
     if (this.failed) return;
     this.failed = true;
+    if (this.openingPoster) this.openingPoster.hidden = false;
     this.stop();
     this.onError(error, message);
   }
@@ -742,11 +931,18 @@ export class Experience {
     this.readingToggle?.removeEventListener('click', this.onReadingToggle);
     this.readingPause?.removeEventListener('click', this.onReadingPause);
     this.readingReset?.removeEventListener('click', this.onReadingReset);
+    this.tourToggle?.removeEventListener('click', this.onTourToggle);
+    this.tourExit?.removeEventListener('click', this.onTourExit);
+    this.tourLiveToggle?.removeEventListener('click', this.onTourToggle);
+    this.tourLiveExit?.removeEventListener('click', this.onTourExit);
+    for (const [button, handler] of this.tourChapterHandlers || []) button.removeEventListener('click', handler);
     this.saveButton?.removeEventListener('click', this.onSavePostcard);
+    this.shareButton?.removeEventListener('click', this.onSharePostcard);
     window.removeEventListener('keydown', this.onPureKey);
     window.clearTimeout(this.postcardUrlTimer);
     if (this.postcardUrl) URL.revokeObjectURL(this.postcardUrl);
     this.postcardUrl = null;
+    this.postcardCache = null;
     window.visualViewport?.removeEventListener('resize', this.onReadingViewport);
     window.visualViewport?.removeEventListener('scroll', this.onReadingViewport);
     this.readingQuery?.removeEventListener?.('change', this.onReadingColorChange);

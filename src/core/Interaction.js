@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { clamp01, smoothstep } from '../utils/random.js';
 
 export function createInteraction({
-  canvas, camera, onToggle, onPause, onInput,
+  canvas, camera, onToggle, onPause, onInput, onViewInput,
   disabled = false, reducedMotion = false,
 }) {
   let zoom = CONFIG.camera.presets.tree;
@@ -182,7 +182,8 @@ export function createInteraction({
   function syncFocusControl() {
     if (!focusButton) return;
     const canReturn = focusSession && Boolean(previousView);
-    focusButton.setAttribute('aria-pressed', String(canReturn));
+    focusButton.classList.toggle('is-active', canReturn);
+    focusButton.removeAttribute('aria-pressed');
     focusButton.setAttribute('aria-label', canReturn ? '返回先前视角' : '聚焦 XSY 签名雪花');
     focusButton.title = canReturn ? '返回先前视角（F）' : '聚焦签名雪（F）';
   }
@@ -205,12 +206,14 @@ export function createInteraction({
 
   function zoomBy(amount, clientX, clientY) {
     if (disabled) return;
+    onViewInput?.();
     setAnchorFromScreen(clientX, clientY);
     setZoomTarget(zoomTarget + amount, Math.sign(amount));
     notify();
   }
 
   function reset() {
+    onViewInput?.();
     clearPreviousView();
     zoomTarget = CONFIG.camera.presets.tree;
     anchorTarget.set(0, CONFIG.camera.targetY, 0);
@@ -224,6 +227,7 @@ export function createInteraction({
 
   function focusSignature() {
     if (disabled) return;
+    onViewInput?.();
     if (focusSession && previousView) {
       zoomTarget = previousView.zoom;
       yawTarget = previousView.yaw;
@@ -329,6 +333,7 @@ export function createInteraction({
       moved = true;
       const pinch = pinchCenter();
       if (pinch) {
+        onViewInput?.();
         if (zoomTarget < CONFIG.camera.panStart) setAnchorFromScreen(pinch.x, pinch.y);
         setZoomTarget(pinchZoom + Math.log(pinch.distance / pinchDistance) * CONFIG.camera.pinchSpeed, Math.sign(pinch.distance - pinchDistance));
         notify();
@@ -342,6 +347,7 @@ export function createInteraction({
       const dy = event.clientY - lastY;
       if (Math.hypot(event.clientX - startX, event.clientY - startY) > CONFIG.interaction.tapSlop) moved = true;
       if (moved) {
+        onViewInput?.();
         if (zoomTarget < CONFIG.camera.panStart) {
           yawTarget -= dx * CONFIG.camera.orbitSpeed;
           pitchTarget = THREE.MathUtils.clamp(pitchTarget + dy * CONFIG.camera.orbitSpeed, CONFIG.camera.minPitch, CONFIG.camera.maxPitch);
@@ -383,6 +389,7 @@ export function createInteraction({
     if (event.target instanceof HTMLButtonElement && (event.key === ' ' || event.key === 'Enter')) return;
     if (event.target === canvas && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
       event.preventDefault();
+      onViewInput?.();
       if (zoomTarget < CONFIG.camera.panStart) {
         if (event.key === 'ArrowLeft') yawTarget += CONFIG.interaction.keyboardOrbitStep;
         if (event.key === 'ArrowRight') yawTarget -= CONFIG.interaction.keyboardOrbitStep;
@@ -476,6 +483,27 @@ export function createInteraction({
       camera.updateMatrixWorld();
     },
     setBaseDistance(value) { baseDistance = value; },
+    captureView() {
+      return { zoom: zoomTarget, yaw: yawTarget, pitch: pitchTarget, anchor: anchorTarget.toArray(), pan: panTarget.toArray() };
+    },
+    applyTourTarget(view, immediate = false) {
+      if (!view) return false;
+      zoomTarget = clamp01(view.zoom);
+      yawTarget = view.yaw;
+      pitchTarget = view.pitch;
+      anchorTarget.fromArray(view.anchor);
+      panTarget.fromArray(view.pan);
+      if (immediate) {
+        zoom = zoomTarget; yaw = yawTarget; pitch = pitchTarget;
+        anchor.copy(anchorTarget); panOffset.copy(panTarget);
+      }
+      syncZoomControls();
+      return true;
+    },
+    restoreView(view) {
+      clearPreviousView();
+      return this.applyTourTarget(view, isReduced);
+    },
     setLandscapeComposition(value) { landscapeStrength = clamp01(value); },
     compositionOffset,
     setReviewOrbit(value) {

@@ -1,0 +1,411 @@
+{
+  "phase": "16-independent",
+  "timestamp": "2026-12-11T03:10:18.702Z",
+  "methodology": "独立生产构建后的 Chrome 针对性复检；分享为 API 注入，不是真实系统面板或真机。未重复五分钟长测。",
+  "checks": [
+    {
+      "label": "正常首屏由同状态完整作品接管",
+      "passed": true,
+      "details": {
+        "posterHidden": true,
+        "boot": {
+          "marks": {
+            "poster-visible": 89.2,
+            "font-ready": 104.2,
+            "assets-ready": 104.5,
+            "warmup-done": 211.5,
+            "first-composite-frame": 305.7,
+            "poster-handoff": 305.8
+          },
+          "fontDecision": {
+            "family": "Cinzel",
+            "weight": 450,
+            "reason": "loaded"
+          },
+          "warmupStrategy": "先测量，不默认增加全量预热"
+        },
+        "opening": {
+          "gather": 1,
+          "name": 0,
+          "story": 0
+        }
+      }
+    },
+    {
+      "label": "正常字体为 Cinzel 450",
+      "passed": true,
+      "details": {
+        "family": "Cinzel",
+        "weight": 450,
+        "size": 320,
+        "tracking": 8
+      }
+    },
+    {
+      "label": "Cinzel 延迟 5 秒后仍正确选择 Cinzel 450",
+      "passed": true,
+      "details": {
+        "family": "Cinzel",
+        "weight": 450,
+        "size": 320,
+        "tracking": 8
+      }
+    },
+    {
+      "label": "Cinzel 真实失败时才回退 Inter 500",
+      "passed": true,
+      "details": {
+        "family": "Inter",
+        "weight": 500,
+        "size": 320,
+        "tracking": 0
+      }
+    },
+    {
+      "label": "阅读卡昵称严格为 FOR TreeTree 且不强制大写",
+      "passed": true,
+      "details": {
+        "text": "FOR TreeTree",
+        "aria": "FOR TreeTree",
+        "transform": "none"
+      }
+    },
+    {
+      "label": "支持文件分享时显示分享按钮",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "分享文案不冒称已发送",
+      "passed": true,
+      "details": "已交给系统"
+    },
+    {
+      "label": "同一状态下分享与下载 PNG 的 SHA-256 完全一致",
+      "passed": true,
+      "details": {
+        "sharedHash": "679af76b154885294106617690e7b170b566820debbc62db1dda4237aafb9806",
+        "downloadHash": "679af76b154885294106617690e7b170b566820debbc62db1dda4237aafb9806"
+      }
+    },
+    {
+      "label": "分享与下载复用同一缓存 Blob",
+      "passed": true,
+      "details": {
+        "saving": false,
+        "operation": null,
+        "downloadCount": 1,
+        "shareAvailable": true,
+        "shareCount": 1,
+        "shareCancelCount": 0,
+        "lastShare": {
+          "filename": "XSY-winter-postcard.png",
+          "width": 1600,
+          "height": 1000,
+          "text": [
+            "A WINTER LETTER",
+            "XSY",
+            "Merry Christmas"
+          ],
+          "titleSource": "scene-cinzel-particles"
+        },
+        "lastShareError": null,
+        "last": {
+          "width": 1600,
+          "height": 1000,
+          "filename": "XSY-winter-postcard.png",
+          "text": [
+            "A WINTER LETTER",
+            "XSY",
+            "Merry Christmas"
+          ],
+          "titleSource": "scene-cinzel-particles"
+        },
+        "activeObjectUrls": 1,
+        "cachedPostcards": 1,
+        "cacheReuseCount": 1,
+        "pureMode": false
+      }
+    },
+    {
+      "label": "导览由用户主动开始且导演暂时持有镜头",
+      "passed": true,
+      "details": {
+        "status": "playing",
+        "chapterIndex": 0,
+        "chapter": "雪原全景",
+        "chapterCount": 4,
+        "elapsed": 0.0167,
+        "duration": 3.2,
+        "holding": false,
+        "cameraAuthority": "director",
+        "entrySnapshotExists": true,
+        "story": 0,
+        "name": 0,
+        "reducedMotion": false,
+        "liveControlsVisible": true
+      }
+    },
+    {
+      "label": "导览收起阅读卡并显示轻量活动控件",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "导览暂停冻结进度",
+      "passed": true,
+      "details": {
+        "paused": {
+          "status": "paused",
+          "chapterIndex": 0,
+          "chapter": "雪原全景",
+          "chapterCount": 4,
+          "elapsed": 0.0666,
+          "duration": 3.2,
+          "holding": false,
+          "cameraAuthority": "user",
+          "entrySnapshotExists": true,
+          "story": 0,
+          "name": 0,
+          "reducedMotion": false,
+          "liveControlsVisible": true
+        },
+        "pausedLater": {
+          "status": "paused",
+          "chapterIndex": 0,
+          "chapter": "雪原全景",
+          "chapterCount": 4,
+          "elapsed": 0.0666,
+          "duration": 3.2,
+          "holding": false,
+          "cameraAuthority": "user",
+          "entrySnapshotExists": true,
+          "story": 0,
+          "name": 0,
+          "reducedMotion": false,
+          "liveControlsVisible": true
+        }
+      }
+    },
+    {
+      "label": "聚焦立即接管且不会自动恢复",
+      "passed": true,
+      "details": {
+        "takeover": {
+          "status": "takeover",
+          "chapterIndex": 0,
+          "chapter": "雪原全景",
+          "chapterCount": 4,
+          "elapsed": 0.0666,
+          "duration": 3.2,
+          "holding": false,
+          "cameraAuthority": "user",
+          "entrySnapshotExists": true,
+          "story": 0,
+          "name": 0,
+          "reducedMotion": false,
+          "liveControlsVisible": true
+        },
+        "takeoverLater": {
+          "status": "takeover",
+          "chapterIndex": 0,
+          "chapter": "雪原全景",
+          "chapterCount": 4,
+          "elapsed": 0.0666,
+          "duration": 3.2,
+          "holding": false,
+          "cameraAuthority": "user",
+          "entrySnapshotExists": true,
+          "story": 0,
+          "name": 0,
+          "reducedMotion": false,
+          "liveControlsVisible": true
+        }
+      }
+    },
+    {
+      "label": "退出导览恢复用户状态并释放入口快照",
+      "passed": true,
+      "details": {
+        "status": "idle",
+        "chapterIndex": 0,
+        "chapter": "雪原全景",
+        "chapterCount": 4,
+        "elapsed": 0,
+        "duration": 3.2,
+        "holding": false,
+        "cameraAuthority": "user",
+        "entrySnapshotExists": false,
+        "story": 0,
+        "name": 0,
+        "reducedMotion": false,
+        "liveControlsVisible": false
+      }
+    },
+    {
+      "label": "低动态导览保留可选章节",
+      "passed": true,
+      "details": {
+        "status": "playing",
+        "chapterIndex": 2,
+        "chapter": "XSY 签名雪",
+        "chapterCount": 4,
+        "elapsed": 0,
+        "duration": 5.5,
+        "holding": false,
+        "cameraAuthority": "director",
+        "entrySnapshotExists": true,
+        "story": 0,
+        "name": 0,
+        "reducedMotion": true,
+        "liveControlsVisible": true
+      }
+    },
+    {
+      "label": "正式 verification 与 delivery 摘要同源一致",
+      "passed": true,
+      "details": {
+        "passed": true,
+        "assertionFailures": 0,
+        "scenarioCount": 131,
+        "focusTrajectories": 16,
+        "stabilityChannels": 4,
+        "screenshots": 431,
+        "sequences": 8,
+        "postcardScenarios": 15
+      }
+    },
+    {
+      "label": "正式四种首屏海报与真实首帧差分均为 0",
+      "passed": true,
+      "details": null
+    },
+    {
+      "label": "八组固定帧数量与连续编号一致",
+      "passed": true,
+      "details": {
+        "sky-story-1440x900": {
+          "reported": 13,
+          "disk": 13,
+          "contiguous": true
+        },
+        "air-static-10s": {
+          "reported": 51,
+          "disk": 51,
+          "contiguous": true
+        },
+        "crown-motion": {
+          "reported": 30,
+          "disk": 30,
+          "contiguous": true
+        },
+        "sequence-zoom": {
+          "reported": 77,
+          "disk": 77,
+          "contiguous": true
+        },
+        "wind-dynamic": {
+          "reported": 7,
+          "disk": 7,
+          "contiguous": true
+        },
+        "sequence-xsy": {
+          "reported": 19,
+          "disk": 19,
+          "contiguous": true
+        },
+        "sequence-lifecycle": {
+          "reported": 25,
+          "disk": 25,
+          "contiguous": true
+        },
+        "desktop-record": {
+          "reported": 48,
+          "disk": 48,
+          "contiguous": true
+        }
+      }
+    },
+    {
+      "label": "正常路径控制台错误为 0",
+      "passed": true,
+      "details": []
+    },
+    {
+      "label": "意外外部请求为 0",
+      "passed": true,
+      "details": []
+    },
+    {
+      "label": "正常路径主资源失败为 0",
+      "passed": true,
+      "details": []
+    }
+  ],
+  "failures": [],
+  "states": {},
+  "evidence": {
+    "summary": {
+      "passed": true,
+      "assertionFailures": 0,
+      "scenarioCount": 131,
+      "focusTrajectories": 16,
+      "stabilityChannels": 4,
+      "screenshots": 431,
+      "sequences": 8,
+      "postcardScenarios": 15
+    },
+    "sequences": {
+      "sky-story-1440x900": {
+        "reported": 13,
+        "disk": 13,
+        "contiguous": true
+      },
+      "air-static-10s": {
+        "reported": 51,
+        "disk": 51,
+        "contiguous": true
+      },
+      "crown-motion": {
+        "reported": 30,
+        "disk": 30,
+        "contiguous": true
+      },
+      "sequence-zoom": {
+        "reported": 77,
+        "disk": 77,
+        "contiguous": true
+      },
+      "wind-dynamic": {
+        "reported": 7,
+        "disk": 7,
+        "contiguous": true
+      },
+      "sequence-xsy": {
+        "reported": 19,
+        "disk": 19,
+        "contiguous": true
+      },
+      "sequence-lifecycle": {
+        "reported": 25,
+        "disk": 25,
+        "contiguous": true
+      },
+      "desktop-record": {
+        "reported": 48,
+        "disk": 48,
+        "contiguous": true
+      }
+    }
+  },
+  "observed": {
+    "errors": [],
+    "external": [],
+    "requestFailures": []
+  },
+  "summary": {
+    "passed": true,
+    "assertionFailures": 0,
+    "checks": 21
+  }
+}

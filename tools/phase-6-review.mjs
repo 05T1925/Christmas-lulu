@@ -3,6 +3,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { createHash } from 'node:crypto';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,11 +29,11 @@ await mkdir(deliverables, { recursive: true });
 const report = {
   phase: reviewPhase,
   timestamp: new Date().toISOString(),
-  baseRef: reviewPhase === 15 ? 'b1839bba9393d41d173b1b970627e81d98ea8b99' : reviewPhase === 14 ? '2bf0c9d788ae86235fd2fc66e64793f51f850840' : reviewPhase === 13 ? '140fbfa6cfd105f7d41a02a81c573728f09c95f0' : reviewPhase === 12 ? 'e10280a9dd3b12a9227289bc551ba638f7d41f50' : reviewPhase === 11 ? '8935ca0a6ab762fd48fe6eb89dbb43b9cd2ad5d4' : reviewPhase === 10 ? 'b7c12bffb406b2bdd75118576727bf30fa891ee3' : reviewPhase >= 9 ? '7022ab1698ca84973237f6f35ed703eaca4962fb' : reviewPhase === 8 ? '453e8aee834d23d420de3104315a9688330be77f' : '5538b37f47aecfe15c6e3aae506a7fd76c4df47f',
-  implementationBaseline: reviewPhase === 15 ? 'b1839bba9393d41d173b1b970627e81d98ea8b99' : reviewPhase === 14 ? '2bf0c9d788ae86235fd2fc66e64793f51f850840' : reviewPhase === 13 ? '140fbfa6cfd105f7d41a02a81c573728f09c95f0' : reviewPhase === 12 ? 'e10280a9dd3b12a9227289bc551ba638f7d41f50' : reviewPhase === 11 ? '55f6365c8e7df308d15dd2de2659c73c145b7a02' : reviewPhase === 10 ? '3334179077744d3d62ab939b1ead8be82f3a8e87' : reviewPhase >= 9 ? 'e8be71dc85d4ba01505defbfb280632ea0fc92c6' : reviewPhase === 8 ? '6227a332f733e5fb7ccb3cce41c6f944617b18ac' : 'dd158fe79f99d28f1fd92c211f78923bc4bb588e',
+  baseRef: reviewPhase === 16 ? 'f20ddb408b11c4db422f9f4c1407c8804319fb82' : reviewPhase === 15 ? 'b1839bba9393d41d173b1b970627e81d98ea8b99' : reviewPhase === 14 ? '2bf0c9d788ae86235fd2fc66e64793f51f850840' : reviewPhase === 13 ? '140fbfa6cfd105f7d41a02a81c573728f09c95f0' : reviewPhase === 12 ? 'e10280a9dd3b12a9227289bc551ba638f7d41f50' : reviewPhase === 11 ? '8935ca0a6ab762fd48fe6eb89dbb43b9cd2ad5d4' : reviewPhase === 10 ? 'b7c12bffb406b2bdd75118576727bf30fa891ee3' : reviewPhase >= 9 ? '7022ab1698ca84973237f6f35ed703eaca4962fb' : reviewPhase === 8 ? '453e8aee834d23d420de3104315a9688330be77f' : '5538b37f47aecfe15c6e3aae506a7fd76c4df47f',
+  implementationBaseline: reviewPhase === 16 ? 'f20ddb408b11c4db422f9f4c1407c8804319fb82' : reviewPhase === 15 ? 'b1839bba9393d41d173b1b970627e81d98ea8b99' : reviewPhase === 14 ? '2bf0c9d788ae86235fd2fc66e64793f51f850840' : reviewPhase === 13 ? '140fbfa6cfd105f7d41a02a81c573728f09c95f0' : reviewPhase === 12 ? 'e10280a9dd3b12a9227289bc551ba638f7d41f50' : reviewPhase === 11 ? '55f6365c8e7df308d15dd2de2659c73c145b7a02' : reviewPhase === 10 ? '3334179077744d3d62ab939b1ead8be82f3a8e87' : reviewPhase >= 9 ? 'e8be71dc85d4ba01505defbfb280632ea0fc92c6' : reviewPhase === 8 ? '6227a332f733e5fb7ccb3cce41c6f944617b18ac' : 'dd158fe79f99d28f1fd92c211f78923bc4bb588e',
   baseURL,
   methodology: 'Chrome / Apple M3 Pro；rAF 为整帧代理，不是独立 GPU 耗时。移动为桌面浏览器模拟。连续证据为真实固定帧，不是视频。',
-  scenarios: {}, focus: {}, stability: {}, ab: {}, environmentROI: {}, failures: [], expectedFailures: {}, replay: {}, postcards: [], actors: {}, motion: {}, wind: null, sky: {}, starBeam: null, ui: {}, gestures: {}, viewReturns: {}, storyPerformance: null, air: { snow: {}, aurora: {}, landscape: {} }, airDynamics: {}, crown: { cases: {}, motion: null }, creek: { static: {}, reflection: {}, afterglow: {}, lifecycle: null, humanBlindReview: false, proxyThumbnailReview: true },
+  scenarios: {}, focus: {}, stability: {}, ab: {}, environmentROI: {}, failures: [], expectedFailures: {}, replay: {}, postcards: [], actors: {}, motion: {}, wind: null, sky: {}, starBeam: null, ui: {}, gestures: {}, viewReturns: {}, storyPerformance: null, air: { snow: {}, aurora: {}, landscape: {} }, airDynamics: {}, crown: { cases: {}, motion: null }, creek: { static: {}, reflection: {}, afterglow: {}, lifecycle: null, humanBlindReview: false, proxyThumbnailReview: true }, startup: {}, sharing: {}, tours: {}, recipient: {},
 };
 if (reviewPhase >= 13) report.baselineEvidence = `artifacts/reviews/phase-${reviewPhase - 1}/verification.json`;
 function check(condition, label, scenario, details) {
@@ -784,6 +785,192 @@ async function airDprJourney(dpr) {
   report.airDynamics[name] = { dpr, curve: path.relative(root, file), samples: curve.length, visibleStructuredPeak: Math.max(...curve.map((entry) => entry.visibleStructured)), visibleCreekPeak: Math.max(...curve.map((entry) => entry.creek.filter((sample) => sample.onScreen && sample.mask > .01).length)), performance: final.performance, resources: final.resources, drawCalls: final.drawCalls };
   report.scenarios[name] = { ...report.airDynamics[name], observed }; await context.close();
 }
+async function startupJourney(viewport, reduced = false) {
+  const key = `${viewport.width}x${viewport.height}${reduced ? '-reduced' : ''}`, name = `startup-${key}`;
+  const context = await browser.newContext({ viewport, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+  const page = await context.newPage(); const observed = observe(page, name);
+  await page.goto(`${baseURL}/?poster-audit=1`, { waitUntil: 'networkidle' }); await ready(page, name);
+  const d = await diag(page), data = await page.evaluate(() => window.__AURORA__.getFirstCompositeFrame());
+  check(Boolean(data), '审核取得第一张真实合成 PNG', name);
+  const firstPath = path.join(output, `${name}-first-composite.png`); await writeFile(firstPath, Buffer.from(data.split(',')[1], 'base64'));
+  const aspectName = viewport.height <= 500 && viewport.width > viewport.height ? 'landscape' : viewport.width / viewport.height < .8 ? 'portrait' : 'desktop';
+  const posterRelative = `public/assets/opening-${reduced ? 'reduced-' : ''}${aspectName}.png`;
+  const posterBytes = await readFile(path.join(root, posterRelative)); await writeFile(path.join(output, `${name}-poster.png`), posterBytes);
+  const analysisPage = await browser.newPage();
+  const analysis = await analyzeImages(analysisPage, path.join(output, `${name}-poster.png`), firstPath); await analysisPage.close();
+  const marks = d.boot.timeline.marks;
+  const ordered = ['poster-visible', 'font-ready', 'assets-ready', 'warmup-done', 'first-composite-frame', 'poster-handoff'].every((key) => Number.isFinite(marks[key]));
+  const orderedTime = marks['poster-visible'] <= marks['font-ready'] && marks['font-ready'] <= marks['assets-ready'] && marks['assets-ready'] <= marks['warmup-done'] && marks['warmup-done'] <= marks['first-composite-frame'] && marks['first-composite-frame'] <= marks['poster-handoff'];
+  check(ordered && orderedTime && !d.boot.posterVisible, '首屏六业务时间点完整且合成首帧后接管海报', name, marks);
+  check(d.nameFont.family === 'Cinzel' && d.nameFont.weight === 450 && d.gather === 1 && analysis.meanAbsoluteDifference < .08, '海报与实时首帧同状态，Cinzel 450 且无完整树倒退', name, { font: d.nameFont, gather: d.gather, analysis });
+  checkObserved(observed, name); report.startup[name] = { viewport, reduced, poster: posterRelative, firstFrame: `artifacts/reviews/phase-${reviewPhase}/${name}-first-composite.png`, marks, analysis, font: d.nameFont };
+  report.scenarios[name] = { ...report.startup[name], observed }; await context.close();
+}
+async function generateOpeningPosters() {
+  const directory = path.join(output, 'opening-posters'); await mkdir(directory, { recursive: true }); const generated = [];
+  for (const reduced of [false, true]) for (const [name, viewport] of [['desktop', { width: 1440, height: 900 }], ['portrait', { width: 390, height: 844 }], ['landscape', { width: 844, height: 390 }]]) {
+    const context = await browser.newContext({ viewport, reducedMotion: reduced ? 'reduce' : 'no-preference', deviceScaleFactor: 1 }); const page = await context.newPage(); const observed = observe(page, `poster-generate-${reduced}-${name}`);
+    const query = reduced ? 'state=tree&freeze=1&seek=1' : 'state=tree&name=0&story=0&freeze=1&seek=1';
+    await page.goto(`${baseURL}/?${query}`, { waitUntil: 'networkidle' }); await ready(page, `poster-${reduced}-${name}`); if (!reduced) await page.evaluate(() => window.__AURORA__.seekTime(0));
+    await page.addStyleTag({ content: '#identity-lockup,.controls,.hint,.mobile-explore-tip,#loading,#opening-poster{display:none!important}' }); await page.waitForTimeout(120);
+    const filename = `opening-${reduced ? 'reduced-' : ''}${name}.png`, publicFile = path.join(root, 'public', 'assets', filename);
+    await page.screenshot({ path: publicFile, scale: 'css' }); const bytes = await readFile(publicFile); await writeFile(path.join(directory, filename), bytes);
+    const d = await diag(page); const valid = reduced ? d.time === 7.5 && d.nameGather === 1 && d.skyStory.storyProgress === 1 : d.time === 0 && d.gather === 1 && d.nameGather === 0 && d.skyStory.storyProgress === 0;
+    check(valid, '海报来自确定性的真实开场或低动态最终态', 'opening-posters', { filename, time: d.time, gather: d.gather, name: d.nameGather, story: d.skyStory.storyProgress });
+    checkObserved(observed, 'opening-posters'); generated.push({ path: `public/assets/${filename}`, evidence: `artifacts/reviews/phase-${reviewPhase}/opening-posters/${filename}`, bytes: bytes.length, state: reduced ? 'gather=1/name=1/story=1/time=7.5' : 'gather=1/name=0/story=0/time=0' }); await context.close();
+  }
+  report.startup.posterGeneration = generated;
+}
+async function startupSlowFont() {
+  const name = 'startup-cinzel-slow-5s'; const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage(); const observed = observe(page, name);
+  await page.route(/Cinzel.*\.ttf/, async (route) => { await new Promise((resolve) => setTimeout(resolve, 5000)); await route.continue(); });
+  await page.goto(`${baseURL}/?poster-audit=1`, { waitUntil: 'domcontentloaded' }); await ready(page, name); const d = await diag(page); await capture(page, `${name}.png`);
+  check(d.nameFont.family === 'Cinzel' && d.nameFont.weight === 450 && d.boot.fontDecision.reason === 'loaded' && d.boot.timeline.marks['font-ready'] >= 4500, 'Cinzel 延迟5秒后仍正确使用 Cinzel 450', name, { font: d.nameFont, boot: d.boot });
+  checkObserved(observed, name); report.startup[name] = { diagnostics: d, observed }; report.scenarios[name] = { diagnostics: d, observed }; await context.close();
+}
+async function startupFontFailureAndSlowResource() {
+  {
+    const name = 'startup-font-failure'; const context = await browser.newContext({ viewport: { width: 390, height: 844 } }); const page = await context.newPage(); const observed = observe(page, name, true);
+    await page.route(/Cinzel.*\.ttf/, (route) => route.abort('failed')); await page.goto(`${baseURL}/?poster-audit=1`, { waitUntil: 'networkidle' }); await ready(page, name); const d = await diag(page); await capture(page, `${name}.png`);
+    check(d.nameFont.family === 'Inter' && d.nameFont.weight === 500 && d.boot.fontDecision.reason === 'load-failed' && d.gather === 1 && Number.isFinite(d.boot.timeline.marks['poster-handoff']), '字体明确失败才使用 Inter，完整作品仍接管', name, d.boot);
+    report.startup[name] = { diagnostics: d, observed, expectedRequestFailure: true }; report.scenarios[name] = { diagnostics: d, observed }; await context.close();
+  }
+  {
+    const name = 'startup-slow-resources'; const context = await browser.newContext({ viewport: { width: 1440, height: 900 } }); const page = await context.newPage(); const observed = observe(page, name);
+    await page.route(/assets\/index-.*\.js/, async (route) => { await new Promise((resolve) => setTimeout(resolve, 1500)); await route.continue(); });
+    const navigation = page.goto(baseURL, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(450);
+    const early = await page.evaluate(() => { const image = document.querySelector('#opening-poster img'), controls = getComputedStyle(document.querySelector('.controls')); return { naturalWidth: image.naturalWidth, posterVisible: !document.getElementById('opening-poster').hidden, controlsVisibility: controls.visibility }; });
+    await capture(page, `${name}-poster.png`); await navigation; await ready(page, name); const final = await diag(page);
+    check(early.naturalWidth > 0 && early.posterVisible && early.controlsVisibility === 'hidden' && final.ready, '慢资源期间先看到无控件真实海报，之后实时接管', name, { early, final: final.boot });
+    checkObserved(observed, name); report.startup[name] = { early, final, observed }; report.scenarios[name] = { early, final, observed }; await context.close();
+  }
+}
+async function recipientJourney(viewport, { scale = 1, forced = false } = {}) {
+  const key = `${viewport.width}x${viewport.height}${scale !== 1 ? '-200' : ''}${forced ? '-forced' : ''}`, name = `recipient-${key}`;
+  const context = await browser.newContext({ viewport, isMobile: viewport.width < 900, hasTouch: viewport.width < 900, forcedColors: forced ? 'active' : 'none' });
+  const page = await context.newPage(); const observed = observe(page, name);
+  await page.goto(`${baseURL}/?state=tree&freeze=1`, { waitUntil: 'networkidle' }); await ready(page, name);
+  if (scale !== 1) { const cdp = await context.newCDPSession(page); await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: scale }); await page.waitForTimeout(250); }
+  if (scale === 1 && !forced) await page.locator('#reading-toggle').click(); await page.waitForTimeout(100);
+  const state = await page.evaluate(() => {
+    const panel = document.getElementById('reading-panel'), strong = panel.querySelector('strong'), rect = panel.getBoundingClientRect(), strongRect = strong.getBoundingClientRect();
+    const buttons = [...panel.querySelectorAll('button')].filter((button) => button.getClientRects().length > 0).map((button) => { const r = button.getBoundingClientRect(); return { id: button.id || button.dataset.tourChapter, width: r.width, height: r.height, label: button.getAttribute('aria-label') || button.textContent, pressed: button.getAttribute('aria-pressed') }; });
+    return { visible: !panel.hidden, recipient: strong.textContent, recipientAria: strong.getAttribute('aria-label'), textTransform: getComputedStyle(strong).textTransform, panel: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom }, strongFits: strong.scrollWidth <= strong.clientWidth + 1 && strongRect.right <= rect.right + 1, buttons, mainIdentity: document.getElementById('identity-lockup').getAttribute('aria-label'), title: document.title, og: document.querySelector('meta[property="og:title"]').content, forced: matchMedia('(forced-colors: active)').matches };
+  });
+  const inViewport = state.panel.left >= -1 && state.panel.top >= -1 && state.panel.right <= (await page.evaluate(() => window.visualViewport?.width || innerWidth)) + 1 && state.panel.bottom <= (await page.evaluate(() => window.visualViewport?.height || innerHeight)) + 1;
+  check(state.visible && state.recipient === 'FOR TreeTree' && state.recipientAria === 'FOR TreeTree' && state.textTransform === 'none' && state.strongFits && inViewport, '阅读卡精确 FOR TreeTree，大小写和视口边界正确', name, state);
+  check(state.buttons.every((button) => button.height >= 44 && button.pressed === null) && state.mainIdentity === 'For XSY' && state.title.includes('For XSY') && state.og.includes('For XSY'), '阅读命令44px且无pressed混用，其他 XSY 身份不变', name, state);
+  await page.locator('#tour-toggle').focus(); await capture(page, `${name}.png`); checkObserved(observed, name);
+  report.recipient[name] = { ...state, inViewport }; report.scenarios[name] = { ...state, observed }; await context.close();
+}
+async function shareJourney(kind) {
+  const name = `share-${kind}`; const context = await browser.newContext({ viewport: { width: 900, height: 700 } });
+  await context.addInitScript((kind) => {
+    window.__shareCalls = []; window.__downloadEvents = 0;
+    if (kind === 'unsupported') { Object.defineProperty(navigator, 'share', { configurable: true, value: undefined }); Object.defineProperty(navigator, 'canShare', { configurable: true, value: undefined }); return; }
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: ({ files }) => kind !== 'canShareFalse' && Array.isArray(files) && files[0]?.type === 'image/png' });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async ({ files }) => {
+      const buffer = await files[0].arrayBuffer(), hash = await crypto.subtle.digest('SHA-256', buffer);
+      const record = { name: files[0].name, type: files[0].type, size: files[0].size, sha256: [...new Uint8Array(hash)].map((value) => value.toString(16).padStart(2, '0')).join('') };
+      window.__shareCalls.push(record);
+      if (kind === 'duplicate') await new Promise((resolve) => { window.__resolveShare = resolve; });
+      if (kind === 'abort') throw new DOMException('用户取消', 'AbortError');
+      if (kind === 'denied') throw new DOMException('模拟拒绝', 'NotAllowedError');
+      if (kind === 'data') throw new DOMException('模拟数据错误', 'DataError');
+    } });
+    if (kind === 'encodeFailure') { const original = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = function (...args) { original.call(this, ...args); }; HTMLCanvasElement.prototype.toBlob = function (_callback) { _callback(null); }; }
+  }, kind);
+  const page = await context.newPage(); const observed = observe(page, name); const downloads = []; page.on('download', (download) => downloads.push(download));
+  await page.goto(`${baseURL}/?state=tree&freeze=1`, { waitUntil: 'networkidle' }); await ready(page, name); await page.locator('#reading-toggle').click();
+  const before = await diag(page); const initiallyHidden = await page.locator('#share-postcard').evaluate((button) => button.hidden);
+  if (kind === 'unsupported') check(initiallyHidden, '不支持系统分享时不显示无效按钮', name);
+  else if (kind === 'duplicate') {
+    await page.evaluate(() => { const button = document.getElementById('share-postcard'); button.click(); button.click(); });
+    await page.waitForFunction(() => window.__shareCalls.length === 1); await page.evaluate(() => window.__resolveShare()); await page.waitForFunction(() => window.__AURORA__.getDiagnostics().postcard.shareCount === 1);
+  } else {
+    await page.locator('#share-postcard').click(); await page.waitForFunction(() => !window.__AURORA__.getDiagnostics().postcard.saving);
+  }
+  await page.waitForTimeout(100); const afterShare = await diag(page);
+  if (kind === 'success') {
+    const downloadPromise = page.waitForEvent('download'); await page.locator('#save-postcard').click(); const download = await downloadPromise; const file = path.join(output, 'postcards', 'share-download.png'); await download.saveAs(file);
+    const shared = await page.evaluate(() => window.__shareCalls[0]); const hash = createHash('sha256').update(await readFile(file)).digest('hex');
+    check(shared.sha256 === hash && shared.name === download.suggestedFilename(), '系统分享与下载使用同状态、同内容的真实 PNG', name, { shared, downloadSha256: hash });
+  }
+  const final = await diag(page); await capture(page, `${name}.png`);
+  const unchanged = before.time === final.time && before.skyStory.storyProgress === final.skyStory.storyProgress && before.paused === final.paused && before.activeLoopCount === final.activeLoopCount && JSON.stringify(before.camera.position) === JSON.stringify(final.camera.position);
+  check(unchanged && final.tour.status === 'idle', '分享/下载不推进时间、相机、故事、暂停、RAF 或导览', name, { before: { time: before.time, camera: before.camera }, after: { time: final.time, camera: final.camera } });
+  if (kind === 'success') check(afterShare.postcard.shareCount === 1 && afterShare.postcard.downloadCount === 0 && afterShare.postcard.activeObjectUrls === 0 && final.postcard.downloadCount === 1, '分享本身不触发下载，下载仍是独立基础退路', name, final.postcard);
+  if (kind === 'canShareFalse') check(final.postcard.shareAvailable === false && final.postcard.shareCount === 0 && final.postcard.downloadCount === 0 && await page.locator('#share-postcard').evaluate((button) => button.hidden), 'canShare=false 后隐藏分享且不自动下载', name, final.postcard);
+  if (kind === 'abort') check(final.postcard.shareCancelCount === 1 && final.postcard.shareCount === 0 && final.postcard.downloadCount === 0 && final.postcard.lastShareError === null && downloads.length === 0, 'AbortError 正常取消，不报错、不下载、不重试', name, final.postcard);
+  if (kind === 'denied' || kind === 'data') check(final.postcard.lastShareError === (kind === 'denied' ? 'NotAllowedError' : 'DataError') && final.postcard.shareCount === 0 && final.postcard.downloadCount === 0, '拒绝与数据错误真实提示且不自动下载', name, final.postcard);
+  if (kind === 'duplicate') check(final.postcard.shareCount === 1 && (await page.evaluate(() => window.__shareCalls.length)) === 1, '生成中与重复点击只打开一次系统分享', name, final.postcard);
+  if (kind === 'encodeFailure') check(final.postcard.shareCount === 0 && final.postcard.downloadCount === 0 && final.postcard.lastShareError === 'Error', '分享 PNG 编码失败可恢复且不产生文件', name, final.postcard);
+  checkObserved(observed, name);
+  report.sharing[kind] = { before, afterShare, final, initiallyHidden, evidenceType: '桌面 Chrome Web Share API 注入；不是 iOS、微信或真机分享证据' };
+  report.scenarios[name] = { final, observed, evidenceType: report.sharing[kind].evidenceType }; await context.close();
+}
+async function tourJourney(viewport, reduced = false) {
+  const key = `${viewport.width}x${viewport.height}${reduced ? '-reduced' : ''}`, name = `tour-${key}`;
+  const context = await browser.newContext({ viewport, isMobile: viewport.width < 900, hasTouch: viewport.width < 900, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+  const page = await context.newPage(); const observed = observe(page, name);
+  await page.goto(baseURL, { waitUntil: 'networkidle' }); await ready(page, name); await page.locator('#reading-toggle').click();
+  const setReading = async (visible) => { const current = await page.locator('#reading-panel').evaluate((panel) => !panel.hidden); if (current !== visible) await page.locator('#reading-toggle').click(); };
+  await page.waitForTimeout(200); const idle = await diag(page); const beforeDiag = await diag(page), before = viewSnapshot(beforeDiag);
+  check(idle.tour.status === 'idle' && idle.tour.cameraAuthority === 'user', '页面加载与空闲不自动开始导览', name, idle.tour);
+  const chapterDiagnostics = [];
+  await page.locator('#tour-toggle').click(); await page.waitForTimeout(1400);
+  chapterDiagnostics.push(await diag(page)); await capture(page, `${name}-chapter-1.png`);
+  await page.locator('#tour-live-toggle').click(); const paused = await diag(page); await page.waitForTimeout(viewport.width === 1440 && !reduced ? 10000 : 300); const pausedAfter = await diag(page);
+  check(paused.tour.status === 'paused' && pausedAfter.tour.elapsed === paused.tour.elapsed && pausedAfter.tour.story === paused.tour.story, '导览暂停冻结进度，10秒后不追赶墙钟', name, { paused: paused.tour, after: pausedAfter.tour });
+  await page.locator('#tour-live-toggle').click();
+  for (const chapter of [1, 2, 3]) {
+    await setReading(true); await page.locator(`[data-tour-chapter="${chapter}"]`).click(); await page.waitForTimeout(1400);
+    const d = await diag(page); chapterDiagnostics.push(d); await capture(page, `${name}-chapter-${chapter + 1}.png`);
+  }
+  await page.waitForFunction(() => window.__AURORA__.getDiagnostics().tour.status === 'complete', null, { timeout: 10000 }); const complete = await diag(page); await capture(page, `${name}-complete.png`);
+  check(chapterDiagnostics.map((d) => d.tour.chapterIndex).join(',') === '0,1,2,3' && chapterDiagnostics.every((d) => d.tour.holding) && complete.tour.status === 'complete' && complete.tour.story === 1 && complete.tour.name === 1, '四章顺序、停稳阅读和最终同源聚字完整', name, { chapters: chapterDiagnostics.map((d) => d.tour), complete: complete.tour });
+  if (reduced) check(chapterDiagnostics.every((d) => Math.abs(d.zoom.zoom - d.zoom.zoomTarget) < .0001) && complete.activeLoopCount === 0, '低动态四章直接到位且完成后无持续 RAF', name, chapterDiagnostics.map((d) => d.tour));
+  const activePeak = {
+    geometries: Math.max(...chapterDiagnostics.map((d) => d.resources.geometries)), textures: Math.max(...chapterDiagnostics.map((d) => d.resources.textures)), drawCalls: Math.max(...chapterDiagnostics.map((d) => d.drawCalls)),
+  };
+  check(activePeak.geometries <= 25 && activePeak.textures <= 16 && activePeak.drawCalls <= 41, '导览活动期资源不超过星图既有峰值', name, activePeak);
+
+  await setReading(true); await page.locator('#tour-toggle').click();
+  await page.mouse.move(40, 40); await page.locator('#tour-live-toggle').focus(); const benign = await diag(page);
+  check(benign.tour.status === 'playing' && benign.tour.entrySnapshotExists, '指针划过与焦点移动不接管，重播保留退出恢复点', name, benign.tour);
+  if (viewport.width === 1440) {
+    await setReading(true); const downloadPromise = page.waitForEvent('download'); await page.locator('#save-postcard').click(); const download = await downloadPromise; await download.saveAs(path.join(output, 'postcards', 'tour-save.png'));
+    check((await diag(page)).tour.status === 'playing', '阅读卡保存不接管导览镜头', name);
+  }
+  const takeovers = [];
+  const resumeTour = async () => { await page.locator('#tour-live-toggle').click(); };
+  await setReading(false);
+  const recordTakeover = async (type) => { const d = await diag(page); takeovers.push({ type, status: d.tour.status, elapsed: d.tour.elapsed }); await page.waitForTimeout(160); check(d.tour.status === 'takeover' && (await diag(page)).tour.status === 'takeover', `用户 ${type} 立即接管且不自动恢复`, name, d.tour); };
+  await page.locator('#scene').dispatchEvent('wheel', { deltaY: -20, clientX: viewport.width / 2, clientY: viewport.height / 2 }); await recordTakeover('wheel'); await resumeTour();
+  await page.locator('#scene').focus(); await page.keyboard.press('ArrowRight'); await recordTakeover('keyboard'); await resumeTour();
+  if (viewport.width < 900) {
+    const cdp = await context.newCDPSession(page), x = viewport.width * .65, y = viewport.height * .45;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + 28, y, id: 1 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [{ x: x + 28, y, id: 1 }] }); await recordTakeover('drag'); await resumeTour();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x - 20, y, id: 1 }, { x: x + 20, y, id: 2 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - 35, y, id: 1 }, { x: x + 35, y, id: 2 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [{ x: x - 35, y, id: 1 }, { x: x + 35, y, id: 2 }] }); await recordTakeover('pinch'); await resumeTour();
+  }
+  await page.locator('#focus-snowflake').click(); await recordTakeover('focus'); await resumeTour();
+  await page.locator('#zoom-in').click(); await recordTakeover('zoom-button');
+  await page.locator('#tour-live-exit').click(); await page.waitForTimeout(reduced ? 100 : 1000); const exited = await diag(page);
+  check(exited.tour.status === 'idle' && sameSavedView(before, viewSnapshot(exited)), '接管后退出恢复最初视角，重播未污染恢复快照', name, { before, after: viewSnapshot(exited) });
+  const resourceBeforeRapid = (await diag(page)).resources;
+  for (let index = 0; index < 4; index += 1) { await setReading(true); await page.locator('#tour-toggle').click(); await page.locator('#tour-live-toggle').click(); await page.locator('#tour-live-toggle').click(); await page.locator('#tour-live-exit').click(); }
+  await page.waitForTimeout(150); const final = await diag(page);
+  check(final.activeLoopCount <= 1 && final.resources.geometries === resourceBeforeRapid.geometries && final.resources.textures === resourceBeforeRapid.textures && final.actors.contract.count === 24 && final.skyStory.topStarInstanceCount === 1, '快速开始/暂停/继续/退出不复制 RAF、资源、演员或顶星', name, { loops: final.activeLoopCount, resources: final.resources });
+  checkObserved(observed, name);
+  report.tours[name] = { viewport, reduced, before, chapterDiagnostics, complete, takeovers, exited, activePeak, final };
+  report.scenarios[name] = { reduced, chapters: chapterDiagnostics.map((d) => d.tour), activePeak, takeovers, observed }; await context.close();
+}
 async function defaultStoryPerformance() {
   const name = 'default-story-performance';
   const context = await browser.newContext({ viewport: { width: 1200, height: 800 } });
@@ -884,9 +1071,9 @@ async function uiControlJourney(viewport) {
   check(focused.id === 'zoom-reset' && parseFloat(focused.outline) >= 2, '键盘焦点环真实可见', name, focused);
 
   await page.locator('#pause-toggle').click();
-  const pressed = await page.evaluate(() => ({ aria: document.getElementById('pause-toggle').getAttribute('aria-pressed'), play: getComputedStyle(document.querySelector('#pause-toggle .icon-play')).display, pause: getComputedStyle(document.querySelector('#pause-toggle .icon-pause')).display }));
+  const pressed = await page.evaluate(() => ({ aria: document.getElementById('pause-toggle').getAttribute('aria-pressed'), label: document.getElementById('pause-toggle').getAttribute('aria-label'), play: getComputedStyle(document.querySelector('#pause-toggle .icon-play')).display, pause: getComputedStyle(document.querySelector('#pause-toggle .icon-pause')).display }));
   await captureControlDetail(page, `${name}-pressed.png`); await page.locator('#pause-toggle').click();
-  check(pressed.aria === 'true' && pressed.play === 'grid' && pressed.pause === 'none', '暂停 pressed 同时改变非颜色图形与语义', name, pressed);
+  check(pressed.aria === null && pressed.label === '继续动画' && pressed.play === 'grid' && pressed.pause === 'none', '动态暂停/继续命令不混用 pressed，且改变非颜色图形', name, pressed);
 
   await page.locator('#scene').focus();
   await page.evaluate(() => {
@@ -1314,7 +1501,7 @@ try {
   await accessPage.goto(`${baseURL}/?zoom=tree&freeze=1`, { waitUntil: 'networkidle' }); await ready(accessPage, 'mobile-200-forced-colors'); const cdp = await accessContext.newCDPSession(accessPage); await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 2 }); await accessPage.waitForTimeout(400);
   const access = await accessPage.evaluate(() => { const p = document.getElementById('reading-panel'), r = p.getBoundingClientRect(), v = visualViewport; return { scale: v.scale, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, forced: matchMedia('(forced-colors: active)').matches, visible: !p.hidden, text: p.innerText, rect: [r.left, r.top, r.right, r.bottom], viewport: [v.width, v.height], pauseVisible: !!document.getElementById('reading-pause').getClientRects().length, resetVisible: !!document.getElementById('reading-reset').getClientRects().length }; });
   await accessPage.locator('#reading-pause').click(); const accessPaused = await diag(accessPage); await accessPage.locator('#reading-pause').click(); await accessPage.locator('#reading-reset').click(); await capture(accessPage, 'mobile-200-forced-colors.png');
-  check(access.scale === 2 && access.reduced && access.forced && access.visible && access.text.includes('A WINTER LETTER') && access.text.includes('For XSY') && access.text.includes('Merry Christmas'), '200% 可视文字与增强环境真实生效', 'mobile-200-forced-colors', access);
+  check(access.scale === 2 && access.reduced && access.forced && access.visible && access.text.includes('A WINTER LETTER') && access.text.includes('FOR TreeTree') && access.text.includes('Merry Christmas'), '200% 可视文字与增强环境真实生效', 'mobile-200-forced-colors', access);
   check(access.rect[0] >= 0 && access.rect[1] >= 0 && access.rect[2] <= access.viewport[0] && access.rect[3] <= access.viewport[1] && access.pauseVisible && access.resetVisible && accessPaused.paused, '200% 阅读卡与暂停/重置在实际可视区域内', 'mobile-200-forced-colors', access); checkObserved(accessObserved, 'mobile-200-forced-colors'); report.scenarios['mobile-200-forced-colors'] = { access, accessPaused, observed: accessObserved }; await accessContext.close();
 
   const zoomContext = await browser.newContext({ viewport: { width: 1440, height: 900 } }); const zoomPage = await zoomContext.newPage(); const zoomObserved = observe(zoomPage, 'sequence-zoom'); const zoomDirectory = path.join(sequences, 'zoom-max-return'); await mkdir(zoomDirectory, { recursive: true }); const zoomState = { value: 0 };
@@ -1342,17 +1529,29 @@ try {
 
   const recordContext = await browser.newContext({ viewport: { width: 1440, height: 900 } }); const recordPage = await recordContext.newPage(); const recordObserved = observe(recordPage, 'desktop-record'); const recordDirectory = path.join(sequences, 'record-director'); await mkdir(recordDirectory, { recursive: true }); const recordState = { value: 0 }; const recordMarks = []; let recordScatterCaptured = false; await recordPage.goto(`${baseURL}/?record=1`, { waitUntil: 'networkidle' }); await ready(recordPage, 'desktop-record');
   while (recordState.value < 75) { await recordPage.waitForTimeout(480); await frame(recordPage, recordDirectory, recordState); const current = await diag(recordPage); if (!recordScatterCaptured && current.time >= 15.2 && current.gather < .05) { recordScatterCaptured = true; await capture(recordPage, 'desktop-record-scatter.png'); recordMarks.push({ label: 'scatter', frame: recordState.value, diagnostics: current }); } if (recordState.value % 5 === 0) recordMarks.push({ label: 'timeline', frame: recordState.value, time: current.time, gather: current.gather, sweep: current.nameSweep, environmentWeight: current.environment.weight }); if (current.time >= 26.5 && current.nameStable && current.nameSweepPlayed) break; }
-  const recordDiag = await measure(recordPage); await capture(recordPage, 'desktop-record.png'); const recordUiHidden = await recordPage.locator('.controls').evaluate((element) => getComputedStyle(element).display === 'none'); check(recordUiHidden && recordDiag.nameStable && recordDiag.gather === 1 && recordDiag.nameSweepPlayed && recordScatterCaptured, '录屏散开与最终落版完整且 UI 隐藏', 'desktop-record', recordDiag); check(recordState.value >= 38 && recordDiag.time < 30, '导演时间线收紧至约 26.5 秒且保留完整叙事', 'desktop-record', { frames: recordState.value, time: recordDiag.time }); checkObserved(recordObserved, 'desktop-record'); report.scenarios['desktop-record'] = { directory: path.relative(root, recordDirectory), frames: recordState.value, marks: recordMarks, diagnostics: recordDiag, recordUiHidden, observed: recordObserved }; await recordContext.close();
+  const recordDiag = await measure(recordPage); await capture(recordPage, 'desktop-record.png'); const recordUiHidden = await recordPage.locator('.controls').evaluate((element) => getComputedStyle(element).display === 'none'); check(recordUiHidden && !recordDiag.boot.posterVisible && recordDiag.nameStable && recordDiag.gather === 1 && recordDiag.nameSweepPlayed && recordScatterCaptured, '录屏散开与最终落版完整且 UI 隐藏', 'desktop-record', recordDiag); check(recordState.value >= 38 && recordDiag.time < 30, '导演时间线收紧至约 26.5 秒且保留完整叙事', 'desktop-record', { frames: recordState.value, time: recordDiag.time }); checkObserved(recordObserved, 'desktop-record'); report.scenarios['desktop-record'] = { directory: path.relative(root, recordDirectory), frames: recordState.value, marks: recordMarks, diagnostics: recordDiag, recordUiHidden, observed: recordObserved }; await recordContext.close();
 
   const reducedContext = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }); const reducedPage = await reducedContext.newPage(); const reducedObserved = observe(reducedPage, 'mobile-390-reduced-motion'); await reducedPage.goto(baseURL, { waitUntil: 'networkidle' }); await ready(reducedPage, 'mobile-390-reduced-motion'); const reducedA = await diag(reducedPage); await reducedPage.waitForTimeout(350); const reducedB = await diag(reducedPage); await capture(reducedPage, 'mobile-390-reduced-motion.png'); await reducedPage.locator('#zoom-in').click(); await reducedPage.waitForTimeout(200); const reducedC = await diag(reducedPage); check(reducedA.nameStable && reducedA.nameSweep === 0 && !reducedA.animationActive && reducedA.time === reducedB.time && reducedC.zoom.zoom > reducedA.zoom.zoom && reducedC.activeLoopCount === 0, '低动态完整静态作品与按需帧', 'mobile-390-reduced-motion', { reducedA, reducedB, reducedC }); if (reviewPhase >= 11) check(reducedA.skyStory.storyProgress === 1 && reducedA.skyStory.topStarInstanceCount === 1 && reducedA.skyStory.lineWeight === 0 && reducedA.skyStory.aftermathWeight === 0, '低动态直接显示最终顶星且不播放星落', 'mobile-390-reduced-motion', reducedA.skyStory); checkObserved(reducedObserved, 'mobile-390-reduced-motion'); report.scenarios['mobile-390-reduced-motion'] = { reducedA, reducedB, reducedC, observed: reducedObserved }; await reducedContext.close();
 
   const fontContext = await browser.newContext({ viewport: { width: 390, height: 844 } }); const fontPage = await fontContext.newPage(); observe(fontPage, 'font-failure', true); await fontPage.route('**/Cinzel-*.ttf', (route) => route.abort('failed')); await fontPage.goto(`${baseURL}/?state=xsy&freeze=1`, { waitUntil: 'networkidle' }); await ready(fontPage, 'font-failure'); const fontDiag = await diag(fontPage); await capture(fontPage, 'mobile-390-font-fallback.png'); check(fontDiag.nameFont.family === 'Inter' && fontDiag.nameStable, '字体失败真实回退 Inter', 'font-failure', fontDiag.nameFont); report.scenarios['font-failure'] = { diagnostics: fontDiag }; await fontContext.close();
 
-  for (const type of ['webgl', 'resource', 'context']) { const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }); if (type === 'webgl') await context.addInitScript(() => { const original = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ...args) { return ['webgl', 'webgl2', 'experimental-webgl'].includes(kind) ? null : original.call(this, kind, ...args); }; }); const page = await context.newPage(); observe(page, `${type}-failure`, true); if (type === 'resource') await page.route('**/assets/*.js', (route) => route.abort('failed')); await page.goto(`${baseURL}/?zoom=tree&freeze=1`, { waitUntil: 'networkidle' }); if (type === 'context') { await ready(page, 'context-failure'); await page.evaluate(() => { const gl = document.getElementById('scene').getContext('webgl2'); gl?.getExtension('WEBGL_lose_context')?.loseContext(); }); } await page.waitForFunction(() => document.getElementById('fallback').hidden === false, null, { timeout: 18000 }); await capture(page, `mobile-390-${type}-fallback.png`); const text = await page.locator('#fallback').textContent(); const d = type === 'context' ? await diag(page) : null; check(text.includes('For XSY') && text.includes('Merry Christmas') && !text.includes('for you'), '异常退路保留完整静态作品', `${type}-failure`, text); if (type === 'context') check(d.failed && d.activeLoopCount === 0, '上下文丢失停止 RAF，保留用户重试而非宣称自动恢复', 'context-failure', d); report.scenarios[`${type}-failure`] = { text, diagnostics: d }; await context.close(); }
+  for (const type of ['webgl', 'resource', 'context']) { const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }); if (type === 'webgl') await context.addInitScript(() => { const original = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ...args) { return ['webgl', 'webgl2', 'experimental-webgl'].includes(kind) ? null : original.call(this, kind, ...args); }; }); const page = await context.newPage(); observe(page, `${type}-failure`, true); if (type === 'resource') await page.route('**/assets/*.js', (route) => route.abort('failed')); await page.goto(`${baseURL}/?zoom=tree&freeze=1`, { waitUntil: 'networkidle' }); if (type === 'context') { await ready(page, 'context-failure'); await page.evaluate(() => { const gl = document.getElementById('scene').getContext('webgl2'); gl?.getExtension('WEBGL_lose_context')?.loseContext(); }); } await page.waitForFunction(() => document.getElementById('fallback').hidden === false, null, { timeout: 18000 }); await capture(page, `mobile-390-${type}-fallback.png`); const text = await page.locator('#fallback').textContent(); const d = type === 'context' ? await diag(page) : null; check(text.includes('For XSY') && text.includes('Merry Christmas') && !text.includes('for you'), '异常退路保留完整静态作品', `${type}-failure`, text); if (type === 'context') check(d.failed && d.activeLoopCount === 0, '上下文丢失停止 RAF，保留用户重试而非宣称自动恢复', 'context-failure', d); if (reviewPhase >= 16) { const poster = await page.evaluate(() => ({ visible: !document.getElementById('opening-poster').hidden, loaded: document.querySelector('#opening-poster img').naturalWidth > 0 })); check(poster.visible && poster.loaded, '失败与上下文丢失保留真实静态海报', `${type}-failure`, poster); } report.scenarios[`${type}-failure`] = { text, diagnostics: d }; await context.close(); }
 
   const replayContext = await browser.newContext({ viewport: { width: 1200, height: 800 } }); const replayPage = await replayContext.newPage(); const replayObserved = observe(replayPage, 'random-replay'); await replayPage.goto(`${baseURL}/?state=tree&freeze=1`, { waitUntil: 'networkidle' }); await ready(replayPage, 'random-replay'); let randomState = 0x58f31a2b >>> 0; const random = () => { randomState = (1664525 * randomState + 1013904223) >>> 0; return randomState / 4294967296; }; const actions = ['+', '-', 'f', '0', 'p', 'drag', 'wheel'], commands = [];
   for (let index = 0; index < 56; index += 1) { const action = actions[Math.floor(random() * actions.length)]; commands.push(action); if (['+', '-', 'f', '0', 'p'].includes(action)) await replayPage.keyboard.press(action === '+' ? '=' : action); else if (action === 'drag') { await replayPage.mouse.move(450, 350); await replayPage.mouse.down(); await replayPage.mouse.move(450 + random() * 120, 350 + random() * 60, { steps: 3 }); await replayPage.mouse.up(); } else await replayPage.mouse.wheel(0, random() * 160 - 80); await replayPage.waitForTimeout(45); }
   if ((await diag(replayPage)).paused) await replayPage.keyboard.press('p'); await replayPage.keyboard.press('0'); await replayPage.waitForTimeout(650); const replayFinal = await diag(replayPage); checkObserved(replayObserved, 'random-replay'); await replayContext.close(); check(finiteState(replayFinal) && replayFinal.zoom.mode === 'tree' && !replayFinal.paused && replayFinal.activeLoopCount === 1, '固定随机序列恢复默认视角和播放', 'random-replay', replayFinal); report.replay = { seed: '0x58f31a2b', path: 'fixed-LCG-v1', replayPath: commands.join(','), commands, final: replayFinal, observed: replayObserved };
+
+  if (reviewPhase >= 16) {
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) await startupJourney(viewport);
+    await startupJourney({ width: 390, height: 844 }, true);
+    await startupSlowFont(); await startupFontFailureAndSlowResource();
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 360, height: 800 }, { width: 844, height: 390 }]) await recipientJourney(viewport);
+    await recipientJourney({ width: 390, height: 844 }, { scale: 2 });
+    await recipientJourney({ width: 390, height: 844 }, { forced: true });
+    for (const kind of ['success', 'unsupported', 'canShareFalse', 'abort', 'denied', 'data', 'duplicate', 'encodeFailure']) await shareJourney(kind);
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 360, height: 800 }, { width: 844, height: 390 }]) await tourJourney(viewport);
+    await tourJourney({ width: 390, height: 844 }, true);
+  }
 
   if (reviewPhase >= 9) {
     await savePostcardScenario({ name: 'desktop-overview', query: 'zoom=overview&freeze=1' });
@@ -1420,6 +1619,7 @@ try {
     if (reviewPhase === 11) report.starBeam = { adopted: false, reason: '独立候选在当前暗场中没有稳定可辨收益，继续增强会趋向光柱；已撤回实验代码，主故事不保留顶星光柱。', evidence: ['artifacts/reviews/phase-11/slices/beam-desktop-0.png', 'artifacts/reviews/phase-11/slices/beam-desktop-1.png', 'artifacts/reviews/phase-11/slices/beam-mobile-1.png', 'artifacts/reviews/phase-11/slices/beam-landscape-1.png'] };
   }
 
+  if (reviewPhase >= 16) await generateOpeningPosters();
   await generateOG(); await exec('npm', ['run', 'build'], { cwd: root }); report.ogRegeneratedFrom = `artifacts/reviews/phase-${reviewPhase}/desktop-record.png`; report.build = await collectBuild(); check(report.build.files.some((file) => file.path === 'assets/og-xsy.jpg') && report.build.files.some((file) => /Cinzel-.*\.ttf$/.test(file.path)) && report.build.files.some((file) => file.path === 'licenses/Cinzel-OFL.txt'), 'OG、Cinzel 与许可证进入最终静态包', 'build'); await verifySubpath(report.build);
 } catch (error) {
   report.fatalError = error.message; report.failures.push({ scenario: 'fatal', label: error.message });
@@ -1457,6 +1657,10 @@ try {
     airDynamics: report.airDynamics,
     crown: report.crown,
     creek: report.creek,
+    startup: report.startup,
+    sharing: report.sharing,
+    tours: report.tours,
+    recipient: report.recipient,
     ui: report.ui,
     gestures: report.gestures,
     viewReturns: report.viewReturns,
@@ -1466,11 +1670,11 @@ try {
     deviceHumanCoverage: report.deviceHumanCoverage,
     longTermSave: report.longTermSave,
     recordTimeline: { gatherEnd: 4.4, holdEnd: 11.4, scatterEnd: 15.4, quietEnd: 16.2, regatherEnd: 20.2, nameStart: 20.0, nameDuration: 3.0, finalLockup: 26.5, quietSeconds: 0.8 },
-    implementation: { environment: 'src/scene/WinterEnvironment.js', interaction: 'src/core/Interaction.js', signature: 'src/scene/SignatureSnow.js', reading: 'src/core/Experience.js + index.html + src/style.css', title: 'Cinzel 450 + Inter fallback；X→S→Y 与一次扫光保留', particleIdentityNarrative: reviewPhase >= 10 ? '24 个主演点复用 NameReveal 同一 Points，从当前 focusFlakeId 的真实局部锚点进入唯一 XSY 目标；其余群体仍为美术化聚字。' : '聚字仍为美术化来源，不宣称真实跨系统粒子追踪。', skyStory: reviewPhase >= 11 ? '原创 XSY 星群 → sky-star-0 连续落成唯一顶星 → 一次局部低亮余波 → 安静；不叠加流星。' : '无天空事件。', uiInteraction: reviewPhase >= 12 ? '显式图标层与 44px 热区；单指/双指/取消基准重建；边界禁用与节流文本；聚焦按钮复用为单槽会话内视角返回，重置清空历史。' : '第十一阶段交互基线。', airDirection: reviewPhase >= 13 ? '雪幕候选因手机与近景零差分默认不采纳，仅 snow-shapes=on 保留审核复现；极光采用非对称低亮帘幕与弱相机方向响应，aurora-structure=off 可回退；短且宽画幅采用共享相机目标平移与轻微锁版收紧，Flake/Glyph/Max 不继承。' : '无空气层次或横屏构图修改。', crownBranches: reviewPhase >= 14 ? '单层单方位小样因手机近景局部P95超过同能量门槛而否决；默认恢复2bf0c9d主树，仅crown-branches=on供审核复现；不扩第二层。' : '主树保持连续亮带基线。', frozenCreek: reviewPhase >= 15 ? 'Snowfield共享世界空间低亮断续冰溪默认采纳；粗糙视角反光因无可见收益默认撤回；一次局部星落余波采纳并复用storyProgress。三者独立off开关，零新增geometry/texture/RT/Draw Call。' : '无冰溪场景增量。' },
+    implementation: { environment: 'src/scene/WinterEnvironment.js', interaction: 'src/core/Interaction.js', signature: 'src/scene/SignatureSnow.js', reading: 'src/core/Experience.js + index.html + src/style.css', title: 'Cinzel 450 + Inter fallback；X→S→Y 与一次扫光保留', particleIdentityNarrative: reviewPhase >= 10 ? '24 个主演点复用 NameReveal 同一 Points，从当前 focusFlakeId 的真实局部锚点进入唯一 XSY 目标；其余群体仍为美术化聚字。' : '聚字仍为美术化来源，不宣称真实跨系统粒子追踪。', skyStory: reviewPhase >= 11 ? '原创 XSY 星群 → sky-star-0 连续落成唯一顶星 → 一次局部低亮余波 → 安静；不叠加流星。' : '无天空事件。', uiInteraction: reviewPhase >= 12 ? '显式图标层与 44px 热区；单指/双指/取消基准重建；边界禁用与节流文本；聚焦按钮复用为单槽会话内视角返回，重置清空历史。' : '第十一阶段交互基线。', airDirection: reviewPhase >= 13 ? '雪幕候选因手机与近景零差分默认不采纳，仅 snow-shapes=on 保留审核复现；极光采用非对称低亮帘幕与弱相机方向响应，aurora-structure=off 可回退；短且宽画幅采用共享相机目标平移与轻微锁版收紧，Flake/Glyph/Max 不继承。' : '无空气层次或横屏构图修改。', crownBranches: reviewPhase >= 14 ? '单层单方位小样因手机近景局部P95超过同能量门槛而否决；默认恢复2bf0c9d主树，仅crown-branches=on供审核复现；不扩第二层。' : '主树保持连续亮带基线。', frozenCreek: reviewPhase >= 15 ? 'Snowfield共享世界空间低亮断续冰溪默认采纳；粗糙视角反光因无可见收益默认撤回；一次局部星落余波采纳并复用storyProgress。三者独立off开关，零新增geometry/texture/RT/Draw Call。' : '无冰溪场景增量。', deliveryLoop: reviewPhase >= 16 ? '真实同状态首屏海报与Cinzel最终决定；可中断四章导览；同源PNG系统分享与下载退路；阅读卡FOR TreeTree；动态播放命令不再混用aria-pressed。' : '无首屏/导览/分享改造。' },
     performance: Object.fromEntries(['desktop-overview', 'desktop-tree', 'desktop-tree-detail', 'desktop-flake', 'desktop-max-glyph', 'mobile-390-tree-detail', 'mobile-390-max-glyph', 'desktop-record'].filter((name) => report.scenarios[name]).map((name) => { const d = report.scenarios[name].diagnostics; return [name, { performance: d.performance, drawCalls: d.drawCalls, dpr: d.dpr, resources: d.resources, effectiveMicroParticles: d.effectiveMicroParticles, textureMemory: d.signatureTextureMemory }]; })),
     soak: report.scenarios['soak-5min'] ? { durationMs: report.scenarios['soak-5min'].durationMs, initialFrames: report.scenarios['soak-5min'].initial.renderedFrameCount, finalFrames: report.scenarios['soak-5min'].final.renderedFrameCount, performance: report.scenarios['soak-5min'].final.performance, resourcesInitial: report.scenarios['soak-5min'].initial.resources, resourcesFinal: report.scenarios['soak-5min'].final.resources } : { completed: false },
-    evidence: { verification: `artifacts/reviews/phase-${reviewPhase}/verification.json`, screenshots: report.summary.screenshots, sequences: sequenceEvidence, format: '真实 JPEG 固定帧，不是视频', air: report.air, airDynamics: report.airDynamics, crown: report.crown, creek: report.creek, storyPerformance: report.storyPerformance ? { activePeak: report.storyPerformance.activePeak, postStoryRetained: report.storyPerformance.postStoryRetained, quietFinal: report.storyPerformance.quietFinal, performance: report.storyPerformance.performance } : null, ui: report.ui, gestures: report.gestures, viewReturns: report.viewReturns, ab: report.ab, environmentROI: report.environmentROI, stability: Object.fromEntries(Object.entries(report.stability).map(([key, value]) => [key, value.analysis])), replay: { seed: report.replay.seed, path: report.replay.path, replayPath: report.replay.replayPath } },
-    unverified: ['iOS/Android/微信 WebView 真机', '真人收礼体验测试', '独立 GPU timer、发热与功耗', '线上 HTTPS/OG 与真实聊天卡片', '完整视频与平台压缩后的动态舒适度', '离线 HTML 的 file:// 与断网验证'], git: '未暂存、未提交、未推送、未发布',
+    evidence: { verification: `artifacts/reviews/phase-${reviewPhase}/verification.json`, screenshots: report.summary.screenshots, sequences: sequenceEvidence, format: '真实 JPEG 固定帧，不是视频', air: report.air, airDynamics: report.airDynamics, crown: report.crown, creek: report.creek, startup: report.startup, sharing: report.sharing, tours: report.tours, recipient: report.recipient, storyPerformance: report.storyPerformance ? { activePeak: report.storyPerformance.activePeak, postStoryRetained: report.storyPerformance.postStoryRetained, quietFinal: report.storyPerformance.quietFinal, performance: report.storyPerformance.performance } : null, ui: report.ui, gestures: report.gestures, viewReturns: report.viewReturns, ab: report.ab, environmentROI: report.environmentROI, stability: Object.fromEntries(Object.entries(report.stability).map(([key, value]) => [key, value.analysis])), replay: { seed: report.replay.seed, path: report.replay.path, replayPath: report.replay.replayPath } },
+    unverified: ['iOS/Android/微信 WebView 真机', '系统分享的真实系统面板、目标 App 与接收结果', '真人收礼体验测试', '独立 GPU timer、发热与功耗', '线上 HTTPS/OG 与真实聊天卡片', '完整视频与平台压缩后的动态舒适度', '离线 HTML 的 file:// 与断网验证'], git: '未暂存、未提交、未推送、未发布',
   };
   await writeFile(path.join(output, 'delivery.json'), JSON.stringify(delivery, null, 2)); await browser.close();
 }

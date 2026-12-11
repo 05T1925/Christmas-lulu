@@ -18,6 +18,14 @@
   </head>
   <body>
     <main id="experience" aria-label="为 XSY 制作的银白极光雪夜">
+      <picture id="opening-poster" class="opening-poster">
+        <source media="(prefers-reduced-motion: reduce) and (max-height: 500px) and (orientation: landscape)" srcset="/assets/opening-reduced-landscape.png" />
+        <source media="(prefers-reduced-motion: reduce) and (max-aspect-ratio: 4/5)" srcset="/assets/opening-reduced-portrait.png" />
+        <source media="(prefers-reduced-motion: reduce)" srcset="/assets/opening-reduced-desktop.png" />
+        <source media="(max-height: 500px) and (orientation: landscape)" srcset="/assets/opening-landscape.png" />
+        <source media="(max-aspect-ratio: 4/5)" srcset="/assets/opening-portrait.png" />
+        <img src="/assets/opening-desktop.png" width="1440" height="900" alt="银白极光下完整的粒子圣诞树与雪原" fetchpriority="high" decoding="async" />
+      </picture>
       <canvas id="scene" role="img" aria-label="互动雪景：轻触聚散，拖拽环绕或平移，滚轮与双指探索雪花；聚焦画布后可使用方向键环绕或平移，也可使用右侧按钮和键盘"></canvas>
 
       <div id="identity-lockup" class="identity-lockup" aria-label="For XSY">
@@ -31,11 +39,11 @@
         <button id="zoom-in" type="button" aria-label="放大细节" aria-disabled="false" title="放大（+）"><span class="control-icon control-text" aria-hidden="true">+</span></button>
         <button id="zoom-out" type="button" aria-label="缩小至全景" aria-disabled="false" title="缩小（−）"><span class="control-icon control-text" aria-hidden="true">−</span></button>
         <button id="zoom-reset" type="button" aria-label="重置视角" title="重置视角（0）"><span class="control-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5.2 8.2A8 8 0 1 1 4 14.8M5.2 8.2V3.8M5.2 8.2h4.4" /></svg></span></button>
-        <button id="focus-snowflake" type="button" aria-label="聚焦 XSY 签名雪花" aria-pressed="false" title="聚焦签名雪（F）">
+        <button id="focus-snowflake" type="button" aria-label="聚焦 XSY 签名雪花" title="聚焦签名雪（F）">
           <span class="control-icon icon-focus" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M12 3l-2.4 3M12 3l2.4 3M12 21l-2.4-3M12 21l2.4-3M4.2 7.5l3.8.3M4.2 7.5l1.5 3.5M19.8 16.5l-3.8-.3M19.8 16.5l-1.5-3.5M4.2 16.5l3.8-.3M4.2 16.5l1.5-3.5M19.8 7.5l-3.8.3M19.8 7.5l-1.5 3.5" /></svg></span>
           <span class="control-icon icon-return" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 5l-7 7 7 7M3 12h10a7 7 0 0 1 7 7" /></svg></span>
         </button>
-        <button id="pause-toggle" type="button" aria-label="暂停动画" aria-pressed="false" title="暂停或继续（P / 空格）">
+        <button id="pause-toggle" type="button" aria-label="暂停动画" title="暂停或继续（P / 空格）">
           <span class="control-icon icon-pause" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path class="icon-fill" d="M7 5h3v14H7zM14 5h3v14h-3z" /></svg></span>
           <span class="control-icon icon-play" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path class="icon-fill" d="M8 5l11 7-11 7z" /></svg></span>
         </button>
@@ -43,17 +51,37 @@
         <span id="interaction-status" class="interaction-status" aria-hidden="true"></span>
       </div>
 
-      <section id="reading-panel" class="reading-panel chrome" aria-label="文字版作品" hidden>
+      <section id="reading-panel" class="reading-panel chrome" aria-label="FOR TreeTree 的文字版作品" hidden>
         <span>A WINTER LETTER</span>
-        <strong>For XSY</strong>
+        <strong aria-label="FOR TreeTree">FOR TreeTree</strong>
         <em>Merry Christmas</em>
         <div class="reading-actions">
-          <button id="reading-pause" type="button" aria-label="暂停动画" aria-pressed="false">暂停</button>
+          <button id="reading-pause" type="button" aria-label="暂停动画">暂停</button>
           <button id="reading-reset" type="button" aria-label="重置视角">重置</button>
           <button id="save-postcard" type="button" aria-label="保存当前作品为 PNG 明信片">保存明信片</button>
+          <button id="share-postcard" type="button" aria-label="通过系统分享当前 PNG 明信片" hidden>分享明信片</button>
+        </div>
+        <div class="tour-actions" aria-label="冬日信导览控制">
+          <button id="tour-toggle" type="button">冬日信导览</button>
+          <button id="tour-exit" type="button" hidden>退出导览</button>
+        </div>
+        <div id="tour-details" class="tour-details" hidden>
+          <div id="tour-chapters" class="tour-chapters" role="group" aria-label="选择导览章节">
+            <button type="button" data-tour-chapter="0">雪原全景</button>
+            <button type="button" data-tour-chapter="1">主树细粒</button>
+            <button type="button" data-tour-chapter="2">XSY 签名雪</button>
+            <button type="button" data-tour-chapter="3">同源聚字与祝福</button>
+          </div>
+          <span id="tour-status" class="tour-status" role="status" aria-live="polite">导览未开始</span>
         </div>
         <span id="save-status" class="save-status" role="status" aria-live="polite"></span>
       </section>
+
+      <div id="tour-live" class="tour-live chrome" aria-label="进行中的冬日信导览" hidden>
+        <span id="tour-live-status" role="status" aria-live="polite"></span>
+        <button id="tour-live-toggle" type="button">暂停导览</button>
+        <button id="tour-live-exit" type="button">退出</button>
+      </div>
 
       <div class="hint chrome" aria-hidden="true">
         <span class="hint-desktop">滚轮探索&nbsp;&nbsp;·&nbsp;&nbsp;F 聚焦签名雪&nbsp;&nbsp;·&nbsp;&nbsp;P 暂停</span>
