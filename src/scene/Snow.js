@@ -158,14 +158,14 @@ function createSnowLayer(random, count, layer, index, shapeEnabled) {
   return { points, material, raw: { positions, sizes, speeds, phases, alphas, drifts, shapes, rolls }, index };
 }
 
-export function createSnow(scene, quality, { shapeEnabled = true } = {}) {
+export function createSnow(scene, quality, { shapeEnabled = true, crystalStyle = 'baseline' } = {}) {
   const random = createRandom(CONFIG.seed ^ 0xbb67ae85);
   const layers = CONFIG.snow.layers.map((layer, index) => {
     const result = createSnowLayer(random, quality.snow[index], layer, index, shapeEnabled);
     scene.add(result.points);
     return result;
   });
-  const signatures = createSignatureSnow(scene, quality);
+  const signatures = createSignatureSnow(scene, quality, { style: crystalStyle });
   let lastTime = 0;
   let lastCamera = null;
   const world = new THREE.Vector3();
@@ -225,6 +225,7 @@ export function createSnow(scene, quality, { shapeEnabled = true } = {}) {
   return {
     count: quality.snow.reduce((sum, count) => sum + count, 0),
     signatureCount: signatures.count,
+    signatureVisualStyle: signatures.visualStyle,
     focusPosition: signatures.focusPosition,
     get lodCounts() { return signatures.lodCounts; },
     get culledSignatures() { return signatures.culledCount; },

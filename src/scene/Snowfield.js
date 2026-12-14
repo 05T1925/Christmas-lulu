@@ -21,7 +21,7 @@ function creekMaskAt(x, z, weight, enabled) {
   return Math.min(1, body * broken + edge * 0.55) * smooth(0.04, 0.14, weight);
 }
 
-export function createSnowfield(scene, { enabled = false, wind, creekEnabled = true, reflectionEnabled = true, afterglowEnabled = true } = {}) {
+export function createSnowfield(scene, { enabled = false, wind, creekEnabled = true, reflectionEnabled = true, afterglowEnabled = true, vista = false } = {}) {
   const geometry = new THREE.PlaneGeometry(36, 36, 48, 48);
   geometry.rotateX(-Math.PI / 2);
   const positions = geometry.getAttribute('position');
@@ -47,6 +47,7 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
       uCreekAfterglow: { value: afterglowEnabled ? 1 : 0 },
       uHorizonColor: { value: new THREE.Color(CONFIG.environment.colors.horizon) },
       uSnowColor: { value: new THREE.Color('#263e4b') },
+      uVista: { value: vista ? 1 : 0 },
     },
     vertexShader: /* glsl */ `
       varying vec3 vWorld;
@@ -68,6 +69,7 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
       uniform float uCreekAfterglow;
       uniform vec3 uHorizonColor;
       uniform vec3 uSnowColor;
+      uniform float uVista;
       varying vec3 vWorld;
       varying vec3 vWorldNormal;
 
@@ -95,6 +97,8 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
         color *= albedo * (1.0 - contact * 0.075);
         color += vec3(0.0035, 0.0048, 0.0058) * contactHalo * (1.0 + uStoryResponse * 0.32);
         color += vec3(0.0020, 0.0026, 0.0030) * contact * uStoryResponse * (0.35 + ridge * 0.25);
+        color *= 1.0 + uVista * (ridge * 0.11 - contact * 0.09);
+        color += vec3(0.0040, 0.0055, 0.0070) * uVista * ridge * smoothstep(1.5, 7.0, distanceFromTree);
 
         if (uCreekEnabled > 0.5) {
         float creekZ = p.y;
@@ -201,6 +205,7 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
     getDiagnostics() {
       return {
         enabled,
+        vista,
         visible: mesh.visible,
         weight: Number(weight.toFixed(4)),
         drawCalls: mesh.visible ? 1 : 0,

@@ -36,6 +36,7 @@ export function createInteraction({
   let lastGestureTransition = { from: 'idle', to: 'idle', pointerId: null };
   let isReduced = reducedMotion;
   let landscapeStrength = 0;
+  let vistaStrength = 0;
   let previousView = null;
   let focusSession = false;
   let boundaryAnnouncement = null;
@@ -73,6 +74,13 @@ export function createInteraction({
     return nominal === CONFIG.camera.distance ? baseDistance : nominal;
   }
 
+  function vistaDistanceFactor(value) {
+    if (vistaStrength <= 0 || value >= CONFIG.camera.presets.detail) return 1;
+    const overviewToTree = smoothstep(value / CONFIG.camera.presets.tree);
+    const exit = 1 - smoothstep((value - CONFIG.camera.presets.tree) / (CONFIG.camera.presets.detail - CONFIG.camera.presets.tree));
+    return 1 - vistaStrength * 0.10 * (1 - overviewToTree) * exit;
+  }
+
   function distanceAt(value) {
     const keys = CONFIG.camera.distanceKeys;
     for (let index = 0; index < keys.length - 1; index += 1) {
@@ -82,7 +90,7 @@ export function createInteraction({
         const t = (value - aZoom) / (bZoom - aZoom);
         const from = index === 0 ? Math.max(CONFIG.camera.overviewDistance, baseDistance * 1.6) : distanceForKey(aZoom, aDistance);
         const to = index === 0 ? baseDistance : distanceForKey(bZoom, bDistance);
-        return THREE.MathUtils.lerp(from, to, clamp01(t));
+        return THREE.MathUtils.lerp(from, to, clamp01(t)) * vistaDistanceFactor(value);
       }
     }
     return framedDistance(1);
@@ -505,6 +513,8 @@ export function createInteraction({
       return this.applyTourTarget(view, isReduced);
     },
     setLandscapeComposition(value) { landscapeStrength = clamp01(value); },
+    setVistaComposition(value) { vistaStrength = clamp01(value); },
+    vistaDistanceFactor,
     compositionOffset,
     setReviewOrbit(value) {
       if (!Number.isFinite(value)) return false;
@@ -536,6 +546,7 @@ export function createInteraction({
         zoomTarget: Number(zoomTarget.toFixed(4)),
         mode,
         distance: Number(distance.toFixed(4)),
+        vistaDistanceFactor: Number(vistaDistanceFactor(zoom).toFixed(4)),
         approximateMagnification: Number((baseDistance / distance * (1 + focus * (CONFIG.snow.signature.focusScale - 1))).toFixed(2)),
         focusWeight: Number(focus.toFixed(4)),
         microDetail: Number(microDetail().toFixed(4)),

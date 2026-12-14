@@ -4,6 +4,7 @@ import { clamp01, createRandom, smoothstep } from '../utils/random.js';
 import { createRadialTexture } from '../utils/textures.js';
 import { createTreeMicrodetail } from './TreeMicrodetail.js';
 import { windGustAt } from './Wind.js';
+import { meshCenter, ribbonCenter, sculptVolumePositions, treeStyleDiagnostics } from './VisualVariants.js';
 
 const TAU = Math.PI * 2;
 
@@ -246,7 +247,7 @@ function createPointLayer({ positions, sizes, phases, alphas, colors, micro, ran
   return { points, material };
 }
 
-function createVolume(random, count, palette) {
+function createVolume(random, count, palette, style = 'baseline') {
   const positions = [], sizes = [], phases = [], alphas = [], colors = [], microCandidates = [];
   const color = new THREE.Color();
   const champagne = new THREE.Color(CONFIG.palette.champagne);
@@ -304,10 +305,19 @@ function createVolume(random, count, palette) {
     if (outer) color.lerp(snowLight, upwardSnow * tipLight * 0.06);
     colors.push(color.r, color.g, color.b);
   }
+  sculptVolumePositions(positions, style);
+  if (style !== 'baseline') {
+    microCandidates.length = 0;
+    for (let index = 0; index < count; index += 1) {
+      const offset = index * 3, x = positions[offset], y = positions[offset + 1], z = positions[offset + 2];
+      const h = clamp01((y - CONFIG.tree.baseY) / CONFIG.tree.height);
+      if (Math.hypot(x, z) / Math.max(treeRadius(h), 0.001) > 0.42) microCandidates.push(index);
+    }
+  }
   return { positions, sizes, phases, alphas, colors, microCandidates };
 }
 
-function createRibbonPoints(random, count, palette, echo = false, branchSpec = null) {
+function createRibbonPoints(random, count, palette, echo = false, branchSpec = null, style = 'baseline') {
   const positions = [], sizes = [], phases = [], alphas = [], colors = [], selectedPoints = [];
   let alphaBefore = 0;
   const color = new THREE.Color();
@@ -319,8 +329,11 @@ function createRibbonPoints(random, count, palette, echo = false, branchSpec = n
     const phaseOffset = echo ? (layer === 0 ? -0.065 : 0.075) : 0;
     const center = helixPoint(heightRatio, radiusScale, phaseOffset);
     const branchPoint = branchSpec && !echo && inCrownSample(heightRatio, branchSpec) ? crownBranchPoint(heightRatio, branchSpec) : null;
-    const targetCenter = branchPoint?.position || center;
-    const targetAngle = branchPoint?.angle ?? (CONFIG.tree.phase + (heightRatio * CONFIG.tree.turns + Math.sin(heightRatio * TAU * 1.7) * 0.025) * TAU + phaseOffset);
+    const styledCenter = branchPoint ? null : ribbonCenter(heightRatio, radiusScale, phaseOffset, index, style, center);
+    const targetCenter = branchPoint?.position || styledCenter.position;
+    const targetAngle = branchPoint?.angle ?? (styledCenter.usesFallback
+      ? CONFIG.tree.phase + (heightRatio * CONFIG.tree.turns + Math.sin(heightRatio * TAU * 1.7) * 0.025) * TAU + phaseOffset
+      : styledCenter.angle);
     const radialX = Math.cos(targetAngle);
     const radialZ = Math.sin(targetAngle);
     const widthVariation = 0.78 + 0.22 * Math.sin(heightRatio * 31.0 + layer * 1.7);
@@ -343,7 +356,7 @@ function createRibbonPoints(random, count, palette, echo = false, branchSpec = n
   return { positions, sizes, phases, alphas, colors, crown: { selectedPointCount: selectedPoints.length, alphaBefore, alphaAfter } };
 }
 
-function createRibbonMesh(random, radiusScale, widthScale, opacity, palette, phaseOffset = 0, branchSpec = null) {
+function createRibbonMesh(random, radiusScale, widthScale, opacity, palette, phaseOffset = 0, branchSpec = null, style = 'baseline') {
   const segments = 680;
   const positions = [], scatter = [], delays = [], uvs = [], colors = [], indices = [];
   let selectedVertices = 0;
@@ -352,7 +365,7 @@ function createRibbonMesh(random, radiusScale, widthScale, opacity, palette, pha
     const heightRatio = index / segments;
     const center = helixPoint(heightRatio, radiusScale, phaseOffset);
     const branchPoint = branchSpec && inCrownSample(heightRatio, branchSpec) ? crownBranchPoint(heightRatio, branchSpec) : null;
-    const targetCenter = branchPoint?.position || center;
+    const targetCenter = branchPoint?.position || meshCenter(heightRatio, radiusScale, phaseOffset, style, center);
     if (branchPoint) selectedVertices += 2;
     const halfWidth = CONFIG.tree.ribbonMeshWidth * widthScale * (0.60 + (1 - heightRatio) * 0.40) * 0.5;
     const scattered = scatterPosition(random);
@@ -390,6 +403,8 @@ function createRibbonMesh(random, radiusScale, widthScale, opacity, palette, pha
       uCrownEnabled: { value: branchSpec ? 1 : 0 },
       uCrownRange: { value: new THREE.Vector2(branchSpec?.minHeight || 0, branchSpec?.maxHeight || 0) },
       uCrownOpacityCompensation: { value: branchSpec?.meshOpacityCompensation || 1 },
+      uTreeStyle: { value: style === 'frost' ? 1 : style === 'sculpture' ? 2 : 0 },
+      uTreeMeshScale: { value: style === 'frost' ? 0.28 : style === 'sculpture' ? 0.38 : 1 },
     },
     vertexShader: /* glsl */ `
       attribute vec3 aScatter;
@@ -423,6 +438,8 @@ function createRibbonMesh(random, radiusScale, widthScale, opacity, palette, pha
       uniform float uCrownEnabled;
       uniform vec2 uCrownRange;
       uniform float uCrownOpacityCompensation;
+      uniform float uTreeStyle;
+      uniform float uTreeMeshScale;
       varying vec2 vUv;
       varying vec3 vColor;
       varying float vLocal;
@@ -431,6 +448,13 @@ function createRibbonMesh(random, radiusScale, widthScale, opacity, palette, pha
         float ends = smoothstep(0.0, 0.025, vUv.x) * (1.0 - smoothstep(0.975, 1.0, vUv.x));
         float filament = 0.84 + 0.16 * sin(vUv.x * 220.0 + uTime * 0.32);
         float alpha = uOpacity * edge * ends * filament * vLocal * vLocal * uGlobalFade;
+        if (uTreeStyle > 0.5) {
+          float cells = uTreeStyle < 1.5 ? 56.0 : 30.0;
+          float branchPart = fract(vUv.x * cells);
+          float branchEnds = smoothstep(0.0, 0.10, branchPart) * (1.0 - smoothstep(0.90, 1.0, branchPart));
+          float apex = smoothstep(0.80, 0.95, vUv.x);
+          alpha *= mix(branchEnds, 1.0, apex) * mix(uTreeMeshScale, 1.0, apex);
+        }
         if (uCrownEnabled > 0.5 && vUv.x >= uCrownRange.x && vUv.x <= uCrownRange.y) {
           float branchPart = fract((vUv.x - uCrownRange.x) / (uCrownRange.y - uCrownRange.x) * 3.0);
           float branchEnds = smoothstep(0.0, 0.08, branchPart) * (1.0 - smoothstep(0.92, 1.0, branchPart));
@@ -668,7 +692,7 @@ function createBranchShedding(volume, layer, group, enabled) {
   };
 }
 
-export function createTree(scene, quality, { branchesEnabled = false, rimeEnabled = true, sheddingEnabled = false } = {}) {
+export function createTree(scene, quality, { branchesEnabled = false, rimeEnabled = true, sheddingEnabled = false, style = 'baseline' } = {}) {
   const random = createRandom(CONFIG.seed);
   const group = new THREE.Group();
   scene.add(group);
@@ -679,6 +703,7 @@ export function createTree(scene, quality, { branchesEnabled = false, rimeEnable
   const layerEvidences = [];
   const meshEvidences = [];
   const crownSpec = createCrownBranchSpec();
+  const styleInfo = treeStyleDiagnostics(style);
 
   const addLayer = (data, glint = false, name = 'unknown') => {
     const layer = createPointLayer({ ...data, random, glint });
@@ -688,15 +713,15 @@ export function createTree(scene, quality, { branchesEnabled = false, rimeEnable
     return layer;
   };
 
-  const volume = createVolume(random, quality.tree.volume, palette);
+  const volume = createVolume(random, quality.tree.volume, palette, style);
   volume.shedding = true;
-  const microdetail = createTreeMicrodetail(group, volume, random, quality, { rimeEnabled });
+  const microdetail = createTreeMicrodetail(group, volume, random, quality, { rimeEnabled, style });
   const volumeLayer = addLayer(volume, false, 'volume');
-  const ribbonData = createRibbonPoints(random, quality.tree.ribbon, ribbonPalette, false, branchesEnabled ? crownSpec : null);
+  const ribbonData = createRibbonPoints(random, quality.tree.ribbon, ribbonPalette, false, branchesEnabled ? crownSpec : null, style);
   addLayer(ribbonData, false, 'ribbon');
-  addLayer(createRibbonPoints(random, quality.tree.echo, palette, true), false, 'echo');
+  addLayer(createRibbonPoints(random, quality.tree.echo, palette, true, null, style), false, 'echo');
 
-  const glintSource = createRibbonPoints(random, quality.tree.glints, ribbonPalette);
+  const glintSource = createRibbonPoints(random, quality.tree.glints, ribbonPalette, false, null, style);
   glintSource.sizes = glintSource.sizes.map(() => random.range(...CONFIG.tree.pointSize.glints));
   glintSource.alphas = glintSource.alphas.map(() => random.range(...CONFIG.tree.alpha.glints));
   addLayer(glintSource, true, 'glints');
@@ -708,7 +733,7 @@ export function createTree(scene, quality, { branchesEnabled = false, rimeEnable
   ];
   let crownMesh = { selectedVertices: 0, opacityCompensation: 1 };
   for (const [index, [radius, width, opacity, phase]] of ribbonSettings.entries()) {
-    const ribbon = createRibbonMesh(random, radius, width, opacity, ribbonPalette, phase, branchesEnabled && index === 0 ? crownSpec : null);
+    const ribbon = createRibbonMesh(random, radius, width, opacity, ribbonPalette, phase, branchesEnabled && index === 0 ? crownSpec : null, style);
     group.add(ribbon.mesh);
     ribbonMaterials.push(ribbon.material);
     if (index === 0) crownMesh = ribbon.crown;
@@ -730,6 +755,7 @@ export function createTree(scene, quality, { branchesEnabled = false, rimeEnable
     get visibleMicroClusters() { return microdetail.visibleClusters; },
     getDiagnostics() {
       return {
+        visualStyle: styleInfo,
         crown: {
           enabled: branchesEnabled,
           tier: crownSpec.tier,

@@ -21,10 +21,11 @@ function scatterPosition(random) {
   );
 }
 
-export function createTreeMicrodetail(group, volume, random, quality, { rimeEnabled = true, windDirection = [0.94, 0.342] } = {}) {
+export function createTreeMicrodetail(group, volume, random, quality, { rimeEnabled = true, windDirection = [0.94, 0.342], style = 'baseline' } = {}) {
   const clusterCount = Math.min(quality.microClusters, volume.positions.length / 3);
   const children = quality.microChildren;
   const fullPixel = quality.tier === 'desktop' ? CONFIG.tree.micro.fullPixelDesktop : CONFIG.tree.micro.fullPixel;
+  const semanticFullPixel = style === 'frost' && quality.tier === 'mobile' ? 3.45 : fullPixel;
   const positions = [], offsets = [], scatter = [], sizes = [], parentSizes = [], phases = [], alphas = [], colors = [];
   const rime = [], rimeDirections = [];
   const wind = new THREE.Vector2(...windDirection).normalize();
@@ -120,7 +121,7 @@ export function createTreeMicrodetail(group, volume, random, quality, { rimeEnab
       uScatterArc: { value: CONFIG.tree.scatterArc },
       uOrganic: { value: CONFIG.tree.organic },
       uMinPixel: { value: CONFIG.tree.micro.minPixel },
-      uFullPixel: { value: fullPixel },
+      uFullPixel: { value: semanticFullPixel },
       uRimeZoom: { value: 0.38 },
     },
     vertexShader: /* glsl */ `
@@ -219,7 +220,7 @@ export function createTreeMicrodetail(group, volume, random, quality, { rimeEnab
     get activeChildren() { return activeChildren; },
     get effectiveChildren() { return activationWeight; },
     get visibleClusters() { return visibleClusters; },
-    getDiagnostics() { return { clusterCount, children, capacity: clusterCount * children, activeChildren, activationWeight, visibleClusters, fingerprints, rime: { enabled: rimeEnabled, tier: 3, selectedClusters: rimeClusterIds, selectedChildren, effectiveChildren: effectiveRimeChildren, windDirection: wind.toArray(), fixedWindward: true, attributeBytes: rimeBytes, baseFingerprints: fingerprints, outputFingerprints } }; },
+    getDiagnostics() { return { clusterCount, children, capacity: clusterCount * children, activeChildren, activationWeight, visibleClusters, fullPixel, semanticFullPixel, style, fingerprints, rime: { enabled: rimeEnabled, tier: 3, selectedClusters: rimeClusterIds, selectedChildren, effectiveChildren: effectiveRimeChildren, windDirection: wind.toArray(), fixedWindward: true, attributeBytes: rimeBytes, baseFingerprints: fingerprints, outputFingerprints } }; },
     update(time, gather, camera, microDetail, semanticZoom = 0.38) {
       material.uniforms.uTime.value = time;
       material.uniforms.uGather.value = gather;
@@ -242,7 +243,7 @@ export function createTreeMicrodetail(group, volume, random, quality, { rimeEnab
         const depth = Math.max(0.5, -viewPoint.z);
         const pixel = center.size * material.uniforms.uPixelRatio.value * material.uniforms.uSizeScale.value * (CONFIG.tree.pointScale / depth);
         if (pixel > CONFIG.tree.micro.minPixel) activeChildren += children;
-        const t = Math.min(1, Math.max(0, (pixel - CONFIG.tree.micro.minPixel) / (fullPixel - CONFIG.tree.micro.minPixel)));
+        const t = Math.min(1, Math.max(0, (pixel - CONFIG.tree.micro.minPixel) / (semanticFullPixel - CONFIG.tree.micro.minPixel)));
         activationWeight += microDetail * t * t * (3 - 2 * t) * children;
         if (rimeClusterIds.includes(clusterIndex)) effectiveRimeChildren += 2 * rimeSemantic * t * t * (3 - 2 * t);
       }

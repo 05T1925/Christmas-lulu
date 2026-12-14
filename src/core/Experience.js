@@ -29,6 +29,11 @@ export class Experience {
     this.markBoot = markBoot || (() => {});
     this.params = new URLSearchParams(window.location.search);
     this.landscapeDirection = this.params.get('landscape-direction') !== 'off';
+    const requestedTreeStyle = this.params.get('tree-style');
+    const requestedCrystalStyle = this.params.get('crystal-style');
+    this.treeStyle = ['frost', 'sculpture', 'baseline'].includes(requestedTreeStyle) ? requestedTreeStyle : 'frost';
+    this.crystalStyle = ['window', 'dendrite', 'baseline'].includes(requestedCrystalStyle) ? requestedCrystalStyle : 'window';
+    this.vista = this.params.get('vista') !== 'off';
     document.body.classList.toggle('has-landscape-direction', this.landscapeDirection);
     this.record = this.params.get('record') === '1';
     this.reviewState = ['tree', 'scatter', 'xsy'].includes(this.params.get('state')) ? this.params.get('state') : null;
@@ -86,17 +91,18 @@ export class Experience {
     this.aurora = createAurora(this.scene, this.quality, { structureEnabled: this.params.get('aurora-structure') !== 'off' });
     this.wind = createWind();
     const worldSnow = this.params.get('snowfield') !== 'off';
-    this.environment = createWinterEnvironment(this.scene, { enabled: this.params.get('env') !== 'off', worldSnow });
+    this.environment = createWinterEnvironment(this.scene, { enabled: this.params.get('env') !== 'off', worldSnow, vista: this.vista });
     this.snowfield = createSnowfield(this.scene, {
       enabled: worldSnow,
       wind: this.wind.state,
       creekEnabled: this.params.get('creek') !== 'off',
       reflectionEnabled: this.params.get('creek-reflection') === 'on',
       afterglowEnabled: this.params.get('creek-afterglow') !== 'off',
+      vista: this.vista,
     });
     this.ground = createGround(this.scene, this.quality);
-    this.tree = createTree(this.scene, this.quality, { branchesEnabled: this.params.get('crown-branches') === 'on', rimeEnabled: this.params.get('rime') === 'on', sheddingEnabled: this.params.get('branch-shedding') === 'on' });
-    this.snow = createSnow(this.scene, this.quality, { shapeEnabled: this.params.get('snow-shapes') === 'on' });
+    this.tree = createTree(this.scene, this.quality, { branchesEnabled: this.params.get('crown-branches') === 'on', rimeEnabled: this.params.get('rime') === 'on', sheddingEnabled: this.params.get('branch-shedding') === 'on', style: this.treeStyle });
+    this.snow = createSnow(this.scene, this.quality, { shapeEnabled: this.params.get('snow-shapes') === 'on', crystalStyle: this.crystalStyle });
     this.name = createNameReveal(this.scene, this.quality, { fontOverride: this.params.get('font') || fontOverride });
     this.skyStory = createSkyStory(this.scene, { enabled: this.params.get('sky-story') !== 'off' });
     this.actorBridge = {
@@ -443,6 +449,7 @@ export class Experience {
     this.renderer.setPixelRatio(pixelRatio);
     this.renderer.setSize(width, height, false);
     this.interaction.setBaseDistance(this.baseDistance);
+    this.interaction.setVistaComposition(this.vista ? 1 : 0);
     const shortViewport = 1 - smootherstep((height - 390) / 140);
     const wideViewport = smootherstep((aspect - 1.45) / 0.55);
     this.interaction.setLandscapeComposition(this.landscapeDirection ? shortViewport * wideViewport : 0);
@@ -576,8 +583,8 @@ export class Experience {
     const orbit = Math.sin(this.time * 0.11) * CONFIG.record.cameraOrbit;
     const opening = 1 - smootherstep(this.time / CONFIG.record.gatherEnd);
     const overviewDistance = Math.max(CONFIG.camera.overviewDistance, this.baseDistance * 1.6);
-    const radius = THREE.MathUtils.lerp(this.baseDistance, overviewDistance, opening)
-      + Math.sin(this.time * 0.14) * CONFIG.record.cameraBreath;
+    const radius = (THREE.MathUtils.lerp(this.baseDistance, overviewDistance, opening)
+      + Math.sin(this.time * 0.14) * CONFIG.record.cameraBreath) * this.interaction.vistaDistanceFactor((1 - opening) * CONFIG.camera.presets.tree);
     const lift = this.interaction.compositionOffset(radius);
     this.camera.position.set(
       Math.sin(orbit) * radius,
@@ -784,6 +791,8 @@ export class Experience {
         failureReason: this.failureReason || null,
         qualityTier: this.quality.tier,
         treeParticles: this.tree.count,
+        visualSelection: { treeStyle: this.treeStyle, crystalStyle: this.crystalStyle, vista: this.vista },
+        signatureVisualStyle: this.snow.signatureVisualStyle,
         tree: this.tree.getDiagnostics(),
         microCapacity: this.tree.microCapacity,
         activeMicroParticles: this.tree.activeMicroParticles,
@@ -909,6 +918,11 @@ export class Experience {
         const accepted = this.interaction.setReviewOrbit(value);
         this.requestRender();
         return accepted;
+      },
+      seekZoom: (name) => {
+        if (!this.reviewSeek || !this.interaction.setReviewZoom(name)) return false;
+        this.requestRender();
+        return true;
       },
       getFirstCompositeFrame: () => this.posterAudit ? this.firstCompositeImage || null : null,
       resetPerformance: () => {

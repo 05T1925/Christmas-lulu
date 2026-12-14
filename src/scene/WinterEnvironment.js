@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 
-export function createWinterEnvironment(scene, { enabled = true, worldSnow = false } = {}) {
+export function createWinterEnvironment(scene, { enabled = true, worldSnow = false, vista = false } = {}) {
   const settings = CONFIG.environment;
   const material = new THREE.ShaderMaterial({
     uniforms: {
@@ -21,6 +21,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
       uMountainFar: { value: new THREE.Color(settings.colors.mountainFar) },
       uMountainNear: { value: new THREE.Color(settings.colors.mountainNear) },
       uForest: { value: new THREE.Color(settings.colors.forest) },
+      uVista: { value: vista ? 1 : 0 },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -46,6 +47,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
       uniform vec3 uMountainFar;
       uniform vec3 uMountainNear;
       uniform vec3 uForest;
+      uniform float uVista;
       varying vec2 vUv;
 
       float hash(float p) {
@@ -81,7 +83,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
         return max(max(lower, middle), max(upper, trunk)) * (0.88 + hash(seed) * 0.12);
       }
       void main() {
-        float horizon = uHorizon + uPitch * 0.022;
+        float horizon = uHorizon + uPitch * 0.022 + uVista * 0.018;
         vec2 uv = vUv;
         float x = (uv.x - 0.5) * uAspect;
 
@@ -115,7 +117,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
         // L3：连续雪面位于山脊之后、林线之前；风向纹理保持静态，避免爬行。
         float ground = softBelow(uv.y, horizon + 0.003, 0.016);
         float depth = clamp((horizon - uv.y) / max(horizon, 0.001), 0.0, 1.0);
-        float groundOpacity = ground * smoothstep(0.0, 0.150, depth) * uSnowOpacity;
+        float groundOpacity = ground * smoothstep(0.0, 0.150, depth) * mix(uSnowOpacity, 0.94, uVista);
         float drift = noise((x + uYaw * 0.06) * 5.0 + uv.y * 10.0) - 0.5;
         float wind = pow(max(0.0, sin(x * 19.0 + uv.y * 73.0 + drift * 2.4)), 10.0);
         float undulation = noise(x * 3.2 + uv.y * 7.5) - 0.5;
@@ -131,6 +133,8 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
         snow += vec3(0.0032, 0.0038, 0.0044) * (ridgeA * 0.68 + ridgeB * 0.52);
         snow -= vec3(0.0022, 0.0026, 0.0030) * (shadowA * 0.42 + shadowB * 0.34);
         snow += (drift * 0.0022 + wind * 0.0022 + undulation * 0.0024) * smoothstep(0.02, 0.48, depth);
+        snow += vec3(0.0050, 0.0065, 0.0080) * uVista * smoothstep(0.20, 0.72, depth) * (0.35 + broadDrift * 0.65);
+        snow *= 1.0 + uVista * (ridgeA * 0.11 + ridgeB * 0.08 - shadowA * 0.08 - shadowB * 0.06);
 
         // 树底接触：宽而淡的动机光配合柔和暗部，聚合时收拢、散开时变宽变淡。
         vec2 contactDelta = (uv - uContact) * vec2(uAspect, 1.0);
@@ -161,7 +165,11 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
         float treeHeight = mix(0.026, 0.058, hash(cell + 4.0));
         float tree = firTree(vec2(fract(forestX), uv.y - horizon + 0.004), treeHeight, cell);
         float forest = tree * present * softBelow(uv.y, horizon + treeHeight, 0.004) * smoothstep(horizon - 0.014, horizon - 0.002, uv.y);
-        color = composite(color, alpha, mix(uHorizonColor, uForest, 0.78), forest * uForestOpacity, alpha);
+        color = composite(color, alpha, mix(uHorizonColor, uForest, 0.78), forest * uForestOpacity * mix(1.0, 0.68, uVista), alpha);
+
+        vec2 backdropP = (uv - vec2(0.5, uContact.y + 0.24)) * vec2(uAspect * 2.0, 2.25);
+        float subjectBackdrop = exp(-dot(backdropP, backdropP) * 1.35);
+        color *= 1.0 - subjectBackdrop * uVista * 0.22;
 
         // 纹理与轮廓不随时间重排；缩放只改变统一环境权重。
         float edgeFade = smoothstep(0.0, 0.055, uv.x) * (1.0 - smoothstep(0.945, 1.0, uv.x));
@@ -187,6 +195,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
     getDiagnostics() {
       return {
         enabled,
+        vista,
         worldSnow,
         visible: mesh.visible,
         weight: Number(weight.toFixed(4)),

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 import { createRandom, smoothstep } from '../utils/random.js';
+import { drawCrystalVariantTile } from './CrystalVariants.js';
 
 function drawCrystalArm(context, random, angle, variant, armIndex) {
   context.save();
@@ -224,14 +225,17 @@ function drawSignatureTile(context, variant, tileSize) {
   context.restore();
 }
 
-function createAtlas(quality) {
+function createAtlas(quality, style = 'baseline') {
   const { variants } = CONFIG.snow.signature;
   const tileSize = quality.tier === 'mobile' ? CONFIG.snow.signature.mobileTileSize : CONFIG.snow.signature.tileSize;
   const canvas = document.createElement('canvas');
   canvas.width = tileSize * variants;
   canvas.height = tileSize;
   const context = canvas.getContext('2d');
-  for (let variant = 0; variant < variants; variant += 1) drawSignatureTile(context, variant, tileSize);
+  for (let variant = 0; variant < variants; variant += 1) {
+    if (style === 'baseline') drawSignatureTile(context, variant, tileSize);
+    else drawCrystalVariantTile(context, variant, tileSize, style);
+  }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -256,7 +260,7 @@ function positionFor(flake, time, out, wind) {
   return out;
 }
 
-export function createSignatureSnow(scene, quality) {
+export function createSignatureSnow(scene, quality, { style = 'baseline' } = {}) {
   const random = createRandom(CONFIG.seed ^ 0x1f83d9ab);
   const count = quality.signatures;
   const signature = CONFIG.snow.signature;
@@ -296,7 +300,7 @@ export function createSignatureSnow(scene, quality) {
   geometry.instanceCount = count;
   plane.dispose();
 
-  const texture = createAtlas(quality);
+  const texture = createAtlas(quality, style);
   const material = new THREE.ShaderMaterial({
     uniforms: {
       uAtlas: { value: texture },
@@ -308,6 +312,7 @@ export function createSignatureSnow(scene, quality) {
       uFocusWeight: { value: 0 },
       uLod: { value: new THREE.Vector4(...signature.lod) },
       uSemantic: { value: new THREE.Vector4(500, 600, 700, 740) },
+      uCrystalStyle: { value: style === 'window' ? 1 : style === 'dendrite' ? 2 : 0 },
     },
     vertexShader: /* glsl */ `
       attribute vec3 aOffset;
@@ -345,6 +350,7 @@ export function createSignatureSnow(scene, quality) {
       uniform float uVariants;
       uniform vec4 uLod;
       uniform vec4 uSemantic;
+      uniform float uCrystalStyle;
       varying vec2 vUv;
       varying float vVariant;
       varying float vPixelSize;
@@ -400,8 +406,10 @@ export function createSignatureSnow(scene, quality) {
         float d = length(vUv - 0.5);
         float soft = exp(-d * d * 38.0) * 0.44;
         float farMix = 1.0 - smoothstep(uLod.x, uLod.y, vPixelSize);
-        float baseAlpha = crystal.a * 0.82;
-        float semanticAlpha = tertiary * glyphDetail * 0.16 + frost * 0.42 + fineRidge * 0.18;
+        float baseAlpha = crystal.a * (uCrystalStyle > 0.5 && uCrystalStyle < 1.5 ? 0.94 : 0.82);
+        float facetRidge = pow(0.5 + 0.5 * sin((p.x * 0.82 + p.y * 0.38) * 118.0), 10.0)
+          * crystal.a * microDetail * step(0.5, uCrystalStyle) * (1.0 - step(1.5, uCrystalStyle)) * 0.16;
+        float semanticAlpha = tertiary * glyphDetail * (uCrystalStyle > 1.5 ? 0.23 : 0.16) + frost * 0.42 + fineRidge * 0.18 + facetRidge;
         float alpha = mix(baseAlpha + semanticAlpha, soft, farMix);
         float directional = smoothstep(-0.65, 0.75, p.x * 0.78 + p.y * 0.32);
         vec3 plateColor = crystal.rgb * mix(0.82, 1.08, directional);
@@ -483,6 +491,7 @@ export function createSignatureSnow(scene, quality) {
 
   return {
     count,
+    visualStyle: { style, atlasRedrawn: style !== 'baseline', tileSize: texture.image.height, instanceDelta: 0, textureDelta: 0 },
     focusPosition,
     textureSize: [texture.image.width, texture.image.height],
     focusIdentity: {

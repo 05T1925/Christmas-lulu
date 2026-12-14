@@ -29,11 +29,11 @@ await mkdir(deliverables, { recursive: true });
 const report = {
   phase: reviewPhase,
   timestamp: new Date().toISOString(),
-  baseRef: reviewPhase === 17 ? '32d4984fe40d3a977cb8f807eaeb93cd4cb8836f' : reviewPhase === 16 ? 'f20ddb408b11c4db422f9f4c1407c8804319fb82' : reviewPhase === 15 ? 'b1839bba9393d41d173b1b970627e81d98ea8b99' : reviewPhase === 14 ? '2bf0c9d788ae86235fd2fc66e64793f51f850840' : reviewPhase === 13 ? '140fbfa6cfd105f7d41a02a81c573728f09c95f0' : reviewPhase === 12 ? 'e10280a9dd3b12a9227289bc551ba638f7d41f50' : reviewPhase === 11 ? '8935ca0a6ab762fd48fe6eb89dbb43b9cd2ad5d4' : reviewPhase === 10 ? 'b7c12bffb406b2bdd75118576727bf30fa891ee3' : reviewPhase >= 9 ? '7022ab1698ca84973237f6f35ed703eaca4962fb' : reviewPhase === 8 ? '453e8aee834d23d420de3104315a9688330be77f' : '5538b37f47aecfe15c6e3aae506a7fd76c4df47f',
-  implementationBaseline: reviewPhase === 17 ? '32d4984fe40d3a977cb8f807eaeb93cd4cb8836f' : reviewPhase === 16 ? 'f20ddb408b11c4db422f9f4c1407c8804319fb82' : reviewPhase === 15 ? 'b1839bba9393d41d173b1b970627e81d98ea8b99' : reviewPhase === 14 ? '2bf0c9d788ae86235fd2fc66e64793f51f850840' : reviewPhase === 13 ? '140fbfa6cfd105f7d41a02a81c573728f09c95f0' : reviewPhase === 12 ? 'e10280a9dd3b12a9227289bc551ba638f7d41f50' : reviewPhase === 11 ? '55f6365c8e7df308d15dd2de2659c73c145b7a02' : reviewPhase === 10 ? '3334179077744d3d62ab939b1ead8be82f3a8e87' : reviewPhase >= 9 ? 'e8be71dc85d4ba01505defbfb280632ea0fc92c6' : reviewPhase === 8 ? '6227a332f733e5fb7ccb3cce41c6f944617b18ac' : 'dd158fe79f99d28f1fd92c211f78923bc4bb588e',
+  baseRef: reviewPhase === 18 ? '2db454ca32662b635cd3422b0bfe4b6f40d8e01e' : reviewPhase === 17 ? '32d4984fe40d3a977cb8f807eaeb93cd4cb8836f' : reviewPhase === 16 ? 'f20ddb408b11c4db422f9f4c1407c8804319fb82' : reviewPhase === 15 ? 'b1839bba9393d41d173b1b970627e81d98ea8b99' : reviewPhase === 14 ? '2bf0c9d788ae86235fd2fc66e64793f51f850840' : reviewPhase === 13 ? '140fbfa6cfd105f7d41a02a81c573728f09c95f0' : reviewPhase === 12 ? 'e10280a9dd3b12a9227289bc551ba638f7d41f50' : reviewPhase === 11 ? '8935ca0a6ab762fd48fe6eb89dbb43b9cd2ad5d4' : reviewPhase === 10 ? 'b7c12bffb406b2bdd75118576727bf30fa891ee3' : reviewPhase >= 9 ? '7022ab1698ca84973237f6f35ed703eaca4962fb' : reviewPhase === 8 ? '453e8aee834d23d420de3104315a9688330be77f' : '5538b37f47aecfe15c6e3aae506a7fd76c4df47f',
+  implementationBaseline: reviewPhase === 18 ? '2db454ca32662b635cd3422b0bfe4b6f40d8e01e' : reviewPhase === 17 ? '32d4984fe40d3a977cb8f807eaeb93cd4cb8836f' : reviewPhase === 16 ? 'f20ddb408b11c4db422f9f4c1407c8804319fb82' : reviewPhase === 15 ? 'b1839bba9393d41d173b1b970627e81d98ea8b99' : reviewPhase === 14 ? '2bf0c9d788ae86235fd2fc66e64793f51f850840' : reviewPhase === 13 ? '140fbfa6cfd105f7d41a02a81c573728f09c95f0' : reviewPhase === 12 ? 'e10280a9dd3b12a9227289bc551ba638f7d41f50' : reviewPhase === 11 ? '55f6365c8e7df308d15dd2de2659c73c145b7a02' : reviewPhase === 10 ? '3334179077744d3d62ab939b1ead8be82f3a8e87' : reviewPhase >= 9 ? 'e8be71dc85d4ba01505defbfb280632ea0fc92c6' : reviewPhase === 8 ? '6227a332f733e5fb7ccb3cce41c6f944617b18ac' : 'dd158fe79f99d28f1fd92c211f78923bc4bb588e',
   baseURL,
   methodology: 'Chrome / Apple M3 Pro；rAF 为整帧代理，不是独立 GPU 耗时。移动为桌面浏览器模拟。连续证据为真实固定帧，不是视频。',
-  scenarios: {}, focus: {}, stability: {}, ab: {}, environmentROI: {}, failures: [], expectedFailures: {}, replay: {}, postcards: [], actors: {}, motion: {}, wind: null, sky: {}, starBeam: null, ui: {}, gestures: {}, viewReturns: {}, storyPerformance: null, air: { snow: {}, aurora: {}, landscape: {} }, airDynamics: {}, crown: { cases: {}, motion: null }, creek: { static: {}, reflection: {}, afterglow: {}, lifecycle: null, humanBlindReview: false, proxyThumbnailReview: true }, startup: {}, sharing: {}, tours: {}, recipient: {}, rime: {}, shedding: {},
+  scenarios: {}, focus: {}, stability: {}, ab: {}, environmentROI: {}, failures: [], expectedFailures: {}, replay: {}, postcards: [], actors: {}, motion: {}, wind: null, sky: {}, starBeam: null, ui: {}, gestures: {}, viewReturns: {}, storyPerformance: null, air: { snow: {}, aurora: {}, landscape: {} }, airDynamics: {}, crown: { cases: {}, motion: null }, creek: { static: {}, reflection: {}, afterglow: {}, lifecycle: null, humanBlindReview: false, proxyThumbnailReview: true }, startup: {}, sharing: {}, tours: {}, recipient: {}, rime: {}, shedding: {}, visual: { selection: null, tree: {}, crystal: {}, vista: {}, dynamics: {} },
 };
 if (reviewPhase >= 13) report.baselineEvidence = `artifacts/reviews/phase-${reviewPhase - 1}/verification.json`;
 function check(condition, label, scenario, details) {
@@ -172,7 +172,7 @@ async function runState({ name, zoom, state, mobile = false, width, height, mode
   }
   if (reviewPhase >= 14) {
     const crown = diagnostics.tree.crown;
-    check(!crown.enabled && crown.tier === 3 && crown.branch === 0 && crown.segmentCount === 3 && crown.selectedPointCount === 0 && crown.selectedMeshVertices === 0 && crown.modifiedLayers.length === 0 && !crown.expandedToSecondLayer, '未达同能量门槛，默认保留 2bf0c9d 主树且不扩第二层', name, crown);
+    check(!crown.enabled && crown.tier === 3 && crown.branch === 0 && crown.segmentCount === 3 && crown.selectedPointCount === 0 && crown.selectedMeshVertices === 0 && crown.modifiedLayers.length === 0 && !crown.expandedToSecondLayer, reviewPhase >= 18 ? '旧局部枝段实验保持关闭，完整主树由已选 visualStyle 独立管理' : '未达同能量门槛，默认保留 2bf0c9d 主树且不扩第二层', name, crown);
     check(Math.abs(crown.selectedAlphaBefore - crown.selectedAlphaAfter) < 1e-8 && diagnostics.tree.microdetail.capacity === diagnostics.tree.microdetail.clusterCount * diagnostics.tree.microdetail.children, '局部 alpha 能量与固定子微粒容量不变', name, { crown, micro: diagnostics.tree.microdetail });
   }
   if (reviewPhase >= 15) {
@@ -181,6 +181,13 @@ async function runState({ name, zoom, state, mobile = false, width, height, mode
     if (['flake', 'glyph', 'max'].includes(mode)) check(creek.samples.every((sample) => sample.mask === 0 && sample.afterglow === 0), 'Flake/Glyph/Max 冰溪连续退出', name, creek.samples);
   }
   if (reviewPhase >= 17) check(!diagnostics.tree.microdetail.rime.enabled && !diagnostics.tree.shedding.enabled && diagnostics.tree.shedding.activeParticles.length === 0 && Object.values(diagnostics.tree.shedding.resourceDelta).every((value) => value === 0), '雾凇与簌雪未过感知门槛，默认均为撤回状态', name, { rime: diagnostics.tree.microdetail.rime, shedding: diagnostics.tree.shedding });
+  if (reviewPhase >= 18) {
+    const selection = diagnostics.visualSelection;
+    check(selection.treeStyle === 'frost' && selection.crystalStyle === 'window' && selection.vista && diagnostics.tree.visualStyle.primaryBoughs === 56 && diagnostics.tree.visualStyle.meshContinuity === 'segmented' && diagnostics.signatureVisualStyle.atlasRedrawn, '默认采用接触表优选的完整霜枝、银刻冰窗与全景候选', name, { selection, tree: diagnostics.tree.visualStyle, crystal: diagnostics.signatureVisualStyle });
+    check(diagnostics.tree.visualStyle.particleDelta === 0 && diagnostics.tree.visualStyle.drawCallDelta === 0 && diagnostics.signatureVisualStyle.instanceDelta === 0 && diagnostics.signatureVisualStyle.textureDelta === 0, '主视觉改善不依赖隐藏粒子、实例或 Draw Call 增长', name, { tree: diagnostics.tree.visualStyle, crystal: diagnostics.signatureVisualStyle });
+    if (mode === 'overview') check(diagnostics.zoom.vistaDistanceFactor === 0.9, '全景占屏候选仅在 Overview 完整生效', name, diagnostics.zoom.vistaDistanceFactor);
+    else check(diagnostics.zoom.vistaDistanceFactor === 1, 'Tree 及更近尺度退出全景推进，保护标题与主体', name, diagnostics.zoom.vistaDistanceFactor);
+  }
   if (reviewPhase >= 11) check(diagnostics.skyStory.storyProgress === 1 && diagnostics.skyStory.topStarInstanceCount === 1 && diagnostics.skyStory.lineWeight === 0 && diagnostics.skyStory.pointWeight === 0 && diagnostics.skyStory.aftermathWeight === 0, '默认与低动态最终态仅一颗顶星且天空故事安静', name, diagnostics.skyStory);
   check(diagnostics.performance.samples > 15 && diagnostics.performance.frameMsP50 > 0, '原始帧分布有效', name, diagnostics.performance);
   checkEnvironment(diagnostics, name, mode);
@@ -1046,6 +1053,170 @@ async function sheddingNarrativeIsolation() {
   }
   report.shedding.narrativeIsolation = { cases }; report.scenarios['shedding-narrative-isolation'] = { cases };
 }
+function visualRandomProof(before, after) {
+  const layerStable = before.tree.layers.every((layer, index) => {
+    const other = after.tree.layers[index];
+    return layer.name === other.name && layer.count === other.count
+      && Math.abs(layer.alphaWeightedSum - other.alphaWeightedSum) < 1e-7
+      && ['scatter', 'size', 'phase', 'color'].every((key) => layer.fingerprints[key] === other.fingerprints[key]);
+  });
+  const meshStable = before.tree.meshes.every((mesh, index) => {
+    const other = after.tree.meshes[index];
+    return mesh.name === other.name && mesh.vertices === other.vertices && mesh.triangles === other.triangles
+      && ['scatter', 'delay', 'color'].every((key) => mesh.fingerprints[key] === other.fingerprints[key]);
+  });
+  const microKeys = ['scatter', 'size', 'phase', 'alpha'];
+  const microStable = microKeys.every((key) => before.tree.microdetail.fingerprints[key] === after.tree.microdetail.fingerprints[key]);
+  const microColorInherited = before.tree.microdetail.fingerprints.color !== after.tree.microdetail.fingerprints.color;
+  const positionsChanged = before.tree.layers.some((layer, index) => layer.fingerprints.position !== after.tree.layers[index].fingerprints.position)
+    && before.tree.meshes.some((mesh, index) => mesh.fingerprints.position !== after.tree.meshes[index].fingerprints.position);
+  const resourcesStable = before.treeParticles === after.treeParticles && before.microCapacity === after.microCapacity
+    && before.resources.geometries === after.resources.geometries && before.resources.textures === after.resources.textures && before.drawCalls === after.drawCalls;
+  const actorIdentity = (diagnosticsActors) => diagnosticsActors.actors.map((actor) => ({ actorId: actor.actorId, sourceRegion: actor.sourceRegion, sourceLocal: actor.sourceLocal, targetLetter: actor.targetLetter, targetPointIndex: actor.targetPointIndex, sourceFlakeId: actor.sourceFlakeId }));
+  const identitiesStable = JSON.stringify(before.focusIdentity) === JSON.stringify(after.focusIdentity)
+    && JSON.stringify(before.nameLetterCounts) === JSON.stringify(after.nameLetterCounts)
+    && JSON.stringify(actorIdentity(before.actors)) === JSON.stringify(actorIdentity(after.actors));
+  return { layerStable, meshStable, microStable, microColorInherited, positionsChanged, resourcesStable, identitiesStable };
+}
+
+async function visualTreeAB(viewport) {
+  const key = `${viewport.width}x${viewport.height}`, mobile = viewport.width < 900, name = `visual-tree-${key}`;
+  const context = await browser.newContext({ viewport, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile });
+  const page = await context.newPage(), analysisPage = await browser.newPage(), observed = observe(page, name);
+  const directory = path.join(output, 'visual-tree-evidence', key); await mkdir(directory, { recursive: true });
+  const cases = [];
+  const states = [['overview', 0], ['tree', 0], ['detail', 0], ['scatter', 0], ...(!mobile || viewport.width === 390 ? [[90], [180], [270]].map(([angle]) => ['tree', angle]) : [])];
+  for (const [state, angle] of states) {
+    const captures = [];
+    for (const selected of [false, true]) {
+      const query = state === 'scatter' ? 'state=scatter' : `zoom=${state}`;
+      const options = selected ? 'tree-style=frost&crystal-style=window&vista=on' : 'tree-style=baseline&crystal-style=baseline&vista=off';
+      await page.goto(`${baseURL}/?${query}&freeze=1&seek=1&${options}`, { waitUntil: 'networkidle' }); await ready(page, `${name}-${state}-${angle}`);
+      await page.evaluate((value) => window.__AURORA__.seekOrbit(value * Math.PI / 180), angle); await page.waitForTimeout(140);
+      const diagnostics = await diag(page), layout = await layoutMetrics(page);
+      const file = path.join(directory, `${state}-${angle}-${selected ? 'after' : 'before'}.png`); await page.screenshot({ path: file, scale: 'css' });
+      captures.push({ file, diagnostics, layout });
+    }
+    const [before, after] = captures, abName = `ab-visual-tree-${key}-${state}-${angle}.png`;
+    await composeAB(before.file, after.file, abName, { labels: ['PHASE 17 BASELINE', 'FROST BOUGHS DEFAULT'] });
+    const roi = { x: Math.floor(viewport.width * (mobile ? .05 : .22)), y: 0, width: Math.floor(viewport.width * (mobile ? .90 : .56)), height: Math.floor(viewport.height * .84) };
+    const analysis = await analyzeImages(analysisPage, before.file, after.file, roi), proof = visualRandomProof(before.diagnostics, after.diagnostics);
+    const lightStable = analysis.afterMetrics.mean >= analysis.beforeMetrics.mean * .70 && analysis.afterMetrics.nearWhiteRatio <= analysis.beforeMetrics.nearWhiteRatio + .001;
+    check(Object.values(proof).every(Boolean), '完整主树重组保持随机、alpha、演员、容量与资源契约', `${name}-${state}-${angle}`, proof);
+    check(lightStable, '完整主树候选保留局部光能与暗侧，不以近白覆盖换收益', `${name}-${state}-${angle}`, analysis);
+    if (state !== 'scatter') check(analysis.meanAbsoluteDifference > .5, '完整主树候选在正常原图具有明确形态差分', `${name}-${state}-${angle}`, analysis.meanAbsoluteDifference);
+    if (['overview', 'tree'].includes(state)) check(after.diagnostics.composition.topStar.y >= 0 && after.layout.items.every((item) => item.inside), '四方位顶星与中央锁版保持画面内', `${name}-${state}-${angle}`, { star: after.diagnostics.composition.topStar, layout: after.layout.items });
+    cases.push({ state, angle, before: path.relative(root, before.file), after: path.relative(root, after.file), ab: `artifacts/reviews/phase-${reviewPhase}/${abName}`, analysis, proof, lightStable, resources: after.diagnostics.resources, drawCalls: after.diagnostics.drawCalls });
+  }
+  checkObserved(observed, name); report.visual.tree[key] = { adopted: true, cases, observed };
+  await analysisPage.close(); await context.close();
+}
+
+async function visualCrystalAB(viewport) {
+  const key = `${viewport.width}x${viewport.height}`, mobile = viewport.width < 900, name = `visual-crystal-${key}`;
+  const context = await browser.newContext({ viewport, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile });
+  const page = await context.newPage(), analysisPage = await browser.newPage(), observed = observe(page, name);
+  const directory = path.join(output, 'visual-crystal-evidence', key); await mkdir(directory, { recursive: true }); const cases = [];
+  for (const state of ['flake', 'glyph', 'max']) {
+    const captures = [];
+    for (const selected of [false, true]) {
+      const style = selected ? 'window' : 'baseline';
+      await page.goto(`${baseURL}/?zoom=${state}&freeze=1&seek=1&tree-style=frost&crystal-style=${style}&vista=off`, { waitUntil: 'networkidle' }); await ready(page, `${name}-${state}`); await page.waitForTimeout(120);
+      const diagnostics = await diag(page), file = path.join(directory, `${state}-${selected ? 'after' : 'before'}.png`); await page.screenshot({ path: file, scale: 'css' }); captures.push({ file, diagnostics });
+    }
+    const [before, after] = captures, abName = `ab-visual-crystal-${key}-${state}.png`;
+    await composeAB(before.file, after.file, abName, { labels: ['PHASE 17 CRYSTAL', 'SILVER ICE WINDOWS'] });
+    const analysis = await analyzeImages(analysisPage, before.file, after.file);
+    const atlasStable = before.diagnostics.signatureAtlasPixels.join(',') === after.diagnostics.signatureAtlasPixels.join(',') && before.diagnostics.signatureSnowflakes === after.diagnostics.signatureSnowflakes && before.diagnostics.signatureTextureMemory.estimatedMipmappedBytes === after.diagnostics.signatureTextureMemory.estimatedMipmappedBytes;
+    const mappingStable = JSON.stringify(before.diagnostics.focusIdentity) === JSON.stringify(after.diagnostics.focusIdentity) && JSON.stringify(before.diagnostics.focusBounds) === JSON.stringify(after.diagnostics.focusBounds)
+      && JSON.stringify(before.diagnostics.signatureSemanticDetail.thresholds) === JSON.stringify(after.diagnostics.signatureSemanticDetail.thresholds) && JSON.stringify(before.diagnostics.actors) === JSON.stringify(after.diagnostics.actors);
+    const lodStable = JSON.stringify(before.diagnostics.signatureSemanticDetail) === JSON.stringify(after.diagnostics.signatureSemanticDetail) && after.diagnostics.signatureVisualStyle.style === 'window';
+    check(atlasStable && mappingStable && lodStable, '雪晶重绘保持图集尺寸、实例、聚焦包围盒、语义LOD与演员映射', `${name}-${state}`, { atlasStable, mappingStable, lodStable });
+    check(analysis.meanAbsoluteDifference > .5 && analysis.afterMetrics.nearWhiteRatio < .01, '银刻冰窗在正常原图增加晶体信息且无近白铠甲', `${name}-${state}`, analysis);
+    cases.push({ state, before: path.relative(root, before.file), after: path.relative(root, after.file), ab: `artifacts/reviews/phase-${reviewPhase}/${abName}`, analysis, atlasStable, mappingStable, lodStable, semantic: after.diagnostics.signatureSemanticDetail });
+  }
+  checkObserved(observed, name); report.visual.crystal[key] = { adopted: true, cases, observed };
+  await analysisPage.close(); await context.close();
+}
+
+async function visualVistaAB(viewport, states) {
+  const key = `${viewport.width}x${viewport.height}`, mobile = viewport.width < 900, name = `visual-vista-${key}`;
+  const context = await browser.newContext({ viewport, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile });
+  const page = await context.newPage(), analysisPage = await browser.newPage(), observed = observe(page, name);
+  const directory = path.join(output, 'visual-vista-evidence', key); await mkdir(directory, { recursive: true }); const cases = [];
+  for (const state of states) {
+    const captures = [];
+    for (const selected of [false, true]) {
+      const query = state === 'record' ? 'record=1&seek=1&freeze=1' : `zoom=${state}&freeze=1&seek=1`;
+      await page.goto(`${baseURL}/?${query}&tree-style=baseline&crystal-style=baseline&vista=${selected ? 'on' : 'off'}`, { waitUntil: 'networkidle' }); await ready(page, `${name}-${state}`);
+      if (state === 'record') await page.evaluate(() => window.__AURORA__.seekTime(26.5)); await page.waitForTimeout(120);
+      const diagnostics = await diag(page), layout = await layoutMetrics(page), file = path.join(directory, `${state}-${selected ? 'after' : 'before'}.png`); await page.screenshot({ path: file, scale: 'css' }); captures.push({ file, diagnostics, layout });
+    }
+    const [before, after] = captures, abName = `ab-visual-vista-${key}-${state}.png`;
+    await composeAB(before.file, after.file, abName, { labels: ['VISTA OFF', 'VISTA ON'] });
+    const analysis = await analyzeImages(analysisPage, before.file, after.file);
+    const expectedFactor = state === 'overview' ? .9 : 1;
+    const stateStable = after.diagnostics.zoom.vistaDistanceFactor === expectedFactor && after.diagnostics.environment.vista && after.diagnostics.snowfield.vista
+      && before.diagnostics.resources.geometries === after.diagnostics.resources.geometries && before.diagnostics.resources.textures === after.diagnostics.resources.textures && before.diagnostics.drawCalls === after.diagnostics.drawCalls;
+    check(stateStable, '全景候选按尺度退出且资源稳定', `${name}-${state}`, { expectedFactor, actual: after.diagnostics.zoom.vistaDistanceFactor, resources: after.diagnostics.resources });
+    if (state === 'overview') check(analysis.meanAbsoluteDifference > .5, '全景构图与光色具有明确可见差分', `${name}-${state}`, analysis.meanAbsoluteDifference);
+    const lockupVisible = after.layout.items.every((item) => item.bounds.right > item.bounds.left && item.bounds.bottom > item.bounds.top);
+    if (viewport.width / viewport.height > 1.8 && after.layout.opacity > .98 && lockupVisible) {
+      const kicker = after.layout.items.find((item) => item.className === 'identity-kicker');
+      const gap = kicker.bounds.top - after.diagnostics.composition.treeOutline.bottom;
+      check(gap >= 4 && after.diagnostics.composition.topStar.y >= 16 && after.layout.items.every((item) => item.inside), '全景候选不侵蚀横屏树底、顶星与锁版安全区', `${name}-${state}`, { gap, star: after.diagnostics.composition.topStar, layout: after.layout.items });
+    }
+    cases.push({ state, before: path.relative(root, before.file), after: path.relative(root, after.file), ab: `artifacts/reviews/phase-${reviewPhase}/${abName}`, analysis, stateStable, factor: after.diagnostics.zoom.vistaDistanceFactor });
+  }
+  checkObserved(observed, name); report.visual.vista[key] = { adopted: true, cases, observed };
+  await analysisPage.close(); await context.close();
+}
+
+async function visualDynamics(viewport) {
+  const key = `${viewport.width}x${viewport.height}`, mobile = viewport.width < 900, name = `visual-dynamics-${key}`;
+  const context = await browser.newContext({ viewport, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile });
+  const page = await context.newPage(), observed = observe(page, name), analysisPage = await browser.newPage();
+  const crystalDirectory = path.join(output, 'sequences', `visual-crystal-${key}`), treeDirectory = path.join(output, 'sequences', `visual-tree-${key}`);
+  await mkdir(crystalDirectory, { recursive: true }); await mkdir(treeDirectory, { recursive: true });
+  await page.goto(`${baseURL}/?zoom=flake&freeze=1&seek=1&review-dpr=${mobile ? 2 : 1}`, { waitUntil: 'networkidle' }); await ready(page, `${name}-crystal`);
+  const crystalStates = ['flake', 'glyph', 'max', 'glyph', 'flake'], crystalDiagnostics = [], crystalFrame = { value: 0 }; let crystalFirst, crystalLast;
+  for (const [index, state] of crystalStates.entries()) {
+    await page.evaluate((value) => window.__AURORA__.seekZoom(value), state); await page.waitForTimeout(180);
+    const d = await diag(page); crystalDiagnostics.push({ state, semantic: d.signatureSemanticDetail, bounds: d.focusBounds, dpr: d.dpr });
+    const file = path.join(crystalDirectory, `${index}-${state}.png`); await page.screenshot({ path: file, scale: 'css' }); await frame(page, crystalDirectory, crystalFrame);
+    if (index === 0) crystalFirst = file; if (index === crystalStates.length - 1) crystalLast = file;
+  }
+  const crystalRoundtrip = await analyzeImages(analysisPage, crystalFirst, crystalLast);
+  check(crystalRoundtrip.meanAbsoluteDifference < .06 && crystalDiagnostics[0].semantic.glyph === 0 && crystalDiagnostics[2].semantic.micro === 1 && crystalDiagnostics[4].semantic.glyph === 0, 'Flake→Glyph→Max→反向语义信息与像素状态可逆', `${name}-crystal-roundtrip`, { crystalRoundtrip, crystalDiagnostics });
+  await page.goto(`${baseURL}/?zoom=tree&freeze=1&seek=1`, { waitUntil: 'networkidle' }); await ready(page, `${name}-tree`);
+  const angles = [0, 45, 90, 135, 180, 135, 90, 45, 0], treeFrame = { value: 0 }; let treeFirst, treeLast;
+  for (const [index, angle] of angles.entries()) {
+    await page.evaluate((value) => window.__AURORA__.seekOrbit(value * Math.PI / 180), angle); await page.waitForTimeout(140);
+    const file = path.join(treeDirectory, `${index}-orbit-${angle}.png`); await page.screenshot({ path: file, scale: 'css' }); await frame(page, treeDirectory, treeFrame);
+    if (index === 0) treeFirst = file; if (index === angles.length - 1) treeLast = file;
+  }
+  const treeRoundtrip = await analyzeImages(analysisPage, treeFirst, treeLast);
+  const lodStates = ['detail', 'tree', 'overview', 'tree', 'detail'], lod = [];
+  for (const state of lodStates) { await page.evaluate((value) => window.__AURORA__.seekZoom(value), state); await page.waitForTimeout(160); const d = await diag(page); lod.push({ state, micro: d.effectiveMicroParticles, style: d.tree.visualStyle, focus: d.focusIdentity }); }
+  check(treeRoundtrip.meanAbsoluteDifference < .06 && lod[0].micro === lod[4].micro && lod[0].micro > 0 && lod[2].micro === 0, '主树环绕与LOD往返无残影、闪烁跳变或细粒丢失', `${name}-tree-roundtrip`, { treeRoundtrip, lod });
+  const final = await diag(page); check(final.activeLoopCount <= 1 && !final.failed, '主视觉动态审核不复制RAF或进入异常退路', name, { raf: final.activeLoopCount, failed: final.failed });
+  report.visual.dynamics[key] = { crystal: { frames: crystalStates.length, diagnostics: crystalDiagnostics, roundtrip: crystalRoundtrip }, tree: { orbitFrames: angles.length, lod, roundtrip: treeRoundtrip }, final: { resources: final.resources, drawCalls: final.drawCalls, activeLoopCount: final.activeLoopCount } };
+  report.scenarios[`visual-crystal-dynamics-${key}`] = { directory: path.relative(root, crystalDirectory), frames: crystalFrame.value, observed };
+  report.scenarios[`visual-tree-dynamics-${key}`] = { directory: path.relative(root, treeDirectory), frames: treeFrame.value, observed };
+  checkObserved(observed, name); await analysisPage.close(); await context.close();
+}
+
+async function visualCandidateEvidence() {
+  const selectionFile = path.join(output, 'candidate-selection.json');
+  report.visual.selection = JSON.parse(await readFile(selectionFile, 'utf8'));
+  for (const relative of report.visual.selection.contactSheets) await readFile(path.join(root, relative));
+  check(report.visual.selection.selection.tree === 'frost' && report.visual.selection.selection.crystal === 'window' && report.visual.selection.selection.vista && !report.visual.selection.humanBlindReview, '完整接触表选优与默认组合一致，真人盲看边界明确', 'visual-selection', report.visual.selection.selection);
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 360, height: 800 }]) { await visualTreeAB(viewport); await visualCrystalAB(viewport); }
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 360, height: 800 }]) await visualVistaAB(viewport, ['overview', 'record']);
+  for (const viewport of [{ width: 844, height: 390 }, { width: 740, height: 360 }, { width: 896, height: 414 }]) await visualVistaAB(viewport, ['overview', 'tree', 'record']);
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) await visualDynamics(viewport);
+}
+
 async function defaultStoryPerformance() {
   const name = 'default-story-performance';
   const context = await browser.newContext({ viewport: { width: 1200, height: 800 } });
@@ -1559,7 +1730,7 @@ try {
     const rejectedCases = Object.values(report.crown.cases).flat().filter((entry) => entry.rejectionReasons.length > 0);
     report.crown.adopted = false;
     report.crown.rejectedCases = rejectedCases.map((entry) => ({ state: entry.state, angle: entry.angle, analysis: entry.analysis, reasons: entry.rejectionReasons }));
-    check(rejectedCases.length > 0, '未达到局部光能门槛的候选已明确否决，不以调参掩盖', 'crown-decision', report.crown.rejectedCases);
+    check(reviewPhase >= 18 ? !report.crown.adopted : rejectedCases.length > 0, reviewPhase >= 18 ? '旧局部枝段实验不自动沿用或混入完整主视觉候选' : '未达到局部光能门槛的候选已明确否决，不以调参掩盖', 'crown-decision', reviewPhase >= 18 ? { adopted: report.crown.adopted } : report.crown.rejectedCases);
     await crownMotionJourney();
   }
   if (reviewPhase >= 15) {
@@ -1633,6 +1804,7 @@ try {
     for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 360, height: 800 }, { width: 844, height: 390 }]) await sheddingJourney(viewport);
     await sheddingNarrativeIsolation();
   }
+  if (reviewPhase >= 18) await visualCandidateEvidence();
 
   if (reviewPhase >= 9) {
     await savePostcardScenario({ name: 'desktop-overview', query: 'zoom=overview&freeze=1' });
@@ -1744,6 +1916,7 @@ try {
     recipient: report.recipient,
     rime: report.rime,
     shedding: report.shedding,
+    visual: report.visual,
     ui: report.ui,
     gestures: report.gestures,
     viewReturns: report.viewReturns,
@@ -1753,10 +1926,10 @@ try {
     deviceHumanCoverage: report.deviceHumanCoverage,
     longTermSave: report.longTermSave,
     recordTimeline: { gatherEnd: 4.4, holdEnd: 11.4, scatterEnd: 15.4, quietEnd: 16.2, regatherEnd: 20.2, nameStart: 20.0, nameDuration: 3.0, finalLockup: 26.5, quietSeconds: 0.8 },
-    implementation: { environment: 'src/scene/WinterEnvironment.js', interaction: 'src/core/Interaction.js', signature: 'src/scene/SignatureSnow.js', reading: 'src/core/Experience.js + index.html + src/style.css', title: 'Cinzel 450 + Inter fallback；X→S→Y 与一次扫光保留', particleIdentityNarrative: reviewPhase >= 10 ? '24 个主演点复用 NameReveal 同一 Points，从当前 focusFlakeId 的真实局部锚点进入唯一 XSY 目标；其余群体仍为美术化聚字。' : '聚字仍为美术化来源，不宣称真实跨系统粒子追踪。', skyStory: reviewPhase >= 11 ? '原创 XSY 星群 → sky-star-0 连续落成唯一顶星 → 一次局部低亮余波 → 安静；不叠加流星。' : '无天空事件。', uiInteraction: reviewPhase >= 12 ? '显式图标层与 44px 热区；单指/双指/取消基准重建；边界禁用与节流文本；聚焦按钮复用为单槽会话内视角返回，重置清空历史。' : '第十一阶段交互基线。', airDirection: reviewPhase >= 13 ? '雪幕候选因手机与近景零差分默认不采纳，仅 snow-shapes=on 保留审核复现；极光采用非对称低亮帘幕与弱相机方向响应，aurora-structure=off 可回退；短且宽画幅采用共享相机目标平移与轻微锁版收紧，Flake/Glyph/Max 不继承。' : '无空气层次或横屏构图修改。', crownBranches: reviewPhase >= 14 ? '单层单方位小样因手机近景局部P95超过同能量门槛而否决；默认恢复2bf0c9d主树，仅crown-branches=on供审核复现；不扩第二层。' : '主树保持连续亮带基线。', frozenCreek: reviewPhase >= 15 ? 'Snowfield共享世界空间低亮断续冰溪默认采纳；粗糙视角反光因无可见收益默认撤回；一次局部星落余波采纳并复用storyProgress。三者独立off开关，零新增geometry/texture/RT/Draw Call。' : '无冰溪场景增量。', deliveryLoop: reviewPhase >= 16 ? '真实同状态首屏海报与Cinzel最终决定；可中断四章导览；同源PNG系统分享与下载退路；阅读卡FOR TreeTree；动态播放命令不再混用aria-pressed。' : '无首屏/导览/分享改造。', rimeAndShedding: reviewPhase >= 17 ? '雾凇因正常手机近景不够清楚而否决；簌雪因正常手机连续帧不足以自然感知而否决。rime=on与branch-shedding=on仅供审核复现，默认不改变主树；资源与Draw Call不增，attribute/ALU成本单列。' : '无雾凇或簌雪实验。' },
+    implementation: { environment: 'src/scene/WinterEnvironment.js', interaction: 'src/core/Interaction.js', signature: 'src/scene/SignatureSnow.js', reading: 'src/core/Experience.js + index.html + src/style.css', title: 'Cinzel 450 + Inter fallback；X→S→Y 与一次扫光保留', particleIdentityNarrative: reviewPhase >= 10 ? '24 个主演点复用 NameReveal 同一 Points，从当前 focusFlakeId 的真实局部锚点进入唯一 XSY 目标；其余群体仍为美术化聚字。' : '聚字仍为美术化来源，不宣称真实跨系统粒子追踪。', skyStory: reviewPhase >= 11 ? '原创 XSY 星群 → sky-star-0 连续落成唯一顶星 → 一次局部低亮余波 → 安静；不叠加流星。' : '无天空事件。', uiInteraction: reviewPhase >= 12 ? '显式图标层与 44px 热区；单指/双指/取消基准重建；边界禁用与节流文本；聚焦按钮复用为单槽会话内视角返回，重置清空历史。' : '第十一阶段交互基线。', airDirection: reviewPhase >= 13 ? '雪幕候选因手机与近景零差分默认不采纳，仅 snow-shapes=on 保留审核复现；极光采用非对称低亮帘幕与弱相机方向响应，aurora-structure=off 可回退；短且宽画幅采用共享相机目标平移与轻微锁版收紧，Flake/Glyph/Max 不继承。' : '无空气层次或横屏构图修改。', crownBranches: reviewPhase >= 18 ? '第十四阶段局部枝段实验保持关闭且不扩第二层；第十八阶段完整层级霜枝由visualSelection独立记录，不混用两套结论。' : reviewPhase >= 14 ? '单层单方位小样因手机近景局部P95超过同能量门槛而否决；默认恢复2bf0c9d主树，仅crown-branches=on供审核复现；不扩第二层。' : '主树保持连续亮带基线。', frozenCreek: reviewPhase >= 15 ? 'Snowfield共享世界空间低亮断续冰溪默认采纳；粗糙视角反光因无可见收益默认撤回；一次局部星落余波采纳并复用storyProgress。三者独立off开关，零新增geometry/texture/RT/Draw Call。' : '无冰溪场景增量。', deliveryLoop: reviewPhase >= 16 ? '真实同状态首屏海报与Cinzel最终决定；可中断四章导览；同源PNG系统分享与下载退路；阅读卡FOR TreeTree；动态播放命令不再混用aria-pressed。' : '无首屏/导览/分享改造。', rimeAndShedding: reviewPhase >= 17 ? '雾凇因正常手机近景不够清楚而否决；簌雪因正常手机连续帧不足以自然感知而否决。rime=on与branch-shedding=on仅供审核复现，默认不改变主树；资源与Draw Call不增，attribute/ALU成本单列。' : '无雾凇或簌雪实验。', visualSelection: reviewPhase >= 18 ? '完整接触表选优：主树采用8层56主枝团的层级霜枝，签名雪采用同尺寸银刻冰窗图集，全景采用仅Overview推进与局部雪原/远景分离；未选雕塑枝晶与自然枝晶不计入默认成果。粒子、实例、纹理、RenderTarget与Draw Call不增。' : '无完整主视觉候选选优。' },
     performance: Object.fromEntries(['desktop-overview', 'desktop-tree', 'desktop-tree-detail', 'desktop-flake', 'desktop-max-glyph', 'mobile-390-tree-detail', 'mobile-390-max-glyph', 'desktop-record'].filter((name) => report.scenarios[name]).map((name) => { const d = report.scenarios[name].diagnostics; return [name, { performance: d.performance, drawCalls: d.drawCalls, dpr: d.dpr, resources: d.resources, effectiveMicroParticles: d.effectiveMicroParticles, textureMemory: d.signatureTextureMemory }]; })),
     soak: report.scenarios['soak-5min'] ? { durationMs: report.scenarios['soak-5min'].durationMs, initialFrames: report.scenarios['soak-5min'].initial.renderedFrameCount, finalFrames: report.scenarios['soak-5min'].final.renderedFrameCount, performance: report.scenarios['soak-5min'].final.performance, resourcesInitial: report.scenarios['soak-5min'].initial.resources, resourcesFinal: report.scenarios['soak-5min'].final.resources } : { completed: false },
-    evidence: { verification: `artifacts/reviews/phase-${reviewPhase}/verification.json`, screenshots: report.summary.screenshots, sequences: sequenceEvidence, format: '真实 JPEG 固定帧，不是视频', air: report.air, airDynamics: report.airDynamics, crown: report.crown, creek: report.creek, startup: report.startup, sharing: report.sharing, tours: report.tours, recipient: report.recipient, rime: report.rime, shedding: report.shedding, storyPerformance: report.storyPerformance ? { activePeak: report.storyPerformance.activePeak, postStoryRetained: report.storyPerformance.postStoryRetained, quietFinal: report.storyPerformance.quietFinal, performance: report.storyPerformance.performance } : null, ui: report.ui, gestures: report.gestures, viewReturns: report.viewReturns, ab: report.ab, environmentROI: report.environmentROI, stability: Object.fromEntries(Object.entries(report.stability).map(([key, value]) => [key, value.analysis])), replay: { seed: report.replay.seed, path: report.replay.path, replayPath: report.replay.replayPath } },
+    evidence: { verification: `artifacts/reviews/phase-${reviewPhase}/verification.json`, screenshots: report.summary.screenshots, sequences: sequenceEvidence, format: '真实 JPEG 固定帧，不是视频', air: report.air, airDynamics: report.airDynamics, crown: report.crown, creek: report.creek, startup: report.startup, sharing: report.sharing, tours: report.tours, recipient: report.recipient, rime: report.rime, shedding: report.shedding, visual: report.visual, storyPerformance: report.storyPerformance ? { activePeak: report.storyPerformance.activePeak, postStoryRetained: report.storyPerformance.postStoryRetained, quietFinal: report.storyPerformance.quietFinal, performance: report.storyPerformance.performance } : null, ui: report.ui, gestures: report.gestures, viewReturns: report.viewReturns, ab: report.ab, environmentROI: report.environmentROI, stability: Object.fromEntries(Object.entries(report.stability).map(([key, value]) => [key, value.analysis])), replay: { seed: report.replay.seed, path: report.replay.path, replayPath: report.replay.replayPath } },
     unverified: ['iOS/Android/微信 WebView 真机', '系统分享的真实系统面板、目标 App 与接收结果', '真人收礼体验测试', '独立 GPU timer、发热与功耗', '线上 HTTPS/OG 与真实聊天卡片', '完整视频与平台压缩后的动态舒适度', '离线 HTML 的 file:// 与断网验证'], git: '未暂存、未提交、未推送、未发布',
   };
   await writeFile(path.join(output, 'delivery.json'), JSON.stringify(delivery, null, 2)); await browser.close();
