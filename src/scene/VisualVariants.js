@@ -26,7 +26,7 @@ function sculptureBough(tier, branch) {
   };
 }
 
-export function sculptVolumePositions(positions, style) {
+export function sculptVolumePositions(positions, style, form = 'frost') {
   if (style === 'baseline') return;
   const count = positions.length / 3;
   for (let index = 0; index < count; index += 1) {
@@ -57,13 +57,48 @@ export function sculptVolumePositions(positions, style) {
     const candidateY = CONFIG.tree.baseY + bough.height * CONFIG.tree.height - droop + verticalJitter
       + (radial - 0.35) * bough.tilt + subbranch * radial * 0.025;
     const candidateZ = Math.sin(angle) * radius;
-    const layerFill = style === 'frost' ? 0.28 : 0.34;
+    const layered = style === 'frost' && form !== 'frost';
+    const layerFill = style === 'frost' ? (layered ? .32 : .28) : .34;
     let apex = clamp01((sourceHeight - 0.82) / 0.18);
     apex = apex * apex * (3 - 2 * apex) * 0.72;
     const sideFill = style === 'frost' ? 0.08 : 0.14;
     positions[offset] = THREE.MathUtils.lerp(candidateX * (1 - sideFill) + x * sideFill, x, apex);
     positions[offset + 1] = THREE.MathUtils.lerp(candidateY * (1 - layerFill) + y * layerFill, y, apex);
     positions[offset + 2] = THREE.MathUtils.lerp(candidateZ * (1 - sideFill) + z * sideFill, z, apex);
+    if (!layered) continue;
+    const shift = .095 * Math.sin(tier * 1.39 + branch * 2.27) * (1 - apex);
+    positions[offset + 1] += shift * (tier === 0 ? .25 : 1);
+    const upper = tier === CONFIG.tree.tierCount - 1;
+    if (hash01(index + 921) < .32) {
+      // Round 41: a second, staggered whorl between the main tiers.
+      const u = hash01(index * 1.937 + 17);
+      const k = (.19 + u * .73) * (.88 + .15 * Math.cos(branch * 5 + tier));
+      const a = bough.angle + .32 + .18 * u + subbranch * .16 * u;
+      const lift = .56 - .38 * u ** 1.6 + subbranch * .085 * u;
+      const h = bough.height + (lift + shift + verticalJitter) * (upper ? .42 : 1) / CONFIG.tree.height;
+      positions[offset] = Math.cos(a) * radiusAt(h) * k + x * .055;
+      positions[offset + 2] = Math.sin(a) * radiusAt(h) * k + z * .055;
+      positions[offset + 1] = CONFIG.tree.baseY + Math.min(1, h) * CONFIG.tree.height;
+    } else if (form === 'fan') {
+      // A high shoulder fans out into hanging pinnae. Lift the lowest whorl off the snow.
+      const fork = Math.max(0, (radial - .28) / .72);
+      const side = subbranch * (.12 + .10 * Math.sin(branch * 2 + tier));
+      const sweep = fork * (side + .085 * Math.sin(tier * 2 - branch));
+      const sag = .30 + .12 * Math.sin(branch * 2.4 + tier * 1.7);
+      const spread = radius * (1 - .095 * Math.abs(subbranch) * fork);
+      const blend = 1 - apex;
+      positions[offset] += (Math.cos(angle + sweep) * spread - candidateX) * blend;
+      positions[offset + 2] += (Math.sin(angle + sweep) * spread - candidateZ) * blend;
+      positions[offset + 1] += blend * (.25 + (tier === 0 ? .16 : 0) - sag * fork ** 1.55
+        - Math.abs(subbranch) * .10 * fork + .04 * Math.sin(8 * radial + branch));
+    }
+    if (upper && hash01(index + 766) < .19) {
+      const u = hash01(index * 3.15 + 37);
+      const tip = (.008 + .105 * (1 - u)) * radial;
+      positions[offset] = Math.cos(angle) * tip;
+      positions[offset + 1] = CONFIG.tree.baseY + CONFIG.tree.height - .34 + .51 * u;
+      positions[offset + 2] = Math.sin(angle) * tip;
+    }
   }
 }
 

@@ -247,7 +247,7 @@ function createPointLayer({ positions, sizes, phases, alphas, colors, micro, ran
   return { points, material };
 }
 
-function createVolume(random, count, palette, style = 'baseline') {
+function createVolume(random, count, palette, style, form) {
   const positions = [], sizes = [], phases = [], alphas = [], colors = [], microCandidates = [];
   const color = new THREE.Color();
   const champagne = new THREE.Color(CONFIG.palette.champagne);
@@ -305,7 +305,20 @@ function createVolume(random, count, palette, style = 'baseline') {
     if (outer) color.lerp(snowLight, upwardSnow * tipLight * 0.06);
     colors.push(color.r, color.g, color.b);
   }
-  sculptVolumePositions(positions, style);
+  const baseColorHash = hashValues(colors);
+  sculptVolumePositions(positions, style, form);
+  const relayered = style === 'frost' && form !== 'frost';
+  if (relayered) {
+    // The ridge and its shadow are baked in branch space. They rotate with the tree.
+    for (let j = 0; j < positions.length; j += 3) {
+      const x = positions[j], z = positions[j + 2], r = Math.hypot(x, z);
+      const low = 1 - smoothstep(((positions[j + 1] - CONFIG.tree.baseY) / CONFIG.tree.height - .28) / .31);
+      const face = (z - x * .42) / Math.max(.25, r);
+      const edge = smoothstep((r - .38) / .77);
+      const gain = form === 'fan' ? .12 + .32 * face + .18 * edge * Math.max(0, face) : .18 + .27 * face;
+      for (let c = 0; c < 3; c++) colors[j + c] *= 1 + low * edge * gain;
+    }
+  }
   if (style !== 'baseline') {
     microCandidates.length = 0;
     for (let index = 0; index < count; index += 1) {
@@ -314,7 +327,7 @@ function createVolume(random, count, palette, style = 'baseline') {
       if (Math.hypot(x, z) / Math.max(treeRadius(h), 0.001) > 0.42) microCandidates.push(index);
     }
   }
-  return { positions, sizes, phases, alphas, colors, microCandidates };
+  return { positions, sizes, phases, alphas, colors, microCandidates, baseColorHash, relayered };
 }
 
 function createRibbonPoints(random, count, palette, echo = false, branchSpec = null, style = 'baseline') {
@@ -356,7 +369,7 @@ function createRibbonPoints(random, count, palette, echo = false, branchSpec = n
   return { positions, sizes, phases, alphas, colors, crown: { selectedPointCount: selectedPoints.length, alphaBefore, alphaAfter } };
 }
 
-function createRibbonMesh(random, radiusScale, widthScale, opacity, palette, phaseOffset = 0, branchSpec = null, style = 'baseline') {
+function createRibbonMesh(random, radiusScale, widthScale, opacity, palette, phaseOffset, branchSpec, style, relayered) {
   const segments = 680;
   const positions = [], scatter = [], delays = [], uvs = [], colors = [], indices = [];
   let selectedVertices = 0;
@@ -378,7 +391,9 @@ function createRibbonMesh(random, radiusScale, widthScale, opacity, palette, pha
       uvs.push(heightRatio, side);
       colors.push(color.r, color.g, color.b);
     }
-    if (index < segments) {
+    const cells = CONFIG.tree.tierCount * CONFIG.tree.branchCount;
+    const crossing = Math.floor(index * cells / segments) !== Math.min(cells - 1, Math.floor((index + 1) * cells / segments));
+    if (index < segments && (!relayered || !crossing)) {
       const start = index * 2;
       indices.push(start, start + 1, start + 2, start + 1, start + 3, start + 2);
     }
@@ -610,7 +625,24 @@ function layerEvidence(name, layer) {
 
 function meshEvidence(name, ribbon) {
   const attributes = ribbon.mesh.geometry.attributes;
-  return { name, vertices: attributes.position.count, triangles: ribbon.mesh.geometry.index.count / 3, fingerprints: { position: hashValues(attributes.position.array), scatter: hashValues(attributes.aScatter.array), delay: hashValues(attributes.aDelay.array), color: hashValues(attributes.aColor.array) } };
+  const index = ribbon.mesh.geometry.index;
+  const rows = attributes.position.count / 2 - 1;
+  const linked = new Set();
+  for (let i = 0; i < index.count; i += 3) {
+    const ids = [index.getX(i), index.getX(i+1), index.getX(i+2)].map(v => Math.floor(v / 2));
+    if (Math.max(...ids) > Math.min(...ids)) linked.add(Math.min(...ids));
+  }
+  const span = row => new THREE.Vector3().fromBufferAttribute(attributes.position, 2 * row);
+  const cell = row => Math.min(55, Math.floor(row * 56 / rows));
+  const topology = { connectedCrossings: 0, removedCrossings: 0, maxConnected: 0, maxRemoved: 0 };
+  for (let row = 0; row < rows; row++) {
+    const present = linked.has(row);
+    if (cell(row) !== cell(row+1)) topology[present ? 'connectedCrossings' : 'removedCrossings']++;
+    const key = present ? 'maxConnected' : 'maxRemoved';
+    topology[key] = Math.max(topology[key], span(row).distanceTo(span(row+1)));
+  }
+  return { name, vertices: attributes.position.count, triangles: index.count / 3, topology,
+    fingerprints: { index: hashValues(index.array), position: hashValues(attributes.position.array), scatter: hashValues(attributes.aScatter.array), delay: hashValues(attributes.aDelay.array), color: hashValues(attributes.aColor.array) } };
 }
 
 function buildSheddingEvents() {
@@ -692,7 +724,7 @@ function createBranchShedding(volume, layer, group, enabled) {
   };
 }
 
-export function createTree(scene, quality, { branchesEnabled = false, rimeEnabled = true, sheddingEnabled = false, style = 'baseline' } = {}) {
+export function createTree(scene, quality, { branchesEnabled = false, rimeEnabled = true, sheddingEnabled = false, style = 'baseline', form = 'frost' } = {}) {
   const random = createRandom(CONFIG.seed);
   const group = new THREE.Group();
   scene.add(group);
@@ -713,10 +745,13 @@ export function createTree(scene, quality, { branchesEnabled = false, rimeEnable
     return layer;
   };
 
-  const volume = createVolume(random, quality.tree.volume, palette, style);
+  const volume = createVolume(random, quality.tree.volume, palette, style, form);
   volume.shedding = true;
   const microdetail = createTreeMicrodetail(group, volume, random, quality, { rimeEnabled, style });
   const volumeLayer = addLayer(volume, false, 'volume');
+  if (volume.relayered) volumeLayer.material.uniforms.uFullPixel.value = microdetail.semanticFullPixel;
+  Object.assign(styleInfo, { form, baseColorHash: volume.baseColorHash,
+    parentFullPixel: volumeLayer.material.uniforms.uFullPixel.value, childFullPixel: microdetail.semanticFullPixel });
   const ribbonData = createRibbonPoints(random, quality.tree.ribbon, ribbonPalette, false, branchesEnabled ? crownSpec : null, style);
   addLayer(ribbonData, false, 'ribbon');
   addLayer(createRibbonPoints(random, quality.tree.echo, palette, true, null, style), false, 'echo');
@@ -733,7 +768,7 @@ export function createTree(scene, quality, { branchesEnabled = false, rimeEnable
   ];
   let crownMesh = { selectedVertices: 0, opacityCompensation: 1 };
   for (const [index, [radius, width, opacity, phase]] of ribbonSettings.entries()) {
-    const ribbon = createRibbonMesh(random, radius, width, opacity, ribbonPalette, phase, branchesEnabled && index === 0 ? crownSpec : null, style);
+    const ribbon = createRibbonMesh(random, radius, width, opacity, ribbonPalette, phase, branchesEnabled && index === 0 ? crownSpec : null, style, volume.relayered);
     group.add(ribbon.mesh);
     ribbonMaterials.push(ribbon.material);
     if (index === 0) crownMesh = ribbon.crown;

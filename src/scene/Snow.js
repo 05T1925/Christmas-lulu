@@ -158,14 +158,14 @@ function createSnowLayer(random, count, layer, index, shapeEnabled) {
   return { points, material, raw: { positions, sizes, speeds, phases, alphas, drifts, shapes, rolls }, index };
 }
 
-export function createSnow(scene, quality, { shapeEnabled = true, crystalStyle = 'baseline' } = {}) {
+export function createSnow(scene, quality, { shapeEnabled = true, crystalStyle = 'baseline', entry, fullShader } = {}) {
   const random = createRandom(CONFIG.seed ^ 0xbb67ae85);
   const layers = CONFIG.snow.layers.map((layer, index) => {
     const result = createSnowLayer(random, quality.snow[index], layer, index, shapeEnabled);
     scene.add(result.points);
     return result;
   });
-  const signatures = createSignatureSnow(scene, quality, { style: crystalStyle });
+  const signatures = createSignatureSnow(scene, quality, { style: crystalStyle, entry, fullShader });
   let lastTime = 0;
   let lastCamera = null;
   const world = new THREE.Vector3();
@@ -237,7 +237,7 @@ export function createSnow(scene, quality, { shapeEnabled = true, crystalStyle =
     get focusBounds() { return signatures.focusBounds; },
     getDiagnostics: ordinaryDiagnostics,
     updateFocus(time, wind) { signatures.updateFocus(time, wind); },
-    update(time, camera, focusWeight = 0, wind) {
+    update(time, camera, focusWeight = 0, wind, reveal = 0) {
       lastTime = time;
       lastCamera = camera;
       for (const layer of layers) {
@@ -247,7 +247,7 @@ export function createSnow(scene, quality, { shapeEnabled = true, crystalStyle =
           layer.material.uniforms.uWindGust.value = wind.air;
         }
       }
-      signatures.update(time, camera, focusWeight, wind);
+      signatures.update(time, camera, focusWeight, wind, reveal);
     },
     get windReceiver() {
       return {

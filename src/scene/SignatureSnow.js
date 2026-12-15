@@ -250,7 +250,10 @@ function positionFor(flake, time, out, wind) {
   const phase = flake.phase;
   out.set(
     flake.base[0] + Math.sin(time * 0.19 + phase) * flake.drift + Math.sin(time / 7.5) * 0.08,
-    ((flake.base[1] - time * flake.speed) % CONFIG.snow.height + CONFIG.snow.height) % CONFIG.snow.height + CONFIG.snow.yMin,
+    // Match both position and vertical velocity at the hand-off. The hero never wraps.
+    flake.hero && time > 7.5
+      ? flake.base[1] - 7.5 * flake.speed + CONFIG.snow.yMin - 0.56 * Math.sin((time - 7.5) * flake.speed / 0.56)
+      : ((flake.base[1] - time * flake.speed) % CONFIG.snow.height + CONFIG.snow.height) % CONFIG.snow.height + CONFIG.snow.yMin,
     flake.base[2] + Math.cos(time * 0.16 + phase * 1.7) * flake.drift * 0.32,
   );
   if (wind) {
@@ -260,7 +263,7 @@ function positionFor(flake, time, out, wind) {
   return out;
 }
 
-export function createSignatureSnow(scene, quality, { style = 'baseline' } = {}) {
+export function createSignatureSnow(scene, quality, { style = 'baseline', entry = true, fullShader = false } = {}) {
   const random = createRandom(CONFIG.seed ^ 0x1f83d9ab);
   const count = quality.signatures;
   const signature = CONFIG.snow.signature;
@@ -274,6 +277,7 @@ export function createSignatureSnow(scene, quality, { style = 'baseline' } = {})
   for (let index = 0; index < count; index += 1) {
     const isFocus = index === signature.focusIndex;
     flakes.push({
+      hero: isFocus && entry,
       base: isFocus ? [...(quality.tier === 'mobile' ? signature.focusBaseMobile : signature.focusBase)] : [random.range(-6.5, 6.5), random.range(0, CONFIG.snow.height), random.range(-5, 5.5)],
       speed: isFocus ? signature.focusSpeed : random.range(0.14, 0.40),
       drift: isFocus ? signature.focusDrift : random.range(0.12, 0.46),
@@ -304,6 +308,7 @@ export function createSignatureSnow(scene, quality, { style = 'baseline' } = {})
   const material = new THREE.ShaderMaterial({
     uniforms: {
       uAtlas: { value: texture },
+      uBeacon: { value: 0 },
       uVariants: { value: signature.variants },
       uCameraRight: { value: new THREE.Vector3(1, 0, 0) },
       uCameraUp: { value: new THREE.Vector3(0, 1, 0) },
@@ -330,6 +335,7 @@ export function createSignatureSnow(scene, quality, { style = 'baseline' } = {})
       varying float vVariant;
       varying float vPixelSize;
       varying float vVisible;
+      varying float vHero;
       void main() {
         float roll = aRoll * (1.0 - aFocus * uFocusWeight);
         float c = cos(roll);
@@ -343,6 +349,7 @@ export function createSignatureSnow(scene, quality, { style = 'baseline' } = {})
         vVariant = aVariant;
         vPixelSize = aScale * uViewportHeight * uFovScale / max(-mv.z, 0.03);
         vVisible = aVisible;
+        vHero = aFocus;
       }
     `,
     fragmentShader: /* glsl */ `
@@ -351,10 +358,12 @@ export function createSignatureSnow(scene, quality, { style = 'baseline' } = {})
       uniform vec4 uLod;
       uniform vec4 uSemantic;
       uniform float uCrystalStyle;
+      uniform float uBeacon;
       varying vec2 vUv;
       varying float vVariant;
       varying float vPixelSize;
       varying float vVisible;
+      varying float vHero;
 
       float segmentDistance(vec2 p, vec2 a, vec2 b) {
         vec2 pa = p - a;
@@ -374,7 +383,8 @@ export function createSignatureSnow(scene, quality, { style = 'baseline' } = {})
         float microDetail = smoothstep(uSemantic.z, uSemantic.w, vPixelSize);
         float tertiary = 0.0;
         float spineMask = 0.0;
-        for (int arm = 0; arm < 6; arm++) {
+        // microDetail also vanishes below glyphDetail. Keep the unpruned path for paired captures.
+        ${fullShader ? '' : 'if (glyphDetail > 0.0)'} for (int arm = 0; arm < 6; arm++) {
           float angle = -1.5707963 + float(arm) * 1.0471976;
           float c = cos(-angle);
           float s = sin(-angle);
@@ -417,6 +427,11 @@ export function createSignatureSnow(scene, quality, { style = 'baseline' } = {})
         color = mix(color, vec3(0.80, 0.89, 0.92), clamp(semanticAlpha * 1.8, 0.0, 0.42));
         float detailFade = smoothstep(uLod.y, uLod.z, vPixelSize);
         alpha *= mix(0.76, 1.0, detailFade);
+        float cue = vHero * uBeacon;
+        float ice = smoothstep(0.065, 0.36, crystal.a);
+        float heart = 1.0 - smoothstep(0.035, 0.16, d);
+        alpha = mix(alpha, max(alpha, max(ice * 0.93, heart * 0.94)), cue);
+        color = mix(color, mix(vec3(0.71, 0.88, 0.98), vec3(1.16, 0.85, 0.42), heart), cue);
         if (alpha < 0.003) discard;
         gl_FragColor = vec4(color, alpha);
       }
@@ -454,9 +469,12 @@ export function createSignatureSnow(scene, quality, { style = 'baseline' } = {})
     positionFor(flakes[signature.focusIndex], time, focusPosition, wind);
   }
 
-  function updateFocusBounds(camera, focusWeight) {
-    const focusScale = signature.worldSize * (1 + (signature.focusScale - 1) * focusWeight);
-    const radius = focusScale * signature.crystalExtent * 0.5;
+  // GLSL mat2(c,-s,s,c) is column-major: the displayed roll is clockwise.
+  const focusRoll = () => -rolls[signature.focusIndex] * (1 - material.uniforms.uFocusWeight.value);
+  function updateFocusBounds(camera) {
+    const index = signature.focusIndex;
+    const radius = scales[index] * signature.crystalExtent * 0.5;
+    const viewZ = -viewPoint.copy(focusPosition).applyMatrix4(camera.matrixWorldInverse).z;
     let left = Infinity, top = Infinity, rightPx = -Infinity, bottom = -Infinity;
     for (const x of [-1, 1]) {
       for (const y of [-1, 1]) {
@@ -474,7 +492,12 @@ export function createSignatureSnow(scene, quality, { style = 'baseline' } = {})
     const viewportWidth = viewportHeight * camera.aspect;
     const centerX = (left + rightPx) / 2;
     const centerY = (top + bottom) / 2;
-    const fullyOffscreen = rightPx < 0 || left > viewportWidth || bottom < 0 || top > viewportHeight;
+    const fullyOffscreen = !visible[index] || viewZ <= camera.near || viewZ >= camera.far
+      || rightPx < 0 || left > viewportWidth || bottom < 0 || top > viewportHeight;
+    const hitRadius = Math.max(22, Math.max(width, height) / 2 + 4);
+    const cue = material.uniforms.uBeacon.value;
+    const discoverable = !fullyOffscreen && cue > .25 && centerX >= hitRadius && centerX <= viewportWidth - hitRadius
+      && centerY >= hitRadius && centerY <= viewportHeight - hitRadius;
     const centerErrorNormalized = Math.hypot(centerX - viewportWidth / 2, centerY - viewportHeight / 2)
       / Math.hypot(viewportWidth / 2, viewportHeight / 2);
     focusBounds = {
@@ -485,6 +508,9 @@ export function createSignatureSnow(scene, quality, { style = 'baseline' } = {})
       viewportWidth,
       viewportHeight,
       fullyOffscreen,
+      id: `signature-${index}`, discoverable, cue, hitRadius, viewZ,
+      world: focusPosition.toArray(), scale: scales[index], roll: focusRoll(),
+      instanceRoll: rolls[index], fullShader, entry,
       centerErrorNormalized,
     };
   }
@@ -520,9 +546,8 @@ export function createSignatureSnow(scene, quality, { style = 'baseline' } = {})
     },
     updateFocus,
     getFocusAnchor(local, camera, focusWeight, out) {
-      const flake = flakes[signature.focusIndex];
-      const scale = flake.scale * (1 + (signature.focusScale - 1) * focusWeight);
-      const roll = rolls[signature.focusIndex] * (1 - focusWeight);
+      const scale = scales[signature.focusIndex];
+      const roll = focusRoll();
       const c = Math.cos(roll);
       const s = Math.sin(roll);
       const x = (local[0] * c - local[1] * s) * scale;
@@ -531,7 +556,7 @@ export function createSignatureSnow(scene, quality, { style = 'baseline' } = {})
       up.setFromMatrixColumn(camera.matrixWorld, 1);
       return out.copy(focusPosition).addScaledVector(right, x).addScaledVector(up, y);
     },
-    update(time, camera, focusWeight, wind) {
+    update(time, camera, focusWeight, wind, reveal = 0) {
       updateFocus(time, wind);
       right.setFromMatrixColumn(camera.matrixWorld, 0);
       up.setFromMatrixColumn(camera.matrixWorld, 1);
@@ -565,7 +590,19 @@ export function createSignatureSnow(scene, quality, { style = 'baseline' } = {})
         positionFor(flake, time, sphere.center, wind);
         sphere.center.toArray(offsets, index * 3);
         const isFocus = index === signature.focusIndex;
-        const scale = flake.scale * (isFocus ? 1 + (signature.focusScale - 1) * focusWeight : 1);
+        let scale = flake.scale * (isFocus ? 1 + (signature.focusScale - 1) * focusWeight : 1);
+        if (isFocus) {
+          const depth = -viewPoint.copy(sphere.center).applyMatrix4(camera.matrixWorldInverse).z;
+          const px = viewportHeight * material.uniforms.uFovScale.value * signature.crystalExtent / Math.max(camera.near, depth);
+          const native = scale * px;
+          // Do not pin an off-screen source to the glass. Fade the cue as the touch disc exits.
+          const edge = Math.min(viewportWidth / 2 - Math.abs(viewPoint.x) * px / signature.crystalExtent,
+            viewportHeight / 2 - Math.abs(viewPoint.y) * px / signature.crystalExtent);
+          const cue = flake.hero && depth > camera.near ? reveal * smoothstep((edge - 22) / 10)
+            * (1 - smoothstep((native - 30) / 36)) : 0;
+          material.uniforms.uBeacon.value = cue;
+          scale += cue * Math.max(0, 26 - native) / px;
+        }
         scales[index] = scale;
         sphere.radius = scale * 0.75;
         const isVisible = frustum.intersectsSphere(sphere);
@@ -585,7 +622,7 @@ export function createSignatureSnow(scene, quality, { style = 'baseline' } = {})
           semanticDetail.micro = smoothstep((pixels - semantic.z) / (semantic.w - semantic.z));
         }
       }
-      updateFocusBounds(camera, focusWeight);
+      updateFocusBounds(camera);
       geometry.getAttribute('aOffset').needsUpdate = true;
       geometry.getAttribute('aScale').needsUpdate = true;
       geometry.getAttribute('aVisible').needsUpdate = true;

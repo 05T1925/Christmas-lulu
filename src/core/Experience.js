@@ -34,6 +34,11 @@ export class Experience {
     this.treeStyle = ['frost', 'sculpture', 'baseline'].includes(requestedTreeStyle) ? requestedTreeStyle : 'frost';
     this.crystalStyle = ['window', 'dendrite', 'baseline'].includes(requestedCrystalStyle) ? requestedCrystalStyle : 'window';
     this.vista = this.params.get('vista') !== 'off';
+    const requestedForm = this.params.get('branch-form');
+    this.branchForm = this.treeStyle !== 'frost' ? 'frost'
+      : ['frost', 'stagger', 'fan'].includes(requestedForm) ? requestedForm : 'fan';
+    this.controlsLayout = this.params.get('controls-layout') === 'split' ? 'split' : 'compact';
+    document.body.dataset.controlsLayout = this.controlsLayout;
     document.body.classList.toggle('has-landscape-direction', this.landscapeDirection);
     this.record = this.params.get('record') === '1';
     this.reviewState = ['tree', 'scatter', 'xsy'].includes(this.params.get('state')) ? this.params.get('state') : null;
@@ -101,8 +106,11 @@ export class Experience {
       vista: this.vista,
     });
     this.ground = createGround(this.scene, this.quality);
-    this.tree = createTree(this.scene, this.quality, { branchesEnabled: this.params.get('crown-branches') === 'on', rimeEnabled: this.params.get('rime') === 'on', sheddingEnabled: this.params.get('branch-shedding') === 'on', style: this.treeStyle });
-    this.snow = createSnow(this.scene, this.quality, { shapeEnabled: this.params.get('snow-shapes') === 'on', crystalStyle: this.crystalStyle });
+    this.tree = createTree(this.scene, this.quality, { branchesEnabled: this.params.get('crown-branches') === 'on', rimeEnabled: this.params.get('rime') === 'on', sheddingEnabled: this.params.get('branch-shedding') === 'on', style: this.treeStyle, form: this.branchForm });
+    this.snow = createSnow(this.scene, this.quality, {
+      shapeEnabled: this.params.get('snow-shapes') === 'on', crystalStyle: this.crystalStyle,
+      entry: this.params.get('snow-entry') !== 'off', fullShader: this.reviewSeek && this.params.get('crystal-loop') === 'full',
+    });
     this.name = createNameReveal(this.scene, this.quality, { fontOverride: this.params.get('font') || fontOverride });
     this.skyStory = createSkyStory(this.scene, { enabled: this.params.get('sky-story') !== 'off' });
     this.actorBridge = {
@@ -117,6 +125,9 @@ export class Experience {
       disabled: this.record,
       reducedMotion: this.reducedMotion,
       onToggle: () => this.toggle(),
+      canTap: () => !this.paused && !this.failed && !document.hidden && this.readingPanel?.hidden,
+      getSnowTarget: () => this.gather >= .98 && this.targetGather === 1 && this.nameGather >= .995
+        && !this.record ? this.snow.focusBounds : null,
       onPause: () => this.togglePause(),
       onInput: (inputAt) => this.requestRender(inputAt),
       onViewInput: () => this.tour?.takeover(),
@@ -399,13 +410,14 @@ export class Experience {
     const viewport = window.visualViewport;
     const scale = viewport?.scale || 1;
     const visible = this.readingManual || scale >= 1.75 || this.readingQuery?.matches;
+    if (visible && this.readingPanel.hidden) this.interaction.cancelPointers();
     this.readingPanel.hidden = !visible;
     this.readingToggle?.setAttribute('aria-expanded', String(Boolean(visible)));
     this.readingToggle?.setAttribute('aria-label', visible ? '关闭文字阅读' : '打开文字阅读');
     document.body.classList.toggle('is-reading-zoom', scale >= 1.75);
     if (!visible) return;
-    const reserveControls = this.tour?.active && scale < 1.75 ? 70 : 0;
-    const width = Math.min(330, Math.max(150, (viewport?.width || this.width || window.innerWidth) - 24 - reserveControls));
+    const reserveControls = scale < 1.75 && (this.tour?.active || window.innerWidth <= 700) ? 58 : 0;
+    const width = Math.min(330, Math.max(136, (viewport?.width || this.width || window.innerWidth) - 24 - reserveControls));
     const height = Math.max(120, (viewport?.height || this.height || window.innerHeight) - 24);
     this.readingPanel.style.left = `${(viewport?.offsetLeft || 0) + 12}px`;
     this.readingPanel.style.top = `${(viewport?.offsetTop || 0) + 12}px`;
@@ -433,6 +445,7 @@ export class Experience {
     const width = Math.max(1, Math.round(bounds.width || window.innerWidth));
     const height = Math.max(1, Math.round(bounds.height || window.innerHeight));
     const pixelRatio = this.reviewDpr ?? Math.min(Math.max(window.devicePixelRatio || 1, 1), this.quality.dprCap);
+    if (this.width !== width || this.height !== height) this.interaction.cancelPointers();
     this.width = width;
     this.height = height;
     this.pixelRatio = pixelRatio;
@@ -479,6 +492,7 @@ export class Experience {
 
   togglePause() {
     if (this.record || this.failed) return;
+    this.interaction.cancelPointers();
     this.paused = !this.paused;
     if (this.paused) this.tour?.pause();
     document.body.classList.toggle('is-paused', this.paused);
@@ -613,8 +627,10 @@ export class Experience {
   }
 
   handleVisibility() {
-    if (document.hidden) this.stop();
-    else this.start();
+    if (document.hidden) {
+      this.interaction.cancelPointers();
+      this.stop();
+    } else this.start();
   }
 
   handleMotionPreference(reduced) {
@@ -713,7 +729,9 @@ export class Experience {
         allow: !this.reducedMotion && this.storyProgress >= 0.9999 && this.nameGather >= 0.995 && this.gather > 0.96 && zoom.zoom < CONFIG.camera.presets.flake,
       });
       this.ground.update(this.time, this.wind.state);
-      this.snow.update(this.time, this.camera, zoom.focusWeight, this.wind.state);
+      const reveal = this.record ? 0 : smootherstep((this.nameGather - .85) / .15)
+        * smootherstep((this.gather - .75) / .25) * (1 - smootherstep((zoom.zoom - .38) / .10));
+      this.snow.update(this.time, this.camera, zoom.focusWeight, this.wind.state, reveal);
       this.snowfield.update(this.time, zoom.environmentWeight, skyState.aftermathWeight, this.camera);
       this.environment.update(zoom, this.camera, this.gather);
       this.aurora.update(this.time, zoom.environmentWeight, this.wind.state, this.camera);
@@ -791,7 +809,7 @@ export class Experience {
         failureReason: this.failureReason || null,
         qualityTier: this.quality.tier,
         treeParticles: this.tree.count,
-        visualSelection: { treeStyle: this.treeStyle, crystalStyle: this.crystalStyle, vista: this.vista },
+        visualSelection: { treeStyle: this.treeStyle, branchForm: this.branchForm, controls: this.controlsLayout, crystalStyle: this.crystalStyle, vista: this.vista },
         signatureVisualStyle: this.snow.signatureVisualStyle,
         tree: this.tree.getDiagnostics(),
         microCapacity: this.tree.microCapacity,
@@ -831,6 +849,7 @@ export class Experience {
         nameCanvasPixels: this.name.canvasSize,
         nameGather: Number(this.nameGather.toFixed(4)),
         nameStable: this.name.stable,
+        nameOpacity: this.name.opacity,
         nameFont: this.name.font,
         nameLetterCounts: this.name.letterCounts,
         nameLetterProgress: this.name.letterProgress.map((value) => Number(value.toFixed(4))),
@@ -879,6 +898,7 @@ export class Experience {
         activeLoopCount: this.raf !== null ? 1 : 0,
         renderedFrameCount: this.renderedFrameCount,
         resources: { ...this.renderer.info.memory },
+        renderTargets: this.post.targetCount,
         time: Number(this.time.toFixed(3)),
         gpu: this.gpuDescription(),
         camera: {

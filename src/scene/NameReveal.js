@@ -334,6 +334,7 @@ export function createNameReveal(scene, quality, { fontOverride = null } = {}) {
     get letterProgress() { return [...letterProgress]; },
     get sweepPlayed() { return sweepPlayed; },
     get stable() { return material.uniforms.uGather.value > 0.995; },
+    get opacity() { return material.uniforms.uOpacity.value; },
     get actorDiagnostics() {
       return {
         contract: {
@@ -374,11 +375,13 @@ export function createNameReveal(scene, quality, { fontOverride = null } = {}) {
       updateActors(gather, actorSource);
       letterProgress = averageDelays.map((delay) => smootherstep((gather - delay) / 0.715));
       if (sweep >= 1) sweepPlayed = true;
-      if (lockup && Math.abs(gather * visibility - lastCssValue) > 0.003) {
-        lockup.style.setProperty('--name', (gather * visibility).toFixed(3));
-        lockup.classList.toggle('is-stable', gather > 0.995);
-        lastCssValue = gather;
+      // Cache the serialized opacity, not gather: zoom can hide the DOM after gather ends.
+      const cssValue = (gather * visibility).toFixed(3);
+      if (lockup && cssValue !== lastCssValue) {
+        lockup.style.setProperty('--name', cssValue);
+        lastCssValue = cssValue;
       }
+      lockup?.classList.toggle('is-stable', gather > 0.995);
     },
     resize(width, height, pixelRatio) {
       material.uniforms.uResolution.value.set(width, height);

@@ -25,7 +25,7 @@ export function createTreeMicrodetail(group, volume, random, quality, { rimeEnab
   const clusterCount = Math.min(quality.microClusters, volume.positions.length / 3);
   const children = quality.microChildren;
   const fullPixel = quality.tier === 'desktop' ? CONFIG.tree.micro.fullPixelDesktop : CONFIG.tree.micro.fullPixel;
-  const semanticFullPixel = style === 'frost' && quality.tier === 'mobile' ? 3.45 : fullPixel;
+  const semanticFullPixel = style === 'frost' && (quality.tier === 'mobile' || volume.relayered) ? 3.45 : fullPixel;
   const positions = [], offsets = [], scatter = [], sizes = [], parentSizes = [], phases = [], alphas = [], colors = [];
   const rime = [], rimeDirections = [];
   const wind = new THREE.Vector2(...windDirection).normalize();
@@ -217,6 +217,7 @@ export function createTreeMicrodetail(group, volume, random, quality, { rimeEnab
 
   return {
     capacity: clusterCount * children,
+    get semanticFullPixel() { return material.uniforms.uFullPixel.value; },
     get activeChildren() { return activeChildren; },
     get effectiveChildren() { return activationWeight; },
     get visibleClusters() { return visibleClusters; },

@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { clamp01, smoothstep } from '../utils/random.js';
 
 export function createInteraction({
-  canvas, camera, onToggle, onPause, onInput, onViewInput,
+  canvas, camera, onToggle, onPause, onInput, onViewInput, getSnowTarget, canTap,
   disabled = false, reducedMotion = false,
 }) {
   let zoom = CONFIG.camera.presets.tree;
@@ -319,8 +319,28 @@ export function createInteraction({
     } catch { /* Capture may already have been released by the browser. */ }
   }
 
+  function tapTarget(event) {
+    if (disabled || Math.max(zoom, zoomTarget) > CONFIG.camera.presets.detail + 1e-6 || !canTap()) return null;
+    // Pointer capture retargets up even if another element now covers the canvas.
+    if (event.type === 'pointerup' && document.elementFromPoint(event.clientX, event.clientY) !== canvas) return null;
+    const target = getSnowTarget();
+    if (!target?.discoverable) return 'background';
+    const r = canvas.getBoundingClientRect();
+    const x = event.clientX - r.left, y = event.clientY - r.top;
+    if (Math.hypot(x - target.centerX, y - target.centerY) > target.hitRadius) return 'background';
+    return document.elementFromPoint(r.left + target.centerX, r.top + target.centerY) === canvas ? target.id : null;
+  }
+
+  function cancelPointers() {
+    const ids = [...pointers.keys()];
+    pointers.clear();
+    for (const id of ids) releaseCapture(id);
+    if (ids.length) { moved = true; rebuildGestureBasis(); }
+  }
+
   const onPointerDown = (event) => {
-    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const pressed = !pointers.size && event.button === 0 ? tapTarget(event) : null;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, pressed });
     try { canvas.setPointerCapture?.(event.pointerId); } catch { /* Synthetic events may not own capture. */ }
     if (pointers.size === 1) {
       const pointer = pointers.get(event.pointerId);
@@ -332,7 +352,9 @@ export function createInteraction({
 
   const onPointerMove = (event) => {
     if (!pointers.has(event.pointerId)) return;
-    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const pointer = pointers.get(event.pointerId);
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
     if (pointers.size > 1) {
       if (gestureState !== 'pinch' || pinchDistance <= 0) {
         resetPinchBasis(event);
@@ -378,10 +400,19 @@ export function createInteraction({
     const isLastPointer = pointers.size === 1;
     const canToggle = !cancelled && isLastPointer && !moved && !disabled
       && performance.now() - startTime <= CONFIG.interaction.tapDuration;
+    const { pressed } = pointers.get(event.pointerId);
     pointers.delete(event.pointerId);
     releaseCapture(event.pointerId);
     rebuildGestureBasis(event);
-    if (canToggle) onToggle();
+    // A drifting or newly occluded crystal never falls through to scatter.
+    if (!canToggle || !pressed || Math.hypot(event.clientX - startX, event.clientY - startY) > CONFIG.interaction.tapSlop
+        || tapTarget(event) !== pressed) return;
+    if (pressed === 'background') onToggle();
+    else {
+      // A user can wheel all the way back without consuming the button's return slot.
+      if (focusSession) clearPreviousView();
+      focusSignature();
+    }
   }
 
   const onPointerUp = (event) => finishPointer(event, false);
@@ -431,7 +462,8 @@ export function createInteraction({
     } else if (event.key.toLowerCase() === 'p' || event.key === ' ') {
       event.preventDefault();
       onPause?.();
-    } else if (event.key === 'Enter' && event.target === canvas) {
+    } else if (event.key === 'Enter' && event.target === canvas && canTap() && !focusSession
+        && Math.max(zoom, zoomTarget) <= CONFIG.camera.presets.detail) {
       event.preventDefault();
       onToggle();
     }
@@ -468,6 +500,7 @@ export function createInteraction({
 
   return {
     target,
+    cancelPointers,
     update(delta, time, nextFocusPosition) {
       focusPosition = nextFocusPosition;
       const zoomEase = isReduced ? 1 : 1 - Math.exp(-CONFIG.camera.zoomDamping * delta);
@@ -477,6 +510,12 @@ export function createInteraction({
       pitch += (pitchTarget - pitch) * orbitEase;
       anchor.lerp(anchorTarget, orbitEase);
       panOffset.lerp(panTarget, orbitEase);
+      // End damping at the actual target, including non-default orbit returns.
+      if (Math.abs(zoom - zoomTarget) < 0.00005) zoom = zoomTarget;
+      if (Math.abs(yaw - yawTarget) < 1e-6) yaw = yawTarget;
+      if (Math.abs(pitch - pitchTarget) < 1e-6) pitch = pitchTarget;
+      if (anchor.distanceToSquared(anchorTarget) < 1e-12) anchor.copy(anchorTarget);
+      if (panOffset.distanceToSquared(panTarget) < 1e-12) panOffset.copy(panTarget);
       const focus = focusWeight();
       target.copy(anchor).lerp(focusPosition, focus).add(panOffset);
       const distance = distanceAt(zoom);

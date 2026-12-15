@@ -73,6 +73,11 @@ export function createPostProcessing(renderer, scene, camera, width, height, pix
   composer.addPass(output);
 
   return {
+    get targetCount() {
+      const targets = [composer.renderTarget1, composer.renderTarget2, bloom.renderTargetBright,
+        ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical];
+      return new Set(targets.filter(t => t?.isWebGLRenderTarget)).size;
+    },
     render(time, delta, { detail = 0, nameStable = 0 } = {}) {
       grade.uniforms.uTime.value = time;
       const detailAttenuation = 1 - detail * (1 - CONFIG.post.detailBloomFactor);
