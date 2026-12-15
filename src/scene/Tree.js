@@ -32,6 +32,7 @@ const pointVertexShader = /* glsl */ `
   uniform float uScatterWindSpeed;
   uniform float uGlobalFade;
   uniform float uStoryResponse;
+  uniform vec2 uFlow; // shared envelope, asymmetric path flag
 #ifdef USE_SHED
   attribute float aShedSource;
   uniform vec4 uShedEvents;
@@ -43,9 +44,45 @@ const pointVertexShader = /* glsl */ `
   void main() {
     float local = clamp((uGather - aPhase * uGatherDelay) / uGatherWindow, 0.0, 1.0);
     local = local * local * (3.0 - 2.0 * local);
+    float wave = uFlow.x;
+    float band = 0.0;
+    if (wave > 0.0) {
+      band = floor(min(aPhase * 3.0, 2.999));
+      local += wave * 0.348 * (1.0 - band) * local * (1.0 - local);
+    }
     vec3 p = mix(aScatter, position, local);
     float arc = sin(local * 3.14159265);
     p.xz += vec2(-aScatter.z, aScatter.x) * arc * uScatterArc;
+    float crest = 0.0;
+    if (wave > 0.0) {
+      float h = 0.64 * aScatter.y + 0.32 * position.y;
+      float bank = smoothstep(-0.18, 0.18, h);
+      float travel = wave * (1.0 - 0.18 * band);
+      float crosswind = (1.0 - 2.0 * bank) * travel;
+      p.x += crosswind * (0.58 + 0.28 * sin(p.z + h));
+      float sweep = (uGather - 0.5) * 2.6;
+      float x = 0.94*p.x + 0.30*p.z + sweep;
+      float path, spread;
+      if (uFlow.y < 0.5) {
+        float bend = 0.72*sin(1.38*x) + 0.21*cos(0.81*x + 0.55*p.z);
+        path = mix(-0.47 - bend*0.75, 0.54 + bend, bank);
+        spread = 0.09*h + 0.17*sin(12.0*aPhase + 0.84*x);
+        crest = travel * (0.4 + 0.6*smoothstep(0.26, 0.84, abs(bend)));
+      } else {
+        // A wide rising bow and a lower, delayed eddy. They pass at different depths.
+        float trail = sin(11.7*aPhase + 0.73*x);
+        p.z += crosswind * (0.53 + 0.21*trail);
+        x = 0.88*p.x + 0.47*p.z + sweep;
+        float low = -0.38 - 0.92*sin(1.32*x - 0.16 + 0.18*sweep) + 0.21*x;
+        float high = 0.35 + 1.12*sin(1.04*x + 0.22) - 0.14*x + 0.11*p.z;
+        path = mix(low,high,bank);
+        spread = 0.074*h + trail*(0.13 + 0.048*abs(x)) + 0.063*sin(2.7*x + h);
+        crest = travel * (0.24 + 0.46*smoothstep(0.24, 1.18, abs(path)));
+      }
+      // The slowest tail stays loose, so the mid-pose is powder rather than two tubes.
+      float compression = 0.985 - 0.065*band - 0.32*step(0.82,aPhase);
+      p.y = mix(p.y, path + spread, wave*compression);
+    }
 
     float phase = aPhase * 6.2831853;
     vec3 drift = vec3(
@@ -86,7 +123,7 @@ const pointVertexShader = /* glsl */ `
 #ifdef USE_SHED
     vAlpha *= mix(1.0, 1.0 - smoothstep(0.28, 1.0, shedAge), shedWeight);
 #endif
-    vColor = aColor;
+    vColor = aColor * (vec3(1.0) + vec3(0.32, 0.53, 0.62) * crest);
   }
 `;
 
@@ -229,6 +266,7 @@ function createPointLayer({ positions, sizes, phases, alphas, colors, micro, ran
       uScatterWindSpeed: { value: CONFIG.tree.scatterWindSpeed },
       uGlobalFade: { value: 1 },
       uStoryResponse: { value: 0 },
+      uFlow: { value: new THREE.Vector2() },
     },
     vertexShader: pointVertexShader,
     fragmentShader: glint ? glintFragmentShader : pointFragmentShader,
@@ -807,6 +845,9 @@ export function createTree(scene, quality, { branchesEnabled = false, rimeEnable
           modifiedLayers: branchesEnabled ? ['ribbon', 'mesh-0'] : [],
           expandedToSecondLayer: false,
         },
+        flow: { envelope: materials[0].uniforms.uFlow.value.x,
+          strips: ribbonMaterials.map(m => m.uniforms.uGlobalFade.value),
+          parent: materials[0].uniforms.uMicroDetail.value },
         particleCount: count,
         layers: layerEvidences,
         meshes: meshEvidences,
@@ -820,17 +861,26 @@ export function createTree(scene, quality, { branchesEnabled = false, rimeEnable
       group.rotation.z = Math.sin(time * 0.31) * 0.004 * motionScale;
       const breath = 1 + Math.sin(time * CONFIG.tree.breathSpeed) * CONFIG.tree.breathAmount * motionScale;
       group.scale.setScalar(breath);
+      const flow = sheddingOptions?.resonance;
+      const arc = flow === 'arc';
+      const enabled = (arc || flow === 'wave') && motionScale > 0;
+      // Compute the shared envelope once, not for each point. Both end poses bypass the field.
+      const wave = enabled ? smoothstep((gather - .035) / (arc ? .355 : .415))
+        * (1 - smoothstep((gather - (arc ? .61 : .59)) / (arc ? .37 : .39))) : 0;
+      const strips = enabled ? smoothstep((gather - .74) / .24) : 1;
+      const parentMix = enabled ? smoothstep((gather - .96) / .04) : 1;
       for (const material of materials) {
         material.uniforms.uTime.value = time;
         material.uniforms.uGather.value = gather;
-        material.uniforms.uMicroDetail.value = microDetail;
+        material.uniforms.uMicroDetail.value = microDetail * parentMix;
+        material.uniforms.uFlow.value.set(wave, arc ? 1 : 0);
         material.uniforms.uGlobalFade.value = globalFade;
         material.uniforms.uStoryResponse.value = skyStory?.aftermathWeight || 0;
       }
       for (const material of ribbonMaterials) {
         material.uniforms.uTime.value = time;
         material.uniforms.uGather.value = gather;
-        material.uniforms.uGlobalFade.value = globalFade;
+        material.uniforms.uGlobalFade.value = globalFade * strips;
       }
       star.update(time, gather, camera, globalFade, skyStory);
       microdetail.update(time, gather, camera, microDetail * globalFade, semanticZoom);

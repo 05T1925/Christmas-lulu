@@ -44,6 +44,7 @@ export function createGround(scene, quality) {
       uPixelRatio: { value: 1 },
       uSizeScale: { value: 1 },
       uDriftSpeed: { value: CONFIG.ground.driftSpeed },
+      uShelter: { value: 0 },
       uWindDir: { value: new THREE.Vector2(0.94, 0.342).normalize() },
       uWindGust: { value: 0 },
     },
@@ -56,6 +57,7 @@ export function createGround(scene, quality) {
       uniform float uPixelRatio;
       uniform float uSizeScale;
       uniform float uDriftSpeed;
+      uniform float uShelter;
       uniform vec2 uWindDir;
       uniform float uWindGust;
       varying float vAlpha;
@@ -72,6 +74,8 @@ export function createGround(scene, quality) {
         gl_Position = projectionMatrix * mv;
         float distanceFade = 1.0 - smoothstep(13.0, 25.0, depth) * 0.52;
         vAlpha = aAlpha * distanceFade * (0.86 + 0.14 * sin(uTime * 0.38 + phase * 4.0));
+        float cover = 1.0 - smoothstep(0.92, 3.36, length(p.xz * vec2(0.88, 1.0)));
+        vAlpha *= 1.0 - 0.61 * cover * uShelter;
         vColor = aColor;
       }
     `,
@@ -135,7 +139,9 @@ export function createGround(scene, quality) {
 
   return {
     count: quality.ground,
-    update(time, wind) {
+    update(time, wind, shelter = 0) {
+      material.uniforms.uShelter.value = shelter;
+      glowMaterial.uniforms.uOpacity.value = CONFIG.ground.glowOpacity * (1 - 0.53 * shelter);
       material.uniforms.uTime.value = time;
       if (wind) {
         material.uniforms.uWindDir.value.copy(wind.direction);

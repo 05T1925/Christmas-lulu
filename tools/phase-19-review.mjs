@@ -9,8 +9,15 @@ import { CONFIG } from '../src/config.js';
 
 export const baseline19 = '4fc9b109b03f3ca394c9ae8020b5ad6afdcc7d13';
 const root = fileURLToPath(new URL('../', import.meta.url));
-const oldRoot = path.join(root, '.workbuddy/phase19-4fc9b10');
-const dir = 'artifacts/reviews/phase-19';
+export const baseline20 = '35ea9fcea0c9558adc26120ccec9cc0c8e8402e2';
+// Each review process owns one route. Never fall back to 19 for a later phase.
+export function reviewRoute(phase) {
+  if (![19,20].includes(phase)) throw Error(`No review route for phase ${phase}`);
+  const ref = phase === 20 ? baseline20 : baseline19;
+  return Object.freeze({phase, ref, oldRoot: path.join(root, `.workbuddy/phase${phase}-${ref.slice(0,7)}`),
+    dir:`artifacts/reviews/phase-${phase}`, prior:`artifacts/reviews/phase-${phase-1}`});
+}
+const {phase,ref,oldRoot,dir,prior} = reviewRoute(Math.max(19, Number(process.env.REVIEW_OUTPUT_PHASE || 19)));
 const json = async (file, data) => writeFile(path.join(root, dir, file), JSON.stringify(data, null, 2));
 const load = async file => JSON.parse(await readFile(path.join(root, dir, file), 'utf8'));
 const diag = p => p.evaluate(() => window.__AURORA__.getDiagnostics());
@@ -110,6 +117,7 @@ async function withPreview(folder, run) {
 }
 async function cli() {
   const mode=process.argv[2];
+  if(phase===20 && ['red','isolate'].includes(mode))throw Error('Use stage 20 independent/firstInputs fixtures');
   const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-webgl','--ignore-gpu-blocklist']});
   try {await withPreview(mode==='red'?oldRoot:root,async url=>{
     const ctx={url,browser,errors:[]};
@@ -373,7 +381,7 @@ export async function installTimeline(page){
     let recording=false,start=0,previous=null;
     const log=(kind,detail)=>{if(recording)events.push({at:now(),kind,detail});};
     for(const type of ['pointerdown','pointerup','pointercancel','keydown','wheel','click']){
-      document.addEventListener(type,e=>log(type,{target:e.target.closest?.('button,canvas')?.id || '',pointer:e.pointerType,key:['f','0','p','F','ArrowRight'].includes(e.key)?e.key:undefined}),true);
+      document.addEventListener(type,e=>log(type,{target:e.target.closest?.('button,canvas')?.id || '',pointer:e.pointerType,key:['f','0','p','F','ArrowRight','Enter','Tab'].includes(e.key)?e.key:undefined}),true);
     }
     document.addEventListener('visibilitychange',()=>log('hidden',document.hidden));
     // Observe the application state transition, not the input timestamp as a proxy.
@@ -385,11 +393,15 @@ export async function installTimeline(page){
       }).observe(document.body,{attributes:true,attributeFilter:['class']});
     });
     window.requestAnimationFrame=fn=>{
-      if(!recording || !/this\.frame\(/.test(String(fn)))return rawRAF(fn);
+      if(!/this\.frame\(/.test(String(fn)))return rawRAF(fn);
       return rawRAF(t=>{
         if(!recording)return fn(t);
         const before=now(),gap=previous===null?null:t-previous;previous=t;
-        try{return fn(t);}finally{rows.push([t,gap,before,now()-before]);}
+        try{return fn(t);}finally{
+          const row=[t,gap,before,now()-before];
+          if(window.__recordMorph)row.push(window.__AURORA__.getMorphState());
+          rows.push(row);
+        }
       });
     };
     const supported=PerformanceObserver.supportedEntryTypes;
@@ -409,9 +421,15 @@ export async function installTimeline(page){
       const observer=new PerformanceObserver(list=>process(list.getEntries()));
       observer.observe({type:'event',durationThreshold:16});observers.push(()=>process(observer.takeRecords()));
     }
-    window.__stageTiming={log,start(){start=now();recording=true;log('start');},stop(){
+    let initialFrame;
+    window.__stageTiming={log,start(){
+      initialFrame=window.__AURORA__.getDiagnostics().renderedFrameCount;
+      start=now();recording=true;log('start');
+    },stop(){
       observers.forEach(flush=>flush());const stop=now();recording=false;
-      return {clock:'performance.now() / ms; RAF timestamp, raw interval, callback entry, callback CPU wall time',start,stop,rows,events,longTasks,loaf,inputs,eventTimingSupported:supported.includes('event'),loafSupported:supported.includes('long-animation-frame'),longTaskSupported:supported.includes('longtask')};
+      const rendered=window.__AURORA__.getDiagnostics().renderedFrameCount-initialFrame;
+      const coverage={rendered,captured:rows.length,ratio:rows.length/rendered};
+      return {clock:'performance.now() / ms; RAF timestamp, raw interval, callback entry, callback CPU wall time',start,stop,coverage,rows,events,longTasks,loaf,inputs,eventTimingSupported:supported.includes('event'),loafSupported:supported.includes('long-animation-frame'),longTaskSupported:supported.includes('longtask')};
     }};
   });
 }
@@ -443,6 +461,8 @@ export async function finishTimeline(page,name){
   if(active.length<30)throw Error(`no application RAF trace: ${name}`);
   const foreground=gaps.filter(g=>g.category==='foreground');
   const summary={path:`${dir}/timing/${name}.json`,duration:data.stop-data.start,samples:data.rows.length,activeIntervals:active.length,foregroundFps:1000*active.length/active.reduce((a,b)=>a+b,0),rawOver50:gaps.length,foregroundOver50:foreground.length,foregroundMax:Math.max(...active),pauseOrHiddenOver50:gaps.filter(g=>g.category==='pause-or-visibility').length,auditOverlapOver50:gaps.filter(g=>g.category==='audit-overlap').length,longTasks:data.longTasks.length,longestTask:Math.max(0,...data.longTasks.map(x=>x.duration)),loafSupported:data.loafSupported,loaf:data.loaf.length,foregroundWithTask:foreground.filter(g=>g.taskIndices.length).length};
+  summary.coverage=data.coverage;
+  if (phase===20 && data.coverage.captured !== data.coverage.rendered) throw Error(`RAF coverage ${name}: ${JSON.stringify(data.coverage)}`);
   const stalls=callbackGaps.filter(g=>!g.interrupted);
   summary.callbackOver50=stalls.length;
   summary.callbackMaxOver50=stalls.length?Math.max(...stalls.map(g=>g.entryInterval)):null;
@@ -451,7 +471,7 @@ export async function finishTimeline(page,name){
   await mkdir(path.join(root,dir,'timing'),{recursive:true});await json(`timing/${name}.json`,{summary,gaps,callbackGaps,...data});return summary;
 }
 async function abba(ctx){
-  const old=JSON.parse(await readFile(path.join(root,'artifacts/reviews/phase-18/delivery.json'),'utf8'));
+  const old=JSON.parse(await readFile(path.join(root,prior,'delivery.json'),'utf8'));
   const manifest=[];
   for(const file of old.build.files){
     const bytes=await readFile(path.join(oldRoot,'dist',file.path));
@@ -460,13 +480,17 @@ async function abba(ctx){
   }
   const runs=[];
   await withPreview(oldRoot,async before=>{
-    for(const [i,version] of [18,19,19,18,18,19,19,18].entries()){
+    for(const [i,version] of [phase-1,phase,phase,phase-1,phase-1,phase,phase,phase-1].entries()){
       const touch=i<4;
       const p=await ctx.browser.newPage({viewport:{width:1200,height:800},hasTouch:touch,deviceScaleFactor:1});
-      const url=version===18?before:ctx.url;
+      const url=version===phase-1?before:ctx.url;
       await installTimeline(p);await p.goto(`${url}/?state=tree`);await p.waitForFunction(()=>window.__AURORA_READY__);
       await p.locator('#loading').waitFor({state:'hidden'});
       const js=await p.evaluate(()=>document.querySelector('script[type=module][src]').src.split('/').pop());
+      const expected=version===phase-1 ? oldRoot : root;
+      const disk=await readFile(path.join(expected,'dist','assets',js));
+      const served=await (await p.request.get(`${url}/assets/${js}`)).body();
+      assert19(ctx,disk.equals(served),`served JS differs from build ${i}`);
       const d=await diag(p);await startTimeline(p);
       await p.waitForTimeout(2400);await p.keyboard.press('f');await p.waitForTimeout(1800);await p.keyboard.press('0');await p.waitForTimeout(1800);
       const action=()=>touch?p.touchscreen.tap(580,360):p.mouse.click(580,360);
@@ -474,13 +498,13 @@ async function abba(ctx){
       await p.keyboard.press('p');await p.waitForTimeout(180);await p.keyboard.press('p');await p.waitForTimeout(1800);
       const stats=await finishTimeline(p,`abba-${i}-phase${version}`);
       const final=await diag(p);
-      runs.push({version,js,touch,tier:d.qualityTier,resources:d.resources,tree:d.treeParticles,draw:d.drawCalls,stats});
+      runs.push({version,js,sha256:createHash('sha256').update(disk).digest('hex'),touch,tier:d.qualityTier,resources:d.resources,tree:d.treeParticles,draw:d.drawCalls,rt:d.renderTargets,stats});
       assert19(ctx,!final.failed&&final.activeLoopCount===1&&stats.samples>100,`timing ${i}`);
       await p.close();
     }
   });
   assert19(ctx,runs[0].js===runs[3].js && runs[1].js===runs[2].js && runs[0].js!==runs[1].js && manifest.some(f=>f.path===`assets/${runs[0].js}`),'independent JS mismatch');
-  const result={ref:baseline19,manifest,runs,method:'Independent Vite builds; 1200x800, touch and desktop separately with identical inputs within tier; ABBA, no captures inside measured windows. Not a GPU timer.'};
+  const result={ref,manifest,runs,method:'Independent Vite builds; 1200x800, touch and desktop separately with identical inputs within tier; ABBA, no captures inside measured windows. Not a GPU timer.'};
   await json('build-comparison.json',result);
   console.log('ABBA: tier,version,foreground>50,callback>50,long tasks,LoAF',runs.map(r=>[r.tier,r.version,r.stats.foregroundOver50,r.stats.callbackOver50,r.stats.longTasks,r.stats.loaf]));
   return result;
@@ -542,21 +566,23 @@ async function boundaryChecks(ctx){
   await p.close();
   const out={results,gapGesture:{drag:drag.zoom.yawTarget,pinch:pinch.zoom.zoomTarget}};await json('boundary.json',out);return out;
 }
-export async function phase19Evidence(browser,url,check){
+export async function phase19Evidence(browser,url,check,route){
+  if (route.phase !== phase || route.dir !== dir || route.ref !== ref || route.oldRoot !== oldRoot) throw Error('Unsafe stage route');
   const ctx={url,browser,errors:[]};
-  const red=await load('red.json');
+  // Historical 18 → 19 failure fixture only. Stage 20 red cases have their own report.
+  const red=JSON.parse(await readFile(path.join(root,'artifacts/reviews/phase-19/red.json'),'utf8'));
   assert19(ctx,red.length===9 && red.every(v=>!v.pass)&&red.filter(v=>v.id.includes('low')).every(v=>same(v.opacity,[1,0,0])),'red baseline');
   const green=await returns(ctx,'green'),direct=await returns(ctx,'direct',true);
   const projection=await projectionChecks(ctx),gestures=await gestureChecks(ctx),crystals=await crystalChecks(ctx);
   const visual=await variants(ctx),boundary=await boundaryChecks(ctx);
   const timing=await abba(ctx);
-  timing.firstInput=await isolateFirstInput(ctx);
-  timing.previousAnomaly='第十八阶段只留汇总，无法回溯归因。首轮预检两次约 53–56ms LoAF 与首次鼠标按下重叠，脚本列表为空。后续记录输入处理与回调实际到达间隔，不把时间重叠判定为因果。';
+  timing.firstInput=phase===20 ? await (await import('./phase-20-review.mjs')).firstInputs(ctx,reviewRoute(phase)) : await isolateFirstInput(ctx);
+  timing.previousAnomaly=phase===20 ? '18 的 1216.7ms 原因未知。19 的三次超长间隔跨暂停，首次鼠标释放相邻 LoAF 单独复测，重叠不等于因果。' : '第十八阶段只留汇总，无法回溯归因。首轮预检两次约 53–56ms LoAF 与首次鼠标按下重叠，脚本列表为空。后续记录输入处理与回调实际到达间隔，不把时间重叠判定为因果。';
   const journey=[];
   for(const name of ['tree','focus','settled'])journey.push(PNG.sync.read(await readFile(path.join(root,dir,`direct/390-motion-crystal-${name}.png`))));
   await panel('snow-journey-390',journey);
   check(ctx.errors.length===0,'落款、雪晶命中、投影、控件、树形与独立构建', 'snow-entry',ctx.errors);
-  return {red,green,direct,projection,gestures,crystals,visual,boundary,timing,errors:ctx.errors,limits:'移动、触摸和安全区均为 Chrome 模拟。部分取消与漂移注入指针事件；时刻为固定 seek 取样。净距按实际 CSS 可见圆与六臂薄板保守包络计算，非所有手动平移的证明。'};
+  return {historicalRedSource:'artifacts/reviews/phase-19/red.json (4fc9b10, read-only)',red,green,direct,projection,gestures,crystals,visual,boundary,timing,errors:ctx.errors,limits:'移动、触摸和安全区均为 Chrome 模拟。部分取消与漂移注入指针事件；时刻为固定 seek 取样。净距按实际 CSS 可见圆与六臂薄板保守包络计算，非所有手动平移的证明。'};
 }
 async function isolateFirstInput(ctx){
   // Split hover, button down, release, and programmatic gather without a hardware cursor.
@@ -564,7 +590,7 @@ async function isolateFirstInput(ctx){
   await withPreview(oldRoot,async before=>{
     for(const version of [18,19])for(const mode of ['separate','keyboard','separate','combined','long-hold']){
       const p=await ctx.browser.newPage({viewport:{width:1200,height:800}});
-      await installTimeline(p);await p.goto(`${version===18?before:ctx.url}/?state=tree`);
+      await installTimeline(p);await p.goto(`${version===phase-1?before:ctx.url}/?state=tree`);
       await p.waitForFunction(()=>window.__AURORA_READY__);await p.locator('#loading').waitFor({state:'hidden'});
       await startTimeline(p);
       await p.waitForTimeout(2400);await p.keyboard.press('f');await p.waitForTimeout(1800);await p.keyboard.press('0');await p.waitForTimeout(1800);
@@ -601,4 +627,5 @@ async function stageCheck(ctx,mode){
   else throw Error(`unknown mode ${mode}`);
   console.log({mode,errors:ctx.errors.length});
 }
+export { withPreview, open, diag, seek, settle, photo, panel, mae, waitPaint, tap, projection };
 if(process.argv[1]===fileURLToPath(import.meta.url)) await cli();

@@ -263,7 +263,7 @@ function positionFor(flake, time, out, wind) {
   return out;
 }
 
-export function createSignatureSnow(scene, quality, { style = 'baseline', entry = true, fullShader = false } = {}) {
+export function createSignatureSnow(scene, quality, { style = 'baseline', entry = true, fullShader = false, filigree = true } = {}) {
   const random = createRandom(CONFIG.seed ^ 0x1f83d9ab);
   const count = quality.signatures;
   const signature = CONFIG.snow.signature;
@@ -309,6 +309,7 @@ export function createSignatureSnow(scene, quality, { style = 'baseline', entry 
     uniforms: {
       uAtlas: { value: texture },
       uBeacon: { value: 0 },
+      uFiligree: { value: filigree && style === 'window' ? 1 : 0 },
       uVariants: { value: signature.variants },
       uCameraRight: { value: new THREE.Vector3(1, 0, 0) },
       uCameraUp: { value: new THREE.Vector3(0, 1, 0) },
@@ -359,6 +360,7 @@ export function createSignatureSnow(scene, quality, { style = 'baseline', entry 
       uniform vec4 uSemantic;
       uniform float uCrystalStyle;
       uniform float uBeacon;
+      uniform float uFiligree;
       varying vec2 vUv;
       varying float vVariant;
       varying float vPixelSize;
@@ -427,6 +429,47 @@ export function createSignatureSnow(scene, quality, { style = 'baseline', entry 
         color = mix(color, vec3(0.80, 0.89, 0.92), clamp(semanticAlpha * 1.8, 0.0, 0.42));
         float detailFade = smoothstep(uLod.y, uLod.z, vPixelSize);
         alpha *= mix(0.76, 1.0, detailFade);
+        // Only the focused instance contributes. Work in the nearest half-arm;
+        // distances are in plate space so the ridges follow the actual roll.
+        if (uFiligree * vHero * glyphDetail > 0.0 && d > 0.09 && d < 0.36) {
+          vec2 uv = abs(p);
+          bool vertical = uv.y > 1.7320508 * uv.x;
+          vec2 axis = vertical ? uv.yx : vec2(dot(uv,vec2(0.8660254,0.5)),dot(uv,vec2(-0.5,0.8660254)));
+          float flank = sign(p.x*p.y) * (vertical ? -1.0 : sign(axis.y));
+          vec2 q = vec2(axis.x,abs(axis.y));
+          float aa = 1.85 / max(vPixelSize,1.0);
+          float silver = 0.0, film = 0.0;
+          for (int i=0; i<3; ++i) {
+            float variation = sin(float(i)*3.9 + flank*1.7 + (vertical ? 1.2 : sign(p.x*p.y)*0.72));
+            float r = (i==0 ? 0.220 : (i==1 ? 0.335 : 0.474)) + 0.013*variation;
+            // Match the two slopes of drawWindowArm. Root underlaps the solid
+            // outer bevel only; the transparent cuts end inside this boundary.
+            float rim = min(0.052734 + 0.30952*(r-0.17969), 0.103516 - 0.104167*(r-0.34375));
+            vec2 base = vec2(r,rim-0.009);
+            vec2 rel = q-base;
+            float along = dot(rel,vec2(0.5,0.8660254));
+            float side = dot(rel,vec2(0.8660254,-0.5));
+            float reach = (i==0 ? 0.065 : (i==1 ? 0.138 : 0.180)) * (1.0 + 0.17*variation);
+            float u = along/reach;
+            float breadth = i==1 ? 0.021 : 0.014;
+            float width = breadth * max(0.0,min(0.30+1.8*u,1.52*(1.0-u)));
+            float taper = smoothstep(-aa,aa,along) * (1.0-smoothstep(reach-aa,reach+aa,along));
+            float edge = 1.0-smoothstep(0.001,0.002+aa,abs(abs(side)-width));
+            float rib = 1.0-smoothstep(0.001,0.002+aa,abs(side));
+            float nodeLight = smoothstep(0.08,0.85,glyphDetail + variation*0.06 - 0.05*float(i));
+            film = max(film,taper*nodeLight*(1.0-smoothstep(width,width+aa,abs(side))));
+            silver = max(silver,taper*nodeLight*(edge*0.36 + rib*(0.10+0.27*microDetail)));
+            if (i>0 && microDetail>0.0 && variation > -0.52) {
+              vec2 root = vec2(reach*(0.46+0.12*variation),0.0);
+              vec2 tip = root + vec2(0.5,0.8660254)*(0.037+0.017*variation);
+              float spur = segmentDistance(vec2(along,side),root,tip);
+              silver = max(silver, microDetail*0.43*(1.0-smoothstep(0.001,0.002+aa,spur)));
+            }
+          }
+          float iceLayer = min(0.68,0.15*film + silver) * (1.0-smoothstep(0.1,0.48,crystal.a));
+          color = mix(color,mix(vec3(0.34,0.54,0.66),vec3(0.84,0.96,1.0),silver),min(1.0,iceLayer*3.0));
+          alpha = max(alpha,iceLayer);
+        }
         float cue = vHero * uBeacon;
         float ice = smoothstep(0.065, 0.36, crystal.a);
         float heart = 1.0 - smoothstep(0.035, 0.16, d);
@@ -496,7 +539,7 @@ export function createSignatureSnow(scene, quality, { style = 'baseline', entry 
       || rightPx < 0 || left > viewportWidth || bottom < 0 || top > viewportHeight;
     const hitRadius = Math.max(22, Math.max(width, height) / 2 + 4);
     const cue = material.uniforms.uBeacon.value;
-    const discoverable = !fullyOffscreen && cue > .25 && centerX >= hitRadius && centerX <= viewportWidth - hitRadius
+    const discoverable = !fullyOffscreen && cue > 0 && centerX >= hitRadius && centerX <= viewportWidth - hitRadius
       && centerY >= hitRadius && centerY <= viewportHeight - hitRadius;
     const centerErrorNormalized = Math.hypot(centerX - viewportWidth / 2, centerY - viewportHeight / 2)
       / Math.hypot(viewportWidth / 2, viewportHeight / 2);
@@ -600,8 +643,10 @@ export function createSignatureSnow(scene, quality, { style = 'baseline', entry 
             viewportHeight / 2 - Math.abs(viewPoint.y) * px / signature.crystalExtent);
           const cue = flake.hero && depth > camera.near ? reveal * smoothstep((edge - 22) / 10)
             * (1 - smoothstep((native - 30) / 36)) : 0;
-          material.uniforms.uBeacon.value = cue;
-          scale += cue * Math.max(0, 26 - native) / px;
+          // One cutoff for the drawn highlight, projected scale and hit testing.
+          const beacon = cue >= 0.01 ? cue : 0;
+          material.uniforms.uBeacon.value = beacon;
+          scale += beacon * Math.max(0, 26 - native) / px;
         }
         scales[index] = scale;
         sphere.radius = scale * 0.75;

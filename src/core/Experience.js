@@ -58,9 +58,13 @@ export class Experience {
     this.raf = null;
     this.lastNow = 0;
     this.time = this.reducedMotion || this.reviewState || this.reviewZoom ? 7.5 : 0;
-    this.intro = false;
     this.gather = this.reviewState === 'scatter' ? 0 : 1;
-    this.targetGather = this.reviewState === 'scatter' ? 0 : 1;
+    this.targetGather = this.gather;
+    this.morphCursor = this.gather;
+    this.turnSpeed = 1;
+    const flow = this.params.get('resonance');
+    this.resonance = flow === 'off' ? 'off' : flow === 'wave' ? 'wave' : 'arc';
+    this.filigree = this.params.get('filigree') !== 'off';
     this.nameGather = this.reviewName ?? (this.reducedMotion || this.reviewState === 'xsy' || this.reviewZoom || this.freezeTime ? 1 : 0);
     this.nameSweep = 0;
     this.storyProgress = this.reviewStory ?? (this.reducedMotion || this.reviewState || this.reviewZoom || this.freezeTime ? 1 : 0);
@@ -96,6 +100,8 @@ export class Experience {
     this.aurora = createAurora(this.scene, this.quality, { structureEnabled: this.params.get('aurora-structure') !== 'off' });
     this.wind = createWind();
     const worldSnow = this.params.get('snowfield') !== 'off';
+    const relief = this.params.get('relief');
+    this.relief = !worldSnow || relief === 'off' ? 0 : relief === 'shade' ? 1 : 2;
     this.environment = createWinterEnvironment(this.scene, { enabled: this.params.get('env') !== 'off', worldSnow, vista: this.vista });
     this.snowfield = createSnowfield(this.scene, {
       enabled: worldSnow,
@@ -103,13 +109,13 @@ export class Experience {
       creekEnabled: this.params.get('creek') !== 'off',
       reflectionEnabled: this.params.get('creek-reflection') === 'on',
       afterglowEnabled: this.params.get('creek-afterglow') !== 'off',
-      vista: this.vista,
+      vista: this.vista, relief: this.relief,
     });
     this.ground = createGround(this.scene, this.quality);
     this.tree = createTree(this.scene, this.quality, { branchesEnabled: this.params.get('crown-branches') === 'on', rimeEnabled: this.params.get('rime') === 'on', sheddingEnabled: this.params.get('branch-shedding') === 'on', style: this.treeStyle, form: this.branchForm });
     this.snow = createSnow(this.scene, this.quality, {
       shapeEnabled: this.params.get('snow-shapes') === 'on', crystalStyle: this.crystalStyle,
-      entry: this.params.get('snow-entry') !== 'off', fullShader: this.reviewSeek && this.params.get('crystal-loop') === 'full',
+      entry: this.params.get('snow-entry') !== 'off', filigree: this.filigree, fullShader: this.reviewSeek && this.params.get('crystal-loop') === 'full',
     });
     this.name = createNameReveal(this.scene, this.quality, { fontOverride: this.params.get('font') || fontOverride });
     this.skyStory = createSkyStory(this.scene, { enabled: this.params.get('sky-story') !== 'off' });
@@ -125,9 +131,10 @@ export class Experience {
       disabled: this.record,
       reducedMotion: this.reducedMotion,
       onToggle: () => this.toggle(),
+      onCrystalTap: () => this.aimGather(1),
       canTap: () => !this.paused && !this.failed && !document.hidden && this.readingPanel?.hidden,
-      getSnowTarget: () => this.gather >= .98 && this.targetGather === 1 && this.nameGather >= .995
-        && !this.record ? this.snow.focusBounds : null,
+      // The last rendered cue already includes gather, name, projection and zoom.
+      getSnowTarget: () => this.record ? null : this.snow.focusBounds,
       onPause: () => this.togglePause(),
       onInput: (inputAt) => this.requestRender(inputAt),
       onViewInput: () => this.tour?.takeover(),
@@ -177,9 +184,12 @@ export class Experience {
     this.readingPause = document.getElementById('reading-pause');
     this.readingReset = document.getElementById('reading-reset');
     this.readingQuery = window.matchMedia('(forced-colors: active)');
+    this.controls = document.querySelector('.controls');
     this.readingManual = false;
+    this.readingDismissed = false;
     this.onReadingToggle = () => {
-      this.readingManual = !this.readingManual;
+      this.readingManual = this.readingPanel.hidden;
+      this.readingDismissed = !this.readingManual;
       this.updateReadingLayout();
     };
     this.onReadingPause = () => this.togglePause();
@@ -225,6 +235,8 @@ export class Experience {
   updateTourUI() {
     if (!this.tour || !this.tourToggle) return;
     const state = this.tour.getDiagnostics();
+    // A guided shot needs a tree. On exit keep that destination, not the stale scatter target.
+    if (state.status === 'playing') this.aimGather(1);
     const labels = { idle: '冬日信导览', playing: '暂停导览', paused: '继续导览', takeover: '继续导览', complete: '重播导览' };
     const statusText = {
       idle: '导览未开始', playing: `第${state.chapterIndex + 1}章 · ${state.chapter}`,
@@ -233,7 +245,10 @@ export class Experience {
     this.tourToggle.textContent = labels[state.status];
     this.tourToggle.setAttribute('aria-label', labels[state.status]);
     const liveActive = ['playing', 'paused', 'takeover'].includes(state.status);
-    if (state.status !== 'idle') this.readingManual = false;
+    if (state.status !== 'idle') {
+      this.readingManual = false;
+      this.readingDismissed = true;
+    }
     if (this.tourLive) this.tourLive.hidden = !liveActive;
     if (this.tourLiveToggle) { this.tourLiveToggle.textContent = labels[state.status]; this.tourLiveToggle.setAttribute('aria-label', labels[state.status]); }
     if (this.tourLiveStatus) this.tourLiveStatus.textContent = statusText[state.status];
@@ -308,13 +323,18 @@ export class Experience {
       this.postcardCacheReuseCount += 1;
       return this.postcardCache.result;
     }
+    let capturedKey;
     const result = await createPostcard({
       source: this.canvas,
       width: this.width,
       height: this.height,
-      render: () => this.renderForPostcard(),
+      render: () => {
+        capturedKey = this.postcardStateKey();
+        return this.renderForPostcard();
+      },
     });
-    this.postcardCache = { key: this.postcardStateKey(), result };
+    // Encoding can finish several snow-flow frames after the canvas was copied.
+    if (!this.disposed) this.postcardCache = { key: capturedKey, result };
     return result;
   }
 
@@ -409,18 +429,31 @@ export class Experience {
     if (!this.readingPanel) return;
     const viewport = window.visualViewport;
     const scale = viewport?.scale || 1;
-    const visible = this.readingManual || scale >= 1.75 || this.readingQuery?.matches;
+    const magnified = scale >= 1.75;
+    const auto = magnified || this.readingQuery?.matches;
+    if (!auto || (magnified && !this.wasMagnified)) this.readingDismissed = false;
+    this.wasMagnified = magnified;
+    const visible = this.readingManual || (auto && !this.readingDismissed);
     if (visible && this.readingPanel.hidden) this.interaction.cancelPointers();
     this.readingPanel.hidden = !visible;
     this.readingToggle?.setAttribute('aria-expanded', String(Boolean(visible)));
     this.readingToggle?.setAttribute('aria-label', visible ? '关闭文字阅读' : '打开文字阅读');
-    document.body.classList.toggle('is-reading-zoom', scale >= 1.75);
+    // Keep the same six buttons and their keyboard bindings at high magnification.
+    const inline = visible && magnified;
+    document.body.classList.toggle('is-reading-zoom', inline);
+    if (inline && !this.readingPanel.contains(this.controls)) this.readingPanel.append(this.controls);
+    if (!inline && this.readingPanel.contains(this.controls)) this.readingPanel.before(this.controls);
     if (!visible) return;
-    const reserveControls = scale < 1.75 && (this.tour?.active || window.innerWidth <= 700) ? 58 : 0;
-    const width = Math.min(330, Math.max(136, (viewport?.width || this.width || window.innerWidth) - 24 - reserveControls));
-    const height = Math.max(120, (viewport?.height || this.height || window.innerHeight) - 24);
-    this.readingPanel.style.left = `${(viewport?.offsetLeft || 0) + 12}px`;
-    this.readingPanel.style.top = `${(viewport?.offsetTop || 0) + 12}px`;
+    const style = getComputedStyle(this.readingPanel);
+    const inset = side => Math.max(12, (parseFloat(style.getPropertyValue(`--inset-${side}`)) || 0) / scale);
+    const left = (viewport?.offsetLeft || 0) + inset('l');
+    const top = (viewport?.offsetTop || 0) + inset('t');
+    const right = (viewport?.offsetLeft || 0) + (viewport?.width || window.innerWidth) - inset('r');
+    const controlsLeft = inline ? right : this.controls.getBoundingClientRect().left - 8;
+    const width = Math.min(330, Math.min(right, controlsLeft) - left);
+    const height = (viewport?.height || window.innerHeight) - inset('t') - inset('b');
+    this.readingPanel.style.left = `${left}px`;
+    this.readingPanel.style.top = `${top}px`;
     this.readingPanel.style.width = `${width}px`;
     this.readingPanel.style.maxHeight = `${height}px`;
     if (this.readingPause) {
@@ -483,9 +516,7 @@ export class Experience {
   toggle() {
     if (this.record || this.failed) return;
     this.tour?.takeover();
-    this.intro = false;
-    this.targetGather = this.gather > 0.5 ? 0 : 1;
-    if (this.reducedMotion) this.gather = this.targetGather;
+    this.aimGather(1 - this.targetGather);
     if (this.announcer) this.announcer.textContent = this.targetGather ? '星尘汇聚成树' : '圣诞树散开为星尘';
     this.requestRender();
   }
@@ -519,30 +550,34 @@ export class Experience {
     return 1;
   }
 
+  aimGather(target) {
+    // Reverse on the next sample without rewinding a particle or chasing a wall clock.
+    if (target !== this.targetGather) this.turnSpeed = this.morphCursor > 0 && this.morphCursor < 1 ? 0 : 1;
+    this.targetGather = target;
+    if (this.reducedMotion || this.reviewState) this.morphCursor = this.gather = target;
+  }
+
   updateGather(delta) {
     if (this.record) {
-      this.gather = this.recordGather(this.time);
-      return;
-    }
-    if (this.tour && ['playing', 'paused'].includes(this.tour.status)) {
-      this.gather = 1;
+      this.morphCursor = this.gather = this.recordGather(this.time);
+      this.targetGather = this.time >= CONFIG.record.holdEnd && this.time < CONFIG.record.quietEnd ? 0 : 1;
       return;
     }
     if (this.reducedMotion || this.reviewState) {
-      this.gather = this.targetGather;
+      this.morphCursor = this.gather = this.targetGather;
       return;
     }
-    if (this.intro) {
-      this.gather = smootherstep(this.time / CONFIG.tree.introDuration);
-      if (this.time >= CONFIG.tree.introDuration) {
-        this.gather = 1;
-        this.intro = false;
-      }
-      return;
-    }
-    const response = 1 - Math.exp(-CONFIG.tree.morphResponse * delta);
-    this.gather += (this.targetGather - this.gather) * response;
-    if (Math.abs(this.targetGather - this.gather) < 0.001) this.gather = this.targetGather;
+    if (this.tour.status === 'paused' || this.morphCursor === this.targetGather) return;
+    const duration = this.targetGather ? 1.82 : 1.56;
+    // Ease into the new direction over 90ms. The lost distance is intentional.
+    const previous = this.turnSpeed;
+    this.turnSpeed = Math.min(1, previous + delta / .09);
+    const distance = delta * (previous + this.turnSpeed) * .5 / duration;
+    const x = THREE.MathUtils.clamp(this.morphCursor + (this.targetGather ? distance : -distance), 0, 1);
+    this.morphCursor = x;
+    // Monotone, slow at the ends and during the crossing; no second animation clock.
+    const phase = 2 * Math.PI * x;
+    this.gather = x === 0 || x === 1 ? x : x - (.42 * Math.sin(phase) + .27 * Math.sin(2 * phase)) / (2 * Math.PI);
   }
 
   updateNameGather() {
@@ -636,10 +671,9 @@ export class Experience {
   handleMotionPreference(reduced) {
     this.reducedMotion = reduced;
     this.interaction.setReducedMotion(reduced);
-    if (reduced && !this.tour?.active) {
+    if (reduced && !this.record) this.aimGather(this.targetGather);
+    if (reduced && !this.tour?.active && !this.record) {
       this.time = 7.5;
-      this.intro = false;
-      this.gather = this.targetGather;
       this.nameGather = 1;
       this.nameSweep = 0;
       this.storyProgress = 1;
@@ -725,19 +759,20 @@ export class Experience {
       const skyState = this.skyStory.state;
       const activeSkyStory = skyState.enabled && skyState.storyProgress < 0.9999 ? skyState : null;
       this.tree.update(this.time, this.gather, this.camera, motionScale, zoom.microDetail, zoom.detailPost, activeSkyStory, zoom.zoom, {
-        wind: this.wind.state,
+        wind: this.wind.state, resonance: this.resonance,
         allow: !this.reducedMotion && this.storyProgress >= 0.9999 && this.nameGather >= 0.995 && this.gather > 0.96 && zoom.zoom < CONFIG.camera.presets.flake,
       });
-      this.ground.update(this.time, this.wind.state);
+      const shelter = this.relief ? smootherstep((this.gather - .15) / .83) * (1 - zoom.detailPost) : 0;
+      this.ground.update(this.time, this.wind.state, shelter);
       const reveal = this.record ? 0 : smootherstep((this.nameGather - .85) / .15)
         * smootherstep((this.gather - .75) / .25) * (1 - smootherstep((zoom.zoom - .38) / .10));
       this.snow.update(this.time, this.camera, zoom.focusWeight, this.wind.state, reveal);
-      this.snowfield.update(this.time, zoom.environmentWeight, skyState.aftermathWeight, this.camera);
+      this.snowfield.update(this.time, zoom.environmentWeight, skyState.aftermathWeight, this.camera, shelter);
       this.environment.update(zoom, this.camera, this.gather);
       this.aurora.update(this.time, zoom.environmentWeight, this.wind.state, this.camera);
       this.actorBridge.focusWeight = zoom.focusWeight;
       this.name.update(this.nameGather, zoom.lockupDetail, this.nameSweep, this.actorBridge);
-      if (Math.abs(this.gather - this.lastCssGather) > 0.003) {
+      if (Math.abs(this.gather - this.lastCssGather) > 0.003 || (this.gather === this.targetGather && this.gather !== this.lastCssGather)) {
         document.documentElement.style.setProperty('--gather', this.gather.toFixed(3));
         this.lastCssGather = this.gather;
       }
@@ -797,6 +832,8 @@ export class Experience {
 
   installDiagnostics() {
     window.__AURORA__ = {
+      getMorphState: () => ({ frame: this.renderedFrameCount, time: this.time, cursor: this.morphCursor,
+        gather: this.gather, target: this.targetGather, paused: this.paused, tour: this.tour.status }),
       getDiagnostics: () => ({
         ready: this.ready,
         boot: {
@@ -877,6 +914,8 @@ export class Experience {
         viewport: { width: this.width, height: this.height },
         performance: this.performanceSummary(),
         gather: Number(this.gather.toFixed(4)),
+        morphCursor: this.morphCursor, targetGather: this.targetGather,
+        winter: { resonance: this.resonance, filigree: this.filigree && this.crystalStyle === 'window', relief: this.relief },
         state: this.gather > 0.995 ? 'tree' : this.gather < 0.005 ? 'scatter' : 'morphing',
         record: this.record,
         paused: this.paused,

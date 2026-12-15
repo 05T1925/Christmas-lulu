@@ -281,10 +281,24 @@ body.has-fallback #fallback-message { margin-bottom: 8px; }
   font-size: 30px;
   font-weight: 500;
   text-transform: none;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: keep-all;
   line-height: 1.2;
 }
+.reading-panel {
+  --inset-l: env(safe-area-inset-left, 0px);
+  --inset-r: env(safe-area-inset-right, 0px);
+  --inset-t: env(safe-area-inset-top, 0px);
+  --inset-b: env(safe-area-inset-bottom, 0px);
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+}
 body.is-reading-zoom .reading-panel { padding: 9px; }
+body.is-reading-zoom .reading-panel .controls {
+  position: static; transform: none; display: flex; flex-flow: row wrap;
+  justify-content: flex-start; gap: 6px; margin-top: 12px;
+}
+body:has(#reading-panel:not([hidden])) .tour-live { display: none; }
 body.is-reading-zoom .reading-panel > strong { font-size: 25px; }
 body.is-reading-zoom .reading-panel button { padding-inline: 6px; }
 .reading-panel > em {

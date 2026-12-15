@@ -232,7 +232,8 @@ export function createTreeMicrodetail(group, volume, random, quality, { rimeEnab
       visibleClusters = 0;
       effectiveRimeChildren = 0;
       if (microDetail < 0.005 && rimeClusterIds.length === 0) return;
-      if (gather < 0.96) return;
+      const handoff = THREE.MathUtils.smoothstep(gather, 0.96, 1);
+      if (handoff === 0) return;
       const rimeSemantic = THREE.MathUtils.smoothstep(semanticZoom, 0.10, 0.17) * (1 - THREE.MathUtils.smoothstep(semanticZoom, 0.50, 0.66));
       group.updateMatrixWorld(true);
       for (const [clusterIndex, center] of centers.entries()) {
@@ -245,7 +246,7 @@ export function createTreeMicrodetail(group, volume, random, quality, { rimeEnab
         const pixel = center.size * material.uniforms.uPixelRatio.value * material.uniforms.uSizeScale.value * (CONFIG.tree.pointScale / depth);
         if (pixel > CONFIG.tree.micro.minPixel) activeChildren += children;
         const t = Math.min(1, Math.max(0, (pixel - CONFIG.tree.micro.minPixel) / (semanticFullPixel - CONFIG.tree.micro.minPixel)));
-        activationWeight += microDetail * t * t * (3 - 2 * t) * children;
+        activationWeight += handoff * microDetail * t * t * (3 - 2 * t) * children;
         if (rimeClusterIds.includes(clusterIndex)) effectiveRimeChildren += 2 * rimeSemantic * t * t * (3 - 2 * t);
       }
     },

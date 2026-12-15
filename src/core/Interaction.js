@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { clamp01, smoothstep } from '../utils/random.js';
 
 export function createInteraction({
-  canvas, camera, onToggle, onPause, onInput, onViewInput, getSnowTarget, canTap,
+  canvas, camera, onToggle, onPause, onInput, onViewInput, onCrystalTap, getSnowTarget, canTap,
   disabled = false, reducedMotion = false,
 }) {
   let zoom = CONFIG.camera.presets.tree;
@@ -319,15 +319,20 @@ export function createInteraction({
     } catch { /* Capture may already have been released by the browser. */ }
   }
 
+  function backgroundEnabled() {
+    return Math.max(zoom, zoomTarget) <= CONFIG.camera.presets.detail + 1e-6;
+  }
+
   function tapTarget(event) {
-    if (disabled || Math.max(zoom, zoomTarget) > CONFIG.camera.presets.detail + 1e-6 || !canTap()) return null;
+    if (disabled || !canTap() || zoomTarget >= CONFIG.camera.presets.flake) return null;
+    const miss = backgroundEnabled() ? 'background' : null;
     // Pointer capture retargets up even if another element now covers the canvas.
     if (event.type === 'pointerup' && document.elementFromPoint(event.clientX, event.clientY) !== canvas) return null;
     const target = getSnowTarget();
-    if (!target?.discoverable) return 'background';
+    if (!target?.discoverable) return miss;
     const r = canvas.getBoundingClientRect();
     const x = event.clientX - r.left, y = event.clientY - r.top;
-    if (Math.hypot(x - target.centerX, y - target.centerY) > target.hitRadius) return 'background';
+    if (Math.hypot(x - target.centerX, y - target.centerY) > target.hitRadius) return miss;
     return document.elementFromPoint(r.left + target.centerX, r.top + target.centerY) === canvas ? target.id : null;
   }
 
@@ -411,6 +416,7 @@ export function createInteraction({
     else {
       // A user can wheel all the way back without consuming the button's return slot.
       if (focusSession) clearPreviousView();
+      onCrystalTap?.();
       focusSignature();
     }
   }
@@ -462,8 +468,7 @@ export function createInteraction({
     } else if (event.key.toLowerCase() === 'p' || event.key === ' ') {
       event.preventDefault();
       onPause?.();
-    } else if (event.key === 'Enter' && event.target === canvas && canTap() && !focusSession
-        && Math.max(zoom, zoomTarget) <= CONFIG.camera.presets.detail) {
+    } else if (event.key === 'Enter' && !event.repeat && event.target === canvas && canTap() && backgroundEnabled()) {
       event.preventDefault();
       onToggle();
     }

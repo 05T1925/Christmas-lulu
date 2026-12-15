@@ -21,7 +21,7 @@ function creekMaskAt(x, z, weight, enabled) {
   return Math.min(1, body * broken + edge * 0.55) * smooth(0.04, 0.14, weight);
 }
 
-export function createSnowfield(scene, { enabled = false, wind, creekEnabled = true, reflectionEnabled = true, afterglowEnabled = true, vista = false } = {}) {
+export function createSnowfield(scene, { enabled = false, wind, creekEnabled = true, reflectionEnabled = true, afterglowEnabled = true, vista = false, relief = 0 } = {}) {
   const geometry = new THREE.PlaneGeometry(36, 36, 48, 48);
   geometry.rotateX(-Math.PI / 2);
   const positions = geometry.getAttribute('position');
@@ -48,6 +48,8 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
       uHorizonColor: { value: new THREE.Color(CONFIG.environment.colors.horizon) },
       uSnowColor: { value: new THREE.Color('#263e4b') },
       uVista: { value: vista ? 1 : 0 },
+      uShelter: { value: 0 },
+      uDrifts: { value: relief === 2 ? 1 : 0 },
     },
     vertexShader: /* glsl */ `
       varying vec3 vWorld;
@@ -70,6 +72,8 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
       uniform vec3 uHorizonColor;
       uniform vec3 uSnowColor;
       uniform float uVista;
+      uniform float uShelter;
+      uniform float uDrifts;
       varying vec3 vWorld;
       varying vec3 vWorldNormal;
 
@@ -134,7 +138,23 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
         float looseSnow = pow(max(0.0, sin(dot(p, uWindDir) * 10.0 - uTime * 0.18)), 18.0)
           * noise(p * 1.7 + 8.0) * uWindGust * smoothstep(2.0, 8.0, distanceFromTree);
         color += vec3(0.008, 0.010, 0.012) * looseSnow;
-        float alpha = farFade * uWeight * 0.42;
+        float shade = 0.0, lip = 0.0;
+        if (uShelter > 0.0 && distanceFromTree < 7.0) {
+          vec2 w = vec2(dot(p,uWindDir),dot(p,vec2(-uWindDir.y,uWindDir.x)));
+          float radius = length((w-vec2(0.23,-0.07))*vec2(0.84,1.0))
+            + 0.23*sin(2.9*w.y+w.x) + 0.11*sin(4.0*w.x);
+          shade = (1.0-smoothstep(0.08,2.34,radius)) * uShelter * (0.82+0.30*fine);
+          color *= 1.0 - 0.43*shade;
+          if (uDrifts > 0.0) {
+            float breaks = smoothstep(0.35,0.77,noise(w*1.28+7.7));
+            lip = (1.0-smoothstep(0.05,0.49,abs(radius-2.14))) * breaks * uShelter;
+            float crest = w.y+0.36*w.x-2.96+0.35*sin(w.x*1.3);
+            float drift = (1.0-smoothstep(0.0,0.62,abs(crest))) * (1.0-smoothstep(0.8,4.9,abs(w.x+1.3)))
+              * (1.0-smoothstep(5.0,6.9,distanceFromTree)) * uShelter;
+            color += vec3(0.013,0.021,0.029)*(lip + 0.61*drift)*(0.76+0.44*fine);
+          }
+        }
+        float alpha = farFade * uWeight * (0.42 + 0.26*shade + 0.10*lip);
         if (alpha < 0.002) discard;
         gl_FragColor = vec4(color, alpha);
       }
@@ -190,7 +210,8 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
 
   return {
     get enabled() { return enabled; },
-    update(time, environmentWeight, storyResponse = 0, camera = null) {
+    update(time, environmentWeight, storyResponse = 0, camera = null, shelter = 0) {
+      material.uniforms.uShelter.value = relief ? shelter : 0;
       weight = environmentWeight;
       lastCamera = camera || lastCamera;
       mesh.visible = enabled && environmentWeight > 0.02;
@@ -207,6 +228,7 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
         enabled,
         vista,
         visible: mesh.visible,
+        relief, shelter: material.uniforms.uShelter.value,
         weight: Number(weight.toFixed(4)),
         drawCalls: mesh.visible ? 1 : 0,
         vertices: positions.count,
