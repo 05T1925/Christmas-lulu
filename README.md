@@ -1,0 +1,110 @@
+# Christmas-lulu · 一封冬日来信
+
+**For XSY · A Winter Letter**
+
+远看是一棵落满星尘的树。点开树旁那片发亮的雪晶，再靠近一些，就能在六个晶尖上读到藏起来的名字。
+
+[体验指南](#体验指南) · [本地运行](#本地运行) · [渲染架构](#渲染架构) · [验证与复现](#验证与复现) · [开发路线](ROADMAP.md)
+
+[![银白雪原上的粒子圣诞树，树顶是一颗暖色星，下方是 XSY 与 Merry Christmas 落款](public/assets/og-xsy.jpg)](artifacts/deliverables/xsy-winter-letter.png)
+
+这是一张用 **Three.js、GLSL 和原生 JavaScript** 制作的互动圣诞卡。浏览器实时绘制雪景，镜头可以从远山和树冠一直推到一片雪晶。选好视角后，还可以把这一刻保存为 PNG 明信片。作品不需要后端服务。
+
+## 体验指南
+
+第一次打开，可以先点 **Aa → 冬日信导览**。镜头会依次经过雪原全景、主树细粒、XSY 签名雪，最后回到聚字与祝福。想自己探索，随时可以接管镜头。
+
+| ① 找到树旁的亮点 | ② 点开签名雪 | ③ 放大看晶尖 |
+| :---: | :---: | :---: |
+| ![树冠右侧有一片发亮的雪晶](artifacts/reviews/phase-20/mobile-390-tree.png) | ![镜头跟随六臂雪晶，露出银色冰窗](artifacts/reviews/phase-20/mobile-390-flake.png) | ![晶尖上的 X、S、Y 和细小分叉](artifacts/reviews/phase-20/mobile-390-max-glyph.png) |
+
+*第 20 阶段的浏览器竖屏截图，视口为 390 × 844。另见 [桌面全景](artifacts/reviews/phase-20/desktop-overview.png) 和 [双雪流对照](artifacts/reviews/phase-20/flow-390-13.4.png)。*
+
+| 想做什么 | 鼠标 / 触屏 | 键盘 |
+| --- | --- | --- |
+| 让树散开或重新聚拢 | 树景下轻点空白处，途中再点可换向 | 画布获得焦点后按 `Enter` |
+| 环绕树冠、平移看细节 | 拖动；靠近雪晶后切换为平移 | 画布获得焦点后按方向键 |
+| 靠近或退远 | 滚轮、双指缩放或点 `+` / `−` | `+` / `-` |
+| 聚焦签名雪，再回到原视角 | 点发亮的雪晶或雪花按钮，再点返回 | `F` 聚焦，再按一次返回 |
+| 重置视角、暂停或继续 | 点重置或播放控件 | `0` 重置，`P` 暂停或继续 |
+
+在 **Aa** 阅读卡中选择「保存明信片」，即可导出当前构图。支持文件分享的浏览器还可将 PNG 交给系统分享面板。若系统开启了「减少动态效果」，可按章节查看导览；若 WebGL 无法启动，页面会保留静态作品和重试入口。
+
+## 本地运行
+
+建议使用 **Node.js 22.12+ 和 npm**，以及支持 WebGL 2 的浏览器。仓库保留了大量历史画面和审核数据。只想运行作品时，可以先按需检出源码和静态资源：
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/05T1925/Christmas-lulu.git
+cd Christmas-lulu
+git sparse-checkout set src public
+npm ci --registry=https://registry.npmjs.org --replace-registry-host=always --no-audit --no-fund
+npm run dev
+```
+
+打开终端显示的本地地址（通常为 `http://127.0.0.1:5173/`）。不要直接双击 `index.html`。上面的安装命令仅对本次安装改用公共 npm 源，保留锁文件中的版本和完整性校验。已完整克隆的项目从 `npm ci` 开始即可。
+
+```bash
+npm run build    # 生成 dist/
+npm run preview  # 本地预览刚构建的静态站点
+```
+
+[Vite 配置](vite.config.js) 使用相对资源路径。部署时使用整个 `dist/`，不要使用旧版的 `publish/`。如需补齐当前版本的审核脚本、图片和文档，在稀疏检出的仓库执行 `git sparse-checkout disable`；该操作不会补齐早期提交历史。
+
+## 渲染架构
+
+[首页](index.html) 先显示适配画幅的开场海报。[main.js](src/main.js) 等待字体与图片就绪，创建 [Experience](src/core/Experience.js)。它统一推进场景时间、镜头和聚散进度，场景模块共享这一帧的状态，最后由后处理管线合成画面。
+
+```mermaid
+flowchart TD
+    A["拖动、点击与键盘"] --> B[Interaction]
+    C["四章导览"] --> D[WinterTour]
+    B --> E["Experience · 时间与镜头"]
+    D --> E
+    E --> F["树冠、雪原与极光"]
+    E --> G["签名雪与粒子落款"]
+    F --> H["场景渲染 → Bloom → 调色 → 输出"]
+    G --> H
+    H --> I["WebGL 画布"]
+    I -->|用户选择保存| J["Postcard · PNG"]
+```
+
+| 要改的部分 | 从这里读起 |
+| --- | --- |
+| 画质与取景 | [config.js](src/config.js) 统一设置随机种子、镜头档位、粒子预算和像素倍率上限。 |
+| 手势与导览 | [Interaction.js](src/core/Interaction.js) 区分点雪、背景点击和拖动；[WinterTour.js](src/core/WinterTour.js) 管理章节、暂停与用户接管。 |
+| 树和雪原 | [Tree.js](src/scene/Tree.js) 组织粒子树与聚散；[Ground.js](src/scene/Ground.js)、[Snowfield.js](src/scene/Snowfield.js) 和 [Aurora.js](src/scene/Aurora.js) 负责近地细节、雪原与天空。 |
+| 雪晶与落款 | [SignatureSnow.js](src/scene/SignatureSnow.js) 按画面中的雪晶大小显示细节；[NameReveal.js](src/scene/NameReveal.js) 将同一片雪晶的 24 个锚点映射到落款字形。 |
+| 最终画面 | [PostProcessing.js](src/scene/PostProcessing.js) 控制辉光和调色；[Postcard.js](src/core/Postcard.js) 将渲染结果和祝福文字合成 PNG。 |
+
+### 开发工具与网页的边界
+
+- **仓库内**：[tools/](tools/) 包含分阶段的浏览器审核脚本，[artifacts/reviews/](artifacts/reviews/) 保存对照图、轨迹和检查结果。脚本依赖的基线和输出目录随阶段变化，运行前先确认目标阶段，避免覆盖历史记录。
+- **可选的本地工具**：Aurora Lab 用于 A/B 调参、GPU 诊断、画面对比和逐帧录制。项目级 Skill 分为 11 个雪景与网页专项、6 个通用创作入口。通用创作能力在 [Melo Studio](https://github.com/05T1925/Melo-Studio) 独立维护。上述本地配置不随本仓库克隆，也不是网页的运行依赖。
+- **早期版本**：[RULES.md](RULES.md)、[粉色粒子树](pink-particle-tree-3d.html) 和 [archive/](archive/) 记录了早期单文件实现。它们的 R 轮次与当前银白雪景的开发阶段分开编号。
+
+## 验证与复现
+
+改动画时，先在**无参数首页**完成一次「聚散换向 → 点雪 → 放大 → 返回 → 保存明信片」，再用相同视口和像素倍率对照固定画面。在本地地址后追加以下参数即可：
+
+| 地址参数 | 检查重点 |
+| --- | --- |
+| `?zoom=overview&freeze=1` | 树尖是否完整，雪原和远山是否分层 |
+| `?zoom=flake&freeze=1` | 雪晶是否完整入镜，控件是否遮挡晶臂 |
+| `?zoom=max&freeze=1` | 晶尖字母、次枝与镂空细节是否清楚 |
+
+固定画面只用于比较构图，不能代替正常播放、触控或性能测试。第 20 阶段的[审核记录](artifacts/reviews/phase-20/verification.json)覆盖 156 个场景、16 条聚焦轨迹和 15 个明信片场景，断言失败 0 项。移动视口来自桌面浏览器模拟；真机发热、实际分享接收和独立 GPU 耗时仍需另测。
+
+## 开发进度
+
+| 状态 | 内容 |
+| --- | --- |
+| 已合入 · 第 18–20 阶段 | 霜枝与银刻冰窗、点雪聚焦与返回、双雪流换向、近景晶枝和树脚积雪。 |
+| 开发中 · 第 21 阶段「极光下拆信」 | 优化远景极光，探索 X、S、Y 依次显影、点晶尖单读、点晶芯重读，并验证不同字母状态的明信片。 |
+| 后续候选 | 观察初次体验者能否发现雪晶，排查首次输入和长帧，补充移动真机与系统分享验证。 |
+
+[开发路线与阶段记录](ROADMAP.md) 汇总每轮采用的方案、提交、实图和未解决的问题。功能合入与网站部署分开记录。
+
+---
+
+第三方许可：[Three.js](public/licenses/Three.js-MIT.txt) · [Cinzel](public/licenses/Cinzel-OFL.txt) · [Inter](public/licenses/Inter-OFL.txt) · [Pinyon Script](public/licenses/Pinyon-Script-OFL.txt)
