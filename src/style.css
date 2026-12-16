@@ -413,10 +413,43 @@ body:not(.is-review) .mobile-explore-tip.ink-hint {
   color: #d5e3ea; pointer-events: none; animation: none;
 }
 .mobile-explore-tip.ink-seen { animation: none; opacity: 0; }
-@keyframes mobile-tip {
-  0% { opacity: 0; }
-  12%, 68% { opacity: .58; }
-  100% { opacity: 0; }
+/* The canvas owns all gestures, including the text proxy. Keep the unobtrusive
+   arc and its actual label measurable without toggling display or taking focus. */
+#invitation {
+  position: absolute; top: 0; left: 0; width: 40px; height: 40px; z-index: 5;
+  pointer-events: none; color: #f6e3bb; visibility: hidden; opacity: 0;
+  padding: 0; --safe-left: env(safe-area-inset-left, 0px); --safe-right: env(safe-area-inset-right, 0px);
+  --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+#invitation[data-side] { visibility: visible; }
+#invitation::before {
+  content: ''; position: absolute; inset: 0; border: 1px solid currentColor;
+  border-inline-color: transparent; border-radius: 50%; transform: rotate(-26deg); opacity: .74;
+}
+#invite-text {
+  position: absolute; width: max-content; min-height: 44px; padding: 0 .38em;
+  display: grid; place-items: center; color: #fff2d8; font: 500 .8125rem/1.3 Inter, 'PingFang SC', sans-serif;
+  white-space: nowrap; letter-spacing: .06em; text-shadow: 0 1px 4px #020714, 0 0 7px #020714;
+}
+#invitation[data-side='arc'] #invite-text { visibility: hidden; }
+#crystal-actions {
+  position: absolute; z-index: 7; left: max(12px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom)); width: max(94px, 5.9rem); height: max(44px, 2.75rem);
+  pointer-events: none;
+}
+#crystal-actions button {
+  width: 100%; height: 100%; display: grid; place-items: center; touch-action: manipulation;
+  font: 500 .8125rem/1.2 Inter, 'PingFang SC', sans-serif; letter-spacing: .06em;
+  border: 1px solid #cfdfeb85; color: #e4edf2; background: #05111de0; border-radius: 99px;
+  cursor: pointer; pointer-events: auto;
+}
+#crystal-actions #tip-center { color: #f6dbac; border-color: #ebd2a78f; }
+#crystal-actions button:focus-visible { outline: 2px solid #efdbb5; outline-offset: 3px; }
+body:is(.is-paused,.is-tour-active,.has-fallback) :is(#invitation,#crystal-actions),
+body:has(#reading-panel:not([hidden])) :is(#invitation,#crystal-actions) { visibility: hidden; }
+@media (forced-colors:active) {
+  #crystal-actions :is(#tip-center,#crystal-home) { color: ButtonText; background: ButtonFace; border-color: ButtonText; }
+  #invite-text { color: CanvasText; background: Canvas; }
 }
 
 .loading {
@@ -575,7 +608,7 @@ body.has-fallback #scene { display: none; }
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
-    animation: mobile-tip 5s ease forwards;
+    /* First gesture and macro guidance share the scene clock. */
   }
   .fallback-art { height: min(35dvh, 300px); }
   .fallback-lockup { margin-top: -12px; }

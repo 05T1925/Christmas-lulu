@@ -238,6 +238,7 @@ export function createSnow(scene, quality, { shapeEnabled = true, crystalStyle =
     setInk: signatures.setInk,
     get inkFrame() { return signatures.inkFrame; },
     engravingAt: signatures.engravingAt,
+    armOffset: signatures.armOffset,
     getDiagnostics: ordinaryDiagnostics,
     updateFocus(time, wind) { signatures.updateFocus(time, wind); },
     update(time, camera, focusWeight = 0, wind, reveal = 0) {

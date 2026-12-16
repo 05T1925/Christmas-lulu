@@ -15,6 +15,7 @@ import { createInteraction } from './Interaction.js';
 import { createPostcard } from './Postcard.js';
 import { createWinterTour } from './WinterTour.js';
 import { createLetterReading } from './LetterReading.js';
+import { createLetterInvitation } from './LetterInvitation.js';
 
 function percentile(sorted, ratio) {
   if (!sorted.length) return 0;
@@ -133,13 +134,26 @@ export class Experience {
       focusIdentity: this.snow.focusIdentity,
       getFocusAnchor: this.snow.getFocusAnchor,
     };
+    this.invitation = createLetterInvitation({
+      canvas, params: this.params, requestRender: () => this.requestRender(),
+      enabled: !this.record && !this.freezeTime && !this.reviewSeek && !this.reviewZoom && !this.reviewState &&
+        this.quality.tier === 'mobile' && window.matchMedia('(pointer: coarse), (max-width: 700px)').matches,
+    });
     this.interaction = createInteraction({
       canvas,
       camera: this.camera,
       disabled: this.record,
       reducedMotion: this.reducedMotion,
       onToggle: () => this.toggle(),
-      onCrystalTap: () => this.aimGather(1),
+      onCrystalTap: () => {
+        this.invitation.guided(this.time, this.nameSweep, this.reducedMotion);
+        this.aimGather(1);
+      },
+      invitationHit: this.invitation.hit,
+      selectedArm: () => this.letter.arm,
+      armOffset: this.snow.armOffset,
+      onAlign: () => this.letter.align(this.time, this.freezeTime),
+      allowPanActions: () => !this.pureMode && !this.tour.active && !this.record,
       canReadInk: () => this.letter.ready && !this.record && !this.tour.active && !this.pureMode,
       engravingAt: this.snow.engravingAt,
       readInk: arm => {
@@ -152,7 +166,7 @@ export class Experience {
       getSnowTarget: () => this.record ? null : this.snow.focusBounds,
       onPause: () => this.togglePause(),
       onInput: (inputAt) => this.requestRender(inputAt),
-      onViewInput: () => this.tour?.takeover(),
+      onViewInput: kind => { this.invitation.viewInput(kind); this.tour?.takeover(); },
     });
     this.tour = createWinterTour({
       interaction: this.interaction,
@@ -188,7 +202,6 @@ export class Experience {
     window.addEventListener('pagehide', this.onPageHide);
 
     this.announcer = document.getElementById('announcer');
-    this.readHint = document.querySelector('.mobile-explore-tip');
     this.setupLongTaskObserver();
     this.installDiagnostics();
     this.start();
@@ -306,11 +319,14 @@ export class Experience {
         event.preventDefault();
         this.interaction.cancelPointers();
         this.pureMode = !this.pureMode;
+        if (this.pureMode) this.invitation.interrupt();
         document.body.classList.toggle('is-pure', this.pureMode);
       } else if (event.key === 'Escape' && this.pureMode) {
         this.pureMode = false;
         document.body.classList.remove('is-pure');
-      }
+      } else return;
+      if (!this.pureMode) this.interaction.resizePan();
+      this.requestRender();
     };
     this.saveButton?.addEventListener('click', this.onSavePostcard);
     this.shareButton?.addEventListener('click', this.onSharePostcard);
@@ -442,24 +458,6 @@ export class Experience {
     }
   }
 
-  updateReadingHint(ink) {
-    const hint = this.readHint;
-    if (!hint || this.freezeTime || this.record) return;
-    if (ink.strength > 0 && !this.hintSeen) {
-      this.hintSeen = true;
-      hint.classList.add('ink-seen');
-      hint.textContent = '点晶尖单读 · 点晶芯重读';
-    }
-    const show = ink.strength > .9 && ink.arm < 0 && ink.age > 1.55 && ink.age < 3 &&
-      !this.reducedMotion && this.readingPanel.hidden && !this.tour.active && this.height > 440;
-    if (this.hintVisible !== show) {
-      this.hintVisible = show;
-      hint.classList.toggle('ink-hint', show);
-      if (!show) hint.style.removeProperty('opacity');
-    }
-    if (show) hint.style.opacity = String(.78 * smootherstep((ink.age-1.55)/.25) * smootherstep((3-ink.age)/.35));
-  }
-
   updateReadingLayout() {
     if (!this.readingPanel) return;
     const viewport = window.visualViewport;
@@ -469,7 +467,10 @@ export class Experience {
     if (!auto || (magnified && !this.wasMagnified)) this.readingDismissed = false;
     this.wasMagnified = magnified;
     const visible = this.readingManual || (auto && !this.readingDismissed);
-    if (visible && this.readingPanel.hidden) this.interaction.cancelPointers();
+    if (visible && this.readingPanel.hidden) {
+      this.interaction.cancelPointers();
+      this.invitation.interrupt();
+    }
     this.readingPanel.hidden = !visible;
     this.readingToggle?.setAttribute('aria-expanded', String(Boolean(visible)));
     this.readingToggle?.setAttribute('aria-label', visible ? '关闭文字阅读' : '打开文字阅读');
@@ -477,7 +478,11 @@ export class Experience {
     const inline = visible && magnified;
     document.body.classList.toggle('is-reading-zoom', inline);
     if (inline && !this.readingPanel.contains(this.controls)) this.readingPanel.append(this.controls);
-    if (!inline && this.readingPanel.contains(this.controls)) this.readingPanel.before(this.controls);
+    if (!inline && this.readingPanel.contains(this.controls)) {
+      this.readingPanel.before(this.controls);
+      this.interaction.resizePan();
+      this.requestRender();
+    }
     if (!visible) return;
     const style = getComputedStyle(this.readingPanel);
     const inset = side => Math.max(12, (parseFloat(style.getPropertyValue(`--inset-${side}`)) || 0) / scale);
@@ -529,13 +534,15 @@ export class Experience {
     this.camera.updateProjectionMatrix();
     this.renderer.setPixelRatio(pixelRatio);
     this.renderer.setSize(width, height, false);
+    this.interaction.resizePan(width,height);
+    this.invitation.resize();
     this.interaction.setBaseDistance(this.baseDistance);
     this.interaction.setVistaComposition(this.vista ? 1 : 0);
     const shortViewport = 1 - smootherstep((height - 390) / 140);
     const wideViewport = smootherstep((aspect - 1.45) / 0.55);
     this.interaction.setLandscapeComposition(this.landscapeDirection ? shortViewport * wideViewport : 0);
     this.snow.updateFocus(this.time);
-    this.interaction.update(1, this.time, this.snow.focusPosition);
+    this.interaction.update(this.ready ? 0 : 1, this.time, this.snow.focusPosition, true);
     this.post?.resize(width, height, pixelRatio);
     this.aurora.resize(width, height, pixelRatio);
     this.environment.resize(width, height);
@@ -704,6 +711,7 @@ export class Experience {
   }
 
   handleMotionPreference(reduced) {
+    this.invitation.interrupt();
     this.reducedMotion = reduced;
     this.interaction.setReducedMotion(reduced);
     if (reduced && !this.record) this.aimGather(this.targetGather);
@@ -803,13 +811,19 @@ export class Experience {
         * smootherstep((this.gather - .75) / .25) * (1 - smootherstep((zoom.zoom - .38) / .10));
       const ink = this.letter.update(this.time, zoom.zoom, this.reducedMotion, this.freezeTime, this.record || this.tour.active);
       this.snow.setInk(ink);
-      this.updateReadingHint(ink);
       this.snow.update(this.time, this.camera, zoom.focusWeight, this.wind.state, reveal);
+      this.interaction.updateActions();
+      const blocked = this.record || this.tour.active || this.pureMode || !this.readingPanel.hidden || this.targetGather !== 1;
+      this.invitation.update(this.time, zoom, this.snow.focusBounds, this.nameGather, this.nameSweep, this.reducedMotion, blocked);
+      if (!this.freezeTime && !this.record) this.invitation.reading(ink, !blocked && !this.reducedMotion && this.height > 440);
+      this.timelineSweep = this.nameSweep;
+      this.nameSweep = this.invitation.light.evaluate(this.time, this.timelineSweep, zoom);
       this.snowfield.update(this.time, zoom.environmentWeight, skyState.aftermathWeight, this.camera, shelter);
       this.environment.update(zoom, this.camera, this.gather);
       this.aurora.update(this.time, zoom.environmentWeight, this.wind.state, this.camera);
       this.actorBridge.focusWeight = zoom.focusWeight;
       this.name.update(this.nameGather, zoom.lockupDetail, this.nameSweep, this.actorBridge);
+      this.invitation.sample(this.time, this.nameSweep, this.name.opacity);
       if (Math.abs(this.gather - this.lastCssGather) > 0.003 || (this.gather === this.targetGather && this.gather !== this.lastCssGather)) {
         document.documentElement.style.setProperty('--gather', this.gather.toFixed(3));
         this.lastCssGather = this.gather;
@@ -930,6 +944,7 @@ export class Experience {
         nameLetterProgress: this.name.letterProgress.map((value) => Number(value.toFixed(4))),
         nameSweep: Number(this.nameSweep.toFixed(4)),
         nameSweepPlayed: this.name.sweepPlayed,
+        timelineSweep: this.timelineSweep,
         actors: this.name.actorDiagnostics,
         tour: { ...this.tour.getDiagnostics(), liveControlsVisible: Boolean(this.tourLive && !this.tourLive.hidden) },
         postcard: {
@@ -955,6 +970,7 @@ export class Experience {
         morphCursor: this.morphCursor, targetGather: this.targetGather,
         winter: { resonance: this.resonance, filigree: this.filigree && this.crystalStyle === 'window', relief: this.relief },
         letter: this.letter.diagnostics, inkFrame: this.snow.inkFrame,
+        invitation: this.invitation.diagnostics,
         state: this.gather > 0.995 ? 'tree' : this.gather < 0.005 ? 'scatter' : 'morphing',
         record: this.record,
         paused: this.paused,
@@ -1055,6 +1071,7 @@ export class Experience {
     this.stop();
     window.clearTimeout(this.readyTimer);
     this.longTaskObserver?.disconnect();
+    this.invitation.dispose();
     this.pauseButton?.removeEventListener('click', this.onPauseButton);
     this.readingToggle?.removeEventListener('click', this.onReadingToggle);
     this.readingPause?.removeEventListener('click', this.onReadingPause);

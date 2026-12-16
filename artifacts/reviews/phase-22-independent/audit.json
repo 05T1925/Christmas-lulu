@@ -1,0 +1,106 @@
+{
+  "phase": 22,
+  "scope": "独立复检：版本身份、真实入口、六尖点读、晶芯重播、返回、明信片与固定帧回放。不重跑五分钟长测；不宣称真机或真人结论。",
+  "rows": [
+    {
+      "w": 390,
+      "h": 844,
+      "errors": [],
+      "invitation": {
+        "side": "right",
+        "selection": "formed+label",
+        "text": "轻点拆信",
+        "hitRadius": 22
+      },
+      "homeSha": "4d92d6c1a7499df6bacb7c11b805c8e475d7c47327c60847b32cc49e75b4a023",
+      "enter": {
+        "zoom": 0.66,
+        "arm": -1,
+        "loops": 1
+      },
+      "taps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "replay": 8,
+      "card": {
+        "sha": "d91f262233b33ecea1f5ff30103b85eb2e4e8f68cfe91f677428620b056b4b16",
+        "size": [
+          739,
+          1600
+        ],
+        "downloadCount": 1
+      },
+      "return": {
+        "zoom": 0.14,
+        "loops": 1,
+        "nameOpacity": 1
+      }
+    },
+    {
+      "w": 540,
+      "h": 298,
+      "errors": [],
+      "invitation": {
+        "side": "right",
+        "selection": "formed+label",
+        "text": "轻点拆信",
+        "hitRadius": 22
+      },
+      "homeSha": "c3294d19096401c6887804aa456f97d6410477a9092e745bd543c8041beeba33",
+      "enter": {
+        "zoom": 0.66,
+        "arm": -1,
+        "loops": 1
+      },
+      "taps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "replay": 8,
+      "card": {
+        "sha": "5ff9a12ebee66eef426fcb25f4abce4050e6e8a32f1d89067c07a6a20b8c498d",
+        "size": [
+          1080,
+          596
+        ],
+        "downloadCount": 1
+      },
+      "return": {
+        "zoom": 0.14,
+        "loops": 1,
+        "nameOpacity": 1
+      }
+    },
+    {
+      "w": 390,
+      "fixedFrames": {
+        "hashes": [
+          "34034acf916d0136f20ab0199a6f34906137a527e46213d4028b3dc2cab013d4",
+          "34034acf916d0136f20ab0199a6f34906137a527e46213d4028b3dc2cab013d4",
+          "34034acf916d0136f20ab0199a6f34906137a527e46213d4028b3dc2cab013d4"
+        ],
+        "inkEqual": true,
+        "errors": []
+      }
+    }
+  ],
+  "failures": [],
+  "findings": [
+    "第22阶段正式报告标记 review-handoff；此次独立复检只确认版本、实际入口、点读、返回、导出与固定帧，不替代真机、真人、功耗或独立 GPU 验收。",
+    "保留 ABBA 83.3ms 前台间隔与 77ms Long Task、90.4ms LoAF 重叠；第18阶段 1216.7ms 异常未定位；61帧显影仍有12个亮度反转疑点，不宣称零闪烁。",
+    "当前工作区另有第23阶段去字五文件补丁和审核脚本修改，未纳入第22阶段提交；正式第23阶段须另行独立复检。"
+  ],
+  "notes": [
+    "交付仅纳入必要公开证据与独立复检文件；第22阶段完整 3.5GB 本地审核现场保留在本地，不整体上传。",
+    "构建根 19 文件、delivery/verification 哈希、主包 SHA-256 均与交接记录一致。"
+  ]
+}

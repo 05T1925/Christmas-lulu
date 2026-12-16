@@ -8,7 +8,7 @@ export function createLetterReading({ mode, hold }) {
   const from = levels.slice();
   const stages = levels.slice();
   const frame = { strength: 0, arm: -1, age: 0, levels, stages };
-  let start = null, manualAge = null, settled = false, serial = 0;
+  let start = null, manualAge = null, settled = false, serial = 0, renewing = false;
   const home = i => mode === 'all' || i < 3 ? .83 : 0;
   const arrivals = [.04, .50, 1.00];
   function reset() {
@@ -19,12 +19,21 @@ export function createLetterReading({ mode, hold }) {
   function begin(arm, time) {
     from.set(levels);
     start = time; manualAge = null; settled = false;
-    frame.arm = arm; serial++;
+    frame.arm = arm; renewing = false; serial++;
   }
   return {
     get ready() { return start !== null && frame.strength >= .60; },
     get diagnostics() { return { mode, hold, serial, arm: frame.arm, age: frame.age, strength: frame.strength, ready: this.ready }; },
+    get arm() { return frame.arm; },
     begin,
+    // Selecting a target is a read. Only a committed late alignment can renew
+    // the light; extend the bright plateau without replaying the attack.
+    align(time, frozen) {
+      if (frame.arm < 0 || hold || settled || frozen || manualAge !== null) return;
+      const age = time - start;
+      if (age >= 1.64) { begin(frame.arm, time); renewing = true; }
+      else if (age > 1.15) start = time - 1.15;
+    },
     seek(age) {
       if (start === null || !Number.isFinite(age)) return false;
       manualAge = Math.max(0, Math.min(3, age));
@@ -50,7 +59,7 @@ export function createLetterReading({ mode, hold }) {
       for (let i = 0; i < levels.length; ++i) {
         const active = single ? i === frame.arm : mode === 'all' || i < 3;
         const phase = t - (single || mode === 'all' ? 0 : arrivals[i % 3]);
-        const arrival = smoothstep((phase - .23) / .25);
+        const arrival = renewing ? 1 : smoothstep((phase - .23) / .25);
         const rest = single ? 1 : 1 - .17 * smoothstep((phase - .57) / .59);
         const value = active ? arrival * rest : 0;
         levels[i] = (from[i] * (1 - replace) + value * replace) * (1 - restore) + home(i) * restore;

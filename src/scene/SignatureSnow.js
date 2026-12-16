@@ -626,6 +626,15 @@ export function createSignatureSnow(scene, quality, { style = 'baseline', entry 
       const { uInk, uEngraving } = material.uniforms;
       return uInk.value ? [uInk.value, ...uEngraving.value.flatMap(v => [v.z, v.w])] : [0];
     },
+    // The same plate coordinates and roll as engravingAt, expressed in camera-plane units.
+    armOffset(arm, out) {
+      const v = material.uniforms.uEngraving.value[arm];
+      if (!v || !focusBounds || material.uniforms.uInk.value < .6) return false;
+      const { roll, scale } = focusBounds;
+      const c = Math.cos(roll), s = Math.sin(roll);
+      out.set(v.x*c - v.y*s, v.x*s + v.y*c).multiplyScalar(scale);
+      return true;
+    },
     engravingAt(x, y) {
       const b = focusBounds;
       if (!b || b.fullyOffscreen || material.uniforms.uInk.value < .6) return null;

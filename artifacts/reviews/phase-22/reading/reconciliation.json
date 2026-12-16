@@ -1,0 +1,32 @@
+{
+  "phase": 22,
+  "scope": "开发端交接补充核对；不改写正式报告。路径相对 artifacts/reviews/phase-22/。",
+  "identity": {
+    "head": "020bd5b71434f58be36f76f338d9a281aa7d6e8e",
+    "reference": "8671a038e90771a4c3fcd777a134358cabda8731",
+    "archive": "index-6qv5Wm5o.js",
+    "candidateOnly": "index-Ds-KYZLh.js",
+    "workspace": "index-DF3uvaut.js",
+    "jsSha256": "e767f24004e78470acd79868fe0e1f0df6c97bacd4108d1de6a3fb0684f67d52",
+    "verificationSha256": "a18d03db55d03130ea33105990355594b8d81a3ec4d1ae6be9e91e2a21bbe624",
+    "deliverySha256": "42ededad8f12820147594b92d6874fabaee479c990c52cac3c279f50c8eed663",
+    "preflightVsFormal": "19 个文件路径、大小、SHA-256 一致。各次定点使用的版本见 attempts 下独立记录。",
+    "localReview": "仅运行工程内的创作工具 1.5.0（与交接摘要所称 1.4.0 不同），入口 SHA-256 722272568d96246bb372f79ff69e7ff8f6ad38855ebc56bc94436cab15f65a94；独立创作仓仅只读参考。项目实验室从宿主源码独立内存构建，入口 SHA-256 8acd5b8bd3d7568f6989e1028ef9f6787ac28963d8716c6e6a3de63d9ae7fe0c。"
+  },
+  "changesAfterObservation": [
+    "attempts/baseline-01/reading：独立旧包两个慢字体样本均无初始文字可见采样，126 个定点中 50 次整朵离屏。",
+    "attempts/aims-01/reading/report.json：首次对准时缺少 Snow 到 SignatureSnow 的 armOffset 转发，未切换至归中；补齐转发，普通单读重新点亮使用连续混合。aims-02 和正式矩阵均通过。",
+    "stills-01 差异集中在右上角控件伪元素颜色过渡；stills-02 和正式图均在变更档位后等待 240 ms。仍保留初次结果，六档正式解码差异均为零。",
+    "save-01 有动作标记但首帧尚未位移；save-02 与正式改为要求晶芯已离开中心超过 35 CSS px 再取图。正式移动中导出看见 314 个暖像素，重心与该次请求位置相差约 5 CSS px；不是同一显卡帧的原始字节断言。",
+    "returns-02 在补光中段打开阅读卡保存会中止补光。正式分开验证未打断的扫光中途进入与暂停后打开阅读卡导出，后者不恢复补播。严格等于中点为状态测试，实际页面另测两侧。"
+  ],
+  "visualChecks": {
+    "exactFlake": "390x844，before-flake.png 与 after-flake.png 解码 RGBA 差异 0；树景稳定后独立对比 RGB MAE 0。",
+    "blink": "reading/sweep-390 为本阶段 390 顺序显影原图复本，不计作新增录像。61 帧，59/59 三帧窗，原始 13，过滤后 12，集中在 3–6、12–15、22–25。峰值位于依次移动的三臂光带，4→5 平均亮度绝对差 0.09939/255。45、57 各对前帧 RGB 绝对差和至少 90 的像素为 0。不是零闪烁结论。",
+    "journeyAndRecovery": "1280x800、390x844 键盘聚焦/返回、暂停/继续、阅读开关走查通过。扩展模拟上下文丢失时显示静态海报并停止循环，点击重试产生新文档，不是 GPU 原地恢复。",
+    "dom": "两视口各树景和阅读态，自动违规 0；待核的 aria-prohibited-attr、color-contrast、label-content-name-mismatch 节点数分别为桌面树景 1/5/3、阅读 3/13/3、手机模拟树景 1/4/3、阅读 3/12/3。不能推断无障碍合规。",
+    "poster": "6 张开场海报匹配。本阶段生成的 og-xsy.jpg、xsy-winter-letter.png 仅存审核目录；public 分享图与原交付图未替换。两代动态录屏诊断终点分别 27.816、28.015 秒，不作同帧比较。"
+  },
+  "performanceFollowUp": "24 组首击未见超过 50 ms 前台间隔或 LoAF。另看 timing/abba-6-phase22.json：一次 83.3 ms 前台间隔，与 77 ms Long Task、90.4 ms LoAF 重叠；另有 55.4 ms LoAF，不据此归因。长测仅一次。历史 1216.7 ms 未定位。",
+  "handoff": "未暂存、提交、推送、部署；审核窗口独立复查。真人先不予提示，分别观察自主点入、辨认指定一枚刻字、保倍率看整朵、恢复先前树景、是否觉得提示和补光打扰。"
+}

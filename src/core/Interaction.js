@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config.js';
+import { createCrystalPan } from './CrystalPan.js';
 import { clamp01, smoothstep } from '../utils/random.js';
 
 export function createInteraction({
   canvas, camera, onToggle, onPause, onInput, onViewInput, onCrystalTap, getSnowTarget, canTap,
-  canReadInk, engravingAt, readInk,
+  canReadInk, engravingAt, readInk, invitationHit, selectedArm, armOffset, onAlign, allowPanActions,
   disabled = false, reducedMotion = false,
 }) {
   let zoom = CONFIG.camera.presets.tree;
@@ -50,6 +51,65 @@ export function createInteraction({
   let interactionStatusTimer = null;
 
   const notify = () => onInput?.(performance.now());
+  const pan = createCrystalPan(camera,panOffset,panTarget);
+  const residual = new THREE.Vector3(), mark = new THREE.Vector2();
+  const home = document.getElementById('crystal-home');
+  const align = document.getElementById('tip-center');
+  let preferTip = false;
+
+  function takeView(kind) {
+    pan.interrupt(); preferTip = false;
+    onViewInput?.(kind);
+  }
+  function select(arm) {
+    pan.interrupt();
+    preferTip = arm >= 0;
+    readInk(arm);
+  }
+  function bound(vector, z, angle, tilt, origin) {
+    if (!vector.lengthSq() || z < CONFIG.camera.panStart) return;
+    const distance = distanceAt(z);
+    residual.subVectors(focusPosition,origin).multiplyScalar(1-focusWeight(z));
+    residual.y += compositionOffset(distance,z);
+    pan.constrain(vector,z,distance,angle,tilt,residual);
+  }
+  function limitTarget() { bound(panTarget,zoomTarget,yawTarget,pitchTarget,anchorTarget); }
+  function macro() {
+    return !disabled && allowPanActions() && Math.min(zoom,zoomTarget) >= CONFIG.camera.focusFull;
+  }
+  function shift(toTip) {
+    if (!macro() || !canTap() || pointers.size) return;
+    if (toTip) {
+      if (align.hidden || !reading() || !armOffset(selectedArm(),mark)) return;
+      right.setFromMatrixColumn(camera.matrixWorld,0);
+      up.setFromMatrixColumn(camera.matrixWorld,1);
+      panTarget.copy(right).multiplyScalar(mark.x).addScaledVector(up,mark.y);
+      limitTarget();
+      onAlign();
+    } else {
+      if (!panTarget.lengthSq() && !panOffset.lengthSq()) return;
+      panTarget.set(0,0,0);
+    }
+    preferTip = !toTip;
+    pan.begin(toTip ? 'align' : 'home',isReduced);
+    if (document.activeElement === align || document.activeElement === home) canvas.focus({preventScroll:true});
+    if (announcer) announcer.textContent = toTip ? `对准 ${'XSY'[selectedArm()%3]}，保留倍率` : '雪晶归中，保留倍率';
+    notify();
+  }
+  function updateActions() {
+    const arm = selectedArm();
+    const available = macro();
+    const displaced = available && panTarget.lengthSq() > (pan.units(distanceAt(zoomTarget))*10)**2;
+    const aim = available && canReadInk() && arm >= 0 && (preferTip || !displaced) &&
+      Math.abs(zoom-zoomTarget) < .001 && zoomTarget >= CONFIG.camera.presets.flake;
+    const restore = !aim && displaced;
+    if (aim && align.dataset.arm !== String(arm)) {
+      align.dataset.arm = String(arm);
+      align.textContent = `对准 ${'XSY'[arm%3]}`;
+    }
+    if (align.hidden === aim) align.hidden = !aim;
+    if (home.hidden === restore) home.hidden = !restore;
+  }
 
   function framedDistance(value) {
     const framing = CONFIG.camera.framing;
@@ -62,8 +122,7 @@ export function createInteraction({
     const narrow = camera.aspect < 0.8;
     const table = narrow ? framing.mobileWidth : framing.desktopHeight;
     fraction = THREE.MathUtils.lerp(table[names[segment]], table[names[segment + 1]], local);
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
+    const { width, height } = pan;
     const targetPixels = narrow ? width * fraction : height * fraction;
     const worldDiameter = CONFIG.snow.signature.worldSize * CONFIG.snow.signature.focusScale * CONFIG.snow.signature.crystalExtent;
     const fovScale = 1 / (2 * Math.tan(THREE.MathUtils.degToRad(CONFIG.camera.fov * 0.5)));
@@ -97,8 +156,8 @@ export function createInteraction({
     return framedDistance(1);
   }
 
-  function focusWeight() {
-    const weight = smoothstep((zoom - CONFIG.camera.focusStart) / (CONFIG.camera.focusFull - CONFIG.camera.focusStart));
+  function focusWeight(value = zoom) {
+    const weight = smoothstep((value - CONFIG.camera.focusStart) / (CONFIG.camera.focusFull - CONFIG.camera.focusStart));
     return weight * weight;
   }
 
@@ -108,12 +167,12 @@ export function createInteraction({
     return enter * leave;
   }
 
-  function panoramaCompositionWeight() {
-    return 1 - smoothstep((zoom - CONFIG.camera.presets.detail) / (CONFIG.camera.presets.flake - CONFIG.camera.presets.detail));
+  function panoramaCompositionWeight(value = zoom) {
+    return 1 - smoothstep((value - CONFIG.camera.presets.detail) / (CONFIG.camera.presets.flake - CONFIG.camera.presets.detail));
   }
 
-  function compositionOffset(distance) {
-    return 0.90 * landscapeStrength * panoramaCompositionWeight() * (distance / Math.max(baseDistance, 0.001));
+  function compositionOffset(distance, value = zoom) {
+    return 0.90 * landscapeStrength * panoramaCompositionWeight(value) * (distance / Math.max(baseDistance, 0.001));
   }
 
   function environmentWeight() {
@@ -215,14 +274,14 @@ export function createInteraction({
 
   function zoomBy(amount, clientX, clientY) {
     if (disabled) return;
-    onViewInput?.();
+    takeView('view');
     setAnchorFromScreen(clientX, clientY);
     setZoomTarget(zoomTarget + amount, Math.sign(amount));
     notify();
   }
 
   function reset() {
-    onViewInput?.();
+    takeView('reset');
     clearPreviousView();
     zoomTarget = CONFIG.camera.presets.tree;
     anchorTarget.set(0, CONFIG.camera.targetY, 0);
@@ -234,9 +293,9 @@ export function createInteraction({
     notify();
   }
 
-  function focusSignature() {
+  function focusSignature(guided = false) {
     if (disabled) return;
-    onViewInput?.();
+    takeView(guided === true ? 'guided' : focusSession ? 'return' : 'focus');
     if (focusSession && previousView) {
       zoomTarget = previousView.zoom;
       yawTarget = previousView.yaw;
@@ -346,8 +405,10 @@ export function createInteraction({
     if (!target?.discoverable) return miss;
     const r = canvas.getBoundingClientRect();
     const x = event.clientX - r.left, y = event.clientY - r.top;
-    if (Math.hypot(x - target.centerX, y - target.centerY) > target.hitRadius) return miss;
-    return document.elementFromPoint(r.left + target.centerX, r.top + target.centerY) === canvas ? target.id : null;
+    const proxy = invitationHit(event.clientX,event.clientY);
+    if (!proxy && Math.hypot(x - target.centerX, y - target.centerY) > target.hitRadius) return miss;
+    if (document.elementFromPoint(r.left + target.centerX, r.top + target.centerY) !== canvas) return null;
+    return proxy ? `invitation:${target.id}` : target.id;
   }
 
   function cancelPointers() {
@@ -358,6 +419,7 @@ export function createInteraction({
   }
 
   const onPointerDown = (event) => {
+    pan.interrupt();
     const pressed = !pointers.size && event.button === 0 ? tapTarget(event) : null;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, pressed });
     try { canvas.setPointerCapture?.(event.pointerId); } catch { /* Synthetic events may not own capture. */ }
@@ -382,7 +444,7 @@ export function createInteraction({
       moved = true;
       const pinch = pinchCenter();
       if (pinch) {
-        onViewInput?.();
+        takeView('view');
         if (zoomTarget < CONFIG.camera.panStart) setAnchorFromScreen(pinch.x, pinch.y);
         setZoomTarget(pinchZoom + Math.log(pinch.distance / pinchDistance) * CONFIG.camera.pinchSpeed, Math.sign(pinch.distance - pinchDistance));
         notify();
@@ -394,18 +456,21 @@ export function createInteraction({
       }
       const dx = event.clientX - lastX;
       const dy = event.clientY - lastY;
+      const first = !moved;
       if (Math.hypot(event.clientX - startX, event.clientY - startY) > CONFIG.interaction.tapSlop) moved = true;
       if (moved) {
-        onViewInput?.();
+        takeView('view');
         if (zoomTarget < CONFIG.camera.panStart) {
           yawTarget -= dx * CONFIG.camera.orbitSpeed;
           pitchTarget = THREE.MathUtils.clamp(pitchTarget + dy * CONFIG.camera.orbitSpeed, CONFIG.camera.minPitch, CONFIG.camera.maxPitch);
         } else {
           right.setFromMatrixColumn(camera.matrixWorld, 0);
           up.setFromMatrixColumn(camera.matrixWorld, 1);
-          const scale = distanceAt(zoomTarget) * CONFIG.camera.panSpeed;
-          panTarget.addScaledVector(right, -dx * scale).addScaledVector(up, dy * scale);
-          panTarget.clampLength(0, 0.55);
+          const scale = pan.units(distanceAt(zoom));
+          // Count the dead zone only once, after the gesture has committed.
+          const x = first ? event.clientX-startX : dx, y = first ? event.clientY-startY : dy;
+          panTarget.addScaledVector(right,-x*scale).addScaledVector(up,y*scale);
+          limitTarget();
         }
         notify();
       }
@@ -427,12 +492,12 @@ export function createInteraction({
     if (!canToggle || !pressed || Math.hypot(event.clientX - startX, event.clientY - startY) > CONFIG.interaction.tapSlop
         || tapTarget(event) !== pressed) return;
     if (pressed === 'background') onToggle();
-    else if (pressed.startsWith('ink:')) readInk(Number(pressed.slice(4)));
+    else if (pressed.startsWith('ink:')) select(Number(pressed.slice(4)));
     else {
       // A user can wheel all the way back without consuming the button's return slot.
       if (focusSession) clearPreviousView();
       onCrystalTap?.();
-      focusSignature();
+      focusSignature(true);
     }
   }
 
@@ -447,17 +512,21 @@ export function createInteraction({
   const onKeyDown = (event) => {
     if (disabled || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target?.isContentEditable) return;
     if (event.target instanceof HTMLButtonElement && (event.key === ' ' || event.key === 'Enter')) return;
-    if (event.target === canvas && !event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat && reading()) {
+    const canvasKey = event.target === canvas && !event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat;
+    if (canvasKey && event.key === 'Home' && macro() && canTap()) {
+      event.preventDefault(); shift(false); return;
+    }
+    if (canvasKey && reading()) {
       const arm = 'xsy'.indexOf(event.key.toLowerCase());
       if (arm >= 0 || event.key === 'Enter') {
         event.preventDefault();
-        readInk(arm);
+        select(arm);
         return;
       }
     }
     if (event.target === canvas && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
       event.preventDefault();
-      onViewInput?.();
+      takeView('view');
       if (zoomTarget < CONFIG.camera.panStart) {
         if (event.key === 'ArrowLeft') yawTarget += CONFIG.interaction.keyboardOrbitStep;
         if (event.key === 'ArrowRight') yawTarget -= CONFIG.interaction.keyboardOrbitStep;
@@ -471,7 +540,7 @@ export function createInteraction({
         if (event.key === 'ArrowRight') panTarget.addScaledVector(right, step);
         if (event.key === 'ArrowUp') panTarget.addScaledVector(up, step);
         if (event.key === 'ArrowDown') panTarget.addScaledVector(up, -step);
-        panTarget.clampLength(0, 0.55);
+        limitTarget();
       }
       notify();
       return;
@@ -501,7 +570,9 @@ export function createInteraction({
     ['zoom-in', () => zoomBy(CONFIG.camera.buttonStep)],
     ['zoom-out', () => zoomBy(-CONFIG.camera.buttonStep)],
     ['zoom-reset', reset],
-    ['focus-snowflake', focusSignature],
+    ['focus-snowflake', () => focusSignature()],
+    ['tip-center', () => shift(true)],
+    ['crystal-home', () => shift(false)],
   ];
   const buttonHandlers = [];
   for (const [id, handler] of bindings) {
@@ -528,8 +599,8 @@ export function createInteraction({
 
   return {
     target,
-    cancelPointers,
-    update(delta, time, nextFocusPosition) {
+    cancelPointers, updateActions, resizePan: pan.resize,
+    update(delta, time, nextFocusPosition, resizing = false) {
       focusPosition = nextFocusPosition;
       const zoomEase = isReduced ? 1 : 1 - Math.exp(-CONFIG.camera.zoomDamping * delta);
       const orbitEase = isReduced ? 1 : 1 - Math.exp(-10 * delta);
@@ -537,7 +608,9 @@ export function createInteraction({
       yaw += (yawTarget - yaw) * orbitEase;
       pitch += (pitchTarget - pitch) * orbitEase;
       anchor.lerp(anchorTarget, orbitEase);
-      panOffset.lerp(panTarget, orbitEase);
+      limitTarget();
+      pan.advance(resizing ? 0 : delta, resizing ? 0 : orbitEase, isReduced);
+      bound(panOffset,zoom,yaw,pitch,anchor);
       // End damping at the actual target, including non-default orbit returns.
       if (Math.abs(zoom - zoomTarget) < 0.00005) zoom = zoomTarget;
       if (Math.abs(yaw - yawTarget) < 1e-6) yaw = yawTarget;
@@ -563,6 +636,7 @@ export function createInteraction({
     },
     applyTourTarget(view, immediate = false) {
       if (!view) return false;
+      pan.interrupt(); preferTip = false;
       zoomTarget = clamp01(view.zoom);
       yawTarget = view.yaw;
       pitchTarget = view.pitch;
@@ -591,6 +665,7 @@ export function createInteraction({
     },
     setReviewZoom(name) {
       if (!(name in CONFIG.camera.presets)) return false;
+      pan.interrupt(); preferTip = false;
       clearPreviousView();
       zoom = zoomTarget = CONFIG.camera.presets[name];
       anchor.set(0, CONFIG.camera.targetY, 0);
@@ -635,6 +710,9 @@ export function createInteraction({
         panTarget: panTarget.toArray().map((value) => Number(value.toFixed(4))),
         pointerCount: pointers.size,
         pointerState: gestureState,
+        tapPending: pointers.size === 1 && !moved,
+        shift: pan.action,
+        settled: zoom === zoomTarget && yaw === yawTarget && pitch === pitchTarget && anchor.equals(anchorTarget) && panOffset.equals(panTarget),
         gestureRevision,
         lastGestureTransition,
         zoomBoundary: zoomTarget >= 1 ? 'max' : zoomTarget <= 0 ? 'min' : null,

@@ -26,7 +26,7 @@
         <source media="(max-aspect-ratio: 4/5)" srcset="/assets/opening-portrait.png" />
         <img src="/assets/opening-desktop.png" width="1440" height="900" alt="银白极光下完整的粒子圣诞树与雪原" fetchpriority="high" decoding="async" />
       </picture>
-      <canvas id="scene" role="img" aria-label="互动雪景：轻点树边发亮的雪晶或按 F 聚焦，再按 F 或返回按钮回到原视角。轻点树景空白处聚散，拖拽环绕或平移，滚轮与双指放大。近看时点晶尖单读，点晶芯重读；画布聚焦后按 X、S、Y 单读，Enter 重读，方向键移动视角。"></canvas>
+      <canvas id="scene" role="img" aria-label="互动雪景：轻点树边发亮的雪晶或按 F 聚焦，再按 F 或返回按钮回到原视角。轻点树景空白处聚散，拖拽环绕或平移，滚轮与双指放大。近看时点晶尖单读，点晶芯重读；画布聚焦后按 X、S、Y 单读，Enter 重读，方向键移动视角。选择后可用对准按钮；Home 保留倍率归中，0 重置。"></canvas>
 
       <div id="identity-lockup" class="identity-lockup" aria-label="For XSY">
         <div class="identity-kicker">A WINTER LETTER</div>
@@ -51,6 +51,11 @@
         <span id="interaction-status" class="interaction-status" aria-hidden="true"></span>
       </div>
 
+      <div id="invitation" class="chrome" aria-hidden="true"><span id="invite-text">轻点拆信</span></div>
+      <div id="crystal-actions" class="chrome">
+        <button id="tip-center" type="button" hidden></button>
+        <button id="crystal-home" type="button" hidden>雪晶归中</button>
+      </div>
       <section id="reading-panel" class="reading-panel chrome" aria-label="FOR TreeTree 的文字版作品" hidden>
         <span>A WINTER LETTER</span>
         <strong aria-label="FOR TreeTree">FOR TreeTree</strong>

@@ -48,7 +48,6 @@ export const CONFIG = Object.freeze({
     maxPitch: 0.58,
     zoomDamping: 9,
     orbitSpeed: 0.0042,
-    panSpeed: 0.0011,
     wheelSpeed: 0.00062,
     pinchSpeed: 0.38,
     buttonStep: 0.12,
