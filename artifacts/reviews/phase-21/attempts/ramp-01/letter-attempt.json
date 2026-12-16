@@ -1,0 +1,28 @@
+{
+  "id": "ramp-01",
+  "base": "ea33c03b40e1ef75a5ef147fa483f10850ca4da0",
+  "versions": [
+    {
+      "js": "index-DMlHZdjQ.js",
+      "sha256": "2d855921da9ec29dfa406a3dd5a9fb7ee0e9598eacf2c13f62d3fd0fd56a6cba",
+      "bytes": 757213
+    },
+    {
+      "js": "index-6qv5Wm5o.js",
+      "sha256": "2f384c66d8f682dc5bfe86c58c199c6d6cd80717ca808c4e232effde3bec9083",
+      "bytes": 764730
+    }
+  ],
+  "matrix": [
+    {
+      "id": "ramp",
+      "precondition": "Stable XSY on Flake",
+      "action": "Wheel between .56 and .66 and pinch across .62",
+      "expected": "Continuous mask, no replay, no scatter",
+      "layer": "desktop Chrome / simulated viewport",
+      "evidence": "artifacts/reviews/phase-21/attempts/ramp-01/letter-continuity.json",
+      "result": "pass"
+    }
+  ],
+  "errors": []
+}

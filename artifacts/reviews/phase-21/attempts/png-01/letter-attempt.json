@@ -1,0 +1,28 @@
+{
+  "id": "png-01",
+  "base": "ea33c03b40e1ef75a5ef147fa483f10850ca4da0",
+  "versions": [
+    {
+      "js": "index-DMlHZdjQ.js",
+      "sha256": "2d855921da9ec29dfa406a3dd5a9fb7ee0e9598eacf2c13f62d3fd0fd56a6cba",
+      "bytes": 757213
+    },
+    {
+      "js": "index-6qv5Wm5o.js",
+      "sha256": "2f384c66d8f682dc5bfe86c58c199c6d6cd80717ca808c4e232effde3bec9083",
+      "bytes": 764730
+    }
+  ],
+  "matrix": [
+    {
+      "id": "png",
+      "precondition": "Same frame and paused motion",
+      "action": "Save X twice, Y, paused XS share + save, seek",
+      "expected": "Matching hashes for identical content; distinct X/Y/XS/XSY; injected file API",
+      "layer": "desktop Chrome / simulated viewport",
+      "evidence": "artifacts/reviews/phase-21/attempts/png-01/letter-exports.json",
+      "result": "pass"
+    }
+  ],
+  "errors": []
+}

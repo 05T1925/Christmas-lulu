@@ -4,6 +4,7 @@ import { clamp01, smoothstep } from '../utils/random.js';
 
 export function createInteraction({
   canvas, camera, onToggle, onPause, onInput, onViewInput, onCrystalTap, getSnowTarget, canTap,
+  canReadInk, engravingAt, readInk,
   disabled = false, reducedMotion = false,
 }) {
   let zoom = CONFIG.camera.presets.tree;
@@ -323,8 +324,21 @@ export function createInteraction({
     return Math.max(zoom, zoomTarget) <= CONFIG.camera.presets.detail + 1e-6;
   }
 
+  function reading() {
+    return canReadInk() && canTap() && zoomTarget >= .62;
+  }
+
   function tapTarget(event) {
-    if (disabled || !canTap() || zoomTarget >= CONFIG.camera.presets.flake) return null;
+    if (disabled || !canTap()) return null;
+    if (reading()) {
+      const { clientX: x, clientY: y } = event;
+      if (document.elementFromPoint(x, y) !== canvas) return null;
+      const rect = canvas.getBoundingClientRect();
+      const hit = engravingAt(x - rect.left, y - rect.top);
+      if (!hit || document.elementFromPoint(rect.left + hit.x, rect.top + hit.y) !== canvas) return null;
+      return `ink:${hit.arm}`;
+    }
+    if (zoomTarget >= CONFIG.camera.presets.flake) return null;
     const miss = backgroundEnabled() ? 'background' : null;
     // Pointer capture retargets up even if another element now covers the canvas.
     if (event.type === 'pointerup' && document.elementFromPoint(event.clientX, event.clientY) !== canvas) return null;
@@ -413,6 +427,7 @@ export function createInteraction({
     if (!canToggle || !pressed || Math.hypot(event.clientX - startX, event.clientY - startY) > CONFIG.interaction.tapSlop
         || tapTarget(event) !== pressed) return;
     if (pressed === 'background') onToggle();
+    else if (pressed.startsWith('ink:')) readInk(Number(pressed.slice(4)));
     else {
       // A user can wheel all the way back without consuming the button's return slot.
       if (focusSession) clearPreviousView();
@@ -432,6 +447,14 @@ export function createInteraction({
   const onKeyDown = (event) => {
     if (disabled || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target?.isContentEditable) return;
     if (event.target instanceof HTMLButtonElement && (event.key === ' ' || event.key === 'Enter')) return;
+    if (event.target === canvas && !event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat && reading()) {
+      const arm = 'xsy'.indexOf(event.key.toLowerCase());
+      if (arm >= 0 || event.key === 'Enter') {
+        event.preventDefault();
+        readInk(arm);
+        return;
+      }
+    }
     if (event.target === canvas && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
       event.preventDefault();
       onViewInput?.();

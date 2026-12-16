@@ -64,7 +64,10 @@ function createStarField(scene, quality) {
   return { stars, material };
 }
 
-export function createAurora(scene, quality, { structureEnabled = true } = {}) {
+export function createAurora(scene, quality, { structureEnabled = true, veil } = {}) {
+  // Independent layers: only veil=off removes the added panel. The original
+  // structure flag continues to control FBM envelopes and their camera shear.
+  const panel = veil === 'off' ? 0 : veil === 'wash' ? 1 : 2;
   const material = new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
@@ -75,6 +78,7 @@ export function createAurora(scene, quality, { structureEnabled = true } = {}) {
       uEnvironmentWeight: { value: 1 },
       uWindShear: { value: 0 },
       uStructureEnabled: { value: structureEnabled ? 1 : 0 },
+      uVeil: { value: panel },
       uViewDirection: { value: new THREE.Vector2() },
       uCyan: { value: new THREE.Color(CONFIG.palette.auroraCyan) },
       uIce: { value: new THREE.Color(CONFIG.palette.auroraIce) },
@@ -96,6 +100,7 @@ export function createAurora(scene, quality, { structureEnabled = true } = {}) {
       uniform float uEnvironmentWeight;
       uniform float uWindShear;
       uniform float uStructureEnabled;
+      uniform float uVeil;
       uniform vec2 uViewDirection;
       uniform vec3 uCyan;
       uniform vec3 uIce;
@@ -159,6 +164,28 @@ export function createAurora(scene, quality, { structureEnabled = true } = {}) {
         float shimmer = 0.93 + 0.07 * sin(uTime * 0.05 + x * 3.0);
         vec3 aurora = mix(uCyan, uIce, uv.y) * first + uViolet * second;
         color += aurora * uIntensity * edge * shimmer * mix(0.10, 1.0, uEnvironmentWeight);
+        // A bowed, narrow lower hem and broader plumes fade before the ice closeup.
+        float farSky = smoothstep(0.18, 0.85, uEnvironmentWeight);
+        if (uVeil > 0.5 && farSky > 0.0 && uv.y > 0.49) {
+          float t = uTime * 0.047;
+          vec2 view = uv + uViewDirection * vec2(0.045,0.028);
+          float u = (view.x-0.5)*clamp(uAspect,0.79,1.48) + 0.025*uWindShear;
+          float fold = u + 0.038*sin(13.0*u-t) + 0.014*sin(27.0*u+1.8*t);
+          float hem = 0.681-0.165*fold + 0.060*sin(6.5*fold-0.75+t) + 0.026*cos(15.0*fold+0.68*t);
+          float h = view.y - hem;
+          float column = u - h*(0.12+0.32*u) - t*0.042;
+          float density = noise(vec2(26.0*column,2.0+t*0.28));
+          float fine = noise(vec2(93.0*column+2.5*density,4.9+t*0.44));
+          float rays = uVeil < 1.5 ? 0.68 : 0.21 + 0.57*density + 0.28*fine;
+          float width = uVeil < 1.5 ? 0.075 : mix(0.014,0.120+0.08*density,smoothstep(-0.008,0.027,h));
+          float light = exp(-h*h/(width*width))*rays + 0.24*exp(-abs(h)*42.0);
+          float quiet = 0.17 + 0.83*smoothstep(0.022,0.23,abs(uv.x-0.5));
+          float falloff = smoothstep(0.49,0.61,uv.y)*(1.0-smoothstep(0.87,1.0,uv.y));
+          falloff *= smoothstep(-0.025,0.115,min(uv.x,1.0-uv.x));
+          float emphasis = (0.69+0.31*cos(fold*7.0+1.36))*quiet*falloff;
+          vec3 skyTint = mix(vec3(0.006,0.058,0.055),vec3(0.024,0.025,0.061),smoothstep(0.011,0.146,h));
+          color += skyTint*light*emphasis*farSky;
+        }
         gl_FragColor = vec4(color, 1.0);
       }
     `,
@@ -194,6 +221,8 @@ export function createAurora(scene, quality, { structureEnabled = true } = {}) {
     getDiagnostics() {
       return {
         structureEnabled,
+        veil: ['off','wash','fold'][panel],
+        veilWeight: panel ? THREE.MathUtils.smoothstep(material.uniforms.uEnvironmentWeight.value,.18,.85) : 0,
         intensity: material.uniforms.uIntensity.value,
         viewDirection: material.uniforms.uViewDirection.value.toArray(),
         responseUv: [0.045, 0.028],

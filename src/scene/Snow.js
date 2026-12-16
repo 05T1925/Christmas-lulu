@@ -235,6 +235,9 @@ export function createSnow(scene, quality, { shapeEnabled = true, crystalStyle =
     getFocusAnchor: (...args) => signatures.getFocusAnchor(...args),
     get semanticDetail() { return signatures.semanticDetail; },
     get focusBounds() { return signatures.focusBounds; },
+    setInk: signatures.setInk,
+    get inkFrame() { return signatures.inkFrame; },
+    engravingAt: signatures.engravingAt,
     getDiagnostics: ordinaryDiagnostics,
     updateFocus(time, wind) { signatures.updateFocus(time, wind); },
     update(time, camera, focusWeight = 0, wind, reveal = 0) {

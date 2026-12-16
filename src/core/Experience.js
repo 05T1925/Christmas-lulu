@@ -14,6 +14,7 @@ import { createPostProcessing } from '../scene/PostProcessing.js';
 import { createInteraction } from './Interaction.js';
 import { createPostcard } from './Postcard.js';
 import { createWinterTour } from './WinterTour.js';
+import { createLetterReading } from './LetterReading.js';
 
 function percentile(sorted, ratio) {
   if (!sorted.length) return 0;
@@ -97,7 +98,14 @@ export class Experience {
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(CONFIG.camera.fov, 1, CONFIG.camera.near, CONFIG.camera.far);
-    this.aurora = createAurora(this.scene, this.quality, { structureEnabled: this.params.get('aurora-structure') !== 'off' });
+    this.aurora = createAurora(this.scene, this.quality, {
+      structureEnabled: this.params.get('aurora-structure') !== 'off', veil: this.params.get('veil'),
+    });
+    const ink = this.params.get('ink');
+    this.letter = createLetterReading({
+      mode: this.crystalStyle !== 'window' || ink === 'off' ? 'off' : ink === 'all' ? 'all' : 'sequence',
+      hold: this.params.get('single') === 'hold',
+    });
     this.wind = createWind();
     const worldSnow = this.params.get('snowfield') !== 'off';
     const relief = this.params.get('relief');
@@ -132,6 +140,13 @@ export class Experience {
       reducedMotion: this.reducedMotion,
       onToggle: () => this.toggle(),
       onCrystalTap: () => this.aimGather(1),
+      canReadInk: () => this.letter.ready && !this.record && !this.tour.active && !this.pureMode,
+      engravingAt: this.snow.engravingAt,
+      readInk: arm => {
+        this.letter.begin(arm, this.time);
+        if (this.announcer) this.announcer.textContent = arm < 0 ? '重读雪晶：X、S、Y' : `读到 ${'XSY'[arm % 3]}`;
+        this.requestRender();
+      },
       canTap: () => !this.paused && !this.failed && !document.hidden && this.readingPanel?.hidden,
       // The last rendered cue already includes gather, name, projection and zoom.
       getSnowTarget: () => this.record ? null : this.snow.focusBounds,
@@ -173,6 +188,7 @@ export class Experience {
     window.addEventListener('pagehide', this.onPageHide);
 
     this.announcer = document.getElementById('announcer');
+    this.readHint = document.querySelector('.mobile-explore-tip');
     this.setupLongTaskObserver();
     this.installDiagnostics();
     this.start();
@@ -288,6 +304,7 @@ export class Experience {
       if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target?.isContentEditable) return;
       if (event.key.toLowerCase() === 'h') {
         event.preventDefault();
+        this.interaction.cancelPointers();
         this.pureMode = !this.pureMode;
         document.body.classList.toggle('is-pure', this.pureMode);
       } else if (event.key === 'Escape' && this.pureMode) {
@@ -311,7 +328,7 @@ export class Experience {
     return JSON.stringify({
       width: this.width, height: this.height, pixelRatio: this.pixelRatio,
       time: this.time, gather: this.gather, name: this.nameGather, sweep: this.nameSweep,
-      story: this.storyProgress, paused: this.paused,
+      story: this.storyProgress, paused: this.paused, ink: this.snow.inkFrame,
       camera: this.camera.position.toArray(), target: this.interaction.target.toArray(),
       zoom: this.interaction.getDiagnostics().zoom,
     });
@@ -423,6 +440,24 @@ export class Experience {
       if (this.saveButton) this.saveButton.disabled = false;
       if (this.shareButton) this.shareButton.disabled = !this.shareAvailable;
     }
+  }
+
+  updateReadingHint(ink) {
+    const hint = this.readHint;
+    if (!hint || this.freezeTime || this.record) return;
+    if (ink.strength > 0 && !this.hintSeen) {
+      this.hintSeen = true;
+      hint.classList.add('ink-seen');
+      hint.textContent = '点晶尖单读 · 点晶芯重读';
+    }
+    const show = ink.strength > .9 && ink.arm < 0 && ink.age > 1.55 && ink.age < 3 &&
+      !this.reducedMotion && this.readingPanel.hidden && !this.tour.active && this.height > 440;
+    if (this.hintVisible !== show) {
+      this.hintVisible = show;
+      hint.classList.toggle('ink-hint', show);
+      if (!show) hint.style.removeProperty('opacity');
+    }
+    if (show) hint.style.opacity = String(.78 * smootherstep((ink.age-1.55)/.25) * smootherstep((3-ink.age)/.35));
   }
 
   updateReadingLayout() {
@@ -766,6 +801,9 @@ export class Experience {
       this.ground.update(this.time, this.wind.state, shelter);
       const reveal = this.record ? 0 : smootherstep((this.nameGather - .85) / .15)
         * smootherstep((this.gather - .75) / .25) * (1 - smootherstep((zoom.zoom - .38) / .10));
+      const ink = this.letter.update(this.time, zoom.zoom, this.reducedMotion, this.freezeTime, this.record || this.tour.active);
+      this.snow.setInk(ink);
+      this.updateReadingHint(ink);
       this.snow.update(this.time, this.camera, zoom.focusWeight, this.wind.state, reveal);
       this.snowfield.update(this.time, zoom.environmentWeight, skyState.aftermathWeight, this.camera, shelter);
       this.environment.update(zoom, this.camera, this.gather);
@@ -916,6 +954,7 @@ export class Experience {
         gather: Number(this.gather.toFixed(4)),
         morphCursor: this.morphCursor, targetGather: this.targetGather,
         winter: { resonance: this.resonance, filigree: this.filigree && this.crystalStyle === 'window', relief: this.relief },
+        letter: this.letter.diagnostics, inkFrame: this.snow.inkFrame,
         state: this.gather > 0.995 ? 'tree' : this.gather < 0.005 ? 'scatter' : 'morphing',
         record: this.record,
         paused: this.paused,
@@ -970,6 +1009,11 @@ export class Experience {
           this.stop();
           this.frame(performance.now());
         } else this.requestRender();
+        return true;
+      },
+      seekLetter: age => {
+        if (!this.reviewSeek || !this.freezeTime || this.paused || !this.letter.seek(age)) return false;
+        this.requestRender();
         return true;
       },
       seekOrbit: (value) => {

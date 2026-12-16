@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 import { createRandom, smoothstep } from '../utils/random.js';
-import { drawCrystalVariantTile } from './CrystalVariants.js';
+import { drawCrystalVariantTile, engraving, signatureLetters } from './CrystalVariants.js';
 
 function drawCrystalArm(context, random, angle, variant, armIndex) {
   context.save();
@@ -309,6 +309,11 @@ export function createSignatureSnow(scene, quality, { style = 'baseline', entry 
     uniforms: {
       uAtlas: { value: texture },
       uBeacon: { value: 0 },
+      uInk: { value: 0 },
+      uEngraving: { value: Array.from(signatureLetters, (_, i) => {
+        const { x, y } = engraving(i, variants[signature.focusIndex]);
+        return new THREE.Vector4(x, -y, 0, -1);
+      }) },
       uFiligree: { value: filigree && style === 'window' ? 1 : 0 },
       uVariants: { value: signature.variants },
       uCameraRight: { value: new THREE.Vector3(1, 0, 0) },
@@ -360,6 +365,8 @@ export function createSignatureSnow(scene, quality, { style = 'baseline', entry 
       uniform vec4 uSemantic;
       uniform float uCrystalStyle;
       uniform float uBeacon;
+      uniform float uInk;
+      uniform vec4 uEngraving[6]; // xy = atlas offset, z = light, w = active sweep age
       uniform float uFiligree;
       varying vec2 vUv;
       varying float vVariant;
@@ -470,6 +477,34 @@ export function createSignatureSnow(scene, quality, { style = 'baseline', entry 
           color = mix(color,mix(vec3(0.34,0.54,0.66),vec3(0.84,0.96,1.0),silver),min(1.0,iceLayer*3.0));
           alpha = max(alpha,iceLayer);
         }
+        if (vHero * uInk > 0.0 && d < 0.421) {
+          // Decode a single existing engraving. The arm axis and its terminus
+          // come from the same tile definition as pointer picking, not a new glyph.
+          int i = abs(p.y) > 1.732051 * abs(p.x) ? (p.y > 0.0 ? 0 : 3)
+            : (p.x > 0.0 ? (p.y > 0.0 ? 1 : 2) : (p.y > 0.0 ? 5 : 4));
+          vec4 mark = uEngraving[i];
+          float tip = uInk * mark.z;
+          float sweep = 0.0;
+          if (mark.w >= 0.0) {
+            vec2 axis = normalize(mark.xy);
+            float front = smoothstep(0.0,0.45,mark.w) * 0.74;
+            float side = abs(dot(p,vec2(-axis.y,axis.x)));
+            sweep = (1.0-smoothstep(0.025,0.18,abs(dot(p,axis)-front)))
+              * (1.0-smoothstep(0.006,0.059,side)) * smoothstep(0.04,0.35,crystal.a)
+              * smoothstep(0.0,0.10,mark.w) * (1.0-smoothstep(0.36,0.61,mark.w)) * uInk;
+          }
+          float plate = 1.0 - smoothstep(0.031,0.048,length(vUv-0.5-mark.xy));
+          float small = 1.0 - smoothstep(205.0,310.0,vPixelSize);
+          float cut = (1.0-smoothstep(0.175+0.115*small,0.345+0.075*small,crystal.a))
+            * smoothstep(0.053,0.10,crystal.a);
+          float engraving = min(1.0,plate*cut*(1.0+0.46*small));
+          float reflection = plate*smoothstep(0.34,0.58,crystal.a)*tip;
+          float core = (1.0-smoothstep(0.003,0.021,d))*uInk;
+          float heat = max(core*0.94,max(sweep*0.88,engraving*tip));
+          color = mix(color,vec3(0.12,0.155,0.195),min(0.9,reflection*1.4));
+          color = mix(color,vec3(1.34,0.71,0.20),min(1.0,1.5*heat));
+          alpha = max(alpha,heat*0.96);
+        }
         float cue = vHero * uBeacon;
         float ice = smoothstep(0.065, 0.36, crystal.a);
         float heart = 1.0 - smoothstep(0.035, 0.16, d);
@@ -579,6 +614,35 @@ export function createSignatureSnow(scene, quality, { style = 'baseline', entry 
     get lodCounts() { return [...lodCounts]; },
     get culledCount() { return culled; },
     get focusBounds() { return focusBounds; },
+    setInk({ strength, levels, stages }) {
+      material.uniforms.uInk.value = strength;
+      const marks = material.uniforms.uEngraving.value;
+      for (let i = 0; i < marks.length; i++) {
+        marks[i].z = levels[i];
+        marks[i].w = stages[i];
+      }
+    },
+    get inkFrame() {
+      const { uInk, uEngraving } = material.uniforms;
+      return uInk.value ? [uInk.value, ...uEngraving.value.flatMap(v => [v.z, v.w])] : [0];
+    },
+    engravingAt(x, y) {
+      const b = focusBounds;
+      if (!b || b.fullyOffscreen || material.uniforms.uInk.value < .6) return null;
+      const plane = b.diameter / signature.crystalExtent;
+      const c = Math.cos(b.roll), s = Math.sin(b.roll);
+      const marks = material.uniforms.uEngraving.value;
+      let nearest = null, distance = Math.max(22, plane * .058);
+      for (let arm = -1; arm < marks.length; ++arm) {
+        const v = marks[arm];
+        const cx = b.centerX + (v ? plane * (v.x*c - v.y*s) : 0);
+        const cy = b.centerY - (v ? plane * (v.x*s + v.y*c) : 0);
+        if (cx < 0 || cy < 0 || cx >= b.viewportWidth || cy >= b.viewportHeight) continue;
+        const error = Math.hypot(x-cx, y-cy);
+        if (error <= distance) { nearest = { arm, x: cx, y: cy }; distance = error; }
+      }
+      return nearest;
+    },
     get semanticDetail() {
       return {
         pixelSize: Number(semanticDetail.pixelSize.toFixed(3)),

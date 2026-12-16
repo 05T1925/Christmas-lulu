@@ -1,0 +1,109 @@
+{
+  "id": "preflight-01",
+  "base": "ea33c03b40e1ef75a5ef147fa483f10850ca4da0",
+  "versions": [
+    {
+      "js": "index-DMlHZdjQ.js",
+      "sha256": "2d855921da9ec29dfa406a3dd5a9fb7ee0e9598eacf2c13f62d3fd0fd56a6cba",
+      "bytes": 757213
+    },
+    {
+      "js": "index-6qv5Wm5o.js",
+      "sha256": "2f384c66d8f682dc5bfe86c58c199c6d6cd80717ca808c4e232effde3bec9083",
+      "bytes": 764730
+    }
+  ],
+  "matrix": [
+    {
+      "id": "sweep",
+      "precondition": "390 portrait / 844 landscape",
+      "action": "0–3 scene seconds at 20 samples/s",
+      "expected": "No warm reading on the three opposite tips; real composites",
+      "layer": "desktop Chrome / simulated viewport",
+      "evidence": "artifacts/reviews/phase-21/attempts/preflight-01/sweep.json",
+      "result": "pass"
+    },
+    {
+      "id": "switches",
+      "precondition": "Old FBM ON and OFF",
+      "action": "Independently enable the additional veil",
+      "expected": "Old FBM and veil remain independent",
+      "layer": "desktop Chrome / simulated viewport",
+      "evidence": "artifacts/reviews/phase-21/attempts/preflight-01/sky-switches.json",
+      "result": "pass"
+    },
+    {
+      "id": "png",
+      "precondition": "Same frame and paused motion",
+      "action": "Save X twice, Y, paused XS share + save, seek",
+      "expected": "Matching hashes for identical content; distinct X/Y/XS/XSY; injected file API",
+      "layer": "desktop Chrome / simulated viewport",
+      "evidence": "artifacts/reviews/phase-21/attempts/preflight-01/letter-exports.json",
+      "result": "pass"
+    },
+    {
+      "id": "ramp",
+      "precondition": "Stable XSY on Flake",
+      "action": "Wheel between .56 and .66 and pinch across .62",
+      "expected": "Continuous mask, no replay, no scatter",
+      "layer": "desktop Chrome / simulated viewport",
+      "evidence": "artifacts/reviews/phase-21/attempts/preflight-01/letter-continuity.json",
+      "result": "pass"
+    },
+    {
+      "id": "picks",
+      "precondition": "Reduced Flake / seven viewports",
+      "action": "Real pointer on each end and core",
+      "expected": "Six individual warm targets and replay; no camera reset or RAF",
+      "layer": "desktop Chrome / simulated viewport",
+      "evidence": "artifacts/reviews/phase-21/attempts/preflight-01/picks.json",
+      "result": "pass"
+    },
+    {
+      "id": "input",
+      "precondition": "390 touch + keyboard",
+      "action": "Cancel, cover, move, pan, rotate, pure mode, forced colors and 200%",
+      "expected": "Only deliberate input on the painted instance counts",
+      "layer": "desktop Chrome / simulated viewport",
+      "evidence": "artifacts/reviews/phase-21/attempts/preflight-01/input-boundary.json",
+      "result": "pass"
+    },
+    {
+      "id": "live",
+      "precondition": "No query string, wait for real entrance",
+      "action": "Open, pause, background, zoom, replay, reduce, return, tour",
+      "expected": "One event, preserved snapshot, no competing narrative",
+      "layer": "desktop Chrome / simulated viewport",
+      "evidence": "artifacts/reviews/phase-21/attempts/preflight-01/live-reading.json",
+      "result": "pass"
+    },
+    {
+      "id": "steps",
+      "precondition": "Four fixed Flake views; 390 single-arm variants",
+      "action": "Seek .55/1.04/1.58/3/.55, then touch the opposite S",
+      "expected": "X → XS → XSY; same time returns, single arm holds or recedes",
+      "layer": "desktop Chrome / simulated viewport",
+      "evidence": "artifacts/reviews/phase-21/attempts/preflight-01/letter-order.json",
+      "result": "pass"
+    },
+    {
+      "id": "ice",
+      "precondition": "Same scene / five paths per viewport",
+      "action": "Compare old build, both off, ink off/all/default",
+      "expected": "Only the three clockwise marks are warm, six in all mode",
+      "layer": "desktop Chrome / simulated viewport",
+      "evidence": "artifacts/reviews/phase-21/attempts/preflight-01/letter-ab.json",
+      "result": "pass"
+    },
+    {
+      "id": "sky",
+      "precondition": "Four viewports, same scene clock and camera",
+      "action": "Veil off/wash/fold and orbit, story, snow arcs",
+      "expected": "Left-oriented light above horizon with a quiet center",
+      "layer": "desktop Chrome / simulated viewport",
+      "evidence": "artifacts/reviews/phase-21/attempts/preflight-01/veil-ab.json",
+      "result": "pass"
+    }
+  ],
+  "errors": []
+}

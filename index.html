@@ -26,7 +26,7 @@
         <source media="(max-aspect-ratio: 4/5)" srcset="/assets/opening-portrait.png" />
         <img src="/assets/opening-desktop.png" width="1440" height="900" alt="银白极光下完整的粒子圣诞树与雪原" fetchpriority="high" decoding="async" />
       </picture>
-      <canvas id="scene" role="img" aria-label="互动雪景：轻点树边发亮的雪晶或按 F 聚焦，再按 F 或返回按钮回到原视角。轻点树景空白处聚散，拖拽环绕或平移，滚轮与双指放大；画布聚焦后可使用方向键。"></canvas>
+      <canvas id="scene" role="img" aria-label="互动雪景：轻点树边发亮的雪晶或按 F 聚焦，再按 F 或返回按钮回到原视角。轻点树景空白处聚散，拖拽环绕或平移，滚轮与双指放大。近看时点晶尖单读，点晶芯重读；画布聚焦后按 X、S、Y 单读，Enter 重读，方向键移动视角。"></canvas>
 
       <div id="identity-lockup" class="identity-lockup" aria-label="For XSY">
         <div class="identity-kicker">A WINTER LETTER</div>
@@ -58,8 +58,8 @@
         <div class="reading-actions">
           <button id="reading-pause" type="button" aria-label="暂停动画">暂停</button>
           <button id="reading-reset" type="button" aria-label="重置视角">重置</button>
-          <button id="save-postcard" type="button" aria-label="保存当前作品为 PNG 明信片">保存明信片</button>
-          <button id="share-postcard" type="button" aria-label="通过系统分享当前 PNG 明信片" hidden>分享明信片</button>
+          <button id="save-postcard" type="button" aria-label="保存明信片（当前画面 PNG）">保存明信片</button>
+          <button id="share-postcard" type="button" aria-label="分享明信片（通过系统分享当前 PNG）" hidden>分享明信片</button>
         </div>
         <div class="tour-actions" aria-label="冬日信导览控制">
           <button id="tour-toggle" type="button">冬日信导览</button>

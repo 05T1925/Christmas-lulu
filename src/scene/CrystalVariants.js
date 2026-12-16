@@ -1,6 +1,15 @@
 import { CONFIG } from '../config.js';
 import { createRandom } from '../utils/random.js';
 
+// Atlas layout uses canvas coordinates (+y down). The material and hit projection
+// use these same normalized positions; neither assumes the first atlas tile.
+export const signatureLetters = 'XSYXSY';
+export function engraving(index, variant, style = 'window') {
+  const angle = -Math.PI / 2 + index * Math.PI / 3;
+  const radius = (style === 'window' ? 338 : 340) + (variant ? (index % 2) * 5 : 0);
+  return { angle, radius, x: Math.cos(angle) * radius / 1024, y: Math.sin(angle) * radius / 1024 };
+}
+
 function polygon(context, points) {
   context.beginPath();
   points.forEach(([x, y], index) => index ? context.lineTo(x, y) : context.moveTo(x, y));
@@ -62,7 +71,7 @@ function drawWindowArm(context, random, angle, variant, armIndex) {
       context.beginPath(); context.moveTo(r,side*8); context.lineTo(r+len*.72,side*(28+len*.38)); context.stroke();
     }
   }
-  const terminal = 338 + (variant ? (armIndex % 2) * 5 : 0);
+  const terminal = engraving(armIndex, variant).radius;
   context.fillStyle = 'rgba(188,216,225,.30)';
   context.strokeStyle = 'rgba(232,241,243,.82)';
   context.lineWidth = 1.4;
@@ -123,11 +132,11 @@ export function drawCrystalVariantTile(context, variant, tileSize, style) {
     if (style==='window') drawWindowArm(context,random,angle,variant,arm);
     else drawDendriteArm(context,random,angle,variant,arm);
   }
-  const letters=['X','S','Y','X','S','Y'];
+  const letters=signatureLetters;
   context.font=`500 ${style==='window'?82:76}px Inter, Arial, sans-serif`; context.textAlign='center'; context.textBaseline='middle';
-  for(let index=0;index<6;index+=1){
-    const angle=-Math.PI/2+index*Math.PI/3, radius=(style==='window'?338:340)+(variant?(index%2)*5:0);
-    const x=512+Math.cos(angle)*radius,y=512+Math.sin(angle)*radius;
+  for(let index=0;index<letters.length;index+=1){
+    const point=engraving(index,variant,style);
+    const x=512+point.x*1024,y=512+point.y*1024;
     cut(context,[[x-1,y-1],[x+1,y+1]],0);
     context.save(); context.globalCompositeOperation='destination-out'; context.fillStyle='rgba(0,0,0,.94)'; context.fillText(letters[index],x,y); context.restore();
     context.strokeStyle=style==='window'?'rgba(235,243,245,.92)':'rgba(224,238,241,.78)'; context.lineWidth=style==='window'?1.55:1.15; context.strokeText(letters[index],x,y);

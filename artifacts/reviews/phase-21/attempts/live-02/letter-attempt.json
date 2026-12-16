@@ -1,0 +1,28 @@
+{
+  "id": "live-02",
+  "base": "ea33c03b40e1ef75a5ef147fa483f10850ca4da0",
+  "versions": [
+    {
+      "js": "index-DMlHZdjQ.js",
+      "sha256": "2d855921da9ec29dfa406a3dd5a9fb7ee0e9598eacf2c13f62d3fd0fd56a6cba",
+      "bytes": 757213
+    },
+    {
+      "js": "index-6qv5Wm5o.js",
+      "sha256": "2f384c66d8f682dc5bfe86c58c199c6d6cd80717ca808c4e232effde3bec9083",
+      "bytes": 764730
+    }
+  ],
+  "matrix": [
+    {
+      "id": "live",
+      "precondition": "No query string, wait for real entrance",
+      "action": "Open, pause, background, zoom, replay, reduce, return, tour",
+      "expected": "One event, preserved snapshot, no competing narrative",
+      "layer": "desktop Chrome / simulated viewport",
+      "evidence": "artifacts/reviews/phase-21/attempts/live-02/live-reading.json",
+      "result": "pass"
+    }
+  ],
+  "errors": []
+}

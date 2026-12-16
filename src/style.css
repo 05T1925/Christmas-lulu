@@ -403,6 +403,16 @@ body.has-fallback .reading-panel { display: none; }
 .hint-mobile { display: none; }
 
 .mobile-explore-tip { display: none; }
+/* Repurpose the initial hint only after the three tips settle. Scene time owns fade. */
+body:not(.is-review) .mobile-explore-tip.ink-hint {
+  position: absolute;
+  display: block;
+  left: 50%; top: auto; bottom: max(9dvh, calc(env(safe-area-inset-bottom) + 16px));
+  transform: translateX(-50%);
+  font-size: 12px; letter-spacing: .1em; white-space: nowrap;
+  color: #d5e3ea; pointer-events: none; animation: none;
+}
+.mobile-explore-tip.ink-seen { animation: none; opacity: 0; }
 @keyframes mobile-tip {
   0% { opacity: 0; }
   12%, 68% { opacity: .58; }

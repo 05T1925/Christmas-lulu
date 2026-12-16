@@ -11,8 +11,10 @@ import { reviewRoute, withPreview, open, diag, seek, settle, photo, panel, mae, 
   installTimeline, startTimeline, finishTimeline } from './phase-19-review.mjs';
 
 // Never let imported writers resolve to the historical phase, including in standalone runs.
-assert.equal(process.env.REVIEW_OUTPUT_PHASE, '20', 'Run with REVIEW_OUTPUT_PHASE=20');
-const route = reviewRoute(20);
+const phase=Number(process.env.REVIEW_OUTPUT_PHASE);
+assert([20,21].includes(phase), 'Explicit review phase required');
+const route = reviewRoute(phase);
+const previous=phase-1;
 const root = fileURLToPath(new URL('../', import.meta.url));
 const out = path.join(root,route.dir);
 const save = (name,data) => writeFile(path.join(out,`${name}.json`),JSON.stringify(data,null,2));
@@ -186,8 +188,8 @@ async function series(ctx,before){
   const times=[11.4,12.65,12.95,13.2,13.4,13.65,13.95,14.45,15.4,18.2,20.2,13.4];
   for(const [w,h] of viewports){
     const sets=[];
-    for(const version of ['19','off','wave','arc']){
-      const p=await open({...ctx,url:version==='19'?before:ctx.url},w,h,false,`record=1&${fixed}${version==='19'?'':`&resonance=${version}`}`);
+    for(const version of [previous,'off','wave','arc']){
+      const p=await open({...ctx,url:version===previous?before:ctx.url},w,h,false,`record=1&${fixed}${version===previous?'':`&resonance=${version}`}`);
       const group=[];
       for(const [i,t] of times.entries()){
         await p.evaluate(t=>window.__AURORA__.seekTime(t),t);await waitPaint(p);
@@ -355,11 +357,11 @@ export async function firstInputs(ctx,r){
   const runs=[];
   await withPreview(r.oldRoot,async old=>{
     for(const home of [true,false])for(const device of ['mouse','touch','keyboard'])for(const trigger of [true,false]){
-      for(const version of (trigger?[19,20]:[20,19])){
+      for(const version of (trigger?[previous,phase]:[phase,previous])){
         const touch=device==='touch';
         const p=await ctx.browser.newPage({viewport:touch?{width:390,height:844}:{width:1200,height:800},hasTouch:touch,isMobile:touch,deviceScaleFactor:touch?2:1});
         await installTimeline(p);
-        await p.goto(`${version===19?old:ctx.url}/${home?'':'?state=tree'}`);
+        await p.goto(`${version===previous?old:ctx.url}/${home?'':'?state=tree'}`);
         await p.waitForFunction(()=>window.__AURORA_READY__);
         await p.locator('#loading').waitFor({state:'hidden'});
         const js=await p.evaluate(()=>document.querySelector('script[type=module][src]').src.split('/').pop());
@@ -429,23 +431,24 @@ async function sequence(ctx){
 export async function review20(browser,url,r){
   verifyRoute(r);
   const read=async name=>JSON.parse(await readFile(path.join(out,`${name}.json`),'utf8'));
-  const red=await read('red-independent/audit'),green=await read('selected-independent/audit');
+  const red=phase===20 ? await read('red-independent/audit') : JSON.parse(await readFile(path.join(root,r.prior,'red-independent/audit.json'),'utf8'));
+  const green=await read('selected-independent/audit');
   assert.equal(red.findings.filter(x=>x[1]==='covered control centers').length,4);
   assert.equal(red.findings.filter(x=>x[1]==='visible target not clickable').length,3);
   assert(!green.failures.length&&!green.findings.length);
   const ctx={url,browser,errors:[]};
   const {groups}=await run(ctx,'all');
   const cycles=await sequence(ctx);assert.deepEqual(ctx.errors,[]);
-  const selection={phase:20,baseline:r.ref,humanBlindReview:false,
+  const selection={phase,baseline:r.ref,humanBlindReview:false,
     selection:{tree:'frost',form:'fan',vista:true,crystal:'window',entry:'signature-0',controls:'compact',resonance:'arc',filigree:true,relief:'ridge'},
     selectedReasons:{arc:'两股错开深度的弧线一宽一窄，保留松散尾粒和透空，回聚有相同的交汇。单一游标，转向前 90ms 柔和提速。',
       ice:'Flake 保留银刻原窗和六端字母。Glyph 贴外缘分枝，Max 细脊和稀疏短刺；不同臂的节距与伸展量有变化。',
       ground:'局部短影减弱底枝下的地面叠光，背风雪脊断开而不围成一圈；散开后随树退去。'},
     unselected:{wave:'参考波形方向清楚，但交点两侧更接近对称的束带。',shade:'只压暗时树脚有分离，少了背风一侧的碎雪起伏。'},
-    order:'flow 并排：独立 19、20 参考波形、20 非对称弧；第一列为组合版本，不是纯算法差分。数值差分仅用 20 内部 off。ice 为关/开；ground 为关/短影/短影与雪脊。',
+    order:`flow 并排：独立 ${previous}、${phase} 参考波形、${phase} 非对称弧；第一列为组合版本，不是纯算法差分。数值差分仅用 ${phase} 内部 off。ice 为关/开；ground 为关/短影/短影与雪脊。`,
     contactSheets:viewports.flatMap(([w])=>[`flow-${w}-13.4`,`flow-${w}-18.2`,`ice-${w}-native-1`,`ice-${w}-native-2`,`ground-${w}-tree-0`]).map(n=>`${r.dir}/${n}.png`)};
-  await save('candidate-selection',selection);
-  return {groups,selection,baselineDefects:red.findings,independent:{path:`${r.dir}/selected-independent/audit.json`,cases:green.rows.length},
+  await save(phase===20?'candidate-selection':'winter-regression-selection',selection);
+  return {groups,selection,historicalRedSource:'artifacts/reviews/phase-20/red-independent/audit.json (35ea9fc)',baselineDefects:red.findings,independent:{path:`${r.dir}/selected-independent/audit.json`,cases:green.rows.length},
     controls:'普通阅读按真实按钮留空。放大阅读将原六键放进同一张可滚动卡，不复制按钮。',
     transitions:await read('transition'),reading:await read('reading-hits'),live:await read('live-motion'),
     flow:await read('flow-comparison'),ice:await read('filigree-comparison'),ground:await read('relief-comparison'),
@@ -466,7 +469,7 @@ async function run(ctx,mode){
     groups.transition=(await transitions(ctx)).length;
     groups.reading=(await reading(ctx)).length;
   }
-  assert.deepEqual(ctx.errors,[]);console.log('Stage 20',groups);return {groups};
+  assert.deepEqual(ctx.errors,[]);console.log('Winter regression',phase,groups);return {groups};
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-webgl','--ignore-gpu-blocklist']});

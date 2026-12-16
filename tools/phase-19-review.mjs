@@ -12,10 +12,13 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 export const baseline20 = '35ea9fcea0c9558adc26120ccec9cc0c8e8402e2';
 // Each review process owns one route. Never fall back to 19 for a later phase.
 export function reviewRoute(phase) {
-  if (![19,20].includes(phase)) throw Error(`No review route for phase ${phase}`);
-  const ref = phase === 20 ? baseline20 : baseline19;
-  return Object.freeze({phase, ref, oldRoot: path.join(root, `.workbuddy/phase${phase}-${ref.slice(0,7)}`),
-    dir:`artifacts/reviews/phase-${phase}`, prior:`artifacts/reviews/phase-${phase-1}`});
+  const ref = {19:baseline19,20:baseline20,21:'ea33c03b40e1ef75a5ef147fa483f10850ca4da0'}[phase];
+  if (!ref) throw Error(`No review route for phase ${phase}`);
+  const attempt = phase===21 ? process.env.REVIEW_ATTEMPT : null;
+  if (attempt && !/^[a-z0-9][a-z0-9_-]*$/i.test(attempt)) throw Error('Invalid attempt id');
+  const dir = `artifacts/reviews/phase-${phase}` + (attempt ? `/attempts/${attempt}` : '');
+  return Object.freeze({phase, ref, dir, oldRoot: path.join(root, `.workbuddy/phase${phase}-${ref.slice(0,7)}`),
+    prior:`artifacts/reviews/phase-${phase-1}`});
 }
 const {phase,ref,oldRoot,dir,prior} = reviewRoute(Math.max(19, Number(process.env.REVIEW_OUTPUT_PHASE || 19)));
 const json = async (file, data) => writeFile(path.join(root, dir, file), JSON.stringify(data, null, 2));
@@ -117,7 +120,8 @@ async function withPreview(folder, run) {
 }
 async function cli() {
   const mode=process.argv[2];
-  if(phase===20 && ['red','isolate'].includes(mode))throw Error('Use stage 20 independent/firstInputs fixtures');
+  if (phase===21 && !process.env.REVIEW_ATTEMPT) throw Error('Name a separate REVIEW_ATTEMPT for local runs');
+  if(phase>=20 && ['red','isolate'].includes(mode))throw Error('Use stage 20 independent/firstInputs fixtures');
   const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-webgl','--ignore-gpu-blocklist']});
   try {await withPreview(mode==='red'?oldRoot:root,async url=>{
     const ctx={url,browser,errors:[]};
@@ -462,7 +466,7 @@ export async function finishTimeline(page,name){
   const foreground=gaps.filter(g=>g.category==='foreground');
   const summary={path:`${dir}/timing/${name}.json`,duration:data.stop-data.start,samples:data.rows.length,activeIntervals:active.length,foregroundFps:1000*active.length/active.reduce((a,b)=>a+b,0),rawOver50:gaps.length,foregroundOver50:foreground.length,foregroundMax:Math.max(...active),pauseOrHiddenOver50:gaps.filter(g=>g.category==='pause-or-visibility').length,auditOverlapOver50:gaps.filter(g=>g.category==='audit-overlap').length,longTasks:data.longTasks.length,longestTask:Math.max(0,...data.longTasks.map(x=>x.duration)),loafSupported:data.loafSupported,loaf:data.loaf.length,foregroundWithTask:foreground.filter(g=>g.taskIndices.length).length};
   summary.coverage=data.coverage;
-  if (phase===20 && data.coverage.captured !== data.coverage.rendered) throw Error(`RAF coverage ${name}: ${JSON.stringify(data.coverage)}`);
+  if (phase>=20 && data.coverage.captured !== data.coverage.rendered) throw Error(`RAF coverage ${name}: ${JSON.stringify(data.coverage)}`);
   const stalls=callbackGaps.filter(g=>!g.interrupted);
   summary.callbackOver50=stalls.length;
   summary.callbackMaxOver50=stalls.length?Math.max(...stalls.map(g=>g.entryInterval)):null;
@@ -488,6 +492,7 @@ async function abba(ctx){
       await p.locator('#loading').waitFor({state:'hidden'});
       const js=await p.evaluate(()=>document.querySelector('script[type=module][src]').src.split('/').pop());
       const expected=version===phase-1 ? oldRoot : root;
+      if(phase===21 && version===20)assert19(ctx,js==='index-DMlHZdjQ.js','independent 20 bundle');
       const disk=await readFile(path.join(expected,'dist','assets',js));
       const served=await (await p.request.get(`${url}/assets/${js}`)).body();
       assert19(ctx,disk.equals(served),`served JS differs from build ${i}`);
@@ -571,13 +576,13 @@ export async function phase19Evidence(browser,url,check,route){
   const ctx={url,browser,errors:[]};
   // Historical 18 → 19 failure fixture only. Stage 20 red cases have their own report.
   const red=JSON.parse(await readFile(path.join(root,'artifacts/reviews/phase-19/red.json'),'utf8'));
-  assert19(ctx,red.length===9 && red.every(v=>!v.pass)&&red.filter(v=>v.id.includes('low')).every(v=>same(v.opacity,[1,0,0])),'red baseline');
+  assert19(ctx,red.length===9 && red.every(v=>!v.pass)&&red.filter(v=>v.id.includes('low')).every(v=>same(v.opacity,[1,0,0])),'historical 18 red fixture, not a current run');
   const green=await returns(ctx,'green'),direct=await returns(ctx,'direct',true);
   const projection=await projectionChecks(ctx),gestures=await gestureChecks(ctx),crystals=await crystalChecks(ctx);
   const visual=await variants(ctx),boundary=await boundaryChecks(ctx);
   const timing=await abba(ctx);
-  timing.firstInput=phase===20 ? await (await import('./phase-20-review.mjs')).firstInputs(ctx,reviewRoute(phase)) : await isolateFirstInput(ctx);
-  timing.previousAnomaly=phase===20 ? '18 的 1216.7ms 原因未知。19 的三次超长间隔跨暂停，首次鼠标释放相邻 LoAF 单独复测，重叠不等于因果。' : '第十八阶段只留汇总，无法回溯归因。首轮预检两次约 53–56ms LoAF 与首次鼠标按下重叠，脚本列表为空。后续记录输入处理与回调实际到达间隔，不把时间重叠判定为因果。';
+  timing.firstInput=phase>=20 ? await (await import('./phase-20-review.mjs')).firstInputs(ctx,reviewRoute(phase)) : await isolateFirstInput(ctx);
+  timing.previousAnomaly=phase>=20 ? '18 的 1216.7ms 原因未知。19 的三次超长间隔跨暂停，首次鼠标释放相邻 LoAF 单独复测，重叠不等于因果。' : '第十八阶段只留汇总，无法回溯归因。首轮预检两次约 53–56ms LoAF 与首次鼠标按下重叠，脚本列表为空。后续记录输入处理与回调实际到达间隔，不把时间重叠判定为因果。';
   const journey=[];
   for(const name of ['tree','focus','settled'])journey.push(PNG.sync.read(await readFile(path.join(root,dir,`direct/390-motion-crystal-${name}.png`))));
   await panel('snow-journey-390',journey);

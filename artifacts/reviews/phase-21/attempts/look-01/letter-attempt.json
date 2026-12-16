@@ -1,0 +1,46 @@
+{
+  "id": "look-01",
+  "base": "ea33c03b40e1ef75a5ef147fa483f10850ca4da0",
+  "versions": [
+    {
+      "js": "index-DMlHZdjQ.js",
+      "sha256": "2d855921da9ec29dfa406a3dd5a9fb7ee0e9598eacf2c13f62d3fd0fd56a6cba",
+      "bytes": 757213
+    },
+    {
+      "js": "index-CRQOSJgg.js",
+      "sha256": "72ee2ff16804e3a49c1f8a534bb176cc1d0430042d743e4e4a79922a41434506",
+      "bytes": 764729
+    }
+  ],
+  "matrix": [
+    {
+      "id": "steps",
+      "precondition": "Four fixed Flake views; 390 single-arm variants",
+      "action": "Seek .55/1.04/1.58/3/.55, then touch the opposite S",
+      "expected": "X → XS → XSY; same time returns, single arm holds or recedes",
+      "layer": "desktop Chrome / simulated viewport",
+      "evidence": "artifacts/reviews/phase-21/attempts/look-01/letter-order.json",
+      "result": "pass"
+    },
+    {
+      "id": "ice",
+      "precondition": "Same scene / five paths per viewport",
+      "action": "Compare old build, both off, ink off/all/default",
+      "expected": "Only the three clockwise marks are warm, six in all mode",
+      "layer": "desktop Chrome / simulated viewport",
+      "evidence": "artifacts/reviews/phase-21/attempts/look-01/letter-ab.json",
+      "result": "pass"
+    },
+    {
+      "id": "sky",
+      "precondition": "Four viewports, same scene clock and camera",
+      "action": "Veil off/wash/fold and orbit, story, snow arcs",
+      "expected": "Left-oriented light above horizon with a quiet center",
+      "layer": "desktop Chrome / simulated viewport",
+      "evidence": "artifacts/reviews/phase-21/attempts/look-01/veil-ab.json",
+      "result": "pass"
+    }
+  ],
+  "errors": []
+}

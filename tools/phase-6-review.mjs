@@ -13,7 +13,8 @@ import { reviewRoute, phase19Evidence, treeProof, installTimeline, startTimeline
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const reviewPhase = Number(process.env.REVIEW_OUTPUT_PHASE || 6);
 const previousPhase = reviewPhase === 8 ? 6 : reviewPhase - 1;
-const output = path.join(root, 'artifacts', 'reviews', `phase-${reviewPhase}`);
+const outputRel = reviewPhase >= 19 ? reviewRoute(reviewPhase).dir : `artifacts/reviews/phase-${reviewPhase}`;
+const output = path.join(root, outputRel);
 const sequences = path.join(output, 'sequences');
 const trajectories = path.join(output, 'focus-trajectories');
 const deliverables = path.join(root, 'artifacts', 'deliverables');
@@ -21,6 +22,11 @@ const phase5 = path.join(root, 'artifacts', 'reviews', `phase-${previousPhase}`)
 const baseURL = process.env.BASE_URL || 'http://127.0.0.1:4173';
 const origin = new URL(baseURL).origin;
 const skipSoak = process.env.PHASE6_SKIP_SOAK === '1' || process.env.REVIEW_SKIP_SOAK === '1';
+if (reviewPhase===21) {
+  if (skipSoak !== Boolean(process.env.REVIEW_ATTEMPT)) throw Error('Use a distinct REVIEW_ATTEMPT for preflight only');
+  await mkdir(output,{recursive:true});
+  await writeFile(path.join(output,'run-start.json'),JSON.stringify({phase:reviewPhase,ref:reviewRoute(21).ref,started:new Date().toISOString(),skipSoak}),{flag:'wx'});
+}
 const exec = promisify(execFile);
 await mkdir(sequences, { recursive: true });
 await mkdir(trajectories, { recursive: true });
@@ -29,6 +35,7 @@ await mkdir(deliverables, { recursive: true });
 
 const report = {
   phase: reviewPhase,
+  ...(reviewPhase===21 ? {workspaceHead:(await exec('git',['rev-parse','HEAD'],{cwd:root})).stdout.trim()} : {}),
   timestamp: new Date().toISOString(),
   baseRef: reviewPhase >= 19 ? reviewRoute(reviewPhase).ref : reviewPhase === 18 ? '2db454ca32662b635cd3422b0bfe4b6f40d8e01e' : reviewPhase === 17 ? '32d4984fe40d3a977cb8f807eaeb93cd4cb8836f' : reviewPhase === 16 ? 'f20ddb408b11c4db422f9f4c1407c8804319fb82' : reviewPhase === 15 ? 'b1839bba9393d41d173b1b970627e81d98ea8b99' : reviewPhase === 14 ? '2bf0c9d788ae86235fd2fc66e64793f51f850840' : reviewPhase === 13 ? '140fbfa6cfd105f7d41a02a81c573728f09c95f0' : reviewPhase === 12 ? 'e10280a9dd3b12a9227289bc551ba638f7d41f50' : reviewPhase === 11 ? '8935ca0a6ab762fd48fe6eb89dbb43b9cd2ad5d4' : reviewPhase === 10 ? 'b7c12bffb406b2bdd75118576727bf30fa891ee3' : reviewPhase >= 9 ? '7022ab1698ca84973237f6f35ed703eaca4962fb' : reviewPhase === 8 ? '453e8aee834d23d420de3104315a9688330be77f' : '5538b37f47aecfe15c6e3aae506a7fd76c4df47f',
   implementationBaseline: reviewPhase >= 19 ? reviewRoute(reviewPhase).ref : reviewPhase === 18 ? '2db454ca32662b635cd3422b0bfe4b6f40d8e01e' : reviewPhase === 17 ? '32d4984fe40d3a977cb8f807eaeb93cd4cb8836f' : reviewPhase === 16 ? 'f20ddb408b11c4db422f9f4c1407c8804319fb82' : reviewPhase === 15 ? 'b1839bba9393d41d173b1b970627e81d98ea8b99' : reviewPhase === 14 ? '2bf0c9d788ae86235fd2fc66e64793f51f850840' : reviewPhase === 13 ? '140fbfa6cfd105f7d41a02a81c573728f09c95f0' : reviewPhase === 12 ? 'e10280a9dd3b12a9227289bc551ba638f7d41f50' : reviewPhase === 11 ? '55f6365c8e7df308d15dd2de2659c73c145b7a02' : reviewPhase === 10 ? '3334179077744d3d62ab939b1ead8be82f3a8e87' : reviewPhase >= 9 ? 'e8be71dc85d4ba01505defbfb280632ea0fc92c6' : reviewPhase === 8 ? '6227a332f733e5fb7ccb3cce41c6f944617b18ac' : 'dd158fe79f99d28f1fd92c211f78923bc4bb588e',
@@ -497,7 +504,7 @@ async function creekABViewport(viewport) {
     const meshStable = before.diagnostics.snowfield.vertices === 2401 && after.diagnostics.snowfield.vertices === 2401 && before.diagnostics.snowfield.triangles === 4608 && after.diagnostics.snowfield.triangles === 4608;
     const subjectStable = light.after.subject.mean >= light.before.subject.mean * .98 && light.after.subject.p95 <= light.before.subject.p95 * 1.02 && light.after.full.nearWhiteRatio <= light.before.full.nearWhiteRatio + .0001;
     check(resourcesStable && meshStable && subjectStable, `冰溪 ${kind} 不改变主体光度、雪面网格或资源`, `creek-${key}-${kind}-${state}`, { resourcesStable, meshStable, subjectStable, light });
-    return { state, before: path.relative(root, before.file), after: path.relative(root, after.file), ab: `artifacts/reviews/phase-${reviewPhase}/${abName}`, meanAbsoluteDifference: report.ab[abName].meanAbsoluteDifference, light, resourcesStable, meshStable, subjectStable, creek: after.diagnostics.snowfield.creek };
+    return { state, before: path.relative(root, before.file), after: path.relative(root, after.file), ab: `${outputRel}/${abName}`, meanAbsoluteDifference: report.ab[abName].meanAbsoluteDifference, light, resourcesStable, meshStable, subjectStable, creek: after.diagnostics.snowfield.creek };
   };
   const staticCases = [];
   for (const [state, query] of standard) {
@@ -507,7 +514,7 @@ async function creekABViewport(viewport) {
     if (['overview', 'tree'].includes(state)) check(entry.meanAbsoluteDifference > .003, '静态冰溪在全景与树景有可感知但非高亮差分', `creek-${key}-static-${state}`, entry.meanAbsoluteDifference);
   }
   await composeCreekThumbnail(path.join(rootDirectory, 'static-tree-before.png'), path.join(rootDirectory, 'static-tree-after.png'), `thumb-creek-${key}.png`);
-  report.creek.static[key] = { adopted: true, cases: staticCases, thumbnail: `artifacts/reviews/phase-${reviewPhase}/thumb-creek-${key}.png` };
+  report.creek.static[key] = { adopted: true, cases: staticCases, thumbnail: `${outputRel}/thumb-creek-${key}.png` };
 
   const reflectionCases = [];
   for (const state of ['default', 'orbit']) {
@@ -599,7 +606,7 @@ async function crownABViewport(viewport) {
     check(microStable && resourcesStable, '四方位细粒与资源无退化', `${name}-${state}-${angle}`, { analysis, energyStable, microStable, resourcesStable });
     check(after.diagnostics.tree.crown.selectedPointCount > 0 && after.diagnostics.tree.crown.selectedMeshVertices > 0 && !after.diagnostics.tree.crown.expandedToSecondLayer, '只修改单层单方位主 ribbon 与 mesh-0，不扩第二层', `${name}-${state}-${angle}`, after.diagnostics.tree.crown);
     const rejectionReasons = energyStable ? [] : ['局部 ROI 同能量门槛未通过'];
-    cases.push({ state, angle, before: path.relative(root, before.file), after: path.relative(root, after.file), ab: `artifacts/reviews/phase-${reviewPhase}/${abName}`, analysis, proof, energyStable, rejectionReasons, microStable, resourcesStable, crown: after.diagnostics.tree.crown, ribbonProfile: after.diagnostics.tree.layers.find((layer) => layer.name === 'ribbon'), effectiveMicroParticles: after.diagnostics.effectiveMicroParticles });
+    cases.push({ state, angle, before: path.relative(root, before.file), after: path.relative(root, after.file), ab: `${outputRel}/${abName}`, analysis, proof, energyStable, rejectionReasons, microStable, resourcesStable, crown: after.diagnostics.tree.crown, ribbonProfile: after.diagnostics.tree.layers.find((layer) => layer.name === 'ribbon'), effectiveMicroParticles: after.diagnostics.effectiveMicroParticles });
   }
   await analysisPage.close(); checkObserved(observed, name); report.crown.cases[key] = cases; report.scenarios[name] = { cases: cases.length, observed }; await context.close();
 }
@@ -692,7 +699,7 @@ async function visualABGroup(group, viewport) {
     for (const enabled of [false, true]) {
       const own = group === 'snow' ? `snow-shapes=${enabled ? 'on' : 'off'}` : group === 'aurora' ? `aurora-structure=${enabled ? 'on' : 'off'}` : `landscape-direction=${enabled ? 'on' : 'off'}`;
       const others = group === 'snow' ? 'aurora-structure=off&landscape-direction=off' : group === 'aurora' ? 'snow-shapes=off&landscape-direction=off' : 'snow-shapes=off&aurora-structure=off';
-      await page.goto(`${baseURL}/?${stateQuery}&${own}&${others}`, { waitUntil: 'networkidle' }); await ready(page, `${name}-${state}`);
+      await page.goto(`${baseURL}/?${stateQuery}&${own}&${others}${reviewPhase>=21?'&veil=off':''}`, { waitUntil: 'networkidle' }); await ready(page, `${name}-${state}`);
       if (state === 'record-tail') { await page.evaluate(() => window.__AURORA__.seekTime(26.5)); await page.waitForTimeout(200); }
       await page.waitForTimeout(120); const diagnostics = await diag(page);
       const composition = group === 'landscape' ? await compositionMetrics(page, diagnostics) : null;
@@ -704,7 +711,7 @@ async function visualABGroup(group, viewport) {
     const resourcesStable = before.diagnostics.resources.geometries === after.diagnostics.resources.geometries && before.diagnostics.resources.textures === after.diagnostics.resources.textures && before.diagnostics.drawCalls === after.diagnostics.drawCalls;
     const particlesStable = before.diagnostics.snowParticles === after.diagnostics.snowParticles && before.diagnostics.signatureSnowflakes === after.diagnostics.signatureSnowflakes;
     check(resourcesStable && particlesStable, `${group} 独立 A/B 不增加粒子、几何、纹理或 Draw Call`, `${name}-${state}`, { before: before.diagnostics.resources, after: after.diagnostics.resources, calls: [before.diagnostics.drawCalls, after.diagnostics.drawCalls] });
-    const entry = { state, before: path.relative(root, before.file), after: path.relative(root, after.file), ab: `artifacts/reviews/phase-${reviewPhase}/${abName}`, meanAbsoluteDifference: report.ab[abName].meanAbsoluteDifference, resourcesStable, particlesStable };
+    const entry = { state, before: path.relative(root, before.file), after: path.relative(root, after.file), ab: `${outputRel}/${abName}`, meanAbsoluteDifference: report.ab[abName].meanAbsoluteDifference, resourcesStable, particlesStable };
     if (group === 'snow') {
       check(!before.diagnostics.ordinarySnow.enabled && after.diagnostics.ordinarySnow.enabled && before.diagnostics.ordinarySnow.candidateCount === after.diagnostics.ordinarySnow.candidateCount && after.diagnostics.ordinarySnow.candidateCount > 0, '雪幕候选只切换现有粒子的形态权重', `${name}-${state}`, after.diagnostics.ordinarySnow);
       entry.snow = { candidateCount: after.diagnostics.ordinarySnow.candidateCount, visibleStructured: after.diagnostics.ordinarySnow.visibleStructured, pointSizeCssRange: after.diagnostics.ordinarySnow.pointSizeCssRange, shapeFadeCssPixels: after.diagnostics.ordinarySnow.shapeFadeCssPixels };
@@ -821,7 +828,7 @@ async function startupJourney(viewport, reduced = false) {
   const orderedTime = marks['poster-visible'] <= marks['font-ready'] && marks['font-ready'] <= marks['assets-ready'] && marks['assets-ready'] <= marks['warmup-done'] && marks['warmup-done'] <= marks['first-composite-frame'] && marks['first-composite-frame'] <= marks['poster-handoff'];
   check(ordered && orderedTime && !d.boot.posterVisible, '首屏六业务时间点完整且合成首帧后接管海报', name, marks);
   check(d.nameFont.family === 'Cinzel' && d.nameFont.weight === 450 && d.gather === 1 && analysis.meanAbsoluteDifference < .08, '海报与实时首帧同状态，Cinzel 450 且无完整树倒退', name, { font: d.nameFont, gather: d.gather, analysis });
-  checkObserved(observed, name); report.startup[name] = { viewport, reduced, poster: posterRelative, firstFrame: `artifacts/reviews/phase-${reviewPhase}/${name}-first-composite.png`, marks, analysis, font: d.nameFont };
+  checkObserved(observed, name); report.startup[name] = { viewport, reduced, poster: posterRelative, firstFrame: `${outputRel}/${name}-first-composite.png`, marks, analysis, font: d.nameFont };
   report.scenarios[name] = { ...report.startup[name], observed }; await context.close();
 }
 async function generateOpeningPosters() {
@@ -835,7 +842,7 @@ async function generateOpeningPosters() {
     await page.screenshot({ path: publicFile, scale: 'css' }); const bytes = await readFile(publicFile); await writeFile(path.join(directory, filename), bytes);
     const d = await diag(page); const valid = reduced ? d.time === 7.5 && d.nameGather === 1 && d.skyStory.storyProgress === 1 : d.time === 0 && d.gather === 1 && d.nameGather === 0 && d.skyStory.storyProgress === 0;
     check(valid, '海报来自确定性的真实开场或低动态最终态', 'opening-posters', { filename, time: d.time, gather: d.gather, name: d.nameGather, story: d.skyStory.storyProgress });
-    checkObserved(observed, 'opening-posters'); generated.push({ path: `public/assets/${filename}`, evidence: `artifacts/reviews/phase-${reviewPhase}/opening-posters/${filename}`, bytes: bytes.length, state: reduced ? 'gather=1/name=1/story=1/time=7.5' : 'gather=1/name=0/story=0/time=0' }); await context.close();
+    checkObserved(observed, 'opening-posters'); generated.push({ path: `public/assets/${filename}`, evidence: `${outputRel}/opening-posters/${filename}`, bytes: bytes.length, state: reduced ? 'gather=1/name=1/story=1/time=7.5' : 'gather=1/name=0/story=0/time=0' }); await context.close();
   }
   report.startup.posterGeneration = generated;
 }
@@ -1063,7 +1070,7 @@ async function sheddingJourney(viewport) {
   const onOffStable = (await diag(offPage)).tree.layers.every((layer, index) => JSON.stringify(layer.fingerprints) === JSON.stringify(initial.tree.layers[index].fingerprints));
   check(onOffStable && mid.drawCalls === end.drawCalls && mid.resources.geometries === end.resources.geometries && mid.resources.textures === end.resources.textures, '簌雪 off/on 随机指纹、总资源与 Draw Call 不变', name, { onOffStable, resources: mid.resources });
   checkObserved(observed, name); checkObserved(offObserved, `${name}-off`); await offPage.close(); const final = await diag(page);
-  report.shedding[key] = { adopted: false, reason: '正常手机连续帧仍难以自然感知少量粉末；不增亮、不增粒、不作为默认视觉成果', event, next, trace, reverse, paused, pausedSeek, hidden, visible, second, final, ab: `artifacts/reviews/phase-${reviewPhase}/${abName}` };
+  report.shedding[key] = { adopted: false, reason: '正常手机连续帧仍难以自然感知少量粉末；不增亮、不增粒、不作为默认视觉成果', event, next, trace, reverse, paused, pausedSeek, hidden, visible, second, final, ab: `${outputRel}/${abName}` };
   report.scenarios[name] = { directory: path.relative(root, directory), frames: trace.length, adopted: false, activePeak: { resources: mid.resources, drawCalls: mid.drawCalls }, performance: final.performance, observed }; await context.close();
 }
 async function sheddingNarrativeIsolation() {
@@ -1132,7 +1139,7 @@ async function visualTreeAB(viewport) {
     check(lightStable, '完整主树候选保留局部光能与暗侧，不以近白覆盖换收益', `${name}-${state}-${angle}`, analysis);
     if (state !== 'scatter') check(analysis.meanAbsoluteDifference > .5, '完整主树候选在正常原图具有明确形态差分', `${name}-${state}-${angle}`, analysis.meanAbsoluteDifference);
     if (['overview', 'tree'].includes(state)) check(after.diagnostics.composition.topStar.y >= 0 && after.layout.items.every((item) => item.inside), '四方位顶星与中央锁版保持画面内', `${name}-${state}-${angle}`, { star: after.diagnostics.composition.topStar, layout: after.layout.items });
-    cases.push({ state, angle, before: path.relative(root, before.file), after: path.relative(root, after.file), ab: `artifacts/reviews/phase-${reviewPhase}/${abName}`, analysis, proof, lightStable, resources: after.diagnostics.resources, drawCalls: after.diagnostics.drawCalls });
+    cases.push({ state, angle, before: path.relative(root, before.file), after: path.relative(root, after.file), ab: `${outputRel}/${abName}`, analysis, proof, lightStable, resources: after.diagnostics.resources, drawCalls: after.diagnostics.drawCalls });
   }
   checkObserved(observed, name); report.visual.tree[key] = { adopted: true, cases, observed };
   await analysisPage.close(); await context.close();
@@ -1147,7 +1154,7 @@ async function visualCrystalAB(viewport) {
     const captures = [];
     for (const selected of [false, true]) {
       const style = selected ? 'window' : 'baseline';
-      await page.goto(`${baseURL}/?zoom=${state}&freeze=1&seek=1&tree-style=frost&crystal-style=${style}&vista=off`, { waitUntil: 'networkidle' }); await ready(page, `${name}-${state}`); await page.waitForTimeout(120);
+      await page.goto(`${baseURL}/?zoom=${state}&freeze=1&seek=1&tree-style=frost&crystal-style=${style}&vista=off${reviewPhase>=21?'&ink=off':''}`, { waitUntil: 'networkidle' }); await ready(page, `${name}-${state}`); await page.waitForTimeout(120);
       const diagnostics = await diag(page), file = path.join(directory, `${state}-${selected ? 'after' : 'before'}.png`); await page.screenshot({ path: file, scale: 'css' }); captures.push({ file, diagnostics });
     }
     const [before, after] = captures, abName = `ab-visual-crystal-${key}-${state}.png`;
@@ -1159,7 +1166,7 @@ async function visualCrystalAB(viewport) {
     const lodStable = JSON.stringify(before.diagnostics.signatureSemanticDetail) === JSON.stringify(after.diagnostics.signatureSemanticDetail) && after.diagnostics.signatureVisualStyle.style === 'window';
     check(atlasStable && mappingStable && lodStable, '雪晶重绘保持图集尺寸、实例、聚焦包围盒、语义LOD与演员映射', `${name}-${state}`, { atlasStable, mappingStable, lodStable });
     check(analysis.meanAbsoluteDifference > .5 && analysis.afterMetrics.nearWhiteRatio < .01, '银刻冰窗在正常原图增加晶体信息且无近白铠甲', `${name}-${state}`, analysis);
-    cases.push({ state, before: path.relative(root, before.file), after: path.relative(root, after.file), ab: `artifacts/reviews/phase-${reviewPhase}/${abName}`, analysis, atlasStable, mappingStable, lodStable, semantic: after.diagnostics.signatureSemanticDetail });
+    cases.push({ state, before: path.relative(root, before.file), after: path.relative(root, after.file), ab: `${outputRel}/${abName}`, analysis, atlasStable, mappingStable, lodStable, semantic: after.diagnostics.signatureSemanticDetail });
   }
   checkObserved(observed, name); report.visual.crystal[key] = { adopted: true, cases, observed };
   await analysisPage.close(); await context.close();
@@ -1192,7 +1199,7 @@ async function visualVistaAB(viewport, states) {
       const gap = kicker.bounds.top - after.diagnostics.composition.treeOutline.bottom;
       check(gap >= 4 && after.diagnostics.composition.topStar.y >= 16 && after.layout.items.every((item) => item.inside), '全景候选不侵蚀横屏树底、顶星与锁版安全区', `${name}-${state}`, { gap, star: after.diagnostics.composition.topStar, layout: after.layout.items });
     }
-    cases.push({ state, before: path.relative(root, before.file), after: path.relative(root, after.file), ab: `artifacts/reviews/phase-${reviewPhase}/${abName}`, analysis, stateStable, factor: after.diagnostics.zoom.vistaDistanceFactor });
+    cases.push({ state, before: path.relative(root, before.file), after: path.relative(root, after.file), ab: `${outputRel}/${abName}`, analysis, stateStable, factor: after.diagnostics.zoom.vistaDistanceFactor });
   }
   checkObserved(observed, name); report.visual.vista[key] = { adopted: true, cases, observed };
   await analysisPage.close(); await context.close();
@@ -1237,10 +1244,18 @@ async function visualCandidateEvidence() {
     const route = reviewRoute(reviewPhase);
     if (path.join(root, route.dir) !== output || route.ref !== report.baseRef) throw Error('Evidence route mismatch');
     report.snowEntry = await phase19Evidence(browser, baseURL, check, route);
-    if (reviewPhase === 20) {
+    if (reviewPhase >= 20) {
+      if(reviewPhase===21)await exec(process.execPath,['tools/phase-19-independent-review.mjs','dist',`${outputRel}/selected-independent`],{cwd:root});
       const { review20 } = await import('./phase-20-review.mjs');
       report.winter = await review20(browser,baseURL,route);
       report.visual.selection = report.winter.selection;
+      if (reviewPhase === 21) {
+        const { review21 } = await import('./phase-21-review.mjs');
+        report.letter = await review21(browser,baseURL,route,report.snowEntry.timing);
+        report.visual.selection = report.letter.selection;
+        for(const cycle of report.letter.data.sweep)report.scenarios[`letter-sweep-${cycle.w}`]=cycle;
+        for(const item of report.letter.matrix) report.scenarios[`letter-${item.id}`]={result:item.result,evidence:item.evidence};
+      }
       for (const cycle of report.winter.cycles) report.scenarios[`winter-cycle-${cycle.width}`] = cycle;
       const builds=report.snowEntry.timing.runs;
       check(report.snowEntry.timing.firstInput.every(s=>builds.some(b=>b.version===s.version&&b.js===s.js)&&s.stats.coverage.ratio===1), '首次输入版本与回调覆盖核对','first-input');
@@ -1390,7 +1405,7 @@ async function uiControlJourney(viewport) {
     check(pure && restored, 'H 隐藏全部控件与边界文本，Esc 恢复', name, { pure, restored });
   }
   checkObserved(observed, name);
-  report.ui[name] = { viewport, full: `artifacts/reviews/phase-${reviewPhase}/${fullName}`, detail: `artifacts/reviews/phase-${reviewPhase}/${detailName}`, layout, contrast, focused, pressed, max: max.zoom, min: min.zoom, repeatMutations, wheelRepeatMutations };
+  report.ui[name] = { viewport, full: `${outputRel}/${fullName}`, detail: `${outputRel}/${detailName}`, layout, contrast, focused, pressed, max: max.zoom, min: min.zoom, repeatMutations, wheelRepeatMutations };
   report.scenarios[name] = { ...report.ui[name], observed };
   await context.close();
 }
@@ -1943,7 +1958,7 @@ try {
 
   if (reviewPhase >= 19) report.startup.posterGeneration = await posters19(browser, baseURL);
   else if (reviewPhase >= 16) await generateOpeningPosters();
-  await generateOG(); await exec('npm', ['run', 'build'], { cwd: root }); report.ogRegeneratedFrom = `artifacts/reviews/phase-${reviewPhase}/desktop-record.png`; report.build = await collectBuild(); check(report.build.files.some((file) => file.path === 'assets/og-xsy.jpg') && report.build.files.some((file) => /Cinzel-.*\.ttf$/.test(file.path)) && report.build.files.some((file) => file.path === 'licenses/Cinzel-OFL.txt'), 'OG、Cinzel 与许可证进入最终静态包', 'build'); await verifySubpath(report.build);
+  await generateOG(); await exec('npm', ['run', 'build'], { cwd: root }); report.ogRegeneratedFrom = `${outputRel}/desktop-record.png`; report.build = await collectBuild(); check(report.build.files.some((file) => file.path === 'assets/og-xsy.jpg') && report.build.files.some((file) => /Cinzel-.*\.ttf$/.test(file.path)) && report.build.files.some((file) => file.path === 'licenses/Cinzel-OFL.txt'), 'OG、Cinzel 与许可证进入最终静态包', 'build'); await verifySubpath(report.build);
 } catch (error) {
   report.fatalError = error.message; report.failures.push({ scenario: 'fatal', label: error.message });
 } finally {
@@ -1951,7 +1966,7 @@ try {
     realDevice: false,
     realHuman: false,
     reason: '当前执行环境未提供真实 iPhone、Android、微信 WebView 或真人参与者；移动视口模拟不替代真机。',
-    checklist: `artifacts/reviews/phase-${reviewPhase}/device-human-checklist.md`,
+    checklist: `${outputRel}/device-human-checklist.md`,
   };
   report.longTermSave = {
     poster: 'artifacts/deliverables/xsy-winter-letter.png',
@@ -1962,12 +1977,12 @@ try {
   await writeFile(path.join(output, 'device-human-checklist.md'), `# 真机与真人验收清单\n\n当前状态：本执行环境未覆盖真实设备或真人参与者。以下项目需在正式发布前执行，不得以移动视口模拟替代。\n\n## 设备记录\n- 设备型号、系统、浏览器/WebView、视口、DPR、GPU/浏览器信息。\n- iPhone Safari、Android Chrome、微信 WebView；至少一个小屏与一个高 DPR 设备。\n- 首屏时间、首帧黑屏/白闪、Cinzel/OG 请求、HTTPS 与缓存。\n\n## 每台设备执行\n1. 保存全景、树冠、Flake、Glyph、Max、XSY 真实截图。\n2. 完成聚焦、30/50/80% 反向、双指、按钮、方向键（如适用）、Aa 阅读卡、暂停/继续和后台恢复。\n3. 检查 200% 阅读、低动态、强制颜色、字体失败与上下文丢失静态退路。\n4. 连续运行至少 5 分钟，记录帧节奏、发热、耗电、降频、黑位、色带、闪烁和文字可读性。\n\n## 真人任务（3–8 人，仅用于发现问题）\n- 静观描述、主动靠近、找到特殊雪花、返回完整雪景、中途改变主意、读出 XSY/Merry Christmas、保存喜欢画面。\n- 记录入口发现、迷路、误触、等待、返回时间、最想截图的瞬间、礼物/工具感受及任何晕眩或不适。\n\n## 发布边界\n- 只有用户明确授权后才上线；随后验证 HTTPS、刷新、og:url、og:image、真实聊天卡片和真实手机扫码。\n- 当前没有正式网址或二维码；固定帧不是视频，离线 HTML 未验证。\n`, 'utf8');
   await finalizeSequences();
   report.longTermSave.video.sequencePath = report.scenarios['desktop-record']?.directory || null;
-  if (reviewPhase >= 9) report.longTermSave.postcards = { available: report.postcards.some((item) => item.saved.some((entry) => entry.path)), directory: `artifacts/reviews/phase-${reviewPhase}/postcards`, scenarios: report.postcards.length, format: '当前真实渲染与本地字体合成的 PNG' };
+  if (reviewPhase >= 9) report.longTermSave.postcards = { available: report.postcards.some((item) => item.saved.some((entry) => entry.path)), directory: `${outputRel}/postcards`, scenarios: report.postcards.length, format: '当前真实渲染与本地字体合成的 PNG' };
   report.summary = { passed: report.failures.length === 0 && !report.fatalError, assertionFailures: report.failures.length, scenarioCount: Object.keys(report.scenarios).length, focusTrajectories: Object.keys(report.focus).length, stabilityChannels: Object.keys(report.stability).length, screenshots: (await readdir(output)).filter((name) => name.endsWith('.png')).length, sequences: Object.values(report.scenarios).filter((scenario) => scenario.directory).length, postcardScenarios: report.postcards.length };
   await writeFile(path.join(output, 'verification.json'), JSON.stringify(report, relativeEvidence, 2));
   const sequenceEvidence = Object.fromEntries(Object.entries(report.scenarios).filter(([, value]) => value.directory).map(([key, value]) => [key, { path: value.directory, frames: value.frames }]));
   const delivery = {
-    phase: reviewPhase, status: report.summary.passed ? (skipSoak ? 'preflight' : 'review-handoff') : 'review-blocked', generatedFrom: `artifacts/reviews/phase-${reviewPhase}/verification.json`, baseRef: report.baseRef,
+    phase: reviewPhase, status: report.summary.passed ? (skipSoak ? 'preflight' : 'review-handoff') : 'review-blocked', generatedFrom: `${outputRel}/verification.json`, baseRef: report.baseRef,
     summary: report.summary, build: report.build || null, subpath: report.subpath || null,
     focus: { before: { samples: 36, offscreenSamples: 4, maxCenterError: 1.346436350345053 }, after: Object.fromEntries(Object.entries(report.focus).map(([key, value]) => [key, { trace: value.trace, initialVisible: value.initialVisible, metrics: value.metrics }])) },
     microComparison: report.microComparison || null,
@@ -1987,9 +2002,10 @@ try {
     rime: report.rime,
     shedding: report.shedding,
     visual: report.visual,
-    implementationBaseline: report.implementationBaseline,
+    implementationBaseline: report.implementationBaseline, workspaceHead: report.workspaceHead,
     snowEntry: report.snowEntry,
     winter: report.winter,
+    letter: report.letter,
     ui: report.ui,
     gestures: report.gestures,
     viewReturns: report.viewReturns,
@@ -1999,10 +2015,10 @@ try {
     deviceHumanCoverage: report.deviceHumanCoverage,
     longTermSave: report.longTermSave,
     recordTimeline: { gatherEnd: 4.4, holdEnd: 11.4, scatterEnd: 15.4, quietEnd: 16.2, regatherEnd: 20.2, nameStart: 20.0, nameDuration: 3.0, finalLockup: 26.5, quietSeconds: 0.8 },
-    implementation: { environment: 'src/scene/WinterEnvironment.js', interaction: 'src/core/Interaction.js', signature: 'src/scene/SignatureSnow.js', reading: 'src/core/Experience.js + index.html + src/style.css', title: 'Cinzel 450 + Inter fallback；X→S→Y 与一次扫光保留', particleIdentityNarrative: reviewPhase >= 10 ? '24 个主演点复用 NameReveal 同一 Points，从当前 focusFlakeId 的真实局部锚点进入唯一 XSY 目标；其余群体仍为美术化聚字。' : '聚字仍为美术化来源，不宣称真实跨系统粒子追踪。', skyStory: reviewPhase >= 11 ? '原创 XSY 星群 → sky-star-0 连续落成唯一顶星 → 一次局部低亮余波 → 安静；不叠加流星。' : '无天空事件。', uiInteraction: reviewPhase >= 12 ? '显式图标层与 44px 热区；单指/双指/取消基准重建；边界禁用与节流文本；聚焦按钮复用为单槽会话内视角返回，重置清空历史。' : '第十一阶段交互基线。', airDirection: reviewPhase >= 13 ? '雪幕候选因手机与近景零差分默认不采纳，仅 snow-shapes=on 保留审核复现；极光采用非对称低亮帘幕与弱相机方向响应，aurora-structure=off 可回退；短且宽画幅采用共享相机目标平移与轻微锁版收紧，Flake/Glyph/Max 不继承。' : '无空气层次或横屏构图修改。', crownBranches: reviewPhase >= 18 ? '第十四阶段局部枝段实验保持关闭且不扩第二层；第十八阶段完整层级霜枝由visualSelection独立记录，不混用两套结论。' : reviewPhase >= 14 ? '单层单方位小样因手机近景局部P95超过同能量门槛而否决；默认恢复2bf0c9d主树，仅crown-branches=on供审核复现；不扩第二层。' : '主树保持连续亮带基线。', frozenCreek: reviewPhase >= 15 ? 'Snowfield共享世界空间低亮断续冰溪默认采纳；粗糙视角反光因无可见收益默认撤回；一次局部星落余波采纳并复用storyProgress。三者独立off开关，零新增geometry/texture/RT/Draw Call。' : '无冰溪场景增量。', deliveryLoop: reviewPhase >= 16 ? '真实同状态首屏海报与Cinzel最终决定；可中断四章导览；同源PNG系统分享与下载退路；阅读卡FOR TreeTree；动态播放命令不再混用aria-pressed。' : '无首屏/导览/分享改造。', rimeAndShedding: reviewPhase >= 17 ? '雾凇因正常手机近景不够清楚而否决；簌雪因正常手机连续帧不足以自然感知而否决。rime=on与branch-shedding=on仅供审核复现，默认不改变主树；资源与Draw Call不增，attribute/ALU成本单列。' : '无雾凇或簌雪实验。', visualSelection: reviewPhase === 20 ? '沿用第十九阶段垂枝扇面和签名雪；雪流、冰窗侧枝和树脚雪脊采用项及单变量原图见 winter。Flake 已有六端刻字，并非本轮新增。' : reviewPhase >= 19 ? '真实 signature-0 直接聚焦，返回恢复双行落款；错层垂枝扇面、三带断开跨枝索引、同侧紧凑控件。保留十八阶段银刻冰窗及全景；刻字在 Flake 已存在。单项证据见 snowEntry，跨版本截图为组合结果。' : reviewPhase >= 18 ? '完整接触表选优：主树采用8层56主枝团的层级霜枝，签名雪采用同尺寸银刻冰窗图集，全景采用仅Overview推进与局部雪原/远景分离；未选雕塑枝晶与自然枝晶不计入默认成果。粒子、实例、纹理、RenderTarget与Draw Call不增。' : '无完整主视觉候选选优。' },
+    implementation: { environment: 'src/scene/WinterEnvironment.js', interaction: 'src/core/Interaction.js', signature: 'src/scene/SignatureSnow.js', reading: 'src/core/Experience.js + index.html + src/style.css', title: 'Cinzel 450 + Inter fallback；X→S→Y 与一次扫光保留', particleIdentityNarrative: reviewPhase >= 10 ? '24 个主演点复用 NameReveal 同一 Points，从当前 focusFlakeId 的真实局部锚点进入唯一 XSY 目标；其余群体仍为美术化聚字。' : '聚字仍为美术化来源，不宣称真实跨系统粒子追踪。', skyStory: reviewPhase >= 11 ? '原创 XSY 星群 → sky-star-0 连续落成唯一顶星 → 一次局部低亮余波 → 安静；不叠加流星。' : '无天空事件。', uiInteraction: reviewPhase >= 12 ? '显式图标层与 44px 热区；单指/双指/取消基准重建；边界禁用与节流文本；聚焦按钮复用为单槽会话内视角返回，重置清空历史。' : '第十一阶段交互基线。', airDirection: reviewPhase >= 13 ? '雪幕候选因手机与近景零差分默认不采纳，仅 snow-shapes=on 保留审核复现；极光采用非对称低亮帘幕与弱相机方向响应，aurora-structure=off 可回退；短且宽画幅采用共享相机目标平移与轻微锁版收紧，Flake/Glyph/Max 不继承。' : '无空气层次或横屏构图修改。', crownBranches: reviewPhase >= 18 ? '第十四阶段局部枝段实验保持关闭且不扩第二层；第十八阶段完整层级霜枝由visualSelection独立记录，不混用两套结论。' : reviewPhase >= 14 ? '单层单方位小样因手机近景局部P95超过同能量门槛而否决；默认恢复2bf0c9d主树，仅crown-branches=on供审核复现；不扩第二层。' : '主树保持连续亮带基线。', frozenCreek: reviewPhase >= 15 ? 'Snowfield共享世界空间低亮断续冰溪默认采纳；粗糙视角反光因无可见收益默认撤回；一次局部星落余波采纳并复用storyProgress。三者独立off开关，零新增geometry/texture/RT/Draw Call。' : '无冰溪场景增量。', deliveryLoop: reviewPhase >= 16 ? '真实同状态首屏海报与Cinzel最终决定；可中断四章导览；同源PNG系统分享与下载退路；阅读卡FOR TreeTree；动态播放命令不再混用aria-pressed。' : '无首屏/导览/分享改造。', rimeAndShedding: reviewPhase >= 17 ? '雾凇因正常手机近景不够清楚而否决；簌雪因正常手机连续帧不足以自然感知而否决。rime=on与branch-shedding=on仅供审核复现，默认不改变主树；资源与Draw Call不增，attribute/ALU成本单列。' : '无雾凇或簌雪实验。', visualSelection: reviewPhase === 21 ? '雪晶刻字显影与远景极光选择见 letter.selection。winter 为本轮重跑的旧功能验收，历史红测只读。' : reviewPhase === 20 ? '沿用第十九阶段垂枝扇面和签名雪；雪流、冰窗侧枝和树脚雪脊采用项及单变量原图见 winter。Flake 已有六端刻字，并非本轮新增。' : reviewPhase >= 19 ? '真实 signature-0 直接聚焦，返回恢复双行落款；错层垂枝扇面、三带断开跨枝索引、同侧紧凑控件。保留十八阶段银刻冰窗及全景；刻字在 Flake 已存在。单项证据见 snowEntry，跨版本截图为组合结果。' : reviewPhase >= 18 ? '完整接触表选优：主树采用8层56主枝团的层级霜枝，签名雪采用同尺寸银刻冰窗图集，全景采用仅Overview推进与局部雪原/远景分离；未选雕塑枝晶与自然枝晶不计入默认成果。粒子、实例、纹理、RenderTarget与Draw Call不增。' : '无完整主视觉候选选优。' },
     performance: Object.fromEntries(['desktop-overview', 'desktop-tree', 'desktop-tree-detail', 'desktop-flake', 'desktop-max-glyph', 'mobile-390-tree-detail', 'mobile-390-max-glyph', 'desktop-record'].filter((name) => report.scenarios[name]).map((name) => { const d = report.scenarios[name].diagnostics; return [name, { performance: d.performance, drawCalls: d.drawCalls, dpr: d.dpr, resources: d.resources, effectiveMicroParticles: d.effectiveMicroParticles, textureMemory: d.signatureTextureMemory }]; })),
     soak: report.scenarios['soak-5min'] ? { durationMs: report.scenarios['soak-5min'].durationMs, initialFrames: report.scenarios['soak-5min'].initial.renderedFrameCount, finalFrames: report.scenarios['soak-5min'].final.renderedFrameCount, performance: report.scenarios['soak-5min'].final.performance, resourcesInitial: report.scenarios['soak-5min'].initial.resources, resourcesFinal: report.scenarios['soak-5min'].final.resources } : { completed: false },
-    evidence: { verification: `artifacts/reviews/phase-${reviewPhase}/verification.json`, screenshots: report.summary.screenshots, sequences: sequenceEvidence, format: '真实 JPEG 固定帧，不是视频', air: report.air, airDynamics: report.airDynamics, crown: report.crown, creek: report.creek, startup: report.startup, sharing: report.sharing, tours: report.tours, recipient: report.recipient, rime: report.rime, shedding: report.shedding, visual: report.visual, storyPerformance: report.storyPerformance ? { activePeak: report.storyPerformance.activePeak, postStoryRetained: report.storyPerformance.postStoryRetained, quietFinal: report.storyPerformance.quietFinal, performance: report.storyPerformance.performance } : null, ui: report.ui, gestures: report.gestures, viewReturns: report.viewReturns, ab: report.ab, environmentROI: report.environmentROI, stability: Object.fromEntries(Object.entries(report.stability).map(([key, value]) => [key, value.analysis])), replay: { seed: report.replay.seed, path: report.replay.path, replayPath: report.replay.replayPath } },
+    evidence: { verification: `${outputRel}/verification.json`, screenshots: report.summary.screenshots, sequences: sequenceEvidence, format: '真实 JPEG 固定帧，不是视频', air: report.air, airDynamics: report.airDynamics, crown: report.crown, creek: report.creek, startup: report.startup, sharing: report.sharing, tours: report.tours, recipient: report.recipient, rime: report.rime, shedding: report.shedding, visual: report.visual, storyPerformance: report.storyPerformance ? { activePeak: report.storyPerformance.activePeak, postStoryRetained: report.storyPerformance.postStoryRetained, quietFinal: report.storyPerformance.quietFinal, performance: report.storyPerformance.performance } : null, ui: report.ui, gestures: report.gestures, viewReturns: report.viewReturns, ab: report.ab, environmentROI: report.environmentROI, stability: Object.fromEntries(Object.entries(report.stability).map(([key, value]) => [key, value.analysis])), replay: { seed: report.replay.seed, path: report.replay.path, replayPath: report.replay.replayPath } },
     unverified: ['iOS/Android/微信 WebView 真机', '系统分享的真实系统面板、目标 App 与接收结果', '真人收礼体验测试', '独立 GPU timer、发热与功耗', '线上 HTTPS/OG 与真实聊天卡片', '完整视频与平台压缩后的动态舒适度', '离线 HTML 的 file:// 与断网验证'], git: '未暂存、未提交、未推送、未发布',
   };
   await writeFile(path.join(output, 'delivery.json'), JSON.stringify(delivery, relativeEvidence, 2)); await browser.close();
