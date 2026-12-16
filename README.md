@@ -16,9 +16,11 @@
 
 | ① 找到树旁的亮点 | ② 点开签名雪 | ③ 放大看晶尖 |
 | :---: | :---: | :---: |
-| ![树冠右侧有一片发亮的雪晶](artifacts/reviews/phase-20/mobile-390-tree.png) | ![镜头跟随六臂雪晶，露出银色冰窗](artifacts/reviews/phase-20/mobile-390-flake.png) | ![晶尖上的 X、S、Y 和细小分叉](artifacts/reviews/phase-20/mobile-390-max-glyph.png) |
+| ![折幕极光下，主树右侧有一片亮雪晶](artifacts/reviews/phase-21/mobile-390-tree.png) | ![上方起笔，顺时针点亮 X、S、Y](artifacts/reviews/phase-21/mobile-390-flake.png) | ![晶尖刻字、银色冰窗和晶脊](artifacts/reviews/phase-21/mobile-390-max-glyph.png) |
 
-*第 20 阶段的浏览器竖屏截图，视口为 390 × 844。另见 [桌面全景](artifacts/reviews/phase-20/desktop-overview.png) 和 [双雪流对照](artifacts/reviews/phase-20/flow-390-13.4.png)。*
+*第 21 阶段的浏览器竖屏截图，视口为 390 × 844。另见 [桌面全景](artifacts/reviews/phase-21/desktop-overview.png) 和 [刻字逐次显影](artifacts/reviews/phase-21/order-390.png)。*
+
+自由探索时，点开暖芯雪晶，光会从上方的 X 走到右上方的 S、右下方的 Y。再点一枚晶尖，亮起的字母稍作停留后会回到三个字；减动模式下保持单字，便于静读与保存。导览和录屏保留原有叙事。
 
 | 想做什么 | 鼠标 / 触屏 | 键盘 |
 | --- | --- | --- |
@@ -26,6 +28,7 @@
 | 环绕树冠、平移看细节 | 拖动；靠近雪晶后切换为平移 | 画布获得焦点后按方向键 |
 | 靠近或退远 | 滚轮、双指缩放或点 `+` / `−` | `+` / `-` |
 | 聚焦签名雪，再回到原视角 | 点发亮的雪晶或雪花按钮，再点返回 | `F` 聚焦，再按一次返回 |
+| 单读一枚刻字、重读整组署名 | 近景下点晶尖单读，点晶芯重读 | 画布获得焦点后按 `X`、`S`、`Y` 单读，`Enter` 重读 |
 | 重置视角、暂停或继续 | 点重置或播放控件 | `0` 重置，`P` 暂停或继续 |
 
 在 **Aa** 阅读卡中选择「保存明信片」，即可导出当前构图。支持文件分享的浏览器还可将 PNG 交给系统分享面板。若系统开启了「减少动态效果」，可按章节查看导览；若 WebGL 无法启动，页面会保留静态作品和重试入口。
@@ -74,7 +77,7 @@ flowchart TD
 | 画质与取景 | [config.js](src/config.js) 统一设置随机种子、镜头档位、粒子预算和像素倍率上限。 |
 | 手势与导览 | [Interaction.js](src/core/Interaction.js) 区分点雪、背景点击和拖动；[WinterTour.js](src/core/WinterTour.js) 管理章节、暂停与用户接管。 |
 | 树和雪原 | [Tree.js](src/scene/Tree.js) 组织粒子树与聚散；[Ground.js](src/scene/Ground.js)、[Snowfield.js](src/scene/Snowfield.js) 和 [Aurora.js](src/scene/Aurora.js) 负责近地细节、雪原与天空。 |
-| 雪晶与落款 | [SignatureSnow.js](src/scene/SignatureSnow.js) 按画面中的雪晶大小显示细节；[NameReveal.js](src/scene/NameReveal.js) 将同一片雪晶的 24 个锚点映射到落款字形。 |
+| 雪晶与落款 | [LetterReading.js](src/core/LetterReading.js) 管理初读、单读和重读；[SignatureSnow.js](src/scene/SignatureSnow.js) 共用刻字绘制与点击坐标；[NameReveal.js](src/scene/NameReveal.js) 将同一片雪晶的 24 个锚点映射到落款字形。 |
 | 最终画面 | [PostProcessing.js](src/scene/PostProcessing.js) 控制辉光和调色；[Postcard.js](src/core/Postcard.js) 将渲染结果和祝福文字合成 PNG。 |
 
 ### 开发工具与网页的边界
@@ -93,15 +96,16 @@ flowchart TD
 | `?zoom=flake&freeze=1` | 雪晶是否完整入镜，控件是否遮挡晶臂 |
 | `?zoom=max&freeze=1` | 晶尖字母、次枝与镂空细节是否清楚 |
 
-固定画面只用于比较构图，不能代替正常播放、触控或性能测试。第 20 阶段的[审核记录](artifacts/reviews/phase-20/verification.json)覆盖 156 个场景、16 条聚焦轨迹和 15 个明信片场景，断言失败 0 项。移动视口来自桌面浏览器模拟；真机发热、实际分享接收和独立 GPU 耗时仍需另测。
+固定画面只用于比较构图，不能代替正常播放、触控或性能测试。第 21 阶段的[审核记录](artifacts/reviews/phase-21/verification.json)覆盖 168 个场景、16 条聚焦轨迹和 15 个明信片场景，断言失败 0 项。另见[显影顺序](artifacts/reviews/phase-21/letter-order.json)与[导出文件摘要](artifacts/reviews/phase-21/letter-exports.json)。移动视口来自桌面浏览器模拟；真机发热、实际分享接收和独立 GPU 耗时仍需另测。
 
 ## 开发进度
 
 | 状态 | 内容 |
 | --- | --- |
 | 已合入 · 第 18–20 阶段 | 霜枝与银刻冰窗、点雪聚焦与返回、双雪流换向、近景晶枝和树脚积雪。 |
-| 开发中 · 第 21 阶段「极光下拆信」 | 优化远景极光，探索 X、S、Y 依次显影、点晶尖单读、点晶芯重读，并验证不同字母状态的明信片。 |
-| 后续候选 | 观察初次体验者能否发现雪晶，排查首次输入和长帧，补充移动真机与系统分享验证。 |
+| 已合入 · 第 21 阶段「极光下拆信」 | 折幕极光、X → S → Y 顺序显影、晶尖单读、晶芯重读和对应画面的明信片。 |
+| 原型验证 · 第 22 阶段 | 对比首次拆信的提示时机，测试微距平移边界、保留倍率归中以及回到树景时的落款表现。 |
+| 后续候选 | 观察首次探索与盲读，排查首次输入和长帧，补充移动真机与系统分享验证。 |
 
 [开发路线与阶段记录](ROADMAP.md) 汇总每轮采用的方案、提交、实图和未解决的问题。功能合入与网站部署分开记录。
 
