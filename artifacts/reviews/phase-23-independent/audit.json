@@ -1,0 +1,77 @@
+{
+  "phase": 23,
+  "date": "2026-12-17",
+  "decision": "approved-for-sync",
+  "scope": "在第 22 阶段已推送的代码上核实运行差异、隔离重建，独立解码执行方提交的首图和原生帧，复算原有事件及时间轴。未重跑长测，非真机验收或部署。",
+  "base": "399e7fd8ae090d5e4b62d29a1db9b9fc986116c4",
+  "selection": "formed+arc",
+  "source": {
+    "filesPerVersion": 43,
+    "baseSha256": "1d886a0135e8194119f8d2570e9965e784c44f227031458c9712eed172fb4371",
+    "candidateSha256": "e31f831cc0a91a3c34f26aee751ea5bcd747930cfc5fbc934016d94a955fd166",
+    "changed": ["index.html", "src/core/Experience.js", "src/core/Interaction.js", "src/core/LetterInvitation.js", "src/style.css"],
+    "addedLines": 10,
+    "removedLines": 33,
+    "frozenReviewTools": 6,
+    "freezeSha256": "890e8cee2cbf7d4ad0ade3ac7ec5e83498dd45e7a0d5728ab75536ded6af2271"
+  },
+  "build": {
+    "matchedFiles": {"old": 19, "preflight": 19, "formal": 19, "independent": 19},
+    "js": "index-BQ0CaSa7.js",
+    "sha256": "962bd8f73bd13f69ed2b8daf3ae2469664ff04a9e778ee5bfaad09d28ae9ccde"
+  },
+  "review": {
+    "preflightScenarios": 177,
+    "formalScenarios": 178,
+    "assertionFailures": [0, 0],
+    "formalOnly": "soak-5min",
+    "newComparedToPriorHandoff": "reading-fontParity",
+    "visualEqualBC": 10,
+    "postcardTripletsEqual": 3,
+    "formerLabelAndCrystal": 7,
+    "boundary": 15,
+    "opening": 10,
+    "returnLight": 13,
+    "aims": 126,
+    "maxAimErrorCssPx": 5.82327876257483,
+    "moveCases": 126,
+    "focusTrajectories": 16,
+    "focusSamples": 580,
+    "fullyOffscreen": 0,
+    "rootPng": 706,
+    "jpegSets": 20,
+    "jpegCount": 629
+  },
+  "visual844": {
+    "order": "ABCCBA",
+    "nativeFrames": 12,
+    "nativeFileSha256": "a55cce4e067c29406c81fbd9fa0a5324176ae8c2d69272b98092ff022ffdcb4c",
+    "firstScreens": 6,
+    "presentedFrame": 2,
+    "passedPairs": {"same": 3, "pureArc": 4, "textVsArc": 8},
+    "devicePixel": [439, 657],
+    "blueChannelByRunBC": {"arc-01": [34,33], "arc-02": [33,33], "preflight-01": [33,34], "preflight-02": [33,33], "formal": [33,33]},
+    "decision": "保留两批首次失败。新预检与正式在逐字节及文字阴影范围原判据下通过；旧异常成因未定，不能视为修复。"
+  },
+  "timing": {
+    "soakReportMs": 303365,
+    "timelineMs": 303368.6,
+    "samples": 18183,
+    "activeIntervals": 18179,
+    "percentilesMs": {"p50": 16.7, "p95": 16.7, "p99": 16.8},
+    "pauseOrVisibilityOver50": 3,
+    "foregroundOver50": 0,
+    "longTasks": 0,
+    "longAnimationFrames": 0,
+    "firstInputMouseReleaseOverlapMs": {"oldHome": 55.2, "newHome": 55.8, "oldReview": 57.2},
+    "desktopABBALoafMs": [53.1, 55.9, 53.7, 57.5]
+  },
+  "openFindings": [
+    "13.4 秒旧包雪流：补充预检回访第五读有四个通道差一级，多数一致，正式两组五读一致，历史异常未关闭。",
+    "此前 50.1 / 83.3 / 1216.7 ms 的间隔、显影反转疑点及首击长动画帧仍待查，不作去字归因。",
+    "四种字体故障下两版均可进入、保存成功均为 0/4；只通过行为对照，恢复留至 24a。",
+    "未验证真人首次发现、真机、真实系统分享、独立 GPU 耗时和功耗。"
+  ],
+  "evidenceRoot": "artifacts/reviews/phase-23-399e7fd/",
+  "archivePolicy": "仓库仅保留本阶段正式报告、冻结清单、独立摘要及关键证据。完整场景、原始失败现场和所有重跑记录留在本地。"
+}

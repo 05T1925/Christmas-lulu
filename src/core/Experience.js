@@ -149,7 +149,6 @@ export class Experience {
         this.invitation.guided(this.time, this.nameSweep, this.reducedMotion);
         this.aimGather(1);
       },
-      invitationHit: this.invitation.hit,
       selectedArm: () => this.letter.arm,
       armOffset: this.snow.armOffset,
       onAlign: () => this.letter.align(this.time, this.freezeTime),

@@ -1,0 +1,49 @@
+{
+  "phase": 23,
+  "status": "review-handoff",
+  "scope": "新基线无字拆信单项；路径相对 artifacts/reviews/phase-23-399e7fd/。本记录不替代审核窗口的同步决定。",
+  "versionBoundary": {
+    "feature22": "cdba903ba346abe7181d943b7f1e636a22bf3a91",
+    "baseAndWorkspaceHead": "399e7fd8ae090d5e4b62d29a1db9b9fc986116c4",
+    "source22": "1d886a0135e8194119f8d2570e9965e784c44f227031458c9712eed172fb4371",
+    "bundle22": "index-DF3uvaut.js",
+    "bundle22Sha256": "e767f24004e78470acd79868fe0e1f0df6c97bacd4108d1de6a3fb0684f67d52",
+    "source23": "e31f831cc0a91a3c34f26aee751ea5bcd747930cfc5fbc934016d94a955fd166",
+    "bundle23": "index-BQ0CaSa7.js",
+    "bundle23Sha256": "962bd8f73bd13f69ed2b8daf3ae2469664ff04a9e778ee5bfaad09d28ae9ccde",
+    "sourceDelta": ["index.html", "src/core/Experience.js", "src/core/Interaction.js", "src/core/LetterInvitation.js", "src/style.css"],
+    "diff": "沿用已核实的五文件工作区；+10/-33，未再应用补丁，未改树、着色器、镜头或导出。",
+    "reviewOnly": ["tools/phase-6-review.mjs", "tools/phase-19-review.mjs", "tools/phase-20-review.mjs", "tools/phase-21-review.mjs", "tools/phase-22-review.mjs", "tools/phase-23-review.mjs"],
+    "binding": "freeze.json 记录脚本、两版 43 个输入、19 个构建文件及实际预览响应核对。两版均与原交接清单对应，预检与正式一致。deploy-root-final/Christmas-lulu/ 是本地隔离审核根，不是线上部署。",
+    "sha256": {
+      "freeze.json": "890e8cee2cbf7d4ad0ade3ac7ec5e83498dd45e7a0d5728ab75536ded6af2271",
+      "attempts/preflight-02/delivery.json": "06195c368e7b7d614ab887d19dc91de80206c5602fab11a7178f6b18d3a1cae9",
+      "attempts/composite-844-01/records/report.json": "a78eb1efb6fef24dc8abdeea7357d8d1374a640265a560462b4ce4eb4c4ec233",
+      "delivery.json": "9c8e3d3db016d5fefde467eac23cc765dd602ed8962ed8ac352b08fc31916430",
+      "verification.json": "47a3bf79778e7935e34826437e32bf45d9f4ffeaead9d6321acb23ce6624e4f0",
+      "arc/report.json": "9fd52ed8101c934f12e371957a7d0498e3297ad90b8ba080e1215bf52aebac71"
+    }
+  },
+  "chronology": [
+    "保留原 phase-23 交接与本目录 attempts/arc-01、arc-02、preflight-01、pixel-844-01；arc-01 与 preflight-01 的失败不改判。preflight-01 中断时 125 个已记录场景、1 个失败，并非 125 个通过。",
+    "接续已启动的 attempts/preflight-02，未重复发起。相同原始判据完整结束：177 场景，0 断言失败，未做长测。",
+    "独立取证 attempts/composite-844-01/records/plan.json 预先指定 ABCCBA。预检结束后另行运行，非全量审核中的性能探针。保存全部原生帧、首次屏幕、帧号、字体状态与双弧几何后才比较。",
+    "核对 19 份响应后冻结。本基线只执行一次正式批次，run-start.json 的 skipSoak 为 false。178 场景、0 断言失败。较原 phase-23 正式新增 reading-fontParity 这一项两版行为对照，不是新增产品功能。"
+  ],
+  "strictVisual": {
+    "contract": "A 旧默认、B 旧纯弧、C 新默认。A/C 仅旧标签及阴影（框外不超过 7 CSS px，外部峰值不超过 1），B/C 文件逐字节相同。未放宽、未掩码、未选帧。",
+    "counterexample": "844×390，7.5s，设备像素 (439,657) 蓝通道：arc-01 B/C 34→33，preflight-01 33→34。是远离文字的严格差异，成因未定。此前未同时取得这两个失败现场的原生合成，后续材料不能倒推原因。",
+    "supplement": "ABCCBA，6 次独立载入，12 张原生合成 1139×526 的文件哈希相同。6 张 1688×780 屏幕首图对应第 2 帧，蓝通道均为 33。3 组同版、4 组纯弧跨版、8 组带字对无字比较，共 15 对符合原判据。各组加载 Cinzel 450、Inter、Pinyon，弧框 [445,141,40,40]。原生和屏幕各自按原尺寸比较，不跨尺寸重采样。",
+    "formal": "arc/visual.json：10 组 B/C 文件相等，8 组原有文字，另 2 组无字。844 A/C 差异 5816 像素，17 个在字框外，峰值 1，最远 0.25 CSS px；B/C 0。540 的 C 与第49轮目标图相同。3 个尺寸共 9 张树景明信片各尺寸内相同。",
+    "flow": "另一问题：旧包 844×390 13.4s 的雪流，见 motion/844-22-{4,11}-reads.json。新基线 preflight-02 回访第 5 读有 4 通道差 1 级，其余同首读，多数相同。正式两次五读均相同。旧失败保留，不与 7.5s 截图问题合并。"
+  },
+  "observations": {
+    "interaction": "formed+arc，七视口原字位置走背景、真实晶体往返，按下和释放半径 22 CSS px。15 边界、10 时序、13 补光路径。126 组平移与对准矩阵按 6 类各 21 组，无整朵离屏；另 126 组定位归中最大误差 5.8233 CSS px。",
+    "counts": "根目录 706 PNG，16 条聚焦轨迹 580 有效采样，未整朵离屏。实存 20 组 629 JPEG 与清单一致。比原交接少 3 张：sequence-xsy 20→18，desktop-record 49→48。",
+    "soak": "timing/soak-5min.json：主报告 303.365s，独立时间轴 303.3686s，18183 条记录，18179 个有效前台间隔，前台超过 50ms、长任务、长动画帧均 0。原始 3 个超过 50ms 的间隔属暂停或可见性切换。",
+    "short": "24 组首击中三条鼠标长动画帧与释放重叠，旧首页 55.2ms、新首页 55.8ms、旧复核页 57.2ms。ABBA 桌面四组各一次长动画帧，53.1/55.9/53.7/57.5ms。仅时间重叠，不推断因果。",
+    "fonts": "arc/font-parity.json：阻断 Cinzel、Pinyon、Inter、全部字体时，两版均可进入，均 0/4 保存成功。保留旧缺陷，不视作导出通过，留给 24a。",
+    "open": "原 50.1ms、52ms 长任务、第22阶段 83.3ms、第18阶段 1216.7ms 及 61 帧中 12 个亮度反转疑点仍保留。真人发现率、真机、真实系统分享、独立 GPU/发热与功耗等未验证。"
+  },
+  "next": "交审核窗口复核新增证据并决定同步；未暂存、提交、推送或部署。第24阶段未启动。"
+}

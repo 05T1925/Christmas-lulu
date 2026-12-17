@@ -5,7 +5,7 @@ import { clamp01, smoothstep } from '../utils/random.js';
 
 export function createInteraction({
   canvas, camera, onToggle, onPause, onInput, onViewInput, onCrystalTap, getSnowTarget, canTap,
-  canReadInk, engravingAt, readInk, invitationHit, selectedArm, armOffset, onAlign, allowPanActions,
+  canReadInk, engravingAt, readInk, selectedArm, armOffset, onAlign, allowPanActions,
   disabled = false, reducedMotion = false,
 }) {
   let zoom = CONFIG.camera.presets.tree;
@@ -405,10 +405,9 @@ export function createInteraction({
     if (!target?.discoverable) return miss;
     const r = canvas.getBoundingClientRect();
     const x = event.clientX - r.left, y = event.clientY - r.top;
-    const proxy = invitationHit(event.clientX,event.clientY);
-    if (!proxy && Math.hypot(x - target.centerX, y - target.centerY) > target.hitRadius) return miss;
+    if (Math.hypot(x - target.centerX, y - target.centerY) > target.hitRadius) return miss;
     if (document.elementFromPoint(r.left + target.centerX, r.top + target.centerY) !== canvas) return null;
-    return proxy ? `invitation:${target.id}` : target.id;
+    return target.id;
   }
 
   function cancelPointers() {

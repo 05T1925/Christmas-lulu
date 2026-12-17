@@ -12,12 +12,16 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 export const baseline20 = '35ea9fcea0c9558adc26120ccec9cc0c8e8402e2';
 // Each review process owns one route. Never fall back to 19 for a later phase.
 export function reviewRoute(phase) {
-  const ref = {19:baseline19,20:baseline20,21:'ea33c03b40e1ef75a5ef147fa483f10850ca4da0'}[phase];
+  const ref = {19:baseline19,20:baseline20,21:'ea33c03b40e1ef75a5ef147fa483f10850ca4da0',22:'8671a038e90771a4c3fcd777a134358cabda8731',
+    // Published baseline. Keep the earlier source-only handoff read-only.
+    23:'399e7fd8ae090d5e4b62d29a1db9b9fc986116c4'}[phase];
   if (!ref) throw Error(`No review route for phase ${phase}`);
-  const attempt = phase===21 ? process.env.REVIEW_ATTEMPT : null;
+  const attempt = phase>=21 ? process.env.REVIEW_ATTEMPT : null;
   if (attempt && !/^[a-z0-9][a-z0-9_-]*$/i.test(attempt)) throw Error('Invalid attempt id');
-  const dir = `artifacts/reviews/phase-${phase}` + (attempt ? `/attempts/${attempt}` : '');
-  return Object.freeze({phase, ref, dir, oldRoot: path.join(root, `.workbuddy/phase${phase}-${ref.slice(0,7)}`),
+  const outputRoot = `artifacts/reviews/phase-${phase}` + (phase===23 ? `-${ref.slice(0,7)}` : '');
+  const dir = outputRoot + (attempt ? `/attempts/${attempt}` : '');
+  const archive = `phase${phase}-${ref.slice(0,7)}`;
+  return Object.freeze({phase, ref, dir, outputRoot, oldRoot: path.join(root, '.workbuddy', archive),
     prior:`artifacts/reviews/phase-${phase-1}`});
 }
 const {phase,ref,oldRoot,dir,prior} = reviewRoute(Math.max(19, Number(process.env.REVIEW_OUTPUT_PHASE || 19)));
@@ -120,7 +124,7 @@ async function withPreview(folder, run) {
 }
 async function cli() {
   const mode=process.argv[2];
-  if (phase===21 && !process.env.REVIEW_ATTEMPT) throw Error('Name a separate REVIEW_ATTEMPT for local runs');
+  if (phase>=21 && !process.env.REVIEW_ATTEMPT) throw Error('Name a separate REVIEW_ATTEMPT for local runs');
   if(phase>=20 && ['red','isolate'].includes(mode))throw Error('Use stage 20 independent/firstInputs fixtures');
   const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-webgl','--ignore-gpu-blocklist']});
   try {await withPreview(mode==='red'?oldRoot:root,async url=>{
@@ -492,6 +496,8 @@ async function abba(ctx){
       await p.locator('#loading').waitFor({state:'hidden'});
       const js=await p.evaluate(()=>document.querySelector('script[type=module][src]').src.split('/').pop());
       const expected=version===phase-1 ? oldRoot : root;
+      if(phase===23 && version===22)assert19(ctx,js==='index-DF3uvaut.js','verified 22 handoff');
+      if(phase===22 && version===21)assert19(ctx,js==='index-6qv5Wm5o.js','independent 21 bundle');
       if(phase===21 && version===20)assert19(ctx,js==='index-DMlHZdjQ.js','independent 20 bundle');
       const disk=await readFile(path.join(expected,'dist','assets',js));
       const served=await (await p.request.get(`${url}/assets/${js}`)).body();

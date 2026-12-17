@@ -22,10 +22,10 @@ const phase5 = path.join(root, 'artifacts', 'reviews', `phase-${previousPhase}`)
 const baseURL = process.env.BASE_URL || 'http://127.0.0.1:4173';
 const origin = new URL(baseURL).origin;
 const skipSoak = process.env.PHASE6_SKIP_SOAK === '1' || process.env.REVIEW_SKIP_SOAK === '1';
-if (reviewPhase===21) {
+if (reviewPhase>=21) {
   if (skipSoak !== Boolean(process.env.REVIEW_ATTEMPT)) throw Error('Use a distinct REVIEW_ATTEMPT for preflight only');
   await mkdir(output,{recursive:true});
-  await writeFile(path.join(output,'run-start.json'),JSON.stringify({phase:reviewPhase,ref:reviewRoute(21).ref,started:new Date().toISOString(),skipSoak}),{flag:'wx'});
+  await writeFile(path.join(output,'run-start.json'),JSON.stringify({phase:reviewPhase,ref:reviewRoute(reviewPhase).ref,started:new Date().toISOString(),skipSoak}),{flag:'wx'});
 }
 const exec = promisify(execFile);
 await mkdir(sequences, { recursive: true });
@@ -35,7 +35,7 @@ await mkdir(deliverables, { recursive: true });
 
 const report = {
   phase: reviewPhase,
-  ...(reviewPhase===21 ? {workspaceHead:(await exec('git',['rev-parse','HEAD'],{cwd:root})).stdout.trim()} : {}),
+  ...(reviewPhase>=21 ? {workspaceHead:(await exec('git',['rev-parse','HEAD'],{cwd:root})).stdout.trim()} : {}),
   timestamp: new Date().toISOString(),
   baseRef: reviewPhase >= 19 ? reviewRoute(reviewPhase).ref : reviewPhase === 18 ? '2db454ca32662b635cd3422b0bfe4b6f40d8e01e' : reviewPhase === 17 ? '32d4984fe40d3a977cb8f807eaeb93cd4cb8836f' : reviewPhase === 16 ? 'f20ddb408b11c4db422f9f4c1407c8804319fb82' : reviewPhase === 15 ? 'b1839bba9393d41d173b1b970627e81d98ea8b99' : reviewPhase === 14 ? '2bf0c9d788ae86235fd2fc66e64793f51f850840' : reviewPhase === 13 ? '140fbfa6cfd105f7d41a02a81c573728f09c95f0' : reviewPhase === 12 ? 'e10280a9dd3b12a9227289bc551ba638f7d41f50' : reviewPhase === 11 ? '8935ca0a6ab762fd48fe6eb89dbb43b9cd2ad5d4' : reviewPhase === 10 ? 'b7c12bffb406b2bdd75118576727bf30fa891ee3' : reviewPhase >= 9 ? '7022ab1698ca84973237f6f35ed703eaca4962fb' : reviewPhase === 8 ? '453e8aee834d23d420de3104315a9688330be77f' : '5538b37f47aecfe15c6e3aae506a7fd76c4df47f',
   implementationBaseline: reviewPhase >= 19 ? reviewRoute(reviewPhase).ref : reviewPhase === 18 ? '2db454ca32662b635cd3422b0bfe4b6f40d8e01e' : reviewPhase === 17 ? '32d4984fe40d3a977cb8f807eaeb93cd4cb8836f' : reviewPhase === 16 ? 'f20ddb408b11c4db422f9f4c1407c8804319fb82' : reviewPhase === 15 ? 'b1839bba9393d41d173b1b970627e81d98ea8b99' : reviewPhase === 14 ? '2bf0c9d788ae86235fd2fc66e64793f51f850840' : reviewPhase === 13 ? '140fbfa6cfd105f7d41a02a81c573728f09c95f0' : reviewPhase === 12 ? 'e10280a9dd3b12a9227289bc551ba638f7d41f50' : reviewPhase === 11 ? '55f6365c8e7df308d15dd2de2659c73c145b7a02' : reviewPhase === 10 ? '3334179077744d3d62ab939b1ead8be82f3a8e87' : reviewPhase >= 9 ? 'e8be71dc85d4ba01505defbfb280632ea0fc92c6' : reviewPhase === 8 ? '6227a332f733e5fb7ccb3cce41c6f944617b18ac' : 'dd158fe79f99d28f1fd92c211f78923bc4bb588e',
@@ -1245,14 +1245,25 @@ async function visualCandidateEvidence() {
     if (path.join(root, route.dir) !== output || route.ref !== report.baseRef) throw Error('Evidence route mismatch');
     report.snowEntry = await phase19Evidence(browser, baseURL, check, route);
     if (reviewPhase >= 20) {
-      if(reviewPhase===21)await exec(process.execPath,['tools/phase-19-independent-review.mjs','dist',`${outputRel}/selected-independent`],{cwd:root});
+      if(reviewPhase>=21)await exec(process.execPath,['tools/phase-19-independent-review.mjs','dist',`${outputRel}/selected-independent`],{cwd:root});
       const { review20 } = await import('./phase-20-review.mjs');
       report.winter = await review20(browser,baseURL,route);
       report.visual.selection = report.winter.selection;
-      if (reviewPhase === 21) {
+      if (reviewPhase >= 21) {
         const { review21 } = await import('./phase-21-review.mjs');
         report.letter = await review21(browser,baseURL,route,report.snowEntry.timing);
         report.visual.selection = report.letter.selection;
+        if (reviewPhase === 23) {
+          const { review23 } = await import('./phase-23-review.mjs');
+          report.arc23 = await review23(browser,baseURL,report.letter);
+          report.visual.selection = report.arc23.selection;
+          for (const [name,result] of Object.entries(report.arc23.results)) report.scenarios[`reading-${name}`] = result;
+        } else if (reviewPhase === 22) {
+          const { review22 } = await import('./phase-22-review.mjs');
+          report.reading22 = await review22(browser, baseURL, report.letter);
+          report.visual.selection = report.reading22.selection;
+          for (const [name,result] of Object.entries(report.reading22.results)) report.scenarios[`reading-${name}`] = result;
+        }
         for(const cycle of report.letter.data.sweep)report.scenarios[`letter-sweep-${cycle.w}`]=cycle;
         for(const item of report.letter.matrix) report.scenarios[`letter-${item.id}`]={result:item.result,evidence:item.evidence};
       }
@@ -1690,8 +1701,15 @@ async function windJourney(metricPage) {
 async function generateOG() {
   const source = await readFile(path.join(output, 'desktop-record.png')); const page = await browser.newPage();
   const data = await page.evaluate(async (base64) => { const image = new Image(); image.src = `data:image/png;base64,${base64}`; await image.decode(); const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const x = c.getContext('2d'); x.fillStyle = '#02060e'; x.fillRect(0, 0, 1200, 630); const scale = Math.min(1200 / image.width, 630 / image.height); x.drawImage(image, (1200 - image.width * scale) / 2, (630 - image.height * scale) / 2, image.width * scale, image.height * scale); return c.toDataURL('image/jpeg', .90).split(',')[1]; }, source.toString('base64'));
-  await writeFile(path.join(root, 'public', 'assets', 'og-xsy.jpg'), Buffer.from(data, 'base64'));
-  await writeFile(path.join(deliverables, 'xsy-winter-letter.png'), source);
+  if (reviewPhase >= 22) {
+    // This phase changes no artwork; keep prior shared deliverables read-only.
+    await writeFile(path.join(output, 'og-xsy.jpg'), Buffer.from(data, 'base64'));
+    await writeFile(path.join(output, 'xsy-winter-letter.png'), source);
+    report.ogMatchesPublic = Buffer.from(data,'base64').equals(await readFile(path.join(root,'public/assets/og-xsy.jpg')));
+  } else {
+    await writeFile(path.join(root, 'public', 'assets', 'og-xsy.jpg'), Buffer.from(data, 'base64'));
+    await writeFile(path.join(deliverables, 'xsy-winter-letter.png'), source);
+  }
   await page.close();
 }
 async function verifySubpath(build) {
@@ -1969,12 +1987,12 @@ try {
     checklist: `${outputRel}/device-human-checklist.md`,
   };
   report.longTermSave = {
-    poster: 'artifacts/deliverables/xsy-winter-letter.png',
-    video: { available: false, reason: '本机无 FFmpeg；仅交付真实固定帧，不伪造视频文件。' },
+    poster: reviewPhase>=22 ? `${outputRel}/xsy-winter-letter.png` : 'artifacts/deliverables/xsy-winter-letter.png',
+    video: { available: false, reason: '本轮只审核固定帧和实际操作，未渲染完整视频。' },
     qrCode: { available: false, reason: '未获发布授权且没有正式 HTTPS 网址，不生成误导性二维码。' },
     offlineHtml: { available: false, reason: '可选离线副本未生成，尚未进行 file:// 与断网验证。' },
   };
-  await writeFile(path.join(output, 'device-human-checklist.md'), `# 真机与真人验收清单\n\n当前状态：本执行环境未覆盖真实设备或真人参与者。以下项目需在正式发布前执行，不得以移动视口模拟替代。\n\n## 设备记录\n- 设备型号、系统、浏览器/WebView、视口、DPR、GPU/浏览器信息。\n- iPhone Safari、Android Chrome、微信 WebView；至少一个小屏与一个高 DPR 设备。\n- 首屏时间、首帧黑屏/白闪、Cinzel/OG 请求、HTTPS 与缓存。\n\n## 每台设备执行\n1. 保存全景、树冠、Flake、Glyph、Max、XSY 真实截图。\n2. 完成聚焦、30/50/80% 反向、双指、按钮、方向键（如适用）、Aa 阅读卡、暂停/继续和后台恢复。\n3. 检查 200% 阅读、低动态、强制颜色、字体失败与上下文丢失静态退路。\n4. 连续运行至少 5 分钟，记录帧节奏、发热、耗电、降频、黑位、色带、闪烁和文字可读性。\n\n## 真人任务（3–8 人，仅用于发现问题）\n- 静观描述、主动靠近、找到特殊雪花、返回完整雪景、中途改变主意、读出 XSY/Merry Christmas、保存喜欢画面。\n- 记录入口发现、迷路、误触、等待、返回时间、最想截图的瞬间、礼物/工具感受及任何晕眩或不适。\n\n## 发布边界\n- 只有用户明确授权后才上线；随后验证 HTTPS、刷新、og:url、og:image、真实聊天卡片和真实手机扫码。\n- 当前没有正式网址或二维码；固定帧不是视频，离线 HTML 未验证。\n`, 'utf8');
+  await writeFile(path.join(output, 'device-human-checklist.md'), `# 真机与真人验收清单\n\n当前状态：本执行环境未覆盖真实设备或真人参与者。以下项目需在正式发布前执行，不得以移动视口模拟替代。\n\n## 设备记录\n- 设备型号、系统、浏览器/WebView、视口、DPR、GPU/浏览器信息。\n- iPhone Safari、Android Chrome、微信 WebView；至少一个小屏与一个高 DPR 设备。\n- 首屏时间、首帧黑屏/白闪、Cinzel/OG 请求、HTTPS 与缓存。\n\n## 每台设备执行\n1. 保存全景、树冠、Flake、Glyph、Max、XSY 真实截图。\n2. 完成聚焦、30/50/80% 反向、双指、按钮、方向键（如适用）、Aa 阅读卡、暂停/继续和后台恢复。\n3. 检查 200% 阅读、低动态、强制颜色、字体失败与上下文丢失静态退路。\n4. 连续运行至少 5 分钟，记录帧节奏、发热、耗电、降频、黑位、色带、闪烁和文字可读性。\n\n## 真人任务（3–8 人，仅用于发现问题）\n- 静观描述、主动靠近、找到特殊雪花、返回完整雪景、中途改变主意、读出 XSY/Merry Christmas、保存喜欢画面。\n- 记录入口发现、迷路、误触、等待、返回时间、最想截图的瞬间、礼物/工具感受及任何晕眩或不适。\n- 不提示动作名称，观察是否能读清一枚刻字、保留倍率看整朵、回到原树景；另问邀请与补光是否打扰。\n\n## 发布边界\n- 只有用户明确授权后才上线；随后验证 HTTPS、刷新、og:url、og:image、真实聊天卡片和真实手机扫码。\n- 当前没有正式网址或二维码；固定帧不是视频，离线 HTML 未验证。\n`, 'utf8');
   await finalizeSequences();
   report.longTermSave.video.sequencePath = report.scenarios['desktop-record']?.directory || null;
   if (reviewPhase >= 9) report.longTermSave.postcards = { available: report.postcards.some((item) => item.saved.some((entry) => entry.path)), directory: `${outputRel}/postcards`, scenarios: report.postcards.length, format: '当前真实渲染与本地字体合成的 PNG' };
@@ -2006,6 +2024,8 @@ try {
     snowEntry: report.snowEntry,
     winter: report.winter,
     letter: report.letter,
+    reading22: report.reading22,
+    arc23: report.arc23,
     ui: report.ui,
     gestures: report.gestures,
     viewReturns: report.viewReturns,
@@ -2015,7 +2035,7 @@ try {
     deviceHumanCoverage: report.deviceHumanCoverage,
     longTermSave: report.longTermSave,
     recordTimeline: { gatherEnd: 4.4, holdEnd: 11.4, scatterEnd: 15.4, quietEnd: 16.2, regatherEnd: 20.2, nameStart: 20.0, nameDuration: 3.0, finalLockup: 26.5, quietSeconds: 0.8 },
-    implementation: { environment: 'src/scene/WinterEnvironment.js', interaction: 'src/core/Interaction.js', signature: 'src/scene/SignatureSnow.js', reading: 'src/core/Experience.js + index.html + src/style.css', title: 'Cinzel 450 + Inter fallback；X→S→Y 与一次扫光保留', particleIdentityNarrative: reviewPhase >= 10 ? '24 个主演点复用 NameReveal 同一 Points，从当前 focusFlakeId 的真实局部锚点进入唯一 XSY 目标；其余群体仍为美术化聚字。' : '聚字仍为美术化来源，不宣称真实跨系统粒子追踪。', skyStory: reviewPhase >= 11 ? '原创 XSY 星群 → sky-star-0 连续落成唯一顶星 → 一次局部低亮余波 → 安静；不叠加流星。' : '无天空事件。', uiInteraction: reviewPhase >= 12 ? '显式图标层与 44px 热区；单指/双指/取消基准重建；边界禁用与节流文本；聚焦按钮复用为单槽会话内视角返回，重置清空历史。' : '第十一阶段交互基线。', airDirection: reviewPhase >= 13 ? '雪幕候选因手机与近景零差分默认不采纳，仅 snow-shapes=on 保留审核复现；极光采用非对称低亮帘幕与弱相机方向响应，aurora-structure=off 可回退；短且宽画幅采用共享相机目标平移与轻微锁版收紧，Flake/Glyph/Max 不继承。' : '无空气层次或横屏构图修改。', crownBranches: reviewPhase >= 18 ? '第十四阶段局部枝段实验保持关闭且不扩第二层；第十八阶段完整层级霜枝由visualSelection独立记录，不混用两套结论。' : reviewPhase >= 14 ? '单层单方位小样因手机近景局部P95超过同能量门槛而否决；默认恢复2bf0c9d主树，仅crown-branches=on供审核复现；不扩第二层。' : '主树保持连续亮带基线。', frozenCreek: reviewPhase >= 15 ? 'Snowfield共享世界空间低亮断续冰溪默认采纳；粗糙视角反光因无可见收益默认撤回；一次局部星落余波采纳并复用storyProgress。三者独立off开关，零新增geometry/texture/RT/Draw Call。' : '无冰溪场景增量。', deliveryLoop: reviewPhase >= 16 ? '真实同状态首屏海报与Cinzel最终决定；可中断四章导览；同源PNG系统分享与下载退路；阅读卡FOR TreeTree；动态播放命令不再混用aria-pressed。' : '无首屏/导览/分享改造。', rimeAndShedding: reviewPhase >= 17 ? '雾凇因正常手机近景不够清楚而否决；簌雪因正常手机连续帧不足以自然感知而否决。rime=on与branch-shedding=on仅供审核复现，默认不改变主树；资源与Draw Call不增，attribute/ALU成本单列。' : '无雾凇或簌雪实验。', visualSelection: reviewPhase === 21 ? '雪晶刻字显影与远景极光选择见 letter.selection。winter 为本轮重跑的旧功能验收，历史红测只读。' : reviewPhase === 20 ? '沿用第十九阶段垂枝扇面和签名雪；雪流、冰窗侧枝和树脚雪脊采用项及单变量原图见 winter。Flake 已有六端刻字，并非本轮新增。' : reviewPhase >= 19 ? '真实 signature-0 直接聚焦，返回恢复双行落款；错层垂枝扇面、三带断开跨枝索引、同侧紧凑控件。保留十八阶段银刻冰窗及全景；刻字在 Flake 已存在。单项证据见 snowEntry，跨版本截图为组合结果。' : reviewPhase >= 18 ? '完整接触表选优：主树采用8层56主枝团的层级霜枝，签名雪采用同尺寸银刻冰窗图集，全景采用仅Overview推进与局部雪原/远景分离；未选雕塑枝晶与自然枝晶不计入默认成果。粒子、实例、纹理、RenderTarget与Draw Call不增。' : '无完整主视觉候选选优。' },
+    implementation: { environment: 'src/scene/WinterEnvironment.js', interaction: 'src/core/Interaction.js', signature: 'src/scene/SignatureSnow.js', reading: 'src/core/Experience.js + index.html + src/style.css', title: reviewPhase>=22 ? 'Cinzel 450 + Inter fallback；首次引导进入且错过中点时，稳定返回最多补光一次' : 'Cinzel 450 + Inter fallback；X→S→Y 与一次扫光保留', particleIdentityNarrative: reviewPhase >= 10 ? '24 个主演点复用 NameReveal 同一 Points，从当前 focusFlakeId 的真实局部锚点进入唯一 XSY 目标；其余群体仍为美术化聚字。' : '聚字仍为美术化来源，不宣称真实跨系统粒子追踪。', skyStory: reviewPhase >= 11 ? '原创 XSY 星群 → sky-star-0 连续落成唯一顶星 → 一次局部低亮余波 → 安静；不叠加流星。' : '无天空事件。', uiInteraction: reviewPhase >= 12 ? '显式图标层与 44px 热区；单指/双指/取消基准重建；边界禁用与节流文本；聚焦按钮复用为单槽会话内视角返回，重置清空历史。' : '第十一阶段交互基线。', airDirection: reviewPhase >= 13 ? '雪幕候选因手机与近景零差分默认不采纳，仅 snow-shapes=on 保留审核复现；极光采用非对称低亮帘幕与弱相机方向响应，aurora-structure=off 可回退；短且宽画幅采用共享相机目标平移与轻微锁版收紧，Flake/Glyph/Max 不继承。' : '无空气层次或横屏构图修改。', crownBranches: reviewPhase >= 18 ? '第十四阶段局部枝段实验保持关闭且不扩第二层；第十八阶段完整层级霜枝由visualSelection独立记录，不混用两套结论。' : reviewPhase >= 14 ? '单层单方位小样因手机近景局部P95超过同能量门槛而否决；默认恢复2bf0c9d主树，仅crown-branches=on供审核复现；不扩第二层。' : '主树保持连续亮带基线。', frozenCreek: reviewPhase >= 15 ? 'Snowfield共享世界空间低亮断续冰溪默认采纳；粗糙视角反光因无可见收益默认撤回；一次局部星落余波采纳并复用storyProgress。三者独立off开关，零新增geometry/texture/RT/Draw Call。' : '无冰溪场景增量。', deliveryLoop: reviewPhase >= 16 ? '真实同状态首屏海报与Cinzel最终决定；可中断四章导览；同源PNG系统分享与下载退路；阅读卡FOR TreeTree；动态播放命令不再混用aria-pressed。' : '无首屏/导览/分享改造。', rimeAndShedding: reviewPhase >= 17 ? '雾凇因正常手机近景不够清楚而否决；簌雪因正常手机连续帧不足以自然感知而否决。rime=on与branch-shedding=on仅供审核复现，默认不改变主树；资源与Draw Call不增，attribute/ALU成本单列。' : '无雾凇或簌雪实验。', visualSelection: reviewPhase === 23 ? '仅移除雪晶旁文字和文字热区；同帧差分、本体实点、旧字空白反例及回归见 arc23。' : reviewPhase === 22 ? '邀请时序、漏看补光、定向平移、六尖对准与归中见 reading22。letter 和 winter 为同包旧行为回归。' : reviewPhase === 21 ? '雪晶刻字显影与远景极光选择见 letter.selection。winter 为本轮重跑的旧功能验收，历史红测只读。' : reviewPhase === 20 ? '沿用第十九阶段垂枝扇面和签名雪；雪流、冰窗侧枝和树脚雪脊采用项及单变量原图见 winter。Flake 已有六端刻字，并非本轮新增。' : reviewPhase >= 19 ? '真实 signature-0 直接聚焦，返回恢复双行落款；错层垂枝扇面、三带断开跨枝索引、同侧紧凑控件。保留十八阶段银刻冰窗及全景；刻字在 Flake 已存在。单项证据见 snowEntry，跨版本截图为组合结果。' : reviewPhase >= 18 ? '完整接触表选优：主树采用8层56主枝团的层级霜枝，签名雪采用同尺寸银刻冰窗图集，全景采用仅Overview推进与局部雪原/远景分离；未选雕塑枝晶与自然枝晶不计入默认成果。粒子、实例、纹理、RenderTarget与Draw Call不增。' : '无完整主视觉候选选优。' },
     performance: Object.fromEntries(['desktop-overview', 'desktop-tree', 'desktop-tree-detail', 'desktop-flake', 'desktop-max-glyph', 'mobile-390-tree-detail', 'mobile-390-max-glyph', 'desktop-record'].filter((name) => report.scenarios[name]).map((name) => { const d = report.scenarios[name].diagnostics; return [name, { performance: d.performance, drawCalls: d.drawCalls, dpr: d.dpr, resources: d.resources, effectiveMicroParticles: d.effectiveMicroParticles, textureMemory: d.signatureTextureMemory }]; })),
     soak: report.scenarios['soak-5min'] ? { durationMs: report.scenarios['soak-5min'].durationMs, initialFrames: report.scenarios['soak-5min'].initial.renderedFrameCount, finalFrames: report.scenarios['soak-5min'].final.renderedFrameCount, performance: report.scenarios['soak-5min'].final.performance, resourcesInitial: report.scenarios['soak-5min'].initial.resources, resourcesFinal: report.scenarios['soak-5min'].final.resources } : { completed: false },
     evidence: { verification: `${outputRel}/verification.json`, screenshots: report.summary.screenshots, sequences: sequenceEvidence, format: '真实 JPEG 固定帧，不是视频', air: report.air, airDynamics: report.airDynamics, crown: report.crown, creek: report.creek, startup: report.startup, sharing: report.sharing, tours: report.tours, recipient: report.recipient, rime: report.rime, shedding: report.shedding, visual: report.visual, storyPerformance: report.storyPerformance ? { activePeak: report.storyPerformance.activePeak, postStoryRetained: report.storyPerformance.postStoryRetained, quietFinal: report.storyPerformance.quietFinal, performance: report.storyPerformance.performance } : null, ui: report.ui, gestures: report.gestures, viewReturns: report.viewReturns, ab: report.ab, environmentROI: report.environmentROI, stability: Object.fromEntries(Object.entries(report.stability).map(([key, value]) => [key, value.analysis])), replay: { seed: report.replay.seed, path: report.replay.path, replayPath: report.replay.replayPath } },

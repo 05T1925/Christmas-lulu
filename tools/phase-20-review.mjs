@@ -12,7 +12,7 @@ import { reviewRoute, withPreview, open, diag, seek, settle, photo, panel, mae, 
 
 // Never let imported writers resolve to the historical phase, including in standalone runs.
 const phase=Number(process.env.REVIEW_OUTPUT_PHASE);
-assert([20,21].includes(phase), 'Explicit review phase required');
+assert([20,21,22,23].includes(phase), 'Explicit review phase required');
 const route = reviewRoute(phase);
 const previous=phase-1;
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -170,6 +170,8 @@ async function snap(p,name,d){
   if(comparePixels)await writeFile(path.join(out,`${name}-composite.png`),bytes);
   let consensus=nativeHash;
   if(sampleCount>1){
+    // Keep all five values even if a later strict equality check aborts the series.
+    if(phase>=23)await save(`${name}-reads`,{time:d.time,nativeHash,samples:raw.samples,lockup:raw.lockup});
     const votes=raw.samples.map(s=>s.digest);
     consensus=votes.find(v=>votes.filter(h=>v===h).length>sampleCount/2);
     assert(consensus && raw.samples.every(s=>s.max<=1 && s.changedChannelsFromFirst<=24),`unstable repeated output: ${name} ${JSON.stringify(raw.samples)}`);
@@ -431,7 +433,7 @@ async function sequence(ctx){
 export async function review20(browser,url,r){
   verifyRoute(r);
   const read=async name=>JSON.parse(await readFile(path.join(out,`${name}.json`),'utf8'));
-  const red=phase===20 ? await read('red-independent/audit') : JSON.parse(await readFile(path.join(root,r.prior,'red-independent/audit.json'),'utf8'));
+  const red=phase===20 ? await read('red-independent/audit') : JSON.parse(await readFile(path.join(root,'artifacts/reviews/phase-20/red-independent/audit.json'),'utf8'));
   const green=await read('selected-independent/audit');
   assert.equal(red.findings.filter(x=>x[1]==='covered control centers').length,4);
   assert.equal(red.findings.filter(x=>x[1]==='visible target not clickable').length,3);
@@ -472,6 +474,7 @@ async function run(ctx,mode){
   assert.deepEqual(ctx.errors,[]);console.log('Winter regression',phase,groups);return {groups};
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
+  if(phase>=21)assert(process.env.REVIEW_ATTEMPT,'Use an independent attempt ID');
   const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-webgl','--ignore-gpu-blocklist']});
   try{await withPreview(root,url=>run({url,browser,errors:[]},process.argv[2]));}finally{await browser.close();}
 }

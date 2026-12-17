@@ -53,20 +53,18 @@ export function createReturnLight() {
 
 export function createLetterInvitation({ enabled, params, canvas, requestRender }) {
   const el = document.getElementById('invitation');
-  const label = document.getElementById('invite-text');
   const lockup = document.getElementById('identity-lockup');
   const controls = document.querySelector('.controls');
   const hint = document.querySelector('.mobile-explore-tip');
-  const mark = params.get('guide') === 'mark';
   const late = params.get('invite-at') === 'swept';
   const light = createReturnLight();
   let ended = !enabled, start = null, layout = null, inkSeen = false;
-  let position = '', labelOffset = '', side = null, hintOpacity = '';
+  let position = '', side = null, hintOpacity = '';
   const observer = new ResizeObserver(() => {
     layout = null;
     if (start !== null && !ended) requestRender();
   });
-  if (enabled) for (const node of [label, controls, lockup]) observer.observe(node);
+  if (enabled) for (const node of [controls, lockup]) observer.observe(node);
   function finish() {
     if (ended) return;
     ended = true;
@@ -78,25 +76,20 @@ export function createLetterInvitation({ enabled, params, canvas, requestRender 
   function measure() {
     const style = getComputedStyle(el);
     const inset = edge => (parseFloat(style.getPropertyValue(`--safe-${edge}`)) || 0) + 10;
-    const { width, height } = label.getBoundingClientRect();
-    return { width, height, left: inset('left'), top: inset('top'), right: inset('right'), bottom: inset('bottom'),
+    return { left: inset('left'), top: inset('top'), right: inset('right'), bottom: inset('bottom'),
       obstacles: [controls,lockup].map(node => node.getBoundingClientRect()) };
   }
   function place(b) {
     layout ??= measure();
-    const { width:w, height:h, obstacles } = layout;
+    const { obstacles } = layout;
     const x = Math.round(b.centerX), y = Math.round(b.centerY);
     const safe = (left,top,width,height) => left >= layout.left && top >= layout.top &&
       left+width <= b.viewportWidth-layout.right && top+height <= b.viewportHeight-layout.bottom &&
       obstacles.every(r => left+width < r.left-5 || left > r.right+5 || top+height < r.top-5 || top > r.bottom+5);
     if (!safe(x-22,y-22,44,44)) return false;
-    const options = [[24,-h/2,'right'],[-w/2,-24-h,'above'],[-24-w,-h/2,'left']];
-    const [dx,dy,next] = (!mark && options.find(([dx,dy]) => safe(x+dx,y+dy,w,h))) || [0,0,'arc'];
     const transform = `translate3d(${x-20}px,${y-20}px,0)`;
     if (position !== transform) { position = transform; el.style.transform = transform; }
-    if (side !== next) { side = next; el.dataset.side = side; }
-    const offset = `translate(${20+dx}px,${20+dy}px)`;
-    if (labelOffset !== offset) { labelOffset = offset; label.style.transform = offset; }
+    if (side !== 'arc') { side = 'arc'; el.dataset.side = side; }
     return true;
   }
   return {
@@ -106,12 +99,6 @@ export function createLetterInvitation({ enabled, params, canvas, requestRender 
     guided(time, sweep, reduced) {
       if (!ended && start !== null && !late && !reduced) light.enter(time, sweep);
       finish();
-    },
-    // Read the displayed rectangle at down AND up. No duplicate hit-box geometry.
-    hit(x,y) {
-      if (ended || !side || side === 'arc' || getComputedStyle(label).visibility !== 'visible') return false;
-      const r = label.getBoundingClientRect();
-      return r.width > 0 && x >= r.left && x < r.right && y >= r.top && y < r.bottom;
     },
     update(time, zoom, b, name, sweep, reduced, blocked) {
       if (blocked) { finish(); light.cancel(); return; }

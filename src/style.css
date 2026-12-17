@@ -413,8 +413,7 @@ body:not(.is-review) .mobile-explore-tip.ink-hint {
   color: #d5e3ea; pointer-events: none; animation: none;
 }
 .mobile-explore-tip.ink-seen { animation: none; opacity: 0; }
-/* The canvas owns all gestures, including the text proxy. Keep the unobtrusive
-   arc and its actual label measurable without toggling display or taking focus. */
+/* The arc only decorates the real crystal. The canvas owns every gesture. */
 #invitation {
   position: absolute; top: 0; left: 0; width: 40px; height: 40px; z-index: 5;
   pointer-events: none; color: #f6e3bb; visibility: hidden; opacity: 0;
@@ -426,12 +425,6 @@ body:not(.is-review) .mobile-explore-tip.ink-hint {
   content: ''; position: absolute; inset: 0; border: 1px solid currentColor;
   border-inline-color: transparent; border-radius: 50%; transform: rotate(-26deg); opacity: .74;
 }
-#invite-text {
-  position: absolute; width: max-content; min-height: 44px; padding: 0 .38em;
-  display: grid; place-items: center; color: #fff2d8; font: 500 .8125rem/1.3 Inter, 'PingFang SC', sans-serif;
-  white-space: nowrap; letter-spacing: .06em; text-shadow: 0 1px 4px #020714, 0 0 7px #020714;
-}
-#invitation[data-side='arc'] #invite-text { visibility: hidden; }
 #crystal-actions {
   position: absolute; z-index: 7; left: max(12px, env(safe-area-inset-left));
   bottom: max(14px, env(safe-area-inset-bottom)); width: max(94px, 5.9rem); height: max(44px, 2.75rem);
@@ -449,7 +442,6 @@ body:is(.is-paused,.is-tour-active,.has-fallback) :is(#invitation,#crystal-actio
 body:has(#reading-panel:not([hidden])) :is(#invitation,#crystal-actions) { visibility: hidden; }
 @media (forced-colors:active) {
   #crystal-actions :is(#tip-center,#crystal-home) { color: ButtonText; background: ButtonFace; border-color: ButtonText; }
-  #invite-text { color: CanvasText; background: Canvas; }
 }
 
 .loading {

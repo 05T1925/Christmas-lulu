@@ -8,8 +8,10 @@ import { PNG } from 'playwright-core/lib/utilsBundle';
 import { reviewRoute, withPreview, diag, seek, settle, waitPaint, tap, projection, mae, panel } from './phase-19-review.mjs';
 import { CONFIG } from '../src/config.js';
 
-assert.equal(process.env.REVIEW_OUTPUT_PHASE,'21');
-const route=reviewRoute(21), root=fileURLToPath(new URL('../',import.meta.url));
+const phase=Number(process.env.REVIEW_OUTPUT_PHASE), previous=phase-1;
+assert([21,22,23].includes(phase));
+const priorFlags=previous>=21?'&ink=off&veil=off':'';
+const route=reviewRoute(phase), root=fileURLToPath(new URL('../',import.meta.url));
 const dir=path.join(root,route.dir), id=process.env.REVIEW_ATTEMPT || 'formal';
 const save=(file,data)=>writeFile(path.join(dir,file+'.json'),JSON.stringify(data,null,2));
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -81,7 +83,7 @@ async function crystal(ctx){
     const states=['flake','glyph','max'],sets=[];
     for(const variant of ['prior','disabled','off','all','sequence']){
       const before=variant==='prior';
-      const flags=before?'':variant==='disabled'?'&ink=off&veil=off':variant==='sequence'?'':`&ink=${variant}`;
+      const flags=before?priorFlags:variant==='disabled'?'&ink=off&veil=off':variant==='sequence'?'':`&ink=${variant}`;
       const p=await open(ctx,`zoom=flake&${fixed}${flags}`,w,h,{before});const list=[];
       for(const state of states){
         const d=await seek(p,state);await p.waitForTimeout(230);
@@ -169,10 +171,10 @@ async function skies(ctx){
       if(s==='tree'&&angle===0)assert(sky.left.mae>sky.center.mae && sky.left.mae>sky.right.mae && sky.snow.mae<.05,`${file} ${JSON.stringify(sky)}`);
     }
     const p=await open(ctx,`zoom=tree&${fixed}&ink=off&veil=off`,w,h);
-    const base=await open(ctx,`zoom=tree&${fixed}`,w,h,{before:true});
+    const base=await open(ctx,`zoom=tree&${fixed}${priorFlags}`,w,h,{before:true});
     for(const s of ['tree','overview']){
       await seek(p,s);await seek(base,s);await p.waitForTimeout(250);
-      const fallback=compare(await frame(base,`sky/${w}-${s}-20`),await frame(p,`sky/${w}-${s}-both-off`));
+      const fallback=compare(await frame(base,`sky/${w}-${s}-${previous}${priorFlags?'-both-off':''}`),await frame(p,`sky/${w}-${s}-both-off`));
       assert(fallback.mae<.01,`${w} ${s} off fallback ${fallback.mae}`);result.find(x=>x.w===w&&x.s===s&&x.angle===0).fallback=fallback;
     }
     await base.close();await p.close();
@@ -399,23 +401,27 @@ async function execute(ctx,mode){
 }
 async function run(browser,url,mode){
   const versions=await Promise.all([bundle(route.oldRoot),bundle(root)]);
-  assert.equal(versions[0].sha256,'2d855921da9ec29dfa406a3dd5a9fb7ee0e9598eacf2c13f62d3fd0fd56a6cba');
+  assert.equal(versions[0].sha256,{
+    20:'2d855921da9ec29dfa406a3dd5a9fb7ee0e9598eacf2c13f62d3fd0fd56a6cba',
+    21:'2f384c66d8f682dc5bfe86c58c199c6d6cd80717ca808c4e232effde3bec9083',
+    22:'e767f24004e78470acd79868fe0e1f0df6c97bacd4108d1de6a3fb0684f67d52',
+  }[previous]);
   assert.notEqual(versions[0].sha256,versions[1].sha256);
   return withPreview(route.oldRoot,before=>execute({browser,url,before,versions,errors:[]},mode));
 }
 export async function review21(browser,url,r,timing){
   assert.deepEqual(r,route);
   const report=await run(browser,url,'all');
-  report.buildIdentity='Version 20: independent archive of the base commit. Version 21: uncommitted working tree, identified by main JS SHA-256, not a commit.';
-  for(const row of timing.runs)assert.equal(row.sha256,report.versions[row.version-20].sha256);
+  report.buildIdentity=`Version ${previous}: independent archive (${route.ref}); paired fallback comparison uses ${priorFlags||'default'}. Version ${phase}: uncommitted working tree, identified by main JS SHA-256.`;
+  for(const row of timing.runs)assert.equal(row.sha256,report.versions[row.version-previous].sha256);
   const group=timing.firstInput.map(row=>({version:row.version,entry:row.home?'home':'review',device:row.device,
     trigger:row.trigger,n:1,js:row.js,coverage:row.stats.coverage,foreground:row.stats.foregroundOver50,
     callback:row.callbackAfterRelease,input:row.processing,loaf:row.observed.length,
     overlaps:row.observed.filter(e=>e.releaseOverlap).map(e=>e.duration),path:row.stats.path}));
   assert.equal(new Set(group.map(row=>[row.version,row.entry,row.device,row.trigger].join(':'))).size,24);
-  assert(group.every(row=>row.js===report.versions[row.version-20].js && row.coverage.ratio===1));
+  assert(group.every(row=>row.js===report.versions[row.version-previous].js && row.coverage.ratio===1));
   report.inputGroups=group;
-  report.selection={phase:21,baseline:route.ref,humanBlindReview:false,
+  report.selection={phase,baseline:route.ref,humanBlindReview:false,
     selection:{tree:'frost',form:'fan',vista:true,crystal:'window',ink:'sequence',single:'return',reducedSingle:'hold',veil:'fold'},
     reasons:{ink:'从晶芯沿上、右上、右下依次点亮原刻字。剩余三臂保留冷银。单点先独读再回到三字，减动静止保留。',
       veil:'选左侧弧形低沿、渐淡的细长光柱，中央留暗。veil=off 仅去掉本轮附着层；aurora-structure 仍只影响旧 FBM 和旧层相机剪切。',
@@ -423,7 +429,7 @@ export async function review21(browser,url,r,timing){
       rejected:'原暗刻不突出顺序；全亮会同时读到两遍。普通动态永久单亮会中断三字阅读。柔色雾有色彩但缺少低沿形态。'},
     contactSheets:['order-390','order-844','single-return','single-hold',...views.flatMap(([w])=>[`letter-${w}-flake`,`letter-${w}-glyph`,`letter-${w}-max`,`veil-${w}-tree-0`,`veil-${w}-overview-0`])].map(name=>`${route.dir}/${name}.png`),
     limits:'实图审阅与暖像素只验证局部响应和时序，不是文字识别、真人盲读、可发现率或真机测试。暂停分享为文件 API 注入。性能为本机浏览器；每个首次输入组合 1 次，不做因果推断。'};
-  const history=path.join(root,'artifacts/reviews/phase-21/attempts');
+  const history=path.join(root,route.outputRoot,'attempts');
   report.history=[];
   for(const name of await readdir(history)){
     if(name===id)continue;
@@ -434,7 +440,7 @@ export async function review21(browser,url,r,timing){
       report.history.push({attempt:name,file:path.relative(root,file),sha256:sha(bytes),result:v.summary||v.matrix?.map(x=>[x.id,x.result,x.error?.slice(0,140)])});
     }
   }
-  await save('candidate-selection',report.selection);await save('letter-report',report);
+  await save(phase===21?'candidate-selection':'letter-regression-selection',report.selection);await save('letter-report',report);
   return report;
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
