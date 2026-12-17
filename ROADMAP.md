@@ -2,7 +2,7 @@
 
 更新日期：2026-12-17 · 持续开发中
 
-**第 23 阶段「无字拆信」已通过独立复检并推送至 `main`：[`79d132c`](https://github.com/05T1925/Christmas-lulu/commit/79d132cc0cd53968eccf6a1f6ac9d71fc7f5424e)。第 24 阶段可以从 24a 开始开发，三项功能均未合入。** 文档另行提交；本轮未部署网站。
+**24A「明信片落款避让与字体恢复」已按独立补验结论推送至 `main`：[`172a1d9`](https://github.com/05T1925/Christmas-lulu/commit/172a1d9dd55a31799ee9dfc3e53a773a5bff0612)。下一项为 24B 晶芯微刻；24B、24C 均未合入。** 原正式失败保留，见下方放行依据。本轮未部署网站。
 
 本规划只跟踪 [Vite 入口](index.html) 和 [Three.js 场景](src/scene) 的功能阶段。旧版 Pink Christmas 的 R 编号、研究轮次与本表的阶段号独立。原有落款保持 `A WINTER LETTER / XSY / Merry Christmas`；阅读卡单独显示 `FOR TreeTree`。
 
@@ -16,12 +16,13 @@
 | 21 · 2026-12-16 | 远景呈现折幕极光，靠近同一片雪晶可顺序读出 X、S、Y。支持六尖单读、晶芯重读，明信片区分不同刻字状态。 | [8671a03](https://github.com/05T1925/Christmas-lulu/commit/8671a038e90771a4c3fcd777a134358cabda8731) · [显影顺序](artifacts/reviews/phase-21/order-390.png) · [极光对照](artifacts/reviews/phase-21/veil-390-tree-0.png) | [168 场景，0 断言失败](artifacts/reviews/phase-21/delivery.json) · [导出记录](artifacts/reviews/phase-21/letter-exports.json) |
 | 22 · 2026-12-16 | 聚字后以细弧和短句邀请拆信；条件补光、按方向限制微距平移、六尖独立定位、保倍率归中、镜头接管与移动中保存。 | [cdba903](https://github.com/05T1925/Christmas-lulu/commit/cdba903ba346abe7181d943b7f1e636a22bf3a91) · [点读路径](artifacts/reviews/phase-22/reading/journey.png) · [邀请对照](artifacts/reviews/phase-22/reading/invites.png) | [176 场景，0 断言失败](artifacts/reviews/phase-22/delivery.json) · [独立审核](docs/reviews/第二十二阶段独立审核.md) · [五分钟长测](artifacts/reviews/phase-22/timing/soak-5min.json) |
 | 23 · 2026-12-17 | 默认聚字后只显示金色双弧。移除文字及专属热区，保留暖芯、22 CSS px 点击半径、补光、归中与返回。 | [79d132c](https://github.com/05T1925/Christmas-lulu/commit/79d132cc0cd53968eccf6a1f6ac9d71fc7f5424e) · [横屏对照](artifacts/reviews/phase-23-399e7fd/arc/before-after.png) · [小屏](artifacts/reviews/phase-23-399e7fd/arc/320x568-C.png) | [预检 177](artifacts/reviews/phase-23-399e7fd/attempts/preflight-02/delivery.json) · [正式 178，0 断言失败](artifacts/reviews/phase-23-399e7fd/delivery.json) · [独立复检](artifacts/reviews/phase-23-independent/audit.json) |
+| 24A · 2026-12-17 | 近景落款按真实字形避开雪晶，字体异常时恢复保存，无解时明确提示。 | [172a1d9](https://github.com/05T1925/Christmas-lulu/commit/172a1d9dd55a31799ee9dfc3e53a773a5bff0612) · [横屏对准 X](artifacts/reviews/phase-24/24a/print/compare-540-max-0.png) · [平板居中](artifacts/reviews/phase-24/24a/print/compare-768-max-center.png) | [正式中止](artifacts/reviews/phase-24/24a/verification.json) · [补验](artifacts/reviews/phase-24/24a/attempts/audit-tail-01/report.json) · [放行决定](artifacts/reviews/phase-24a-independent/audit.json) |
 
 各阶段报告是审核交接时的快照，其中的 Git 状态描述生成时刻。后续推送以本表和 [主线历史](https://github.com/05T1925/Christmas-lulu/commits/main/) 为准，不回写历史报告。表内场景数来自各版既有审核，不能直接比较视觉质量。仓库保留关键对照和摘要，不收录全部本地重跑文件。
 
 ## 第 23 阶段复检与第 24 阶段起点
 
-第 23 阶段以 `399e7fd` 为审核基线，仅五个运行文件改变（+10 / −33）。[冻结清单](artifacts/reviews/phase-23-399e7fd/freeze.json)与独立重建的 19 份产物一致，主包 `index-BQ0CaSa7.js`。下一窗口从同步后的 `main` 接续，确认 43 份运行输入的 SHA-256 为 `e31f831cc0a91a3c34f26aee751ea5bcd747930cfc5fbc934016d94a955fd166`。计算规则：`src/`、`public/` 全部文件及 `index.html`、`package.json`、`package-lock.json`、`vite.config.js`，按相对路径排序，连续写入每项路径、一个零字节、文件原始字节。
+第 23 阶段以 `399e7fd` 为审核基线，仅五个运行文件改变（+10 / −33）。[冻结清单](artifacts/reviews/phase-23-399e7fd/freeze.json)与独立重建的 19 份产物一致，主包 `index-BQ0CaSa7.js`。此版作为 24A 的历史对照，43 份运行输入的 SHA-256 为 `e31f831cc0a91a3c34f26aee751ea5bcd747930cfc5fbc934016d94a955fd166`。计算规则：`src/`、`public/` 全部文件及 `index.html`、`package.json`、`package-lock.json`、`vite.config.js`，按相对路径排序，连续写入每项路径、一个零字节、文件原始字节。
 
 - **解除同步暂缓的依据**：[844×390 原生合成](artifacts/reviews/phase-23-399e7fd/attempts/composite-844-01/records/report.json)按 A/B/C/C/B/A 预定顺序取得 12 张原生图，哈希相同；6 张屏幕首图的 15 对比较符合原标准。完整预检与正式审查中，旧纯弧与新默认均 10/10 逐字节一致。此前 `arc-01`、`preflight-01` 在设备像素 (439,657) 的蓝通道曾出现 34→33 和 33→34 的反向差异，原失败记录保留，原因未定。
 - **独立跟踪雪流**：旧包 13.4 秒回访的[预检第五读](artifacts/reviews/phase-23-399e7fd/attempts/preflight-02/motion/844-22-11-reads.json)有四个通道差一级，多数哈希相同。[正式回读](artifacts/reviews/phase-23-399e7fd/motion/844-22-11-reads.json)与首轮一致，不代表异常已修复。
@@ -29,13 +30,16 @@
 
 ## 第 24 阶段：先保证保存，再完善近景
 
-**已放行 24a 开发，非上线许可。** 三步分别保留构建、截图、实际下载和可撤回差异；上一项通过复检再推进下一项。
+**24A 已按补验放行。下一步仅放行 24B 开发，不是上线许可。** 从同步后的主线复核 [24A 冻结清单](artifacts/reviews/phase-24/24a/freeze.json)：44 份运行输入的 SHA-256 为 `6ce3257a9fb63a1d7825df6929647ed23e82598e2012d93f316827572366ff1c`，主包为 `index-_BdiOzqg.js`。构建对照用 `versions.build`，不回填原中止报告的空字段。
+
+- **导出**：[逐图对照](artifacts/reviews/phase-24/24a/print/pairs.json)覆盖 8 个视口、3 档倍率、居中和六尖；近景墨迹入圆由 82/168 降至 0/168，最小净距 36.18 输出像素。8 张树景 PNG 不变。[字体阻断](artifacts/reviews/phase-24/24a/print/current-faults.json)由 0/4 恢复到 4/4；另验[迟到字体和缓存](artifacts/reviews/phase-24/24a/print/contracts.json)及[移动中保存](artifacts/reviews/phase-24/24a/print/moving.json)。
+- **正式与补验分列**：预检 184 场景无失败。唯一正式批次记录 184 场景，[390 树景](artifacts/reviews/phase-24/24a/snow.json)首图 (119,651) 蓝通道 39→40，触发一项差异及一次长测前中止。原图差异保留，根因未定。相同冻结包[独立复测](artifacts/reviews/phase-24/24a/attempts/audit-crystal-01/snow.json) 18/18 严格一致；另补 21 组画面对照、6 张海报和 19 项子路径响应。经明确确认接受本次补验，不自动豁免后续失败。
+- **性能**：[补充长测](artifacts/reviews/phase-24/24a/attempts/audit-tail-01/timing/soak-5min.json) 303.586 秒，P95 16.7 ms，时间轴覆盖 18,192/18,192。一次 50.1 ms 前台间隔与首次 F 和 65 ms 长动画帧重叠，未证实因果。实时截帧生成的分享图不同于固定公开封面，公开文件未变。
 
 | 顺序 | 目标 | 重点验证 |
 | --- | --- | --- |
-| 24a | 近景自适应落款、字体异常恢复 | 8 种画幅 × 3 个倍率 × 7 个位置，包含 540×298 对准上方 X；三行祝福不遮晶体、不裁字、不改变用户镜头。[四类字体阻断](artifacts/reviews/phase-23-399e7fd/arc/font-parity.json)现为两版均 0/4 保存成功，需验证降级保存、迟到字体和缓存刷新。 |
-| 24b | 晶芯银刻 XSY | 沿用三尖显影进度；验证单读退场、重读、减动和正常尺寸可读性，不新增热区。 |
-| 24c | 二三级自然轻霜 | 同一版本下比较无新增侧枝、蕨枝和轻霜；优先保留刻字可读性、冰窗留白和原入口。 |
+| 24B | 晶芯银刻 XSY | 先读完最后一尖，再显现银刻。检查放大时字高不反向缩小、换尖与重读不中断跳亮、减动可静读、保存帧与画面一致。沿用原热区及树景资源预算。 |
+| 24C | 二三级自然轻霜 | 24B 复检同步后再比较原版、蕨枝和轻霜。进入时不抢字，继续放大才看到副枝和短针；保留冰窗留白。 |
 
 三步均保持无字双弧、六尖对准、条件补光、保倍率归中与返回。高清离屏重绘和视角相关反光留作独立实验。
 

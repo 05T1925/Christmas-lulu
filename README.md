@@ -33,7 +33,9 @@
 | 单读一枚刻字、重读整组署名 | 近景下点晶尖单读，点晶芯重读 | 画布获得焦点后按 `X`、`S`、`Y` 单读，`Enter` 重读 |
 | 重置视角、暂停或继续 | 点重置或播放控件 | `0` 重置，`P` 暂停或继续 |
 
-在 **Aa** 阅读卡中选择「保存明信片」，即可导出当前构图。支持文件分享的浏览器还可将 PNG 交给系统分享面板。若系统开启了「减少动态效果」，可按章节查看导览；若 WebGL 无法启动，页面会保留静态作品和重试入口。
+在 **Aa** 阅读卡中选择「保存明信片」，即可导出当前构图。放大后对准任意一枚晶尖，三行祝福会在照片里寻找留白，不会把雪晶挪回中央。字体加载失败时会改用可用字体；画幅实在太小时会提示调整后重试。[横屏对准 X 的导出对照](artifacts/reviews/phase-24/24a/print/compare-540-max-0.png) · [平板居中对照](artifacts/reviews/phase-24/24a/print/compare-768-max-center.png)
+
+支持文件分享的浏览器还可将 PNG 交给系统分享面板。若系统开启了「减少动态效果」，可按章节查看导览；若 WebGL 无法启动，页面会保留静态作品和重试入口。
 
 ## 本地运行
 
@@ -100,7 +102,9 @@ flowchart TD
 
 固定画面只用于比较构图，不能代替正常播放、触控或性能测试。第 23 阶段以 `399e7fd` 为基线，[完整预检](artifacts/reviews/phase-23-399e7fd/attempts/preflight-02/delivery.json) 177 个场景、[正式审核](artifacts/reviews/phase-23-399e7fd/verification.json) 178 个场景，均无断言失败。[独立复检](artifacts/reviews/phase-23-independent/audit.json)核对了构建、原生帧、屏幕首图、命中与时间轴。另见[去字前后](artifacts/reviews/phase-23-399e7fd/arc/before-after.png)、[第 22 阶段记录](artifacts/reviews/phase-22/verification.json)和[显影顺序](artifacts/reviews/phase-21/letter-order.json)。
 
-**已知限制**：四类字体加载故障下，新旧两版均能进入，但保存均为 0/4 成功。[字体对照](artifacts/reviews/phase-23-399e7fd/arc/font-parity.json)验证的是这一行为没有变化，恢复保存是下一阶段的工作。移动视口来自桌面浏览器模拟；真人首次发现、真机发热、实际分享接收和独立 GPU 耗时仍需另测。
+**24A 导出验证**：在 8 种画幅、3 档倍率、居中及六尖共 168 张近景样本中，文字进入雪晶保护圆的样本从 82 张降至 0 张；8 张树景 PNG 保持一致。四类字体阻断下的保存由 [0/4](artifacts/reviews/phase-24/24a/attempts/baseline-01/print/base-faults.json) 恢复至 [4/4](artifacts/reviews/phase-24/24a/print/current-faults.json)。[查看全部网页字体阻断时的实际下载](artifacts/reviews/phase-24/24a/print/current-all.png)。
+
+[原正式审核](artifacts/reviews/phase-24/24a/delivery.json)因树景单像素差异中止，后续按相同构建完成[独立复测与补验放行](artifacts/reviews/phase-24a-independent/audit.json)。原差异原因未明。移动视口来自桌面浏览器模拟，真人首次发现、真机发热、真实系统分享和独立 GPU 耗时仍需另测。
 
 ## 开发进度
 
@@ -110,7 +114,8 @@ flowchart TD
 | 已合入 · 第 21 阶段「极光下拆信」 | 折幕极光、X → S → Y 顺序显影、晶尖单读、晶芯重读和对应画面的明信片。 |
 | 已合入 · 第 22 阶段「从拆信到读清一枚晶尖」 | 聚字后邀请、条件补光、方向性平移保护、六尖对准、保倍率归中、镜头接管和移动中保存。 |
 | 已推送 · 第 23 阶段「无字拆信」 | [79d132c](https://github.com/05T1925/Christmas-lulu/commit/79d132cc0cd53968eccf6a1f6ac9d71fc7f5424e) 移除提示文字及其专属点击区，保留金色双弧和原有交互。本轮未部署。 |
-| 已放行开发 · 第 24 阶段 | 先做 24a 自适应落款与字体恢复，再做 24b 晶芯微刻、24c 自然轻霜。三项均未纳入第 23 阶段。 |
+| 已推送 · 24A「保存自己的构图」 | [172a1d9](https://github.com/05T1925/Christmas-lulu/commit/172a1d9dd55a31799ee9dfc3e53a773a5bff0612) 近景落款避开雪晶，字体故障时恢复保存。未部署。 |
+| 下一步 · 24B / 24C | 先验证读完三尖后显现的晶芯银刻，再单独比较二三级轻霜与蕨枝。两项尚未合入。 |
 | 后续候选 | 观察首次探索与盲读，排查首次输入和长帧，补充移动真机与系统分享验证。 |
 
 [开发路线与阶段记录](ROADMAP.md) 汇总每轮采用的方案、提交、实图和未解决的问题。功能合入与网站部署分开记录。
