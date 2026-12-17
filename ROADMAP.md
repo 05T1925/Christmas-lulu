@@ -1,8 +1,8 @@
 # XSY · 银白极光雪景开发与更新规划
 
-更新日期：2026-12-16 · 持续开发中
+更新日期：2026-12-17 · 持续开发中
 
-**已推送的功能版本：第 22 阶段 [`cdba903`](https://github.com/05T1925/Christmas-lulu/commit/cdba903ba346abe7181d943b7f1e636a22bf3a91)。下一正式迭代为「无字拆信」，须以本提交为基线另行交接和实施，尚未计入主线功能。** 文档提交可以晚于功能版本。代码同步不代表网站已部署。
+**第 23 阶段「无字拆信」已通过独立复检并推送至 `main`：[`79d132c`](https://github.com/05T1925/Christmas-lulu/commit/79d132cc0cd53968eccf6a1f6ac9d71fc7f5424e)。第 24 阶段可以从 24a 开始开发，三项功能均未合入。** 文档另行提交；本轮未部署网站。
 
 本规划只跟踪 [Vite 入口](index.html) 和 [Three.js 场景](src/scene) 的功能阶段。旧版 Pink Christmas 的 R 编号、研究轮次与本表的阶段号独立。原有落款保持 `A WINTER LETTER / XSY / Merry Christmas`；阅读卡单独显示 `FOR TreeTree`。
 
@@ -15,19 +15,29 @@
 | 20 · 2026-12-15 | 双雪流中途可换向，靠近后显出晶枝，树脚新增短影和断续雪脊。修复过渡缩放点不到雪晶、阅读卡挡住按键。 | [ea33c03](https://github.com/05T1925/Christmas-lulu/commit/ea33c03b40e1ef75a5ef147fa483f10850ca4da0) · [雪流](artifacts/reviews/phase-20/flow-390-13.4.png) · [冰窗](artifacts/reviews/phase-20/ice-390-native-2.png) · [接地](artifacts/reviews/phase-20/ground-390-tree-0.png) | [156 场景，0 断言失败](artifacts/reviews/phase-20/delivery.json) · [18 条命中路径](artifacts/reviews/phase-20/transition.json) · [20 组阅读检查](artifacts/reviews/phase-20/reading-hits.json) |
 | 21 · 2026-12-16 | 远景呈现折幕极光，靠近同一片雪晶可顺序读出 X、S、Y。支持六尖单读、晶芯重读，明信片区分不同刻字状态。 | [8671a03](https://github.com/05T1925/Christmas-lulu/commit/8671a038e90771a4c3fcd777a134358cabda8731) · [显影顺序](artifacts/reviews/phase-21/order-390.png) · [极光对照](artifacts/reviews/phase-21/veil-390-tree-0.png) | [168 场景，0 断言失败](artifacts/reviews/phase-21/delivery.json) · [导出记录](artifacts/reviews/phase-21/letter-exports.json) |
 | 22 · 2026-12-16 | 聚字后以细弧和短句邀请拆信；条件补光、按方向限制微距平移、六尖独立定位、保倍率归中、镜头接管与移动中保存。 | [cdba903](https://github.com/05T1925/Christmas-lulu/commit/cdba903ba346abe7181d943b7f1e636a22bf3a91) · [点读路径](artifacts/reviews/phase-22/reading/journey.png) · [邀请对照](artifacts/reviews/phase-22/reading/invites.png) | [176 场景，0 断言失败](artifacts/reviews/phase-22/delivery.json) · [独立审核](docs/reviews/第二十二阶段独立审核.md) · [五分钟长测](artifacts/reviews/phase-22/timing/soak-5min.json) |
+| 23 · 2026-12-17 | 默认聚字后只显示金色双弧。移除文字及专属热区，保留暖芯、22 CSS px 点击半径、补光、归中与返回。 | [79d132c](https://github.com/05T1925/Christmas-lulu/commit/79d132cc0cd53968eccf6a1f6ac9d71fc7f5424e) · [横屏对照](artifacts/reviews/phase-23-399e7fd/arc/before-after.png) · [小屏](artifacts/reviews/phase-23-399e7fd/arc/320x568-C.png) | [预检 177](artifacts/reviews/phase-23-399e7fd/attempts/preflight-02/delivery.json) · [正式 178，0 断言失败](artifacts/reviews/phase-23-399e7fd/delivery.json) · [独立复检](artifacts/reviews/phase-23-independent/audit.json) |
 
 各阶段报告是审核交接时的快照，其中的 Git 状态描述生成时刻。后续推送以本表和 [主线历史](https://github.com/05T1925/Christmas-lulu/commits/main/) 为准，不回写历史报告。表内场景数来自各版既有审核，不能直接比较视觉质量。仓库保留关键对照和摘要，不收录全部本地重跑文件。
 
-## 下一正式迭代：无字拆信
+## 第 23 阶段复检与第 24 阶段起点
 
-功能基线：`cdba903`。该阶段须在第 22 阶段推送确认后单独交接，当前不代表已在 `main` 生效。
+第 23 阶段以 `399e7fd` 为审核基线，仅五个运行文件改变（+10 / −33）。[冻结清单](artifacts/reviews/phase-23-399e7fd/freeze.json)与独立重建的 19 份产物一致，主包 `index-BQ0CaSa7.js`。下一窗口从同步后的 `main` 接续，确认 43 份运行输入的 SHA-256 为 `e31f831cc0a91a3c34f26aee751ea5bcd747930cfc5fbc934016d94a955fd166`。计算规则：`src/`、`public/` 全部文件及 `index.html`、`package.json`、`package-lock.json`、`vite.config.js`，按相对路径排序，连续写入每项路径、一个零字节、文件原始字节。
 
-| 项目 | 要求 |
-| --- | --- |
-| 唯一改动 | 删除「轻点拆信」四个字及其专属命中代理；仅涉及 `index.html`、`src/style.css`、`src/core/LetterInvitation.js`、`src/core/Experience.js`、`src/core/Interaction.js` 五个运行文件。 |
-| 保持不变 | 金色双弧、暖芯雪晶、原 22 CSS px 点击半径、条件补光、六尖定位、晶芯重播、返回快照及其他全部交互和视觉效果。 |
-| 不新增 | 替代文字、箭头、图标、新动画、常驻提示或研究候选功能。 |
-| 验收选择 | `formed+arc`，无参数首页默认生效；重点验证旧文字位置不再误开雪晶、真实晶体仍可点击、新旧同帧仅文字及阴影消失。 |
+- **解除同步暂缓的依据**：[844×390 原生合成](artifacts/reviews/phase-23-399e7fd/attempts/composite-844-01/records/report.json)按 A/B/C/C/B/A 预定顺序取得 12 张原生图，哈希相同；6 张屏幕首图的 15 对比较符合原标准。完整预检与正式审查中，旧纯弧与新默认均 10/10 逐字节一致。此前 `arc-01`、`preflight-01` 在设备像素 (439,657) 的蓝通道曾出现 34→33 和 33→34 的反向差异，原失败记录保留，原因未定。
+- **独立跟踪雪流**：旧包 13.4 秒回访的[预检第五读](artifacts/reviews/phase-23-399e7fd/attempts/preflight-02/motion/844-22-11-reads.json)有四个通道差一级，多数哈希相同。[正式回读](artifacts/reviews/phase-23-399e7fd/motion/844-22-11-reads.json)与首轮一致，不代表异常已修复。
+- **性能边界**：[正式长测](artifacts/reviews/phase-23-399e7fd/timing/soak-5min.json) 303.365 秒，P95 为 16.7 ms，前台无超过 50 ms 的间隔；[新版首页鼠标首击](artifacts/reviews/phase-23-399e7fd/timing/input-23-home-mouse-toggle.json)仍有 55.8 ms 长动画帧与释放重叠。原交接 50.1 ms 前台间隔与 52 ms 长任务、历史长帧仍待查，不作因果推断。
+
+## 第 24 阶段：先保证保存，再完善近景
+
+**已放行 24a 开发，非上线许可。** 三步分别保留构建、截图、实际下载和可撤回差异；上一项通过复检再推进下一项。
+
+| 顺序 | 目标 | 重点验证 |
+| --- | --- | --- |
+| 24a | 近景自适应落款、字体异常恢复 | 8 种画幅 × 3 个倍率 × 7 个位置，包含 540×298 对准上方 X；三行祝福不遮晶体、不裁字、不改变用户镜头。[四类字体阻断](artifacts/reviews/phase-23-399e7fd/arc/font-parity.json)现为两版均 0/4 保存成功，需验证降级保存、迟到字体和缓存刷新。 |
+| 24b | 晶芯银刻 XSY | 沿用三尖显影进度；验证单读退场、重读、减动和正常尺寸可读性，不新增热区。 |
+| 24c | 二三级自然轻霜 | 同一版本下比较无新增侧枝、蕨枝和轻霜；优先保留刻字可读性、冰窗留白和原入口。 |
+
+三步均保持无字双弧、六尖对准、条件补光、保倍率归中与返回。高清离屏重绘和视角相关反光留作独立实验。
 
 ## 后续候选与待查问题
 

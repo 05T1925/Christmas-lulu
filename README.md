@@ -20,7 +20,9 @@
 
 *第 21 阶段的浏览器竖屏截图，视口为 390 × 844。另见 [桌面全景](artifacts/reviews/phase-21/desktop-overview.png) 和 [刻字逐次显影](artifacts/reviews/phase-21/order-390.png)。*
 
-自由探索时，点开暖芯雪晶，光会从上方的 X 走到右上方的 S、右下方的 Y。再点一枚晶尖，亮起的字母稍作停留后会回到三个字；减动模式下保持单字，便于静读与保存。导览和录屏保留原有叙事。
+在手机上自由探索时，等名字聚拢，留意树旁暖芯雪晶外的金色双弧。[第 23 阶段横屏实图](artifacts/reviews/phase-23-399e7fd/arc/540x298-C.png)中，双弧旁不再显示「轻点拆信」。直接点雪晶本体即可进入；原文字所在的空白处按树景背景处理。
+
+靠近后，光会从上方的 X 走到右上方的 S、右下方的 Y。点一枚晶尖，亮起的字母稍作停留后会回到三个字；减动模式下保持单字，便于静读与保存。选择「对准」可把这枚字母移到阅读区，选择「雪晶归中」只清除平移，不改变倍率。
 
 | 想做什么 | 鼠标 / 触屏 | 键盘 |
 | --- | --- | --- |
@@ -96,7 +98,9 @@ flowchart TD
 | `?zoom=flake&freeze=1` | 雪晶是否完整入镜，控件是否遮挡晶臂 |
 | `?zoom=max&freeze=1` | 晶尖字母、次枝与镂空细节是否清楚 |
 
-固定画面只用于比较构图，不能代替正常播放、触控或性能测试。第 22 阶段的[审核记录](artifacts/reviews/phase-22/verification.json)覆盖 176 个场景、16 条聚焦轨迹和 15 个明信片场景，断言失败 0 项；另见[独立审核](docs/reviews/第二十二阶段独立审核.md)与[五分钟长测](artifacts/reviews/phase-22/timing/soak-5min.json)。第 21 阶段的[历史审核](artifacts/reviews/phase-21/verification.json)及[显影顺序](artifacts/reviews/phase-21/letter-order.json)保留作阶段对照。移动视口来自桌面浏览器模拟；真机发热、实际分享接收和独立 GPU 耗时仍需另测。
+固定画面只用于比较构图，不能代替正常播放、触控或性能测试。第 23 阶段以 `399e7fd` 为基线，[完整预检](artifacts/reviews/phase-23-399e7fd/attempts/preflight-02/delivery.json) 177 个场景、[正式审核](artifacts/reviews/phase-23-399e7fd/verification.json) 178 个场景，均无断言失败。[独立复检](artifacts/reviews/phase-23-independent/audit.json)核对了构建、原生帧、屏幕首图、命中与时间轴。另见[去字前后](artifacts/reviews/phase-23-399e7fd/arc/before-after.png)、[第 22 阶段记录](artifacts/reviews/phase-22/verification.json)和[显影顺序](artifacts/reviews/phase-21/letter-order.json)。
+
+**已知限制**：四类字体加载故障下，新旧两版均能进入，但保存均为 0/4 成功。[字体对照](artifacts/reviews/phase-23-399e7fd/arc/font-parity.json)验证的是这一行为没有变化，恢复保存是下一阶段的工作。移动视口来自桌面浏览器模拟；真人首次发现、真机发热、实际分享接收和独立 GPU 耗时仍需另测。
 
 ## 开发进度
 
@@ -105,7 +109,8 @@ flowchart TD
 | 已合入 · 第 18–20 阶段 | 霜枝与银刻冰窗、点雪聚焦与返回、双雪流换向、近景晶枝和树脚积雪。 |
 | 已合入 · 第 21 阶段「极光下拆信」 | 折幕极光、X → S → Y 顺序显影、晶尖单读、晶芯重读和对应画面的明信片。 |
 | 已合入 · 第 22 阶段「从拆信到读清一枚晶尖」 | 聚字后邀请、条件补光、方向性平移保护、六尖对准、保倍率归中、镜头接管和移动中保存。 |
-| 交接中 · 下一正式迭代「无字拆信」 | 只删除「轻点拆信」文字及专属命中代理，保留金色双弧与其他全部交互；等待第 22 阶段推送后的基线交接。 |
+| 已推送 · 第 23 阶段「无字拆信」 | [79d132c](https://github.com/05T1925/Christmas-lulu/commit/79d132cc0cd53968eccf6a1f6ac9d71fc7f5424e) 移除提示文字及其专属点击区，保留金色双弧和原有交互。本轮未部署。 |
+| 已放行开发 · 第 24 阶段 | 先做 24a 自适应落款与字体恢复，再做 24b 晶芯微刻、24c 自然轻霜。三项均未纳入第 23 阶段。 |
 | 后续候选 | 观察首次探索与盲读，排查首次输入和长帧，补充移动真机与系统分享验证。 |
 
 [开发路线与阶段记录](ROADMAP.md) 汇总每轮采用的方案、提交、实图和未解决的问题。功能合入与网站部署分开记录。
