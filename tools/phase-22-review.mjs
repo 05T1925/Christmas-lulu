@@ -8,7 +8,7 @@ import { PNG } from 'playwright-core/lib/utilsBundle';
 import { reviewRoute, withPreview, diag, waitPaint, settle, tap, panel, mae } from './phase-19-review.mjs';
 
 const phase=Number(process.env.REVIEW_OUTPUT_PHASE);
-assert([22,23].includes(phase));
+assert([22,23,24].includes(phase));
 const route=reviewRoute(phase), root=fileURLToPath(new URL('../',import.meta.url));
 const dir=path.join(root,route.dir,'reading'), fixed='?freeze=1&seek=1&zoom=max';
 const sizes=[[390,844],[320,568],[360,800],[568,320],[844,390],[768,1024],[1440,900]];
@@ -29,6 +29,7 @@ async function version(folder){
 async function page(ctx,w,h,query='',low=false,delay=0,forcedColors='none'){
   const p=await ctx.browser.newPage({forcedColors,viewport:{width:w,height:h},deviceScaleFactor:w<1000?2:1,isMobile:w<1000,hasTouch:w<1000,reducedMotion:low?'reduce':'no-preference'});
   p.on('pageerror',e=>ctx.errors.push(e.message));p.on('console',e=>{if(e.type()==='error')ctx.errors.push(e.text().slice(0,200));});
+  if(ctx.observeNative)await p.addInitScript(ctx.observeNative);
   let fonts=0;
   if(delay!==null)await p.route(/Cinzel.*\.ttf/,async r=>{fonts++;if(delay)await new Promise(resolve=>setTimeout(resolve,delay));await r.continue();});
   const js=p.waitForResponse(r=>r.url().endsWith('/'+ctx.build.js),{timeout:15000});
@@ -194,7 +195,7 @@ async function observe(p){
 }
 const readTrail=p=>p.evaluate(()=>{cancelAnimationFrame(window.probe);return window.trail;});
 export async function returns(ctx,trigger){
-  if(phase===23)assert.equal(typeof trigger,'function');
+  if(phase>=23)assert.equal(typeof trigger,'function');
   const rows=[];
   // Exact boundary is a state test, not a claim of a native input at the exact midpoint.
   const {createReturnLight}=await import('../src/core/LetterInvitation.js');

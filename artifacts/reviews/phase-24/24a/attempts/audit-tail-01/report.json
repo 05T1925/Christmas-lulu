@@ -1,0 +1,389 @@
+{
+  "phase": "24A",
+  "type": "independent-supplement",
+  "formalReplaced": false,
+  "freezeSHA256": "fcfd3f805f9905717a89f55a3c2392ca99af9a64ff9680c6d4d419d266175ed0",
+  "base": "1dba8376912e3f8101a32d0ba334f06de87a3f57",
+  "script": "a729a4714afb301cfa41faa28a5ffc6c7d8e305cadceb7fc4205829fe7987102",
+  "initialFailure": [
+    {
+      "scenario": "snow-entry",
+      "label": "落款、雪晶命中、投影、控件、树形与独立构建",
+      "details": [
+        "390 tree shader equivalence 0.0000010126787377972212"
+      ]
+    },
+    {
+      "scenario": "fatal",
+      "label": "Pre-soak checks failed; no long run started"
+    }
+  ],
+  "strictIndependentPairs": 18,
+  "source": "6ce3257a9fb63a1d7825df6929647ed23e82598e2012d93f316827572366ff1c",
+  "bundle": "937d6a2769616792d4665c7e2c6d5b29edeac2788b5c5d91c9984873c4815761",
+  "scope": "One 1200x800 300 s timeline with original 10 F/0, pause and reset sequences; post-soak A/B, six posters, OG, isolated rebuild and subpath. No retry.",
+  "started": "2026-12-17T10:46:44.449Z",
+  "passed": true,
+  "previewFiles": 19,
+  "browser": "159.0.8154.107",
+  "soak": {
+    "durationMs": 303586,
+    "timeline": {
+      "path": "artifacts/reviews/phase-24/24a/attempts/audit-tail-01/timing/soak-5min.json",
+      "duration": 303597.3000000119,
+      "samples": 18192,
+      "activeIntervals": 18188,
+      "foregroundFps": 59.98918162987982,
+      "rawOver50": 4,
+      "foregroundOver50": 1,
+      "foregroundMax": 50.099999999998545,
+      "pauseOrHiddenOver50": 3,
+      "auditOverlapOver50": 0,
+      "longTasks": 0,
+      "longestTask": 0,
+      "loafSupported": true,
+      "loaf": 2,
+      "foregroundWithTask": 0,
+      "coverage": {
+        "rendered": 18192,
+        "captured": 18192,
+        "ratio": 1
+      },
+      "callbackOver50": 0,
+      "callbackMaxOver50": null,
+      "inputProcessingMaxMs": 14.600000023841858,
+      "capturePolicy": "Initial and final diagnostics, PNG and serialization outside recording. Audit input dispatch is timestamped; event timing entries use a 16 ms threshold."
+    },
+    "performance": {
+      "samples": 18216,
+      "fpsAverage": 59.97,
+      "frameMsP50": 16.7,
+      "frameMsP95": 16.7,
+      "frameMsP99": 16.8,
+      "longFramesOver50Ms": 2,
+      "longestFrameMs": 66.7,
+      "longTaskCount": 0,
+      "longestLongTaskMs": 0,
+      "inputLatencySamples": 17,
+      "inputToRenderP50Ms": 9.5,
+      "inputToRenderP95Ms": 22.7,
+      "inputToRenderMaxMs": 23.6,
+      "inputLatencyMeaning": "输入事件到下一次包含新状态的 render 完成，不是屏幕显示或 GPU 独立耗时",
+      "includesFramesOver250Ms": true
+    },
+    "initial": {
+      "geometries": 23,
+      "textures": 16
+    },
+    "final": {
+      "geometries": 23,
+      "textures": 16
+    },
+    "loops": 1,
+    "advanced": 18216,
+    "events": []
+  },
+  "ab": [
+    {
+      "label": "desktop-overview",
+      "roi": null,
+      "mean": 21.394733928723202,
+      "white": 0,
+      "mae": 0,
+      "before": "b051b29c3cd2201ef6963be2d8765467a713da4381dc84ee4eef7d006362886e",
+      "after": "b051b29c3cd2201ef6963be2d8765467a713da4381dc84ee4eef7d006362886e"
+    },
+    {
+      "label": "desktop-tree-detail",
+      "roi": null,
+      "mean": 11.128761830543556,
+      "white": 0,
+      "mae": 0,
+      "before": "d056b9021f97554a523ad9f62c151bce759b8a56ede1fe5dd70c6d5253330f6c",
+      "after": "d056b9021f97554a523ad9f62c151bce759b8a56ede1fe5dd70c6d5253330f6c"
+    },
+    {
+      "label": "desktop-tree",
+      "roi": [
+        0,
+        470,
+        1440,
+        260
+      ],
+      "mean": 22.911383146890977,
+      "white": 0,
+      "mae": 0,
+      "before": "aca7b804895f5ecbdd35e1943a4fbedd27fb0c4ed808354c0ac4a025e62e7f7b",
+      "after": "aca7b804895f5ecbdd35e1943a4fbedd27fb0c4ed808354c0ac4a025e62e7f7b"
+    },
+    {
+      "label": "desktop-flake",
+      "roi": null,
+      "mean": 7.927500384032558,
+      "white": 0,
+      "mae": 0,
+      "before": "33b1489134a064767c884e7f85b1d242fc63cfed17f8102cb14825862701f1a1",
+      "after": "33b1489134a064767c884e7f85b1d242fc63cfed17f8102cb14825862701f1a1"
+    },
+    {
+      "label": "desktop-glyph",
+      "roi": null,
+      "mean": 13.032923021562436,
+      "white": 0,
+      "mae": 0,
+      "before": "d855ac32cbc2a0a096391e8bd73123a8e425e92c273bb8abcf91bf3c9ef29f98",
+      "after": "d855ac32cbc2a0a096391e8bd73123a8e425e92c273bb8abcf91bf3c9ef29f98"
+    },
+    {
+      "label": "desktop-max-glyph",
+      "roi": null,
+      "mean": 15.179200772468095,
+      "white": 0,
+      "mae": 0,
+      "before": "e2d74924f6cdb2805d072e810a107d7050e0fd7381a1e23a3e87f820fa3862ea",
+      "after": "e2d74924f6cdb2805d072e810a107d7050e0fd7381a1e23a3e87f820fa3862ea"
+    },
+    {
+      "label": "desktop-xsy",
+      "roi": null,
+      "mean": 20.064353193588623,
+      "white": 0,
+      "mae": 0,
+      "before": "aca7b804895f5ecbdd35e1943a4fbedd27fb0c4ed808354c0ac4a025e62e7f7b",
+      "after": "aca7b804895f5ecbdd35e1943a4fbedd27fb0c4ed808354c0ac4a025e62e7f7b"
+    },
+    {
+      "label": "desktop-record",
+      "roi": null,
+      "mean": 19.009617971978077,
+      "white": 0,
+      "mae": 2.0696154835390947,
+      "before": "35889ba1ca32b809c3053ba6cc90217fdc4841f5e55e0bbe2d9a60629bd5f176",
+      "after": "3ce02eb8cbcf7faddaace4a35b4633e0b2f871d4e36268754d16b61737247910"
+    },
+    {
+      "label": "mobile-390-overview",
+      "roi": null,
+      "mean": 25.967050994639553,
+      "white": 0,
+      "mae": 0,
+      "before": "d423ad92d11c43dd8a14e0fd83e0e7814ae0d1042fc57ad726930e0bae7d8003",
+      "after": "d423ad92d11c43dd8a14e0fd83e0e7814ae0d1042fc57ad726930e0bae7d8003"
+    },
+    {
+      "label": "mobile-390-flake",
+      "roi": null,
+      "mean": 14.791654959875732,
+      "white": 0,
+      "mae": 0,
+      "before": "4e1fcc6c8423c814d0da091e291feb5bdee2500d6b5217a5dd5546b1907956c1",
+      "after": "4e1fcc6c8423c814d0da091e291feb5bdee2500d6b5217a5dd5546b1907956c1"
+    },
+    {
+      "label": "mobile-390-glyph",
+      "roi": null,
+      "mean": 18.81818199233307,
+      "white": 0,
+      "mae": 0,
+      "before": "7b65f9cbc1a47c2b6c686a80c90da052ec35a21cbc922b85d0569b40d5a81cda",
+      "after": "7b65f9cbc1a47c2b6c686a80c90da052ec35a21cbc922b85d0569b40d5a81cda"
+    },
+    {
+      "label": "mobile-390-max-glyph",
+      "roi": null,
+      "mean": 20.605714447674355,
+      "white": 0,
+      "mae": 0,
+      "before": "c45dca9609f3961e87f8e54b8304a843289a5798bd96a2b260803da22bd193a9",
+      "after": "c45dca9609f3961e87f8e54b8304a843289a5798bd96a2b260803da22bd193a9"
+    },
+    {
+      "label": "mobile-landscape-844x390",
+      "roi": null,
+      "mean": 20.599073140121188,
+      "white": 0,
+      "mae": 0,
+      "before": "878822597c9e8fceb5689b45d2356af53bbf48590ed9b690bd481f2026dbf4b1",
+      "after": "878822597c9e8fceb5689b45d2356af53bbf48590ed9b690bd481f2026dbf4b1"
+    },
+    {
+      "label": "roi-sky",
+      "roi": [
+        0,
+        40,
+        1440,
+        190
+      ],
+      "mean": 14.722230516081032,
+      "white": 0,
+      "mae": 0,
+      "before": "b051b29c3cd2201ef6963be2d8765467a713da4381dc84ee4eef7d006362886e",
+      "after": "b051b29c3cd2201ef6963be2d8765467a713da4381dc84ee4eef7d006362886e"
+    },
+    {
+      "label": "roi-mountains",
+      "roi": [
+        0,
+        245,
+        1440,
+        190
+      ],
+      "mean": 20.403942850141686,
+      "white": 0,
+      "mae": 0,
+      "before": "b051b29c3cd2201ef6963be2d8765467a713da4381dc84ee4eef7d006362886e",
+      "after": "b051b29c3cd2201ef6963be2d8765467a713da4381dc84ee4eef7d006362886e"
+    },
+    {
+      "label": "roi-snowfield",
+      "roi": [
+        0,
+        465,
+        1440,
+        175
+      ],
+      "mean": 23.73866751506901,
+      "white": 0,
+      "mae": 0,
+      "before": "b051b29c3cd2201ef6963be2d8765467a713da4381dc84ee4eef7d006362886e",
+      "after": "b051b29c3cd2201ef6963be2d8765467a713da4381dc84ee4eef7d006362886e"
+    },
+    {
+      "label": "roi-tree",
+      "roi": [
+        430,
+        130,
+        580,
+        430
+      ],
+      "mean": 23.965216757840516,
+      "white": 0,
+      "mae": 0,
+      "before": "b051b29c3cd2201ef6963be2d8765467a713da4381dc84ee4eef7d006362886e",
+      "after": "b051b29c3cd2201ef6963be2d8765467a713da4381dc84ee4eef7d006362886e"
+    },
+    {
+      "label": "scatter",
+      "roi": null,
+      "mean": 19.254051168219767,
+      "white": 0,
+      "mae": 4.919012345679012,
+      "before": "8067866e90a4eb6654daea5dbf41e308468e5ecf7fcde0b7ec7682656d966f2d",
+      "after": "e332e0e43113b6b8d54e2c7ae164b92ac7f8509d0ef8f2771a7af6dfab21c175"
+    },
+    {
+      "label": "font",
+      "roi": null,
+      "mean": 20.064353193588623,
+      "white": 0,
+      "mae": 0.48801003086419753,
+      "before": "f02a905067874d9aea92d30d6922862271f2f874cb39448e32aa11b9f9f5a26f",
+      "after": "aca7b804895f5ecbdd35e1943a4fbedd27fb0c4ed808354c0ac4a025e62e7f7b"
+    },
+    {
+      "label": "quiet",
+      "roi": null,
+      "mean": 21.394733928723202,
+      "white": 0,
+      "mae": 0,
+      "before": "b051b29c3cd2201ef6963be2d8765467a713da4381dc84ee4eef7d006362886e",
+      "after": "b051b29c3cd2201ef6963be2d8765467a713da4381dc84ee4eef7d006362886e"
+    },
+    {
+      "label": "sky-story",
+      "roi": null,
+      "mean": 21.37834272499113,
+      "white": 0.00017515432098765433,
+      "mae": 2.4325578703703705,
+      "before": "0cc3915c6bc844a7b21eb5a44fd8732950c490ba6ccaf690118cf6eaa69699a2",
+      "after": "6af80b5c427eb6268536016fb769ea76a82e29b8c89abfaf12d4e13ed0a6b6cf"
+    }
+  ],
+  "ogMatchesPublic": false,
+  "posters": [
+    {
+      "path": "public/assets/opening-desktop.png",
+      "evidence": "artifacts/reviews/phase-24/24a/attempts/audit-tail-01/opening-posters/opening-desktop.png",
+      "bytes": 913223,
+      "matches": true,
+      "chosen": "opening-desktop.png",
+      "state": "gather=1/name=0/story=0/time=0"
+    },
+    {
+      "path": "public/assets/opening-portrait.png",
+      "evidence": "artifacts/reviews/phase-24/24a/attempts/audit-tail-01/opening-posters/opening-portrait.png",
+      "bytes": 287339,
+      "matches": true,
+      "chosen": "opening-portrait.png",
+      "state": "gather=1/name=0/story=0/time=0"
+    },
+    {
+      "path": "public/assets/opening-landscape.png",
+      "evidence": "artifacts/reviews/phase-24/24a/attempts/audit-tail-01/opening-posters/opening-landscape.png",
+      "bytes": 272309,
+      "matches": true,
+      "chosen": "opening-landscape.png",
+      "state": "gather=1/name=0/story=0/time=0"
+    },
+    {
+      "path": "public/assets/opening-reduced-desktop.png",
+      "evidence": "artifacts/reviews/phase-24/24a/attempts/audit-tail-01/opening-posters/opening-reduced-desktop.png",
+      "bytes": 904861,
+      "matches": true,
+      "chosen": "opening-reduced-desktop.png",
+      "state": "gather=1/name=1/story=1/time=7.5"
+    },
+    {
+      "path": "public/assets/opening-reduced-portrait.png",
+      "evidence": "artifacts/reviews/phase-24/24a/attempts/audit-tail-01/opening-posters/opening-reduced-portrait.png",
+      "bytes": 279350,
+      "matches": true,
+      "chosen": "opening-reduced-portrait.png",
+      "state": "gather=1/name=1/story=1/time=7.5"
+    },
+    {
+      "path": "public/assets/opening-reduced-landscape.png",
+      "evidence": "artifacts/reviews/phase-24/24a/attempts/audit-tail-01/opening-posters/opening-reduced-landscape.png",
+      "bytes": 259521,
+      "matches": true,
+      "chosen": "opening-reduced-landscape.png",
+      "state": "gather=1/name=1/story=1/time=7.5"
+    }
+  ],
+  "rebuilt": [
+    "index.html",
+    "licenses/Cinzel-OFL.txt",
+    "licenses/Inter-OFL.txt",
+    "licenses/Pinyon-Script-OFL.txt",
+    "licenses/Three.js-MIT.txt",
+    "assets/Cinzel-Dzu6Mfm8.ttf",
+    "assets/index-Juhj57t2.css",
+    "assets/index-_BdiOzqg.js",
+    "assets/inter-latin-500-normal-BL9OpVg8.woff",
+    "assets/inter-latin-500-normal-Cerq10X2.woff2",
+    "assets/og-xsy.jpg",
+    "assets/opening-desktop.png",
+    "assets/opening-landscape.png",
+    "assets/opening-portrait.png",
+    "assets/opening-reduced-desktop.png",
+    "assets/opening-reduced-landscape.png",
+    "assets/opening-reduced-portrait.png",
+    "assets/pinyon-script-latin-400-normal-3W0BoeAr.woff",
+    "assets/pinyon-script-latin-400-normal-HCoaxbyT.woff2"
+  ],
+  "subpath": {
+    "path": "./Christmas-lulu/",
+    "count": 19,
+    "ready": true,
+    "failed": false,
+    "visible": true,
+    "font": {
+      "family": "Cinzel",
+      "weight": 450,
+      "size": 320,
+      "tracking": 8
+    },
+    "issues": []
+  },
+  "finished": "2026-12-17T10:52:03.010Z"
+}

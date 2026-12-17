@@ -9,7 +9,7 @@ import { reviewRoute, withPreview, diag, seek, settle, waitPaint, tap, projectio
 import { CONFIG } from '../src/config.js';
 
 const phase=Number(process.env.REVIEW_OUTPUT_PHASE), previous=phase-1;
-assert([21,22,23].includes(phase));
+assert([21,22,23,24].includes(phase));
 const priorFlags=previous>=21?'&ink=off&veil=off':'';
 const route=reviewRoute(phase), root=fileURLToPath(new URL('../',import.meta.url));
 const dir=path.join(root,route.dir), id=process.env.REVIEW_ATTEMPT || 'formal';
@@ -405,6 +405,7 @@ async function run(browser,url,mode){
     20:'2d855921da9ec29dfa406a3dd5a9fb7ee0e9598eacf2c13f62d3fd0fd56a6cba',
     21:'2f384c66d8f682dc5bfe86c58c199c6d6cd80717ca808c4e232effde3bec9083',
     22:'e767f24004e78470acd79868fe0e1f0df6c97bacd4108d1de6a3fb0684f67d52',
+    23:'962bd8f73bd13f69ed2b8daf3ae2469664ff04a9e778ee5bfaad09d28ae9ccde',
   }[previous]);
   assert.notEqual(versions[0].sha256,versions[1].sha256);
   return withPreview(route.oldRoot,before=>execute({browser,url,before,versions,errors:[]},mode));

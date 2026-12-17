@@ -1,0 +1,26 @@
+{
+  "phase": "24A",
+  "date": "2026-12-17",
+  "decision": "approved-for-sync-by-explicit-supplement-acceptance",
+  "scope": "仅放行此处绑定的 24A 候选，允许分阶段同步，不是部署许可。第 24B、24C 不在本次范围。",
+  "basis": "经项目负责人明确同意，接受同一冻结版本的独立复测和补充长测及尾项作为本次放行依据。此决定晚于补验初判，不覆盖原正式失败，不作为后续自动豁免规则。",
+  "baseline": "1dba8376912e3f8101a32d0ba334f06de87a3f57",
+  "source": "6ce3257a9fb63a1d7825df6929647ed23e82598e2012d93f316827572366ff1c",
+  "bundle": "index-_BdiOzqg.js",
+  "bundleSha256": "937d6a2769616792d4665c7e2c6d5b29edeac2788b5c5d91c9984873c4815761",
+  "root": "artifacts/reviews/phase-24/24a/",
+  "artifacts": {
+    "freeze.json": "fcfd3f805f9905717a89f55a3c2392ca99af9a64ff9680c6d4d419d266175ed0",
+    "handoff.json": "76995711b708ca7c3f5fcf180655ab9682ae1f405cc3730296df95ae9f78ff6f",
+    "delivery.json": "fe5548a6d8ccef59c01abcee63e1406b853a0390f86cc3ace79e5d62761315dc",
+    "verification.json": "1485eddc5671a4934440a84614a1411147e5b004c8f383823aff80c61513db85",
+    "attempts/audit-crystal-01/snow.json": "402651ea8f6a8a7834acbfd23fe4d3efec1ff64d2b56940881431fccc35b4eae",
+    "attempts/audit-tail-01/independent.json": "1f3c645f7ceebcceafb3e2df52851aae1d235756c0f6d026c5188bfcb5b378ba",
+    "attempts/audit-tail-01/report.json": "b3df8367413bd204d828ceb2c9c8e7e235ad7b4c51804546bb99d670b3d3f20e",
+    "attempts/audit-tail-01/timing/soak-5min.json": "723aeb0a076197c867d600b0595ad1a9c7089e4c1c6aaa237974de7f0cddd2c5"
+  },
+  "formal": {"preflight04": [184,0], "scenarios":184, "passed":false, "status":"review-blocked", "failures":2, "shaderEquivalence":"17/18；390×844 树景 (119,651) 蓝 39→40", "interruptedBeforeSoak":true},
+  "independent": {"runtimeFilesChanged":4,"oldAndNewBuilds":[19,19],"downloadedMatrixPng":352,"pairedPreText":176,"treeByteEqual":8,"nearChecked":168,"nearInkOverlap":[82,0],"nearProtectedEqual":168,"fontDownloadSuccess":[0,4],"diagnosticPairs":24,"freshStrictPairs":18,"freshStrictFailures":0,"soakMs":303586,"timeline":[18192,18192],"frameP95Ms":16.7,"foregroundOver50Ms":1,"posters":6,"abChecks":21,"subpathResponses":19},
+  "residual": "原失败没有该帧原生合成。前台 50.1 ms 与首次 F、65 ms 长动画帧重叠；应用窗口最大间隔 66.7 ms，统计窗口不同。固定公开封面未变，动态截帧重生成 OG 并非逐字节相同。均不作因果判断。真机、真人、真实系统分享、GPU 功耗未验。",
+  "next": "同步并读回远端后才开始 24B。按本版 freeze.versions.build 核对基线构建，勿将原 delivery.build 的 null 改写为成功。原始大批帧、预演、研究和本机工具均只留本地。"
+}

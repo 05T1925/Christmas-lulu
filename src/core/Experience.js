@@ -13,6 +13,7 @@ import { createSkyStory } from '../scene/SkyStory.js';
 import { createPostProcessing } from '../scene/PostProcessing.js';
 import { createInteraction } from './Interaction.js';
 import { createPostcard } from './Postcard.js';
+import { captureLayout } from './PostcardLayout.js';
 import { createWinterTour } from './WinterTour.js';
 import { createLetterReading } from './LetterReading.js';
 import { createLetterInvitation } from './LetterInvitation.js';
@@ -332,41 +333,32 @@ export class Experience {
     window.addEventListener('keydown', this.onPureKey);
   }
 
-  renderForPostcard() {
-    if (!this.post || this.failed) throw new Error('当前场景不可导出');
+  async createCurrentPostcard() {
+    if (!this.post || this.failed || this.disposed) throw new Error('当前场景不可导出');
     const zoom = this.interaction.getDiagnostics();
-    this.post.render(this.time, 0, { detail: zoom.detailPost, nameStable: this.nameGather > 0.995 ? 1 : 0 });
-    return this.nameGather > 0.995 && zoom.lockupDetail < 0.05;
-  }
-
-  postcardStateKey() {
-    return JSON.stringify({
+    const stable = this.nameGather > 0.995;
+    const layout = captureLayout({
+      width: this.width, height: this.height, family: this.name.font.family,
+      sceneTitle: stable && zoom.lockupDetail < 0.05,
+      bounds: zoom.zoom >= CONFIG.camera.focusFull ? this.snow.focusBounds : null,
+    });
+    const key = JSON.stringify({
+      layout,
       width: this.width, height: this.height, pixelRatio: this.pixelRatio,
       time: this.time, gather: this.gather, name: this.nameGather, sweep: this.nameSweep,
       story: this.storyProgress, paused: this.paused, ink: this.snow.inkFrame,
       camera: this.camera.position.toArray(), target: this.interaction.target.toArray(),
-      zoom: this.interaction.getDiagnostics().zoom,
+      zoom: zoom.zoom,
     });
-  }
-
-  async createCurrentPostcard() {
-    const key = this.postcardStateKey();
     if (this.postcardCache?.key === key) {
       this.postcardCacheReuseCount += 1;
       return this.postcardCache.result;
     }
-    let capturedKey;
-    const result = await createPostcard({
-      source: this.canvas,
-      width: this.width,
-      height: this.height,
-      render: () => {
-        capturedKey = this.postcardStateKey();
-        return this.renderForPostcard();
-      },
-    });
-    // Encoding can finish several snow-flow frames after the canvas was copied.
-    if (!this.disposed) this.postcardCache = { key: capturedKey, result };
+    // Copy the current composition before yielding. The encoder may finish after
+    // a resize, font arrival or camera move; it still belongs to this key.
+    this.post.render(this.time, 0, { detail: zoom.detailPost, nameStable: stable ? 1 : 0 });
+    const result = await createPostcard(this.canvas, layout);
+    if (!this.disposed) this.postcardCache = { key, result };
     return result;
   }
 

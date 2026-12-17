@@ -1,0 +1,27 @@
+{
+  "phase": "24A",
+  "date": "2026-12-17",
+  "scope": "核对冻结源码与构建，解码已有下载，按原脚本独立复检 18 对，另批首跑长测及尾项。不是第二次正式审核。",
+  "decision": "supplement-passed-formal-still-blocked",
+  "release": "导出功能与补验通过。原正式首图不等，无该帧原生合成，原因未定；不得回写正式通过。按原零差异门槛暂缓主线，接受跨批次补验作为放行依据需另行确认。",
+  "base": "1dba8376912e3f8101a32d0ba334f06de87a3f57",
+  "candidate": "index-_BdiOzqg.js",
+  "hashes": {
+    "current44": "6ce3257a9fb63a1d7825df6929647ed23e82598e2012d93f316827572366ff1c",
+    "candidate": "937d6a2769616792d4665c7e2c6d5b29edeac2788b5c5d91c9984873c4815761",
+    "freeze": "fcfd3f805f9905717a89f55a3c2392ca99af9a64ff9680c6d4d419d266175ed0",
+    "formalVerification": "1485eddc5671a4934440a84614a1411147e5b004c8f383823aff80c61513db85",
+    "formalDelivery": "fe5548a6d8ccef59c01abcee63e1406b853a0390f86cc3ace79e5d62761315dc",
+    "auditCrystalSnow": "402651ea8f6a8a7834acbfd23fe4d3efec1ff64d2b56940881431fccc35b4eae",
+    "tailReport": "b3df8367413bd204d828ceb2c9c8e7e235ad7b4c51804546bb99d670b3d3f20e",
+    "timeline": "723aeb0a076197c867d600b0595ad1a9c7089e4c1c6aaa237974de7f0cddd2c5"
+  },
+  "identity": {"baseInputs":43,"candidateInputs":44,"runtimeDiff":["src/core/Experience.js","src/core/Postcard.js","src/core/PostcardLayout.js","src/main.js"],"frozenScripts":7,"handoffDigests":12,"rebuiltPerVersion":{"generated":8,"public":11,"total":19},"control":"首次不加载项目配置的探测构建，HTML/CSS/JS 名称不匹配，未用作对照。按仓库实际 es2020 配置重建，两套构建均 19/19。"},
+  "preflight04":{"scenarios":184,"failures":0},
+  "formal":{"status":"review-blocked","scenarios":184,"failures":2,"reason":["一对 CSS 首图非零","长测前停止"],"soak":false,"rootPng":682,"jpegGroups":20,"jpegFrames":629},
+  "strict":{"originalExact":17,"total":18,"case":"390x844 / tree / 7.5s / entry vs full","x":119,"y":651,"oldRGBA":[14,29,39,255],"otherRGBA":[14,29,40,255],"rgbMAE":0.0000010126787377972212,"rawPixelCount":1,"perceptualPixelCount":0,"strictPassed":false,"history":"22、23 原交接、23 补充、24A 四次预检，该姿态的 14 张 entry/full 均为 B=40；原正式只有 entry 为 39。","diagnostics":"shader-390-02 的 12 对普通和 12 对同帧探针均无差异；16 张树景 CSS 均与正式 full 一致，8 张原生图相互一致。","independent":"原冻结 phase-19-review.mjs crystal 独立单次，390/360/1440 × 六档，18/18 对 RGBA 完全一致。与原正式 36 张逐张对读，仅 390-tree-entry 有一个通道差一级。"},
+  "postcards":{"decodedMatrix":352,"matchedPosesAndBaseHashes":176,"treeByteEqual":8,"nearProtectedRgbaEqual":168,"source":"下载和保护圆 RGBA 独立重算；墨迹、亮色和暖色按保存时的遮罩记录汇总。","inside":[82,0],"bright":[63,0],"warm":[6,0],"minGapPngPx":[-468.737,36.1755],"fontSuccess":[0,4],"shareSimulated":4,"edges":32,"rotations":8,"safeLayoutFailureRecovered":true},
+  "regression":{"arcEqual":10,"formerBackground":7,"snowRoundTrips":7,"boundaries":15,"opening":10,"returns":13,"moves":126,"lost":0,"alignments":126,"maxErrorCssPx":5.8233},
+  "supplement":{"directory":"attempts/audit-tail-01","passed":true,"browser":"Chrome 159.0.8154.107","durationMs":303586,"p50p95p99":[16.7,16.7,16.8],"timelineCoverage":[18192,18192],"foregroundIntervals":18188,"rawOver50":4,"paused":3,"foregroundOver50":1,"foregroundMaximumMs":50.1,"longTasks":0,"LoAFms":[65,61.9],"observation":"50.1 ms 前台间隔与首次 F、65 ms LoAF 时间重叠，无长任务，不作因果判断。应用聚合窗口另记 18216 样本、两次超过 50 ms、最大 66.7 ms；窗口和分类不同。","resourcesStartEnd":[23,16],"loops":1,"imageComparisons":21,"posters":6,"subpathResponses":19,"subpathReady":true,"ogMatchesPublic":false,"og":"动态重生成分享图与固定公开封面不同，22、23 及预检也记录为 false；正式公开文件未变，不作为固定时刻像素相等证据。"},
+  "limits":["无移动真机与真人盲读","无真实系统分享或线上卡片","无独立 GPU 与功耗结论","未将未复现写成已修复","未把两个批次拼接成零失败正式审核"]
+}

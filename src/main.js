@@ -15,7 +15,8 @@ async function boot() {
 
   const inter = document.fonts.load('500 100px Inter');
   const pinyon = document.fonts.load('400 48px "Pinyon Script"');
-  const posterReady = posterImage?.decode?.().catch(() => null) || Promise.resolve();
+  // Observe secondary failures immediately, even while the title is still loading.
+  const secondaryAssets = Promise.allSettled([inter, pinyon, posterImage?.decode?.()]);
   const cinzelLoad = document.fonts.load('450 100px Cinzel');
   let cinzelReady = false;
   let reason = 'loaded';
@@ -33,7 +34,7 @@ async function boot() {
   timeline.fontDecision = { family: cinzelReady ? 'Cinzel' : 'Inter', weight: cinzelReady ? 450 : 500, reason };
   mark('font-ready');
   await Promise.race([
-    Promise.allSettled([inter, pinyon, posterReady]),
+    secondaryAssets,
     new Promise((resolve) => window.setTimeout(resolve, 4000)),
   ]);
   mark('assets-ready');

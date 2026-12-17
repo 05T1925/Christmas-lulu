@@ -1,0 +1,56 @@
+{
+  "phase": "24A",
+  "status": "review-blocked",
+  "decision": "提交独立复核，不申请直接合入。正式审核仅一次，未启动五分钟长测，也未运行末尾的子路径交付校验。不得将专项复现实验视作正式通过。",
+  "identity": {
+    "base": "1dba8376912e3f8101a32d0ba334f06de87a3f57",
+    "feature23": "79d132cc0cd53968eccf6a1f6ac9d71fc7f5424e",
+    "baseInputs43": "e31f831cc0a91a3c34f26aee751ea5bcd747930cfc5fbc934016d94a955fd166",
+    "currentInputs44": "6ce3257a9fb63a1d7825df6929647ed23e82598e2012d93f316827572366ff1c",
+    "entry": "index-_BdiOzqg.js",
+    "entryBytes": 775660,
+    "entrySha256": "937d6a2769616792d4665c7e2c6d5b29edeac2788b5c5d91c9984873c4815761",
+    "bundleDelta": "主 JS +2670 B；同参数 Node gzip 203488 → 204889 B。19 份预览响应核验后冻结。",
+    "localSnapshots": [".workbuddy/phase24-1dba837", ".workbuddy/phase24a-handoff"],
+    "runtime": ["src/main.js", "src/core/Experience.js", "src/core/Postcard.js", "src/core/PostcardLayout.js"],
+    "reviewOnly": ["tools/phase-6-review.mjs", "tools/phase-19-review.mjs", "tools/phase-20-review.mjs", "tools/phase-21-review.mjs", "tools/phase-22-review.mjs", "tools/phase-23-review.mjs", "tools/phase-24-review.mjs"],
+    "revert": "对照点为 base，source.patch 与 review-only.patch 分开保留，已只读反向检查；未应用或回滚。补丁、研究副本、私人记录及临时探针仅留本地。"
+  },
+  "sha256": {
+    "source.patch": "040400c31229cb2ea35be42a446381f01f6cce75d3e3716c8a4886526633eee3",
+    "review-only.patch": "32282e806666a8a1371e5aa3290ff1e4ed9b7b0d36f8fb872b08b8b861dde6d8",
+    "attempts/preflight-04/delivery.json": "6a6fdd30ab0910af650e9eda006999ddab0da10971593d0b6c8b906d70411da7",
+    "attempts/baseline-01/print/base-matrix.json": "0aaaedad4282828b69e5e9e1b096254e494a3e2a5403bb082840083b31c08f13",
+    "print/current-matrix.json": "a23eea38365adde77e3a8fa6f438d9a71d371b5f3512f1592f3554f41fcf954d",
+    "print/report.json": "703cbdb98e5ce13b18df834c91da39e63a51fa9f381e28fa8d652dbfc05950f3",
+    "freeze.json": "fcfd3f805f9905717a89f55a3c2392ca99af9a64ff9680c6d4d419d266175ed0",
+    "verification.json": "1485eddc5671a4934440a84614a1411147e5b004c8f383823aff80c61513db85",
+    "delivery.json": "fe5548a6d8ccef59c01abcee63e1406b853a0390f86cc3ace79e5d62761315dc",
+    "snow-art/390-tree-entry.png": "1510100f445616760ad0c1efc49549f8d5f29272917ecd568423e4e3fdf9ef96",
+    "snow-art/390-tree-full.png": "cfcbbdb177f66abb57f99c778e4080914fd8958adce73b1bf5ae27f9d85d3629",
+    "attempts/shader-390-02/report.json": "0bf0313bc3a4009e441c2809045a4f8cea933ec8f7151f783e721eae7421ef74"
+  },
+  "formal": {
+    "preflight": "preflight-04 完整 184 场景 0 失败，四批产品包一致，修补只在审核端。",
+    "result": "正式记录 184 场景、2 条失败（1 处非零差分，1 条为前置失败阻止长测）；682 张根目录 PNG，20 组 629 张实存 JPEG。未修改正式报告。",
+    "strictFailure": "tools/phase-19-review.mjs 的 crystalChecks：390×844、Tree、7.5 秒，entry 与 full 的 CSS 截图在 (119,651) 蓝通道 39→40，其他通道和像素一致。MAE 0.0000010126787377972212，不符合原零差异要求。另 17 个画幅/档位对满足。正式现场没有该瞬间原生合成，不从后续观测反推原因。",
+    "independentDiagnostics": "attempts/shader-390-01 原生取证与截图之间帧号在推进，不能视作同提交帧；保留失败。shader-390-02 按预定镜像顺序对 23、24A 做两组：未改时序首张 CSS 截图；独立探针只在取证页截住 seekTime 内下一次调度，确保同帧。各 12 对共 24 对未复现，后者树景 8 张原生图一致。未改产品或冻结脚本，未覆盖正式首图，未认定已修复。",
+    "coordination": "请审核窗口独立复算正式首图、冻结身份与专项材料，按原标准决定是否授权独立的后续补充验证及长测。执行窗口不重启或替换正式批次，未进入 24B。"
+  },
+  "printEvidence": {
+    "geometry": "print/current-matrix.json、print/pairs.json 及基线清单：8 视口 × 3 档 × 7 姿态。真实 PNG 中三行墨迹入圆 82→0、触亮区 63→0、触暖色 6→0。按 alpha≥64 的实际重画墨迹，保护圆按宽高映射的较大比例，最小间距 36.18 输出像素；近景底图圆内 RGBA 与实际解码一致 168/168。含 8 个树景的 176 组绘字前重采样底图、相机、倍率、显影、晶尖及投影均匹配；8 份树景逐字节一致。",
+    "examples": "print/compare-540-max-0.png、compare-844-max-0.png、compare-568-max-0.png、compare-768-max-center.png，左旧右新。上 X 540 的 −194.50→+80.85，844 的 −247.59→+120.51，568 的 −217.42→+79.41；平板居中 −34.00→+57.00，均为 PNG px。",
+    "fonts": "print/current-faults.json、print/contracts.json：四类阻断 0/4→4/4，均真实下载解码；Pinyon 迟到换字并再编码，Cinzel 超时锁定 Inter，迟到仍命中原文件。三个静止和一个暂停场景的模拟分享与下载同源，取消未自动保存。延迟编码期间改变倍率不污染下一张缓存。",
+    "motion": "print/edges.json、print/moving.json、print/impossible.json：32 次边界拖动、8 次横竖切换、7 个临界和非预设倍率；390/844 对准上 X 途中和到位分别下载。120 方屏无解明确报错、不下载，恢复画幅可保存。未用新相机、隐藏字行或高清重绘。",
+    "regression": "10 组无字同帧、7 组旧字背景与晶芯往返、15 边界、10 时序、13 回程、126 组平移与对准矩阵无丢失，126 组对准归中最大误差 5.8233 CSS px。",
+    "timing": "print/save-timing.json：未装像素读回探针，390 新版首次点击同步 13.6/13.7ms，按钮恢复 36.6/35.4ms；540 同步 9.3/9.4ms，恢复 24.7/29.3ms。旧版首次同步 0.4–0.8ms，旧版会先异步等字体，不能把提交时长当总时间。按钮，每 4ms 检查一次，非磁盘或 GPU 时间。另有 53.8ms 释放重叠 LoAF、ABBA 54.4ms LoAF，不据此归因。",
+    "accessibility": "项目本地内存构建中，桌面及窄屏键盘三条往返通过；模拟 WebGL 丢失停循环并重载恢复。四种 DOM 状态自动违规 0，语义、颜色对比和可见名称仍需人工核实。"
+  },
+  "attempts": [
+    "edges-01：旋屏后桌面驱动按当前宽度误用触摸，保留失败；改用初始输入能力，edges-02 通过。",
+    "preflight-01：审核汇总缺少 contactSheets，补齐五个真实下载对比及原有 24 组后复核。",
+    "preflight-02：带字历史对照 A 竖屏两个设备像素蓝通道各偏 1，B/C 相同。保留失败，composite-390-01 的 ABCCBA 15 对满足判据。",
+    "preflight-03：1440 wave 路径 13.4s 时两组多数哈希不同。坐标 (688,681) 绿通道相差 1。flow-1440-01 独立回访多数相同但 CSS 同坐标仍差 1。preflight-04 回访一读偏离，保留逐次读数与原标准。"
+  ],
+  "limits": "另存历史 844 横屏截图单点、雪流五读、768 组合方案两像素、50.1/83.3/1216.7ms 长帧、亮度反转疑点及高清首图 697.9ms，均未归因或销项。浏览器模拟不代表真机、真人可读性、真实系统分享、功耗。未暂存、提交、推送或部署。"
+}

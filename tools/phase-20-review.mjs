@@ -12,7 +12,7 @@ import { reviewRoute, withPreview, open, diag, seek, settle, photo, panel, mae, 
 
 // Never let imported writers resolve to the historical phase, including in standalone runs.
 const phase=Number(process.env.REVIEW_OUTPUT_PHASE);
-assert([20,21,22,23].includes(phase), 'Explicit review phase required');
+assert([20,21,22,23,24].includes(phase), 'Explicit review phase required');
 const route = reviewRoute(phase);
 const previous=phase-1;
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -144,7 +144,7 @@ async function snap(p,name,d){
   const comparePixels = name.startsWith('ice/') || name.includes('-scatter-') ||
     (name.startsWith('motion/') && [11.4,13.4,15.4,20.2].includes(d.time));
   const sampleCount=comparePixels ? 5 : 1;
-  const raw=await p.evaluate(async ([t,count])=>{
+  const raw=await p.evaluate(async ([t,count,trace])=>{
     const c=document.querySelector('#scene'),gl=c.getContext('webgl2');
     const pixels=new Uint8Array(c.width*c.height*4);
     let png,first;const samples=[];
@@ -157,13 +157,17 @@ async function snap(p,name,d){
       gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
       const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',pixels)),x=>x.toString(16).padStart(2,'0')).join('');
       if(!i)first=pixels.slice();
-      let changed=0,max=0;
-      for(let k=0;k<pixels.length;k++)if(first[k]!==pixels[k]){changed++;max=Math.max(max,Math.abs(first[k]-pixels[k]));}
-      samples.push({digest,changedChannelsFromFirst:changed,max});
+      let changed=0,max=0;const changes=[];
+      for(let k=0;k<pixels.length;k++)if(first[k]!==pixels[k]){
+        changed++;max=Math.max(max,Math.abs(first[k]-pixels[k]));
+        // Retain device coordinates (top-left origin) of each divergent channel.
+        if(trace&&changes.length<64)changes.push([(k>>>2)%c.width,c.height-1-Math.floor((k>>>2)/c.width),k%4,first[k],pixels[k]]);
+      }
+      samples.push({digest,changedChannelsFromFirst:changed,max,...trace?{frame:window.__AURORA__.getMorphState().frame,changes}:{}});
     }
     const lock=document.querySelector('#identity-lockup');
     return {png,samples,lockup:[getComputedStyle(lock).opacity,lock.innerText,lock.getBoundingClientRect().toJSON()]};
-  },[d.time,sampleCount]);
+  },[d.time,sampleCount,phase===24]);
   const bytes=Buffer.from(raw.png,'base64');
   const nativeHash=createHash('sha256').update(PNG.sync.read(bytes).data).digest('hex');
   const img=await photo(p,name);

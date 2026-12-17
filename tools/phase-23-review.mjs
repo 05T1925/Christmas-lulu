@@ -8,8 +8,9 @@ import {PNG} from 'playwright-core/lib/utilsBundle';
 import {reviewRoute,withPreview,diag,tap,waitPaint,panel} from './phase-19-review.mjs';
 import {version,page,matrix,returns,motion,paths,stills,liveSave} from './phase-22-review.mjs';
 
-assert.equal(process.env.REVIEW_OUTPUT_PHASE,'23');
-const root=fileURLToPath(new URL('../',import.meta.url)),route=reviewRoute(23);
+const phase=Number(process.env.REVIEW_OUTPUT_PHASE);
+assert([23,24].includes(phase));
+const root=fileURLToPath(new URL('../',import.meta.url)),route=reviewRoute(phase);
 const output=path.join(root,route.dir),dir=path.join(output,'arc');
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const save=(key,value)=>writeFile(path.join(dir,key+'.json'),JSON.stringify(value,null,2));
@@ -112,17 +113,76 @@ async function card(p,id){
   const [file]=await Promise.all([p.waitForEvent('download'),p.locator('#save-postcard').tap()]);
   const png=await readFile(await file.path());PNG.sync.read(png);await writeFile(path.join(dir,id+'-postcard.png'),png);return hash(png);
 }
+// Optional 24A evidence only, never installed in live/performance tests. Keep all
+// application frame submissions before the default drawing buffer is discarded.
+function observeNative(){
+  const schedule=window.requestAnimationFrame.bind(window);
+  window.arcFrames=[];
+  window.requestAnimationFrame=fn=>schedule(function(now){
+    const result=fn.call(this,now),state=window.__AURORA__?.getMorphState();
+    if(state?.frame>window.arcFrames.length){
+      const canvas=document.getElementById('scene');
+      window.arcFrames.push({...state,width:canvas.width,height:canvas.height,png:canvas.toDataURL().split(',')[1]});
+    }
+    return result;
+  });
+}
+async function captureArc(source,w,h,q,special,id,key){
+  const p=await open({...source,observeNative},w,h,true,q,special);
+  try{
+    if(key!=='A'&&w<1000&&special!=='forced')await arc(p);
+    const data=await sample(p,key==='A');
+    data.frame=(await diag(p)).renderedFrameCount;
+    const image=await screen(p,id+'-'+key);
+    data.hash=hash(image);
+    const snapshot=await p.evaluate(()=>({frame:window.__AURORA__.getMorphState().frame,frames:window.arcFrames,
+      fonts:[...document.fonts].map(f=>[f.family,f.weight,f.status]),decision:window.__AURORA__.getDiagnostics().boot.fontDecision}));
+    data.after=snapshot.frame;data.fonts=snapshot.fonts;data.decision=snapshot.decision;data.frames=[];
+    for(const {png,...meta} of snapshot.frames){
+      const bytes=Buffer.from(png,'base64');const file=`${id}-${key}-native-${meta.frame}.png`;
+      await writeFile(path.join(dir,file),bytes,{flag:'wx'});data.frames.push({...meta,file,sha:hash(bytes)});
+    }
+    await save(`capture-${id}-${key}`,data);return {data,image,p};
+  }catch(e){await p.close();throw e;}
+}
+function validateCapture(s){
+  assert(s.frame>0&&s.frame===s.after&&s.frame===s.frames.length);
+  assert(s.frames.every((f,i)=>f.frame===i+1&&f.time===7.5));
+}
+export async function repeatArc(ctx){
+  const plan={order:[...'ABCCBA'],viewport:[390,844],delay:0,scene:7.5,rule:'all loads, all native frames, first device screenshot, no selection'};
+  await save('repeat-plan',plan);const samples=[],pairs=[];
+  for(const [i,key] of plan.order.entries()){
+    const source=key==='A'?ctx.legacy:key==='B'?ctx.arcBaseline:ctx;
+    const {p,data,image}=await captureArc(source,...plan.viewport,'','',`repeat-${i}`,key);
+    samples.push({key,data,image});await p.close();
+  }
+  for(const {data} of samples)validateCapture(data);
+  for(let i=0;i<samples.length;i++)for(let j=i+1;j<samples.length;j++){
+    const a=samples[i],b=samples[j],label=(a.key==='A')!==(b.key==='A');
+    const native=a.data.frames.map((f,k)=>f.sha===b.data.frames[k]?.sha);
+    const pair={i,j,native,label,byteEqual:a.image.equals(b.image)};pairs.push(pair);await save('repeat-pairs',pairs);
+    for(const k of ['frame','camera','crystal','ring','fonts','decision'])assert.deepEqual(a.data[k],b.data[k],k);
+    assert(native.every(Boolean));
+    if(label)pair.delta=compare(a.image,b.image,a.data.former||b.data.former);else assert(pair.byteEqual);
+  }
+  await save('repeat-pairs',pairs);return {pairs:pairs.length,frames:samples.map(s=>s.data.frame)};
+}
 async function visual(ctx){
   const rows=[];
   for(const [w,h,special=''] of [...viewports,[320,640,'large'],[1440,900],[390,844,'forced']]){
     const id=`${w}x${h}${special}`,row={id},images={};
-    for(const [key,source,q] of [['A',ctx.legacy,''],['B',ctx.legacy,'?guide=mark'],['C',ctx,'']]){
-      const p=await open(source,w,h,true,q,special);
+    // Retain the original label-only counterexample. For 24A the strict pure-arc
+    // control is the released phase-23 homepage without any query string.
+    const control=ctx.arcBaseline?['B',ctx.arcBaseline,'']:['B',ctx.legacy,'?guide=mark'];
+    for(const [key,source,q] of [['A',ctx.legacy,''],control,['C',ctx,'']]){
+      const captured=phase===24?await captureArc(source,w,h,q,special,id,key):null;
+      const p=captured?.p??await open(source,w,h,true,q,special);
       try{
-        if(key==='C'&&w<1000&&special!=='forced')await arc(p);
-        const data=await sample(p,key==='A');row[key]=data;images[key]=await screen(p,id+'-'+key);data.hash=hash(images[key]);
-        // Keep the failing view too, before byte equality or download assertions.
-        await save(`capture-${id}-${key}`,data);
+        if(!captured&&key==='C'&&w<1000&&special!=='forced')await arc(p);
+        const data=captured?.data??await sample(p,key==='A');row[key]=data;images[key]=captured?.image??await screen(p,id+'-'+key);data.hash=hash(images[key]);
+        if(captured)validateCapture(data);
+        else await save(`capture-${id}-${key}`,data);
         assert.equal(data.time,7.5);assert.equal(data.active,0);
         if(key==='C'){assert.equal(data.children,0);assert.equal(data.text,'');}
         if(special==='forced'){
@@ -138,6 +198,11 @@ async function visual(ctx){
     }
     for(const k of ['time','camera','zoom','crystal','ring','lockup','aria','buttons','postcard']){
       assert.deepEqual(row.C[k],row.A[k],`${id} ${k}`);assert.deepEqual(row.C[k],row.B[k],`${id} ${k} arc`);
+    }
+    if(phase===24){
+      for(const k of ['fonts','decision'])for(const key of ['A','B'])assert.deepEqual(row[key][k],row.C[k]);
+      row.native=Object.fromEntries(['A','B','C'].map(k=>[k,row[k].frames.map(f=>f.sha)]));
+      await save(`triplet-${id}`,row);
     }
     row.delta=compare(images.A,images.C,row.A.former);assert(images.B.equals(images.C),id+' pure arc mismatch');
     rows.push(row);await save('visual',rows);
@@ -263,8 +328,10 @@ async function fontParity(ctx){
   }
   return observations.map(({fault,name,screenFont,saved})=>({fault,name,screenFont,saved}));
 }
-const suites={visual,actions,opening,returns:ctx=>returns(ctx,trigger),matrix,motion,paths,stills,liveSave,fontParity};
+export const arcRegression={visual,actions,opening,returns:ctx=>returns(ctx,trigger),matrix,motion,paths,stills,liveSave};
+const suites={...arcRegression,fontParity};
 async function run(browser,url,mode){
+  assert.equal(phase,23,'Use the phase-specific runner for the current build');
   await mkdir(dir,{recursive:true});await mkdir(path.join(output,'reading'),{recursive:true});
   const versions=await identity(),report={phase:23,baseline:route.ref,mode,versions,browser:browser.version(),results:{},errors:[]};
   await writeFile(path.join(dir,'source.json'),JSON.stringify(versions,null,2),{flag:'wx'});
