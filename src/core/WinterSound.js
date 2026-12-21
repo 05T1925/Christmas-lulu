@@ -76,10 +76,11 @@ export function createWinterSound(scene) {
     const now=context.currentTime;if(!force&&!scene.reducedMotion&&now-last<.085)return;last=now;
     const t=scene.journey?.progress||0, cover=t*t*(3-2*t);
     const sky=scene.gaze?.progress||0,high=sky*sky*(3-2*sky);
-    const distance=(1-.32*amount)*(1-.63*focus)*(1-.74*cover)*(1-.79*(scene.journey?.indoor||0))*(1-.68*high);
+    const woods=scene.gaze?.forest||0;
+    const distance=(1-.32*amount)*(1-.63*focus)*(1-.74*cover)*(1-.79*(scene.journey?.indoor||0))*(1-.68*high)*(1-.33*woods);
     const mod=(v,hz,level,tc)=>{v.hz.setTargetAtTime(hz,now,tc);v.gain.setTargetAtTime(distance*level,now,tc);};
     const lake=scene.gaze?.lakeAmount||0;
-    mod(bass,(228+143*wind.distant-40*amount)*(1-.23*lake),(.139+.094*wind.distant)*(1+.17*lake),.43);
+    mod(bass,(228+143*wind.distant-40*amount)*(1-.23*lake)*(1-.16*woods),(.139+.094*wind.distant)*(1+.17*lake),.43);
     mod(needles,(668+535*wind.air-103*amount)*(1-.37*cover)*(1-.35*high),(.036+.042*wind.air)*(1-.66*high),.28);
     mod(air,1860+760*wind.foreground,(.007+.007*wind.sky)*(1-.77*cover),.32);
   }

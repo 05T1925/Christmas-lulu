@@ -39,9 +39,10 @@ export function lakeSpray(uniforms){
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   const mat=new T.ShaderMaterial({uniforms,vertexColors:true,depthTest:false,depthWrite:false,transparent:true,side:T.DoubleSide,forceSinglePass:true,
-    vertexShader:`uniform vec2 uSize;uniform float uLine,uTrip,uWind;varying vec3 vPaint;void main(){
+    vertexShader:`uniform vec2 uSize;uniform float uLine,uTrip,uWind,uRoam;varying vec3 vPaint;void main(){
       vec2 p=position.xy;float k=min(uSize.x,uSize.y);p.x-=.242*(1.-smoothstep(.27,1.,uTrip));
       p.y+=.031+uWind*.002*p.x;vec2 screen=vec2(1.,uLine)+vec2(-p.x,p.y)*k/uSize;
+      screen.x-=.068*sin(3.14159*uRoam);screen.y+=.252*uRoam+.028*sin(3.14159*uRoam);
       gl_Position=vec4(screen*2.-1.,0.,1.);vPaint=color;}`,
     fragmentShader:`varying vec3 vPaint;void main(){gl_FragColor=vec4(vPaint,1.);}`});
   const mesh=new T.Mesh(g,mat);mesh.renderOrder=-889;mesh.frustumCulled=false;return mesh;

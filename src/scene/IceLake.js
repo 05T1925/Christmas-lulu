@@ -18,7 +18,7 @@ function rock(x,y,a,b,w,h){
 const vertexShader=`uniform float uLine;varying vec2 vLake;
 void main(){vLake=uv;gl_Position=vec4(2.*uv.x-1.,2.*uv.y*uLine-1.,0.,1.);}`;
 const fragmentShader=`
-uniform vec2 uSize,uStar,uCluster;
+uniform vec2 uSize,uStar,uCluster;uniform float uRoam;
 uniform vec3 uLamp;uniform vec4 uWaves[${N}];
 uniform float uLine,uTime,uClock,uSurprise,uStill,uShore,uGlow,uWind,uStrength;
 varying vec2 vLake;
@@ -35,8 +35,9 @@ void main(){
   vec2 metric=vec2(uSize.x,h)/unit;
   float aa=1./max(h,1.);
   float n=noise(p*vec2(52.,47.)),grain=hash(floor(p*vec2(uSize.x,h)));
-  float iceEdge=shelf(x);float bank=farEdge(x);
-  float rock=stone(p)+.12*(n-.5)+.036*(grain-.5);
+  vec2 ledge=p+vec2(.39*uRoam,0.);
+  float iceEdge=shelf(ledge.x);float bank=farEdge(x+.05*uRoam);
+  float rock=stone(ledge)+.12*(n-.5)+.036*(grain-.5);
   float gap=min(y-iceEdge,bank-y);
   float ice=1.-smoothstep(-aa,aa,gap);
   float hard=max(ice,uShore*(1.-smoothstep(.94,1.06,rock)));
@@ -120,9 +121,9 @@ void main(){
   }
   c=mix(c,glaze,ice);
   if(uShore>.5){
-    float right=step(.5,x);
+    float right=step(.5,ledge.x);
     float level=mix(.354,.235,right);
-    float lean=x-mix(.087,.924,right);
+    float lean=ledge.x-mix(.087,.924,right);
     float base=level-mix(.049,.039,right);
     float anchor=exp(-sq((y-base+.012)/.034)-sq(lean/.064));
     c*=1.-.61*anchor*(1.-ice);
@@ -140,6 +141,7 @@ export function createIceLake(e,response){
   const reflection=e.params.get('reflection')!=='off',shore=e.params.get('shore')!=='off',ripple=e.params.get('ripple')!=='off';
   const pool=Array.from({length:N},()=>new T.Vector4(0,0,-9,0));
   const u={uTrip:{value:0},uSize:{value:new T.Vector2()},uStar:{value:new T.Vector2()},uCluster:{value:new T.Vector2()},uLamp:{value:new T.Vector3()},uLine:{value:0},uClock:{value:0},uTime:{value:0},uWind:{value:0},uWaves:{value:pool.map(w=>w.clone())},uSurprise:{value:-10},uStill:{value:0},uStrength:{value:0},uShore:{value:Number(shore)},uGlow:{value:Number(reflection)}};
+  u.uRoam={value:0};
   const material=new T.ShaderMaterial({uniforms:u,transparent:true,depthTest:false,depthWrite:false,vertexShader,fragmentShader});
   const mesh=new T.Mesh(new T.PlaneGeometry(2,2),material);mesh.frustumCulled=false;mesh.renderOrder=-890;e.scene.add(mesh);
   const spray=shore?lakeSpray(u):null;if(spray)e.scene.add(spray);
@@ -149,7 +151,8 @@ export function createIceLake(e,response){
   const target=new T.Vector2();
   const project=(v,out)=>out.set(v.x/width,clamp(.73-(1-v.y/height-line)*.82,.32,.67));
   const clear=()=>{for(const w of pool)w.w=0;flash=last=-10;count=0;};
-  function update(k,sky,z){
+  function update(k,sky,z,pan=0){
+    u.uRoam.value=pan;
     if(width!==e.width||height!==e.height){width=e.width;height=e.height;clear();}
     if(k<.5&&prepared<2){
       if(!prepared)e.post.prepareLocal(mesh);else if(spray)e.post.prepareLocal(spray);
@@ -160,7 +163,7 @@ export function createIceLake(e,response){
     const base=CONFIG.environment.horizonY+z.pitch*.022+(e.vista?.018:0)-.117*smoothstep(z.environmentWeight,.04,.67)-.366;
     const final=lerp(.272,.235,vertical),lift=(final+.048-base)*k;
     line=Math.max(0,base+lift-.048)*smoothstep(k,0,.17);
-    const yaw=e.environment.shore(lift,reflection?line:-1,e.time,k);
+    const yaw=e.environment.shore(lift,reflection?line:-1,e.time,k,pan*aspect*.122);
     const hut=e.journey?.uniforms.uHut.value;
     const size=hut?.z??Math.max(.05-.013*vertical,24/height);
     const home=hut?.x??-aspect*lerp(.257,.398,vertical);
@@ -183,8 +186,9 @@ export function createIceLake(e,response){
     const x=px/width,y=(1-py/height)/line;
     if(!(line>0&&x>=0&&x<=1&&y>=0&&y<=1))return 'sky';
     const margin=Math.max(.009,1.2/(height*line));
-    if(y<shelf(x)+margin||y>far(x)-margin)return 'ice';
-    if(shore&&Math.min(rock(x,y,.087,.354,.067,.119),rock(x,y,.924,.235,.056,.095))<1.14)return 'rock';
+    const ledge=x+.39*u.uRoam.value;
+    if(y<shelf(ledge)+margin||y>far(x+.05*u.uRoam.value)-margin)return 'ice';
+    if(shore&&Math.min(rock(ledge,y,.087,.354,.067,.119),rock(ledge,y,.924,.235,.056,.095))<1.14)return 'rock';
     return 'water';
   }
   function touch(px,py,down,dx=0){

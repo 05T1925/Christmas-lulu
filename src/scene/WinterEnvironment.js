@@ -345,9 +345,9 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
 
   return {
     lookUp(value,echo=0){material.uniforms.uLookUp.value=value;material.uniforms.uEcho.value=echo;},
-    shore(lift=0,line=-1,time=0,t=0){
+    shore(lift=0,line=-1,time=0,t=0,pan=0){
       material.uniforms.uShore.value.set(lift,line,time,t);
-      material.uniforms.uYaw.value*=1-t;
+      material.uniforms.uYaw.value=material.uniforms.uYaw.value*(1-t)+pan;
       return material.uniforms.uYaw.value;
     },
     get enabled() { return enabled; },

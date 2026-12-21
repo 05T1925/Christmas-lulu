@@ -139,6 +139,7 @@ export function createStargaze(e){
     }
     const shore=lake?.amount||0;
     if(shore>0)cam.quaternion.multiply(lower.setFromAxisAngle(xAxis,-.036*shore));
+    if(lake?.pan)cam.rotateY(-lake.pan*.041*cam.aspect);
     cam.updateMatrixWorld();
     const strength=age<0?0:1-ease(age,3.91,6.95),title=ease(age,2.84,3.42)*(1-ease(age,4.61,6.66));
     const daylight=ease(t,.04,.76);
@@ -195,6 +196,7 @@ export function createStargaze(e){
     });
     on(layer,'pointermove',ev=>{
       if(lake?.drag(ev))return;
+      lake?.hover(ev);
       if(ev.pointerType==='mouse'&&!stroke&&sky&&!e.paused){
         const hot=(!wake.hidden||lake?.phase==='Lake'&&state==='Resting')&&Math.hypot(ev.clientX-sky.eye.x,ev.clientY-sky.eye.y)<=15;
         layer.classList.toggle('is-over',hot);
@@ -203,17 +205,19 @@ export function createStargaze(e){
       for(const v of ev.getCoalescedEvents?.()||[])hit(v.clientX,v.clientY);
       hit(ev.clientX,ev.clientY);
     });
-    on(layer,'pointerup',ev=>{if(lake?.drag(ev)){cancel();return;}if(ev.pointerId!==stroke?.id)return;hit(ev.clientX,ev.clientY);const lit=stroke.hit;cancel();if(lit)trigger();});
+    on(layer,'pointerup',ev=>{if(lake?.release(ev))return;if(lake?.drag(ev)){cancel();return;}if(ev.pointerId!==stroke?.id)return;hit(ev.clientX,ev.clientY);const lit=stroke.hit;cancel();if(lit)trigger();});
     for(const k of ['pointercancel','lostpointercapture','wheel'])on(layer,k,cancel);
     on(window,'keydown',ev=>{
       if(!active()||ev.ctrlKey||ev.metaKey||ev.altKey)return;
       if(ev.key==='Tab'||(ev.target instanceof HTMLButtonElement&&['Enter',' '].includes(ev.key)))return;
       ev.stopImmediatePropagation();ev.preventDefault();if(ev.repeat)return;
+      if(ev.key==='ArrowRight'&&lake?.right())return;
       if(ev.key==='Escape')leave();else if(ev.key==='Enter'){if(!lake?.key())trigger();}else if(ev.key===' '||ev.key.toLowerCase()==='p')e.togglePause();
     },true);
   }
   return {install,sync,enter,cancel,step,direct,pause(){cancel();if(active())ui();},
     get progress(){return progress;},get sill(){return sillPosition(progress);},get active(){return active();},
+    get forest(){return lake?.pan||0;},
     get needsFrame(){return !!lake?.alive;},get lakeAmount(){return lake?.amount||0;},
     presented(id,detail,lock){if(active()){photo?.presented(id,detail,lock);lake?.presented();}},
     diagnostics(){return {state,source,progress,age,rounds,receipt,readyAt,responded,photo:photo?.diagnostics(),lake:lake?.diagnostics(),stroke:!!stroke,shown:!label.hidden,...sky?.diagnostics()};},
