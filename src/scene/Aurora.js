@@ -64,7 +64,7 @@ function createStarField(scene, quality) {
   return { stars, material };
 }
 
-export function createAurora(scene, quality, { structureEnabled = true, veil } = {}) {
+export function createAurora(scene, quality, { structureEnabled = true, veil, folds = false } = {}) {
   // Independent layers: only veil=off removes the added panel. The original
   // structure flag continues to control FBM envelopes and their camera shear.
   const panel = veil === 'off' ? 0 : veil === 'wash' ? 1 : 2;
@@ -185,6 +185,30 @@ export function createAurora(scene, quality, { structureEnabled = true, veil } =
           float emphasis = (0.69+0.31*cos(fold*7.0+1.36))*quiet*falloff;
           vec3 skyTint = mix(vec3(0.006,0.058,0.055),vec3(0.024,0.025,0.061),smoothstep(0.011,0.146,h));
           color += skyTint*light*emphasis*farSky;
+          ${folds ? /* glsl */ `
+          // A second sheet: its foot turns in the wind while the upper rays fan out.
+          float wing = smoothstep(.075,.26,abs(uv.x-.5))*falloff*farSky;
+          if (wing > .001) {
+            float sweep = u + .027*uWindShear - .067*t;
+            float eddy = noise(vec2(5.7*sweep+7.4,.43*t+5.1));
+            float turn = sweep + .057*(eddy-.5) + .019*sin(16.*u+1.16*t+eddy*3.);
+            float bend = noise(vec2(11.*turn-2.5, .67*t+2.));
+            float root = mix(hem,.733-.065*turn,.34) + .063 + .102*(eddy-.5) + .050*(bend-.45)
+                       + .028*cos(12.*fold+.63*t+2.7*bend);
+            float rise = view.y-root;
+            float spread = .12 + .092*bend + .052*density;
+            float tilted = turn - rise*(.10+.34*u+.12*(eddy-.5)) + .053*rise*rise;
+            float flute = noise(vec2(tilted*42.+2.1*bend,7.+1.23*t));
+            float silk = noise(vec2(tilted*125.+1.8*flute+.74*t,3.4+rise*.8));
+            float plume = smoothstep(-.016,.012,rise)*(1.-smoothstep(.008,spread,rise));
+            float stream = (.15+.61*flute+.33*silk)*(.39+.61*smoothstep(.1,.85,eddy+.27*fine));
+            stream += .24*smoothstep(.49,.84,flute)*smoothstep(.34,.79,silk);
+            float hemLight = exp(-abs(rise)*105.)*(.23+.31*bend);
+            float breath = .90+.10*sin(1.72*t+turn*11.+flute*1.2);
+            vec3 ribbon = mix(vec3(.009,.084,.066),vec3(.019,.052,.078),smoothstep(.008,.115,rise));
+            ribbon = mix(ribbon,vec3(.037,.026,.075),smoothstep(.065,.18,rise)*(.48+.45*bend));
+            color += ribbon * (plume*stream+hemLight) * wing * breath;
+          }` : ''}
         }
         gl_FragColor = vec4(color, 1.0);
       }
@@ -221,6 +245,7 @@ export function createAurora(scene, quality, { structureEnabled = true, veil } =
     getDiagnostics() {
       return {
         structureEnabled,
+        folds,
         veil: ['off','wash','fold'][panel],
         veilWeight: panel ? THREE.MathUtils.smoothstep(material.uniforms.uEnvironmentWeight.value,.18,.85) : 0,
         intensity: material.uniforms.uIntensity.value,

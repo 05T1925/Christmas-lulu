@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 
-export function createWinterEnvironment(scene, { enabled = true, worldSnow = false, vista = false } = {}) {
+export function createWinterEnvironment(scene, { enabled = true, worldSnow = false, vista = false, moonlit = false } = {}) {
   const settings = CONFIG.environment;
   const material = new THREE.ShaderMaterial({
     uniforms: {
       uAspect: { value: 1 },
+      uMoon: { value: 0 },
       uYaw: { value: 0 },
       uPitch: { value: CONFIG.camera.defaultPitch },
       uWeight: { value: 1 },
@@ -32,6 +33,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
     `,
     fragmentShader: /* glsl */ `
       uniform float uAspect;
+      uniform float uMoon;
       uniform float uYaw;
       uniform float uPitch;
       uniform float uWeight;
@@ -72,6 +74,26 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
         outAlpha = alpha + underAlpha * (1.0 - alpha);
         return (layer * alpha + under * underAlpha * (1.0 - alpha)) / max(outAlpha, 0.0001);
       }
+      // Crease ridges kept in the coordinates of each existing mountain range.
+      float crag(float x) {
+        float i = floor(x);
+        return mix(hash(i), hash(i + 1.), fract(x));
+      }
+      float snowLight(float x, float depth, float slope, float scale) {
+        float shelf = noise(13.*x+6.7);
+        // Only use the exact facet normal at the crest. Deeper snow drifts
+        // along continuous, inclined gullies rather than vertical polygon seams.
+        float face = noise(x*17.+4.2);
+        float lee = mix(face,smoothstep(-.36,.41,slope),.64*exp(-max(depth,0.)*180.));
+        float chute = x + depth*(.36 + .82*face) + .003*noise(x*38.+depth*37.);
+        float cuts = crag(chute*53.+shelf*1.6) * .60 + crag(chute*119.-depth*22.) * .40;
+        float shape = .06 + .60*shelf + .63*cuts + .29*lee;
+        float reach = scale*(.003+.039*smoothstep(.52,1.25,shape));
+        float cap = 1.-smoothstep(reach*.26,reach+.003,depth);
+        float powder = smoothstep(.42,.84,shape) * (.21+.49*lee+.30*cuts);
+        float facet = smoothstep(.38,.78,cuts)*exp(-max(depth,0.)*36.);
+        return cap*powder + facet*.25;
+      }
       float firTree(vec2 p, float height, float seed) {
         float y = p.y / height;
         if (y <= 0.0 || y >= 1.0) return 0.0;
@@ -95,12 +117,25 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
         // L1：三条山脊。越远越淡、越软，视差也越小。
         float farX = x + uYaw * 0.18;
         float farHeight = horizon + 0.032 + ridge(farX, 2.1) * 0.092;
-        float farMask = softBelow(uv.y, farHeight, 0.007) * smoothstep(horizon - 0.14, horizon - 0.012, uv.y);
+        float portrait = 1.-smoothstep(.59,1.2,uAspect);
+        float wing = smoothstep(mix(.098,.16,portrait),mix(.264,.32,portrait),abs(uv.x-uContact.x));
+        float moon = wing * uVista * uMoon;
+        float crown = mix(1.,.70,smoothstep(1.86,2.45,uAspect));
+        // Both the silhouette and its snow use the same displaced height.
+        if (moon > 0.) {
+          float p = farX * (1.+.63*portrait);
+          farHeight += moon*crown*(.049*(crag(p*7.2+4.6)-.30) + .016*(crag(p*22.+9.)-.5) + .004*(crag(p*81.)-.5));
+        }
+        float farMask = softBelow(uv.y, farHeight, mix(.007,.0021,moon)) * smoothstep(horizon - 0.14, horizon - 0.012, uv.y);
         color = composite(color, alpha, mix(uHorizonColor, uMountainFar, 0.64), farMask * uMountainOpacity * 0.46, alpha);
 
         float midX = x + uYaw * 0.34;
         float midHeight = horizon + 0.012 + ridge(midX, 7.4) * 0.070;
-        float midMask = softBelow(uv.y, midHeight, 0.005) * smoothstep(horizon - 0.10, horizon - 0.006, uv.y);
+        if (moon > 0.) {
+          float p = midX * (1.+.44*portrait);
+          midHeight += moon*crown*(.038*(crag(p*9.3-3.7)-.38) + .011*(crag(p*34.+13.)-.5));
+        }
+        float midMask = softBelow(uv.y, midHeight, mix(.005,.0016,moon)) * smoothstep(horizon - 0.10, horizon - 0.006, uv.y);
         color = composite(color, alpha, mix(uHorizonColor, uMountainFar, 0.82), midMask * uMountainOpacity * 0.64, alpha);
 
         float nearX = x + uYaw * 0.53;
@@ -108,6 +143,27 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
         float nearMask = softBelow(uv.y, nearHeight, 0.0035) * smoothstep(horizon - 0.072, horizon - 0.002, uv.y);
         color = composite(color, alpha, uMountainNear, nearMask * uMountainOpacity * 0.62, alpha);
 
+        // Derivatives stay outside the spatial branch. Near slopes cut off the lit gullies.
+        float dx = max(.00001,dFdx(x));
+        vec2 slopes = dFdx(vec2(farHeight,midHeight))/dx;
+        if (moon > 0. && uv.y > horizon-.055 && uv.y < horizon+.20) {
+          float farOpen = farMask*(1.-midMask)*(1.-nearMask);
+          float midOpen = midMask*(1.-nearMask);
+          float farD = farHeight-uv.y, midD = midHeight-uv.y;
+          float farIce = snowLight(farX,farD,slopes.x,.97*crown);
+          float midIce = snowLight(midX+7.2,midD,slopes.y,1.2*crown);
+          float shoulder = smoothstep(.14,.85,noise(farX*8.+17.));
+          float cornice = exp(-max(farD,0.)*155.) * (.24+.76*shoulder);
+          vec3 farFace = vec3(.013,.026,.043) + vec3(.071,.112,.149)*(farIce+.36*cornice);
+          vec3 midFace = vec3(.004,.010,.017) + vec3(.083,.137,.174)*midIce;
+          // Dissolve the lower rock faces into irregular banks above the treeline.
+          farFace *= 1.-smoothstep(.018,.115,farD);
+          midFace *= 1.-smoothstep(.010,.068,midD);
+          float valley = (uv.y-midHeight+.013+.012*(noise(midX*6.)-.5)) / .026;
+          float haze = exp(-valley*valley)*(.32+.68*noise(farX*6.1+2.3))*(1.-nearMask);
+          float foot = smoothstep(horizon-.046,horizon-.004,uv.y);
+          color += moon*foot*(farOpen*farFace+midOpen*midFace+haze*vec3(.012,.022,.032));
+        }
         // 中景薄雾只在地平线下方断续出现，近景和阅读区保持清晰。
         float mistNoise = noise(x * 3.4 + uv.y * 18.0 + uYaw * 0.15);
         float mistBand = exp(-pow((uv.y - horizon + 0.035) / 0.030, 2.0));
@@ -199,6 +255,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
         worldSnow,
         visible: mesh.visible,
         weight: Number(weight.toFixed(4)),
+        moonlight: material.uniforms.uMoon.value,
         layers: ['horizon-light', 'three-mountain-ridges', 'sparse-fir-line', 'continuous-snowfield', 'contact-light-and-shadow', 'broken-depth-mist', 'sparse-snow-glints', 'existing-near-dust-and-snow'],
         sharedDrawCalls: mesh.visible ? 1 : 0,
         contact: {
@@ -216,6 +273,8 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
       weight = zoom.environmentWeight;
       mesh.visible = enabled && weight > 0.002;
       material.uniforms.uWeight.value = weight;
+      const { tree, detail } = CONFIG.camera.presets;
+      material.uniforms.uMoon.value = moonlit ? 1 - THREE.MathUtils.smootherstep(zoom.zoom, tree, detail) : 0;
       material.uniforms.uYaw.value = zoom.yaw;
       material.uniforms.uPitch.value = zoom.pitch;
       material.uniforms.uGather.value = gather;

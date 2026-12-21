@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CONFIG, selectQuality } from '../config.js';
+import { installLastCard } from './LastCard.js';
 import { smootherstep } from '../utils/random.js';
 import { createTree } from '../scene/Tree.js';
 import { createGround } from '../scene/Ground.js';
@@ -31,6 +32,8 @@ export class Experience {
     this.fontDecision = fontDecision;
     this.markBoot = markBoot || (() => {});
     this.params = new URLSearchParams(window.location.search);
+    const mode = this.params.get('look')?.toUpperCase();
+    this.look = ['A', 'B', 'C', 'F'].includes(mode) ? mode : 'NEW';
     this.landscapeDirection = this.params.get('landscape-direction') !== 'off';
     const requestedTreeStyle = this.params.get('tree-style');
     const requestedCrystalStyle = this.params.get('crystal-style');
@@ -102,6 +105,7 @@ export class Experience {
     this.camera = new THREE.PerspectiveCamera(CONFIG.camera.fov, 1, CONFIG.camera.near, CONFIG.camera.far);
     this.aurora = createAurora(this.scene, this.quality, {
       structureEnabled: this.params.get('aurora-structure') !== 'off', veil: this.params.get('veil'),
+      folds: this.look === 'C' || this.look === 'NEW',
     });
     const ink = this.params.get('ink');
     this.letter = createLetterReading({
@@ -112,7 +116,10 @@ export class Experience {
     const worldSnow = this.params.get('snowfield') !== 'off';
     const relief = this.params.get('relief');
     this.relief = !worldSnow || relief === 'off' ? 0 : relief === 'shade' ? 1 : 2;
-    this.environment = createWinterEnvironment(this.scene, { enabled: this.params.get('env') !== 'off', worldSnow, vista: this.vista });
+    this.environment = createWinterEnvironment(this.scene, {
+      enabled: this.params.get('env') !== 'off', worldSnow, vista: this.vista,
+      moonlit: this.look === 'B' || this.look === 'NEW',
+    });
     this.snowfield = createSnowfield(this.scene, {
       enabled: worldSnow,
       wind: this.wind.state,
@@ -177,6 +184,17 @@ export class Experience {
     if (this.reviewZoom) this.interaction.setReviewZoom(this.reviewZoom);
     this.setupReadingPanel();
     this.setupPostcard();
+    this.viewingCard = false;
+    if (this.look === 'F' || this.look === 'NEW') {
+      this.keepsake = installLastCard(this.readingPanel, {
+        busy: () => this.postcardSaving || this.failed || this.disposed,
+        onView: open => {
+          this.viewingCard = open;
+          if (open) this.stop();
+          else this.start(); // requestRender respects pause, reduced motion and visibility.
+        },
+      });
+    }
 
     this.resize();
     this.post = createPostProcessing(this.renderer, this.scene, this.camera, this.width, this.height, this.pixelRatio);
@@ -381,6 +399,7 @@ export class Experience {
       anchor.click();
       anchor.remove();
       this.postcardDownloadCount += 1;
+      this.keepsake?.remember(result);
       this.lastPostcard = { width: result.width, height: result.height, filename: result.filename, text: result.text, titleSource: result.titleSource };
       if (this.saveStatus) this.saveStatus.textContent = '已生成 PNG 下载';
       this.announcer.textContent = '已生成当前画面的 PNG 明信片下载';
@@ -684,7 +703,7 @@ export class Experience {
 
   requestRender(inputAt) {
     if (typeof inputAt === 'number') this.pendingInputAt = inputAt;
-    if (this.raf !== null || this.disposed || this.failed || document.hidden || this.paused) return;
+    if (this.raf !== null || this.disposed || this.failed || document.hidden || this.paused || this.viewingCard) return;
     this.lastNow = performance.now();
     this.raf = requestAnimationFrame((now) => this.frame(now));
   }
@@ -1050,6 +1069,7 @@ export class Experience {
   fail(error, message) {
     if (this.failed) return;
     this.failed = true;
+    this.keepsake?.dispose();
     this.failureReason = error?.message || String(error);
     if (this.openingPoster) this.openingPoster.hidden = false;
     this.stop();
@@ -1059,6 +1079,7 @@ export class Experience {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.keepsake?.dispose();
     this.stop();
     window.clearTimeout(this.readyTimer);
     this.longTaskObserver?.disconnect();
