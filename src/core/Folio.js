@@ -11,7 +11,7 @@ function matched(pin, last) {
   return null;
 }
 
-export function installFolio(panel, { busy, onView, onForget, album = false, memory }) {
+export function installFolio(panel, { busy, onView, onForget, album = false, memory, onTurn }) {
   const modal = document.createElement('dialog');
   if (!modal.showModal) return null;
   const save = panel.querySelector('#save-postcard'), status = panel.querySelector('#save-status');
@@ -160,6 +160,7 @@ export function installFolio(panel, { busy, onView, onForget, album = false, mem
   function flip() {
     if (!pair || !viewing) return;
     options(false); back = !back; paper.dataset.back = String(back);
+    onTurn?.();
     say('');
     const transition = leaf.getAnimations().find(a => a.transitionProperty === 'transform');
     if (motion.matches || !transition) { describe(); return; }

@@ -847,7 +847,7 @@ function createBranchShedding(volume, layer, group, enabled) {
   };
 }
 
-export function createTree(scene, quality, { spruce = false, starForm = 'A', starlight = false, branchesEnabled = false, rimeEnabled = true, sheddingEnabled = false, style = 'baseline', form = 'frost' } = {}) {
+export function createTree(scene, quality, { spruce = false, evening, starForm = 'A', starlight = false, branchesEnabled = false, rimeEnabled = true, sheddingEnabled = false, style = 'baseline', form = 'frost' } = {}) {
   const random = createRandom(CONFIG.seed);
   const group = new THREE.Group();
   scene.add(group);
@@ -869,7 +869,7 @@ export function createTree(scene, quality, { spruce = false, starForm = 'A', sta
   };
 
   const volume = createVolume(random, quality.tree.volume, palette, style, form);
-  const canopy = spruce ? makeSpruce(group, quality) : null;
+  const canopy = spruce ? makeSpruce(group, quality, evening) : null;
   canopy?.fit(volume,0);
   volume.spruce = !!canopy;
   volume.shedding = true;
@@ -995,7 +995,8 @@ export function createTree(scene, quality, { spruce = false, starForm = 'A', sta
         material.uniforms.uGather.value = gather;
         material.uniforms.uGlobalFade.value = globalFade * strips;
       }
-      star.update(time, gather, camera, globalFade, skyStory, sheddingOptions?.starLight);
+      const rays = sheddingOptions?.starLight ?? 0;
+      star.update(time, gather, camera, globalFade, skyStory, evening ? rays*(1+.22*evening.warmth) : rays);
       microdetail.update(time, gather, camera, microDetail * globalFade, semanticZoom);
       if (sheddingOptions?.wind) shedding.update(time, sheddingOptions.wind, Boolean(sheddingOptions.allow), camera);
     },

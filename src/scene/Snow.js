@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { createRandom } from '../utils/random.js';
 import { createSignatureSnow } from './SignatureSnow.js';
 
-function createSnowLayer(random, count, layer, index, shapeEnabled, valley) {
+function createSnowLayer(random, count, layer, index, shapeEnabled, valley, evening) {
   const positions = [], sizes = [], speeds = [], phases = [], alphas = [], drifts = [], shapes = [], rolls = [];
   for (let particle = 0; particle < count; particle += 1) {
     positions.push(
@@ -39,6 +39,7 @@ function createSnowLayer(random, count, layer, index, shapeEnabled, valley) {
 
   const material = new THREE.ShaderMaterial({
     uniforms: {
+      ...evening?.uniforms,
       uTime: { value: 0 },
       uPixelRatio: { value: 1 },
       uSizeScale: { value: 1 },
@@ -78,7 +79,7 @@ function createSnowLayer(random, count, layer, index, shapeEnabled, valley) {
       varying float vNear;
       varying float vShapeType;
       varying float vShapeWeight;
-      varying float vRoll;
+      varying float vRoll;${evening ? '\n      uniform vec4 uDusk; uniform float uFarView; varying float vCrown;' : ''}
       void main() {
         vec3 p = position;
         float phase = aPhase * 6.2831853;
@@ -99,7 +100,9 @@ function createSnowLayer(random, count, layer, index, shapeEnabled, valley) {
         float viewNear = 1.0 - smoothstep(5.5, 16.5, depth);
         vNear = mix(step(2.5, position.z), viewNear, uShapeEnabled);
         vShapeType = aShape;
-        vRoll = aRoll;
+        vRoll = aRoll;${evening ? `
+        vAlpha*=mix(1.,${['.52','1.17','.85'][index]},uDusk.y*uFarView);
+        vCrown=(1.-smoothstep(.54,2.12,length(p.xz)))*smoothstep(-1.9,2.4,p.y)*uDusk.w*uFarView;` : ''}
         ${valley ? `
           vec2 ndc = gl_Position.xy/max(.001,gl_Position.w);
           vRoll += uTime*(.28+aPhase*.43);
@@ -115,7 +118,7 @@ function createSnowLayer(random, count, layer, index, shapeEnabled, valley) {
       varying float vNear;
       varying float vShapeType;
       varying float vShapeWeight;
-      varying float vRoll;
+      varying float vRoll;${evening ? '\n      uniform vec4 uDusk; uniform float uFarView; varying float vCrown;' : ''}
       float segmentStroke(vec2 p, vec2 a, vec2 b, float width) {
         vec2 pa = p - a, ba = b - a;
         float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
@@ -161,7 +164,9 @@ function createSnowLayer(random, count, layer, index, shapeEnabled, valley) {
         softAlpha *= 1.1-.48*smoothstep(.20,.55,spin);` : ''}
         float alpha = mix(softAlpha, shapeAlpha, vShapeWeight);
         if (alpha < 0.0015) discard;
-        gl_FragColor = vec4(vec3(0.78, 0.88, 0.94), alpha);
+        ${evening ? `
+        vec3 silver=mix(vec3(.78,.88,.94),vec3(.62,.82,1.),uDusk.y*uFarView);
+        gl_FragColor=vec4(mix(silver,vec3(1.,.85,.68),vCrown),alpha);` : 'gl_FragColor = vec4(vec3(0.78, 0.88, 0.94), alpha);'}
       }
     `,
     transparent: true,
@@ -175,10 +180,10 @@ function createSnowLayer(random, count, layer, index, shapeEnabled, valley) {
   return { points, material, raw: { positions, sizes, speeds, phases, alphas, drifts, shapes, rolls }, index };
 }
 
-export function createSnow(scene, quality, { shapeEnabled = true, crystalStyle = 'baseline', entry, fullShader, filigree, valley = false } = {}) {
+export function createSnow(scene, quality, { shapeEnabled = true, crystalStyle = 'baseline', entry, fullShader, filigree, valley = false, evening } = {}) {
   const random = createRandom(CONFIG.seed ^ 0xbb67ae85);
   const layers = CONFIG.snow.layers.map((layer, index) => {
-    const result = createSnowLayer(random, quality.snow[index], layer, index, shapeEnabled, valley);
+    const result = createSnowLayer(random, quality.snow[index], layer, index, shapeEnabled, valley, evening);
     scene.add(result.points);
     return result;
   });

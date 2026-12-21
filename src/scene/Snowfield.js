@@ -21,7 +21,7 @@ function creekMaskAt(x, z, weight, enabled) {
   return Math.min(1, body * broken + edge * 0.55) * smooth(0.04, 0.14, weight);
 }
 
-export function createSnowfield(scene, { enabled = false, wind, creekEnabled = true, reflectionEnabled = true, afterglowEnabled = true, vista = false, relief = 0, valley = false, groundLight = false } = {}) {
+export function createSnowfield(scene, { enabled = false, wind, creekEnabled = true, reflectionEnabled = true, afterglowEnabled = true, vista = false, relief = 0, valley = false, evening, groundLight = false } = {}) {
   const geometry = new THREE.PlaneGeometry(36, 36, 48, 48);
   geometry.rotateX(-Math.PI / 2);
   const positions = geometry.getAttribute('position');
@@ -50,6 +50,7 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
       uVista: { value: vista ? 1 : 0 },
       uShelter: { value: 0 },
       uDrifts: { value: relief === 2 ? 1 : 0 },
+      ...evening?.uniforms,
       uBounce: { value: new THREE.Vector4() }, // amplitude, first line, CSS width/height
       uCrystalGuard: { value: new THREE.Vector3() },
       uFoot: { value: new THREE.Vector2() },
@@ -79,7 +80,7 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
       uniform float uVista;
       uniform float uShelter;
       uniform float uDrifts;
-      uniform vec4 uBounce;
+      ${evening ? 'uniform vec4 uDusk; uniform float uFarView;\n      ' : ''}uniform vec4 uBounce;
       uniform vec3 uCrystalGuard;
       uniform vec2 uFoot;
       varying vec4 vClip;
@@ -196,7 +197,11 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
         float sparkle = .76+.24*banks+.064*fine+.18*ridge+.26*lip;
         float underBranches = exp(-dot((p-vec2(.07,1.06))*vec2(.68,1.64),(p-vec2(.07,1.06))*vec2(.68,1.64)));
         color = (color*.88 + ambient*sparkle)*(1.-clamp(.62*umbra+.19*imprint+.46*underBranches,0.,.91)*uShelter);
-        ` : ''}
+        ` : ''}${evening ? `
+        vec3 shadowSnow=color*vec3(.215,.304,.46);
+        float glancingMoon=smoothstep(.33,.89,banks+.27*ridge+.23*lip);
+        shadowSnow+=vec3(.009,.021,.038)*glancingMoon*(1.-umbra)*(.7+.3*fine);
+        color=mix(color,shadowSnow,uDusk.y*uFarView);` : ''}
         float alpha = farFade * uWeight * (0.42 + 0.26*shade + 0.10*lip);
         if (alpha < 0.002) discard;
         gl_FragColor = vec4(color, alpha);

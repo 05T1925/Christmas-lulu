@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 import { createRandom } from '../utils/random.js';
 
-function createStarField(scene, quality, valley) {
+function createStarField(scene, quality, valley, evening) {
   const random = createRandom(CONFIG.seed ^ 0x3c6ef372);
   const positions = [], sizes = [], alphas = [], phases = [], colors = [];
   const starPalette = ['#9db3c3', '#c6d3d8', '#acbdd0'].map((hex) => new THREE.Color(hex));
@@ -27,9 +27,9 @@ function createStarField(scene, quality, valley) {
   geometry.setAttribute('aPhase', new THREE.Float32BufferAttribute(phases, 1));
   geometry.setAttribute('aColor', new THREE.Float32BufferAttribute(colors, 3));
   const material = new THREE.ShaderMaterial({
-    uniforms: { uTime: { value: 0 }, uPixelRatio: { value: 1 }, uEnvironmentWeight: { value: 1 } },
+    uniforms: { ...evening?.uniforms, uTime: { value: 0 }, uPixelRatio: { value: 1 }, uEnvironmentWeight: { value: 1 } },
     vertexShader: /* glsl */ `
-      attribute float aSize;
+      ${evening ? 'uniform vec4 uDusk; uniform float uFarView;\n      ' : ''}attribute float aSize;
       attribute float aAlpha;
       attribute float aPhase;
       attribute vec3 aColor;
@@ -45,7 +45,15 @@ function createStarField(scene, quality, valley) {
         float horizonExtinction = mix(0.18, 1.0, smoothstep(-1.0, 2.4, position.y));
         float twinkle = 0.90 + 0.10 * sin(uTime * (0.13 + aPhase * 0.11) + aPhase * 19.0);
         vAlpha = aAlpha * twinkle * horizonExtinction * mix(0.12, 1.0, uEnvironmentWeight);
-        vColor = aColor;
+        vColor = aColor;${evening ? `
+        vec2 screen=.5+.5*gl_Position.xy/max(.001,gl_Position.w);
+        float breathing=.9+.10*cos(aPhase*51.+uTime*(.24+.23*aPhase));
+        float sky=smoothstep(.485,.69,screen.y)*(.26+.74*smoothstep(.02,.158,abs(screen.x-.5)));
+        float night=uDusk.z*uFarView;
+        float calm=1.-.43*exp(-pow(abs(screen.x-.23)*4.7,2.));
+        vAlpha*=mix(1.,(.75+sky*(2.3+1.52*aPhase)*calm)*breathing,night);
+        gl_PointSize*=1.+.47*night*sky;
+        ` : ''}
       }
     `,
     fragmentShader: /* glsl */ `
@@ -69,13 +77,14 @@ function createStarField(scene, quality, valley) {
   return { stars, material };
 }
 
-export function createAurora(scene, quality, { structureEnabled = true, veil, folds = false, valley = false } = {}) {
+export function createAurora(scene, quality, { structureEnabled = true, veil, folds = false, valley = false, evening } = {}) {
   // Independent layers: only veil=off removes the added panel. The original
   // structure flag continues to control FBM envelopes and their camera shear.
   const panel = veil === 'off' ? 0 : veil === 'wash' ? 1 : 2;
   const material = new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
+      ...evening?.uniforms,
       uAspect: { value: 1 },
       uIntensity: { value: CONFIG.aurora.intensity },
       uSpeed: { value: CONFIG.aurora.speed },
@@ -99,7 +108,7 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
     `,
     fragmentShader: /* glsl */ `
       uniform float uTime;
-      uniform float uAspect;
+      uniform float uAspect;${evening ? '\n      uniform vec4 uDusk; uniform float uFarView; uniform float uTrail;' : ''}
       uniform float uIntensity;
       uniform float uSpeed;
       uniform float uScale;
@@ -177,7 +186,10 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
         if (uVeil > 0.5 && farSky > 0.0 && uv.y > 0.49) {
           float t = uTime * 0.047;
           vec2 view = uv + uViewDirection * vec2(0.045,0.028);
-          float u = (view.x-0.5)*clamp(uAspect,0.79,1.48) + 0.025*uWindShear;
+          float u = (view.x-0.5)*clamp(uAspect,0.79,1.48) + 0.025*uWindShear;${evening?.flags.aurora ? `
+          float spreadOut = uDusk.z*uFarView;
+          u-=spreadOut*(.083*u+.047*tanh(u*8.));
+          view.y+=spreadOut*(.019-.079*u-.019*noise(vec2(u*5.,.43*t)));` : ''}
           float fold = u + 0.038*sin(13.0*u-t) + 0.014*sin(27.0*u+1.8*t);
           float hem = 0.681-0.165*fold + 0.060*sin(6.5*fold-0.75+t) + 0.026*cos(15.0*fold+0.68*t);
           float h = view.y - hem;
@@ -228,9 +240,34 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
           float sweep = .15+.97*exp(-pow(abs(uv.x-.25)*3.7,2.));
           float veil = dot(light,vec3(.26,.62,.32));
           vec3 dye = mix(vec3(.21,1.16,1.29),vec3(.92,.76,1.31),smoothstep(.66,.92,uv.y+.09*uv.x));
-          vec3 glow = dye*veil*sweep*(.89+.12*sin(x*1.82+uTime*.12));
+          vec3 glow = dye*veil*sweep*(.89+.12*sin(x*1.82+uTime*.12));${evening ? `
+          float heightMix=smoothstep(.43,.91,uv.y);
+          float cooling=mix(uDusk.y,uDusk.x,heightMix);
+          vec3 indigo=mix(vec3(.021,.043,.104),vec3(.0016,.0034,.0135),heightMix);
+          indigo+=vec3(.026,.033,.046)*exp(-pow(abs(uv.y-.458)*8.,2.));
+          dusk+=vec3(.066,.023,.003)*exp(-pow(abs(uv.y-.47)*7.6,2.))*(1.-.65*uv.x);
+          dusk=mix(dusk,indigo,cooling);
+          `:''}${evening?.flags.aurora ? `
+          float silkNight=uDusk.z*uFarView;
+          vec3 faint=.68*glow;
+          float bank=smoothstep(.055,.27,abs(uv.x-.50));
+          float purples=smoothstep(.67,.9,uv.y+.123*uv.x+.04*sin(x*4.7-uTime*.057));
+          vec3 pure=mix(vec3(.18,1.20,1.19),vec3(.79,.60,1.29),purples);
+          vec3 blueFire=veil*pure*(.23+bank*(1.21+1.38*sweep));
+          glow=mix(faint,blueFire,silkNight);` : ''}
           color = mix(color,dusk+glow,smoothstep(.025,.59,uEnvironmentWeight));
-        }
+        }${evening?.flags.meteor ? `
+        // A single distant streak in the dark break between curtains.
+        if(uTrail>=0.) {
+          vec2 path=vec2(.127*clamp(uAspect,.55,1.),-.057);
+          vec2 d=(uv-vec2(.661,.874))*vec2(uAspect,1.)-path*uTrail;
+          vec2 dir=normalize(path);
+          float behind=-dot(d,dir),side=abs(dot(d,vec2(-dir.y,dir.x)));
+          float w=max(.00052, .59*dFdy(vUv.y));
+          float tail=exp(-side*side/(w*w))*smoothstep(-w,w,behind)*(1.-smoothstep(.0,.045,behind));
+          float glint=exp(-dot(d,d)/(3.2*w*w));
+          color+=vec3(.72,.83,.96)*(.57*glint+.22*tail)*smoothstep(0.,.17,uTrail)*(1.-smoothstep(.52,.99,uTrail));
+        }` : ''}
         gl_FragColor = vec4(color, 1.0);
       }
     `,
@@ -241,7 +278,7 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
   sky.frustumCulled = false;
   sky.renderOrder = -1000;
   scene.add(sky);
-  const starField = createStarField(scene, quality, valley);
+  const starField = createStarField(scene, quality, valley, evening);
   const viewDirection = new THREE.Vector3();
 
   return {

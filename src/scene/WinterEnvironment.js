@@ -1,10 +1,13 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config.js';
+import { glade, trees } from './Glade.js';
 
-export function createWinterEnvironment(scene, { enabled = true, worldSnow = false, vista = false, moonlit = false, valley = false } = {}) {
+export function createWinterEnvironment(scene, { enabled = true, worldSnow = false, vista = false, moonlit = false, valley = false, evening } = {}) {
   const settings = CONFIG.environment;
   const material = new THREE.ShaderMaterial({
     uniforms: {
+      ...evening?.uniforms,
+      uCssHeight: {value: 1},
       uAspect: { value: 1 },
       uMoon: { value: 0 },
       uValley: { value: valley ? 1 : 0 },
@@ -121,7 +124,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
         shape*=smoothstep(-.32,.07,t)*smoothstep(.11,.39,bank+.36*hsh);
         return vec2(shape,shape*smoothstep(.58,.9,twig)*(.36+.64*hsh));
       }
-      void main() {
+      ${evening ? glade : ''}void main() {
         float horizon = uHorizon + uPitch * 0.022 + uVista * 0.018;
         float valley = uValley*smoothstep(.04,.67,uWeight);
         horizon -= .117*valley;
@@ -257,7 +260,13 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
           float faces=(.18+.36*gullies+.29*noise(farX*31.+uv.y*5.))*mix(.37+.41*noise(farX*10.+uv.y*8.),smoothstep(-.55,.34,slopes.x),crest*.64);
           vec3 high = mix(ice*.67, fog, .12+.18*crest+.36*faces)+vec3(.155,.174,.19)*filigree;
           vec3 middle=vec3(.057,.083,.143)+vec3(.128,.156,.201)*snowLight(midX+7.2,midHeight-uv.y,slopes.y,1.4);
-          vec3 mountain=mix(fog,high,farMask);
+          ${evening?`
+          float night=uDusk.y;
+          ice=mix(ice,vec3(.027,.058,.113),night);
+          fog=mix(fog,vec3(.047,.080,.146),night);
+          high=mix(high,vec3(.016,.033,.067)+vec3(.019,.033,.052)*faces+vec3(.072,.106,.154)*filigree,night);
+          middle*=mix(vec3(1.),vec3(.215,.325,.47),night);
+          `:''}vec3 mountain=mix(fog,high,farMask);
           mountain=mix(mountain,middle,midMask);
           mountain=mix(mountain,vec3(.025,.047,.088),nearMask);
           float haze=exp(-pow(abs(y-.018+.017*noise(midX*4.))*16.,2.));
@@ -274,8 +283,15 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
           twilight*=1.-clamp(.85*shadeBelow+.64*snowShadow,0.,.94)*uGather;
           twilight+=vec3(.030,.044,.055)*smoothstep(.14,.88,noise(nearX*9.+7.))
             *exp(-pow(abs(baseContact.y+.056+.012*noise(nearX*8.))*72.,2.));
-          mountain=mix(mountain,twilight,groundLevel);
-          if(y>-.14 && y<.245){
+          ${evening?`
+          float depthY=max(0.,floorEdge-uv.y);
+          float trough=midX+uAspect*mix(.257,.398,portrait)-depthY*(.63+.27*noise(nearX*7.))+.015*sin(depthY*32.);
+          float bankLight=exp(-pow(abs(trough)/(.026+depthY*.64),2.))*(1.-smoothstep(.028,.205,depthY));
+          twilight+=vec3(.028,.031,.052)*bankLight*(.45+.36*wind+.38*broadDrift);
+          twilight=mix(twilight,twilight*vec3(.171,.231,.348)+vec3(.004,.009,.017)*bankLight,night);
+          mountain*=1.-.44*nearMask*night;
+          `:''}mountain=mix(mountain,twilight,groundLevel);
+          if(y>-.14 && y<.245){${evening ? trees(evening.flags) : `
             float quiet=.56+.44*valleyWing;
             float rowY=floorEdge+.006+.012*noise(midX*12.7);
             vec2 distant=timber(midX,uv.y-rowY,66.,.062*bank,37.);
@@ -286,7 +302,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
             mountain=mix(mountain,vec3(.03,.054,.104)+.039*pines.y,pines.x*quiet);
             mountain=mix(mountain,vec3(.009,.02,.045)+vec3(.035,.045,.068)*groups.y,groups.x*quiet*.96);
             float lowMist=exp(-pow(abs(uv.y-floorEdge+.025)*34.,2.));
-            mountain=mix(mountain,ice,.36*lowMist);
+            mountain=mix(mountain,ice,.36*lowMist);`}
           }
           float air=1.-smoothstep(farHeight-.006,farHeight+.028+.012*noise(farX*5.),uv.y);
           color=mix(color,mountain,valley*air);
@@ -352,6 +368,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
     },
     resize(width, height) {
       material.uniforms.uAspect.value = width / height;
+      material.uniforms.uCssHeight.value = height;
     },
     dispose() {
       mesh.geometry.dispose();

@@ -4,7 +4,7 @@ import { createRandom } from '../utils/random.js';
 
 // One mesh, shared physical anchors for the old particle population and the new boughs.
 // Nested, drooping sprays carry irregular snow pillows on top of a dark evergreen underside.
-export function makeSpruce(group, quality) {
+export function makeSpruce(group, quality, evening) {
   const rng = createRandom(CONFIG.seed ^ 0x17cf13), range = rng.range;
   const positions=[], tint=[], indices=[], shoots=[], tips=[], bases=[], fans=[];
   const V=THREE.Vector3, TAU=Math.PI*2, {baseY,height}=CONFIG.tree;
@@ -109,8 +109,8 @@ export function makeSpruce(group, quality) {
   geometry.setAttribute('aSpray',new THREE.Float32BufferAttribute(tint,3));
   geometry.setIndex(indices);geometry.computeVertexNormals();
   const mat=new THREE.ShaderMaterial({
-    uniforms:{uShow:{value:1},uAir:{value:new THREE.Vector2()},uDetach:{value:new THREE.Vector4(0,0,0,-1)}},
-    vertexShader:`attribute vec3 aSpray; uniform vec2 uAir; uniform vec4 uDetach; varying vec3 vTint; varying float vCoverage; varying vec3 vLocal;
+    uniforms:{...evening?.uniforms,uShow:{value:1},uAir:{value:new THREE.Vector2()},uDetach:{value:new THREE.Vector4(0,0,0,-1)}},
+    vertexShader:`${evening ? 'uniform vec4 uDusk; uniform float uFarView;\n' : ''}attribute vec3 aSpray; uniform vec2 uAir; uniform vec4 uDetach; varying vec3 vTint; varying float vCoverage; varying vec3 vLocal;
     void main(){
       vec3 p=position;
       float h=clamp((p.y+2.08)/4.85,0.,1.);
@@ -133,7 +133,14 @@ export function makeSpruce(group, quality) {
       vec3 wood=mix(vec3(.005,.011,.022),vec3(.027,.061,.084),max(0.,energy));
       vec3 powder=mix(vec3(.052,.089,.154),vec3(.71,.844,.98),pow(clamp(energy,0.,1.),1.7));
       vTint=mix(wood,powder,load)+vec3(.17,.104,.041)*smoothstep(.907,1.,h)*load;
-      vTint+=vec3(.34,.208,.113)*event*smoothstep(.16,.52,uDetach.w)*(1.-smoothstep(.64,1.81,uDetach.w));
+      ${evening ? `
+      float lunar = smoothstep(.35,1.04,key*.48+sun*.62)*ao;
+      vec3 blue=mix(wood*vec3(.46,.59,.71),powder*vec3(.46,.59,.79),load);
+      blue+=vec3(.126,.168,.205)*lunar*load*(.52+.46*tip);
+      vTint=mix(vTint,blue,uDusk.y*uFarView);
+      float tipLight=smoothstep(.845,1.,h)*load*(.46+.60*sun);
+      vTint+=vec3(.31,.174,.062)*uDusk.w*uFarView*tipLight;
+      ` : ''}vTint+=vec3(.34,.208,.113)*event*smoothstep(.16,.52,uDetach.w)*(1.-smoothstep(.64,1.81,uDetach.w));
       p.y=max(p.y,-2.255+.017*sin(p.x*5.+p.z));
       vLocal=position;vCoverage=h;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
     }`,

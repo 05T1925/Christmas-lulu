@@ -1,6 +1,6 @@
 import './quiet.css';
 
-export function installQuietMenu() {
+export function installQuietMenu(evening, onSky, sound) {
   const root=document.querySelector('.controls'), pause=document.getElementById('pause-toggle');
   const toggle=document.createElement('button'), box=document.createElement('div');
   const panel=document.getElementById('reading-panel'), reader=document.getElementById('reading-toggle');
@@ -16,6 +16,24 @@ export function installQuietMenu() {
   const closeReader=document.createElement('button');closeReader.id='close-reader';closeReader.type='button';label(closeReader,'关闭阅读');closeReader.textContent='×';panel.prepend(closeReader);
   root.prepend(pause,toggle,box);
   const abort=new AbortController(),listen=(n,t,f,o={})=>n.addEventListener(t,f,{...o,signal:abort.signal});
+  if(evening){
+    function action(id,path){
+      const b=document.createElement('button'); b.type='button'; b.className='atmosphere'; b.id=id;
+      b.innerHTML=`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg><span class="tool-caption"></span>`;
+      box.insertBefore(b, document.getElementById('zoom-in'));
+      return b;
+    }
+    const sky=action('night-toggle','M20.7 14.4A9 9 0 0 1 9.6 3.3a9 9 0 1 0 11.1 11.1ZM17 3v6m-3-3h6');
+    const refresh=()=>{sky.lastElementChild.textContent=evening.target?'回到暮色':'入夜';};
+    refresh();listen(sky,'click',()=>{onSky();refresh();});
+    const wind=action('sound-toggle','M2 8h10a3 3 0 1 0-3-3M3 12h16a2 2 0 1 0-2-2M5 16h8a2.5 2.5 0 1 1-2.5 2.5');
+    sound.subscribe(()=>{
+      wind.setAttribute('aria-pressed',String(sound.enabled));
+      wind.lastElementChild.textContent='风雪声 · '+(sound.fault?'不可用':sound.enabled?'开':'关');
+      wind.disabled=sound.fault;
+    });
+    listen(wind,'click',()=>sound.toggle());
+  }
   function show(value,focus=false){
     box.hidden=!value;toggle.setAttribute('aria-expanded',String(value));label(toggle,value?'收起操作菜单':'展开操作菜单');
     if(value){

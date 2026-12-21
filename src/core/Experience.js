@@ -3,6 +3,8 @@ import { CONFIG, selectQuality } from '../config.js';
 import { installLastCard } from './LastCard.js';
 import { installFolio } from './Folio.js';
 import { installQuietMenu } from './QuietMenu.js';
+import { createNightfall } from './Nightfall.js';
+import { createWinterSound } from './WinterSound.js';
 import { createViewMemory } from './ViewMemory.js';
 import { smootherstep } from '../utils/random.js';
 import { createTree } from '../scene/Tree.js';
@@ -47,6 +49,7 @@ export class Experience {
       memory: valley && this.params.get('memory') !== 'off',
     };
     document.body.classList.toggle('valley', this.valley.ui);
+    this.evening = this.valley.world && [null,'04'].includes(this.params.get('edition')) ? createNightfall(this.params) : null;
     this.edition = {
       card: next && this.params.get('card') !== 'off',
       star: next && this.params.get('star') !== 'off',
@@ -121,7 +124,7 @@ export class Experience {
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(CONFIG.camera.fov, 1, CONFIG.camera.near, CONFIG.camera.far);
-    this.aurora = createAurora(this.scene, this.quality, { valley: this.valley.world,
+    this.aurora = createAurora(this.scene, this.quality, { evening: this.evening, valley: this.valley.world,
       structureEnabled: this.params.get('aurora-structure') !== 'off', veil: this.params.get('veil'),
       folds: this.look === 'C' || this.look === 'NEW',
     });
@@ -134,11 +137,11 @@ export class Experience {
     const worldSnow = this.params.get('snowfield') !== 'off';
     const relief = this.params.get('relief');
     this.relief = !worldSnow || relief === 'off' ? 0 : relief === 'shade' ? 1 : 2;
-    this.environment = createWinterEnvironment(this.scene, { valley: this.valley.world,
+    this.environment = createWinterEnvironment(this.scene, { evening: this.evening, valley: this.valley.world,
       enabled: this.params.get('env') !== 'off', worldSnow, vista: this.vista,
       moonlit: this.look === 'B' || this.look === 'NEW',
     });
-    this.snowfield = createSnowfield(this.scene, { valley: this.valley.world,
+    this.snowfield = createSnowfield(this.scene, { evening: this.evening, valley: this.valley.world,
       enabled: worldSnow, groundLight: this.edition.groundLight,
       wind: this.wind.state,
       creekEnabled: this.params.get('creek') !== 'off',
@@ -148,8 +151,8 @@ export class Experience {
     });
     this.ground = createGround(this.scene, this.quality,this.valley.world);
     const starForm = this.valley.tree && this.edition.star ? (this.params.get('crown') || 'C') : 'A';
-    this.tree = createTree(this.scene, this.quality, { spruce: this.valley.tree, starForm, starlight: this.edition.star, branchesEnabled: this.params.get('crown-branches') === 'on', rimeEnabled: this.params.get('rime') === 'on', sheddingEnabled: this.params.get('branch-shedding') === 'on', style: this.treeStyle, form: this.branchForm });
-    this.snow = createSnow(this.scene, this.quality, { valley: this.valley.world,
+    this.tree = createTree(this.scene, this.quality, { spruce: this.valley.tree, evening: this.evening, starForm, starlight: this.edition.star, branchesEnabled: this.params.get('crown-branches') === 'on', rimeEnabled: this.params.get('rime') === 'on', sheddingEnabled: this.params.get('branch-shedding') === 'on', style: this.treeStyle, form: this.branchForm });
+    this.snow = createSnow(this.scene, this.quality, { evening: this.evening, valley: this.valley.world,
       shapeEnabled: this.params.get('snow-shapes') === 'on', crystalStyle: this.crystalStyle,
       entry: this.params.get('snow-entry') !== 'off', filigree: this.filigree, fullShader: this.reviewSeek && this.params.get('crystal-loop') === 'full',
     });
@@ -204,7 +207,12 @@ export class Experience {
       onRequestRender: () => this.requestRender(),
     });
     if (this.reviewZoom) this.interaction.setReviewZoom(this.reviewZoom);
-    if (this.valley.ui) this.disposeQuietMenu = installQuietMenu();
+    this.sound = this.evening && this.valley.ui ? createWinterSound(this) : null;
+    if (this.valley.ui) this.disposeQuietMenu = installQuietMenu(this.evening, () => {
+      const dark=this.evening.turn();
+      if(this.announcer)this.announcer.textContent=(dark?'入夜':'回到暮色')+(this.paused?'，继续播放后生效':'');
+      this.requestRender();
+    },this.sound);
     this.setupReadingPanel();
     this.setupPostcard();
     this.viewingCard = false;
@@ -213,11 +221,13 @@ export class Experience {
       const install = this.edition.card ? installFolio : installLastCard;
       this.keepsake = install(this.readingPanel, {
         album: this.valley.ui, memory: this.viewMemory,
+        onTurn: () => this.sound?.rustle('paper'),
         onForget: () => { this.postcardCache = this.lastPostcard = null; },
         busy: () => this.postcardSaving || this.failed || this.disposed,
         onView: open => {
           if (open) this.interaction.cutRecall();
           this.viewingCard = open;
+          this.sound?.sync();
           if (open) {
             if(this.reply.state==='returning')this.reply.state='idle';
             this.stop();
@@ -255,7 +265,17 @@ export class Experience {
       event.preventDefault();
       this.fail(new Error('WebGL context lost'), '图形上下文已中断。请关闭其他高负载页面后重新尝试。');
     };
-    this.onPageHide = (event) => { if (!event.persisted) this.dispose(); };
+    this.onPageHide = (event) => { if (!event.persisted) this.dispose(); else this.onFreeze(); };
+    this.onFreeze = () => {
+      if(!this.evening || this.disposed)return;
+      this.sleeping=true;
+      this.handleVisibility();
+    };
+    this.onThaw = () => {
+      if(!this.sleeping || this.disposed)return;
+      this.sleeping=false;
+      this.handleVisibility();
+    };
     this.pauseButton = document.getElementById('pause-toggle');
     this.onPauseButton = () => this.togglePause();
     this.pauseButton?.addEventListener('click', this.onPauseButton);
@@ -266,6 +286,11 @@ export class Experience {
     this.motionQuery.addEventListener?.('change', this.onMotionChange);
     canvas.addEventListener('webglcontextlost', this.onContextLost);
     window.addEventListener('pagehide', this.onPageHide);
+    if(this.evening){
+      document.addEventListener('freeze',this.onFreeze);
+      document.addEventListener('resume',this.onThaw);
+      window.addEventListener('pageshow',this.onThaw);
+    }
 
     this.announcer = document.getElementById('announcer');
     this.setupLongTaskObserver();
@@ -423,7 +448,9 @@ export class Experience {
         if (Number.isFinite(top)) printTop = Math.min(this.lightLayout.top,top);
       }
     }
+    const light = this.evening?.snapshot();
     const key = JSON.stringify({
+      light, reply: this.evening ? this.reply : undefined,
       layout, kind, printTop, star: this.tree.topStar.rays, bounce: this.lightCue.bounce,
       width: this.width, height: this.height, pixelRatio: this.pixelRatio,
       time: this.time, gather: this.gather, name: this.nameGather, sweep: this.nameSweep,
@@ -446,7 +473,7 @@ export class Experience {
     } finally {
       this.snowfield.setRoom(this.lightLayout.top);
     }
-    const result = { ...await pending, kind };
+    const result = { ...await pending, kind, light };
     if (!result.blob?.size || result.blob.type !== 'image/png') throw Error('图片生成失败，请重试');
     if (!this.disposed && !this.failed) {
       this.viewMemory?.bind(result,view);
@@ -477,7 +504,7 @@ export class Experience {
       anchor.remove();
       this.postcardDownloadCount += 1;
       const message = this.keepsake?.remember(result, ticket);
-      this.lastPostcard = { width: result.width, height: result.height, filename: result.filename, text: result.text, titleSource: result.titleSource };
+      this.lastPostcard = { width: result.width, height: result.height, filename: result.filename, text: result.text, titleSource: result.titleSource, light: result.light };
       if (this.saveStatus) this.saveStatus.textContent = message || '已生成 PNG 下载';
       this.announcer.textContent = '已生成当前画面的 PNG 明信片下载';
       this.postcardUrlTimer = window.setTimeout(() => {
@@ -656,6 +683,7 @@ export class Experience {
     this.interaction.cancelPointers();
     this.interaction.cutRecall();
     this.paused = !this.paused;
+    this.sound?.sync();
     if (this.paused) this.tour?.pause();
     document.body.classList.toggle('is-paused', this.paused);
     if (this.pauseButton) {
@@ -837,7 +865,7 @@ export class Experience {
 
   requestRender(inputAt) {
     if (typeof inputAt === 'number') this.pendingInputAt = inputAt;
-    if (this.raf !== null || this.disposed || this.failed || document.hidden || this.paused || this.viewingCard) return;
+    if (this.raf !== null || this.disposed || this.failed || document.hidden || this.sleeping || this.paused || this.viewingCard) return;
     this.lastNow = performance.now();
     this.raf = requestAnimationFrame((now) => this.frame(now));
   }
@@ -848,7 +876,8 @@ export class Experience {
   }
 
   handleVisibility() {
-    if (document.hidden) {
+    this.sound?.sync();
+    if (document.hidden || this.sleeping) {
       this.interaction.cancelPointers();
       this.stop();
     } else this.start();
@@ -922,7 +951,7 @@ export class Experience {
 
   frame(now) {
     this.raf = null;
-    if (this.disposed || this.failed || document.hidden || this.paused) return;
+    if (this.disposed || this.failed || document.hidden || this.sleeping || this.paused) return;
     const rawDelta = Math.max(0, (now - this.lastNow) / 1000);
     this.lastNow = now;
     const delta = Math.min(rawDelta, CONFIG.motion.maxDelta);
@@ -941,6 +970,7 @@ export class Experience {
         const opening = 1 - smootherstep(this.time / CONFIG.record.gatherEnd);
         zoom.environmentWeight = Math.max(zoom.environmentWeight, THREE.MathUtils.lerp(CONFIG.environment.scaleWeights[1][1], 1, opening));
       }
+      this.evening?.advance(this.ready && !this.freezeTime ? delta : 0,zoom.zoom,this.reducedMotion);
       const motionScale = this.reducedMotion ? 0 : 1;
       this.skyStory.update(this.storyProgress, this.camera, this.time);
       const skyState = this.skyStory.state;
@@ -956,7 +986,16 @@ export class Experience {
         * smootherstep((this.gather - .75) / .25) * (1 - smootherstep((zoom.zoom - .38) / .10));
       const ink = this.letter.update(this.time, zoom.zoom, this.reducedMotion, this.freezeTime, this.record || this.tour.active);
       this.snow.setInk(ink);
+      const replies = this.reply.count;
       this.advanceReply(ink,zoom);
+      if(this.evening){
+        this.evening.glimpse(this.time,zoom.settled && zoom.zoom<=.15 && !zoom.pointerCount &&
+          this.gather>.998 && this.nameGather>.998 && this.targetGather===1 &&
+          this.readingPanel.hidden && !this.tour.active && !zoom.recalling &&
+          ['idle','done'].includes(this.reply.state),this.reducedMotion||this.freezeTime||this.record);
+        this.sound?.update(this.wind.state,this.evening.amount,zoom.focusWeight);
+        if(this.reply.count>replies)this.sound?.rustle('powder');
+      }
       this.snow.update(this.time, this.camera, zoom.focusWeight, this.wind.state, reveal);
       this.interaction.updateActions();
       const blocked = this.record || this.tour.active || this.pureMode || !this.readingPanel.hidden || this.targetGather !== 1;
@@ -1118,6 +1157,7 @@ export class Experience {
         winter: { resonance: this.resonance, filigree: this.filigree && this.crystalStyle === 'window', relief: this.relief },
         letter: this.letter.diagnostics, inkFrame: this.snow.inkFrame,
         reply: {...this.reply}, valley: {...this.valley},
+        evening: this.evening?.diagnostics(), sound: this.sound?.diagnostics(),
         invitation: this.invitation.diagnostics,
         state: this.gather > 0.995 ? 'tree' : this.gather < 0.005 ? 'scatter' : 'morphing',
         record: this.record,
@@ -1207,6 +1247,7 @@ export class Experience {
   fail(error, message) {
     if (this.failed) return;
     this.failed = true;
+    this.sound?.dispose();
     this.keepsake?.dispose();
     this.failureReason = error?.message || String(error);
     if (this.openingPoster) this.openingPoster.hidden = false;
@@ -1217,6 +1258,7 @@ export class Experience {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.sound?.dispose();
     this.keepsake?.dispose();
     this.disposeQuietMenu?.();
     this.footerObserver?.disconnect();
@@ -1251,6 +1293,9 @@ export class Experience {
     this.motionQuery.removeEventListener?.('change', this.onMotionChange);
     this.canvas.removeEventListener('webglcontextlost', this.onContextLost);
     window.removeEventListener('pagehide', this.onPageHide);
+    document.removeEventListener('freeze',this.onFreeze);
+    document.removeEventListener('resume',this.onThaw);
+    window.removeEventListener('pageshow',this.onThaw);
     this.interaction.dispose();
     document.body.classList.remove('has-landscape-direction');
     this.name.dispose();

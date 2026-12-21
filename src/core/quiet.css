@@ -34,4 +34,8 @@ body.valley .mobile-explore-tip {top:max(68px,calc(env(safe-area-inset-top) + 60
 @media (orientation:portrait){body.valley .identity-lockup {bottom:max(7dvh,calc(env(safe-area-inset-bottom) + 18px));gap:5px}body.valley .identity-kicker {font-size:8px}body.valley .xsy-target {width:min(43vw,174px);height:min(13vw,51px)}}
 @media (max-width:740px),(max-height:520px){body.valley:not(.is-reading-zoom) .controls {top:calc(env(safe-area-inset-top) + 6px);right:calc(env(safe-area-inset-right) + 8px)}body.valley:not(.is-reading-zoom) #scene-tools {max-height:calc(100dvh - 62px)}body.valley #reading-panel {padding:16px}}
 @media (orientation:landscape) and (max-height:540px){body.valley.has-landscape-direction .identity-lockup {bottom:max(3.8dvh,env(safe-area-inset-bottom));gap:2px}body.valley.has-landscape-direction .xsy-target {width:116px;height:33px}body.valley.has-landscape-direction .identity-script {font-size:20px;margin:0}body.valley .identity-kicker {font-size:7px}body.valley .hint {display:none}}
+body.valley #scene-tools:has(#night-toggle) {max-height:calc(100dvh - 78px - env(safe-area-inset-top) - env(safe-area-inset-bottom));touch-action:pan-y;scroll-padding:6px;}
+body.valley #scene-tools .atmosphere svg {width:18px;height:18px;flex:none;stroke-width:1.35}
+body.valley #scene-tools .atmosphere[aria-pressed=true] svg {color:#ffe0bd}
+body.valley #scene-tools:has(#night-toggle) button:focus-visible {outline:1px solid currentColor;outline-offset:-2px}
 @media (forced-colors:active){body.valley :is(#scene-tools,#reading-panel){background:Canvas;color:CanvasText;border:1px solid CanvasText}body.valley .controls button {background:ButtonFace;color:ButtonText;border:1px solid ButtonText}}
