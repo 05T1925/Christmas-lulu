@@ -21,7 +21,7 @@ function creekMaskAt(x, z, weight, enabled) {
   return Math.min(1, body * broken + edge * 0.55) * smooth(0.04, 0.14, weight);
 }
 
-export function createSnowfield(scene, { enabled = false, wind, creekEnabled = true, reflectionEnabled = true, afterglowEnabled = true, vista = false, relief = 0, groundLight = false } = {}) {
+export function createSnowfield(scene, { enabled = false, wind, creekEnabled = true, reflectionEnabled = true, afterglowEnabled = true, vista = false, relief = 0, valley = false, groundLight = false } = {}) {
   const geometry = new THREE.PlaneGeometry(36, 36, 48, 48);
   geometry.rotateX(-Math.PI / 2);
   const positions = geometry.getAttribute('position');
@@ -186,6 +186,17 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
           float bounce = shelf*glancing*(.64+.40*fine+.27*flakes)*(1.-clamp(shade,0.,1.));
           color += vec3(.051,.115,.175)*bounce*above*sideClear*clearCrystal*keepCreek*uBounce.x;
         }` : ''}
+        ${valley ? `
+        float fogDistance = smoothstep(2.,14.,distanceFromTree);
+        vec2 bias = p - vec2(.29,-.24);
+        float umbra = exp(-dot(bias*vec2(.53,1.06),bias*vec2(.53,1.06)));
+        float imprint = exp(-dot(p,p)*2.8);
+        float banks = noise(p*vec2(.42,.76)+3.4);
+        vec3 ambient = mix(vec3(.053,.080,.138),vec3(.122,.158,.229),fogDistance);
+        float sparkle = .76+.24*banks+.064*fine+.18*ridge+.26*lip;
+        float underBranches = exp(-dot((p-vec2(.07,1.06))*vec2(.68,1.64),(p-vec2(.07,1.06))*vec2(.68,1.64)));
+        color = (color*.88 + ambient*sparkle)*(1.-clamp(.62*umbra+.19*imprint+.46*underBranches,0.,.91)*uShelter);
+        ` : ''}
         float alpha = farFade * uWeight * (0.42 + 0.26*shade + 0.10*lip);
         if (alpha < 0.002) discard;
         gl_FragColor = vec4(color, alpha);

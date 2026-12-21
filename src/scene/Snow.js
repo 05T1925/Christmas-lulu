@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { createRandom } from '../utils/random.js';
 import { createSignatureSnow } from './SignatureSnow.js';
 
-function createSnowLayer(random, count, layer, index, shapeEnabled) {
+function createSnowLayer(random, count, layer, index, shapeEnabled, valley) {
   const positions = [], sizes = [], speeds = [], phases = [], alphas = [], drifts = [], shapes = [], rolls = [];
   for (let particle = 0; particle < count; particle += 1) {
     positions.push(
@@ -20,6 +20,12 @@ function createSnowLayer(random, count, layer, index, shapeEnabled) {
     const rollHash = ((Math.sin(phases[particle] * 311.7 + 4.7) * 24634.6345) % 1 + 1) % 1;
     shapes.push(index === 2 && shapeHash > 0.955 ? 1 + Math.floor(rollHash * 3) % 3 : 0);
     rolls.push(rollHash * Math.PI * 2);
+    if (valley) {
+      speeds[particle] *= [.68,1.13,1.24][index];
+      drifts[particle] *= [.6,1.1,1.42][index];
+      sizes[particle] *= [.78,1.26,1.54][index];
+      alphas[particle] *= index===0 ? .43 : index===1 ? .81 : shapeHash>.48 ? .84 : .18;
+    }
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
@@ -94,6 +100,12 @@ function createSnowLayer(random, count, layer, index, shapeEnabled) {
         vNear = mix(step(2.5, position.z), viewNear, uShapeEnabled);
         vShapeType = aShape;
         vRoll = aRoll;
+        ${valley ? `
+          vec2 ndc = gl_Position.xy/max(.001,gl_Position.w);
+          vRoll += uTime*(.28+aPhase*.43);
+          float margin = smoothstep(.27,.91,abs(ndc.x));
+          vAlpha *= mix(1.,.14+.86*margin,uNear)*mix(.35,1.,smoothstep(-.82,-.39,ndc.y));
+        ` : ''}
         vShapeWeight = uShapeEnabled * step(0.5, aShape) * smoothstep(2.4, 4.4, gl_PointSize / uPixelRatio);
       }
     `,
@@ -142,6 +154,11 @@ function createSnowLayer(random, count, layer, index, shapeEnabled) {
           float shape = simpleCrystal(q) * (1.0 - smoothstep(0.78, 0.98, length(q)));
           shapeAlpha = shape * vAlpha * 0.90;
         }
+        ${valley && index===1 ? `
+        vec2 axis = vec2(cos(vRoll),sin(vRoll));
+        vec2 delta = gl_PointCoord-.5;
+        float spin = length(vec2(dot(axis,delta),1.52*dot(axis,vec2(-delta.y,delta.x))));
+        softAlpha *= 1.1-.48*smoothstep(.20,.55,spin);` : ''}
         float alpha = mix(softAlpha, shapeAlpha, vShapeWeight);
         if (alpha < 0.0015) discard;
         gl_FragColor = vec4(vec3(0.78, 0.88, 0.94), alpha);
@@ -158,10 +175,10 @@ function createSnowLayer(random, count, layer, index, shapeEnabled) {
   return { points, material, raw: { positions, sizes, speeds, phases, alphas, drifts, shapes, rolls }, index };
 }
 
-export function createSnow(scene, quality, { shapeEnabled = true, crystalStyle = 'baseline', entry, fullShader, filigree } = {}) {
+export function createSnow(scene, quality, { shapeEnabled = true, crystalStyle = 'baseline', entry, fullShader, filigree, valley = false } = {}) {
   const random = createRandom(CONFIG.seed ^ 0xbb67ae85);
   const layers = CONFIG.snow.layers.map((layer, index) => {
-    const result = createSnowLayer(random, quality.snow[index], layer, index, shapeEnabled);
+    const result = createSnowLayer(random, quality.snow[index], layer, index, shapeEnabled, valley);
     scene.add(result.points);
     return result;
   });
@@ -248,7 +265,7 @@ export function createSnow(scene, quality, { shapeEnabled = true, crystalStyle =
         layer.material.uniforms.uTime.value = time;
         if (wind) {
           layer.material.uniforms.uWindDir.value.copy(wind.direction);
-          layer.material.uniforms.uWindGust.value = wind.air;
+          layer.material.uniforms.uWindGust.value = valley ? (layer.index===0 ? wind.distant : layer.index===1 ? wind.air : wind.foreground) : wind.air;
         }
       }
       signatures.update(time, camera, focusWeight, wind, reveal);

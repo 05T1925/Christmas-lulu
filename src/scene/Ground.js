@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 import { createRandom } from '../utils/random.js';
 
-export function createGround(scene, quality) {
+export function createGround(scene, quality, valley = false) {
   const random = createRandom(CONFIG.seed ^ 0x6a09e667);
   const positions = [], sizes = [], phases = [], alphas = [], colors = [];
   const palette = CONFIG.palette.silver.map((hex) => new THREE.Color(hex));
@@ -29,6 +29,7 @@ export function createGround(scene, quality) {
       sizes[index] *= 1.38;
       alphas[index] *= 1.10;
     }
+    if (valley) alphas[index] *= .16 + .20 * ridgeHighlight;
     colors.push(color.r, color.g, color.b);
   }
 

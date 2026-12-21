@@ -7,7 +7,7 @@ export function windGustAt(time, offset = 0) {
   return broad * broad * (0.72 + detail * 0.28);
 }
 
-export function createWind() {
+export function createWind(valley = false) {
   const direction = new THREE.Vector2(0.94, 0.342).normalize();
   const state = {
     time: 0,
@@ -26,6 +26,12 @@ export function createWind() {
       state.near = windGustAt(time, 0);
       state.air = windGustAt(time, 0.32);
       state.sky = windGustAt(time, 1.15);
+      if (valley) {
+        state.distant = windGustAt(time,1.64);
+        state.foreground = windGustAt(time,.13);
+        const angle=.349+.032*Math.sin(time*.114)+.018*Math.sin(time*.193+1.4);
+        direction.set(Math.cos(angle),Math.sin(angle));
+      }
     },
   };
 }

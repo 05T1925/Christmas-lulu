@@ -43,6 +43,7 @@ export function captureLayout({ width, height, family, sceneTitle, bounds }) {
   const middle = line => (line.top + line.height / 2) * scale;
   layout.wide = {
     x: (rect.left + rect.width / 2) * scale,
+    tracking: document.body.classList.contains('valley') ? parseFloat(getComputedStyle(lockup.querySelector('.identity-kicker')).letterSpacing) * scale || 0 : 0,
     y: [middle(kicker), middle(target), middle(script.getBoundingClientRect())],
     sizes: [Math.max(9, kicker.height * .72 * scale), Math.max(34, target.height * .58 * scale),
       parseFloat(getComputedStyle(script).fontSize) * scale],

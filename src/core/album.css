@@ -1,0 +1,37 @@
+body.valley #folio.album[open] {
+  --paper:#f3f0e9;--ink:#253342;--muted:#596775;--max-photo:min(79dvh,calc(100dvh - 132px));
+  position:fixed;inset:0;margin:auto;display:flex;flex-direction:column;gap:0;
+  width:fit-content;max-width:96vw;max-height:96dvh;overflow:visible;
+  padding:16px 16px 6px;box-shadow:0 24px 76px #070e1c55;border:none;border-radius:2px;
+  background:linear-gradient(112deg,#ffffff52,transparent 50%,#cfc7b21a),var(--paper);color:var(--ink);
+}
+body.valley #folio.album::backdrop {background:#101728ba;backdrop-filter:blur(9px)}
+#folio.album .folio-stage {display:flex;align-items:center;justify-content:center;min-width:min(278px,82vw);padding:0;background:none}
+#folio.album #folio-paper {width:min(calc(var(--ratio) * var(--max-photo)),calc(94vw - 32px),1080px);border-radius:0;perspective:1900px;isolation:auto}
+#folio.album .folio-leaf,#folio.album .folio-face,#folio.album .folio-face img {border-radius:0;outline:0;box-shadow:none;}
+#folio.album .folio-face::before,#folio.album .folio-face::after,#folio.album .folio-leaf::before,#folio.album .folio-mark {display:none}
+#folio.album .folio-edge {background:linear-gradient(#9c978e,#fffef9,#b3b2ad);box-shadow:none}
+#folio.album .folio-tools {width:100%;position:relative;text-align:left}
+#folio.album #folio-title {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0;}
+#folio.album .album-bar {display:flex;align-items:center;justify-content:space-between;gap:7px;padding:4px 0 0}
+#folio.album #album-caption {flex:1;text-align:center;font:12px 'Songti SC',serif;color:var(--muted);letter-spacing:.12em;white-space:pre}
+#folio.album .album-bar button,#folio.album .folio-links button,#folio.album .folio-actions button {font:400 13px/1.4 'PingFang SC',system-ui,sans-serif;min-height:44px;color:var(--ink);padding:4px 8px;letter-spacing:.06em;background:none;border:none;border-radius:1px;min-width:44px;}
+#folio.album #folio-flip,#folio.album #folio-pin,#folio.album #folio-both {background:none; color:var(--ink); letter-spacing:.06em; box-shadow:none; border-radius:0}
+#folio.album #folio-flip {padding-left:12px;min-height:44px}
+#folio.album .album-bar button:focus:not(:focus-visible) {background:none}
+#folio.album .album-bar button:focus-visible {outline-offset:-3px}
+#folio.album #folio-more::after {content:'  ···';font-weight:600}
+#folio.album #folio-more[aria-expanded=true],#folio.album button:not(#folio-paper):hover {background:#1f38450d}
+#folio.album button:focus-visible {outline:1px solid #44617b;outline-offset:-2px}
+#folio.album #album-options {position:absolute;right:-3px;bottom:52px;z-index:3;padding:16px 17px 8px;background:var(--paper);color:var(--ink);width:min(312px,84vw);max-height:calc(90dvh - 68px);overflow:auto;box-shadow:0 5px 21px #11192942;overscroll-behavior:contain;}
+#folio.album #folio-side,#folio.album #folio-hint,#folio.album #folio-note {font-size:11px;color:var(--muted);letter-spacing:.025em;line-height:1.6}
+#folio.album #folio-hint {margin:4px 0 10px;display:block}
+#folio.album #folio-side {font-variant-numeric:tabular-nums}
+#folio.album #folio-note {text-align:center;min-height:0}
+#folio.album .folio-actions {display:flex;flex-direction:column;gap:0;margin:0;align-items:stretch;}
+#folio.album .folio-actions button {border-top:1px solid #2336471c;text-align:left;}
+#folio.album .folio-links {display:flex;justify-content:space-between;border-top:1px solid #2336471c;margin-top:0}
+#folio.album .folio-links button {font-size:12px;color:var(--muted)}
+#folio.album #folio-clear {margin-left:auto}
+@media (orientation:landscape) and (max-height:520px){body.valley #folio.album[open]{--max-photo:calc(100dvh - 91px);padding:10px 12px 3px}#folio.album .folio-stage{min-width:260px}#folio.album #album-options{display:block;max-height:calc(94dvh - 62px);width:min(400px,90vw);right:0;padding:10px 14px 4px}#folio.album .folio-actions{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}#folio.album #album-options button{grid-column:auto;font-size:12px}#folio.album #folio-hint{margin:1px 0 4px}}
+@media(forced-colors:active){body.valley #folio.album[open],#folio.album #album-options{background:Canvas;color:CanvasText;border:1px solid CanvasText}#folio.album button {border:1px solid ButtonText}}

@@ -119,7 +119,7 @@ export function createTreeMicrodetail(group, volume, random, quality, { rimeEnab
       uGatherDelay: { value: CONFIG.tree.gatherDelay },
       uGatherWindow: { value: CONFIG.tree.gatherWindow },
       uScatterArc: { value: CONFIG.tree.scatterArc },
-      uOrganic: { value: CONFIG.tree.organic },
+      uOrganic: { value: volume.spruce ? .009 : CONFIG.tree.organic },
       uMinPixel: { value: CONFIG.tree.micro.minPixel },
       uFullPixel: { value: semanticFullPixel },
       uRimeZoom: { value: 0.38 },

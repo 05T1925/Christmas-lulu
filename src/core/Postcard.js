@@ -20,6 +20,7 @@ function drawWide(ctx, { width, height, wide, fonts, sceneTitle }) {
     if (i === 1 && sceneTitle) return;
     const size = wide.sizes[i];
     ctx.font = fontFor(fonts, i, size);
+    if (wide.tracking && 'letterSpacing' in ctx) ctx.letterSpacing = `${i === 0 ? wide.tracking : 0}px`;
     if (i === 2 && fonts.script === 'Georgia, serif') {
       const m = ctx.measureText(text);
       const ink = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;

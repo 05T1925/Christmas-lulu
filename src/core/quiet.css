@@ -1,0 +1,37 @@
+body.valley .identity-lockup {bottom:max(5.6dvh,env(safe-area-inset-bottom));width:min(80vw,320px);gap:6px;}
+body.valley .identity-kicker {font-size:9px;font-weight:400;letter-spacing:.46em;color:#d3e0edc9;line-height:1.4}
+body.valley .xsy-target {width:clamp(146px,18vw,178px);height:clamp(44px,6vw,60px)}
+body.valley .identity-script {margin:0;font-size:clamp(23px,2.1vw,30px);letter-spacing:.04em;line-height:1.17;color:#e0e6eede}
+body.valley .hint {font-size:10px;color:#c8d6e691;letter-spacing:.08em;bottom:15px}
+body.valley:not(.is-reading-zoom) .controls {position:fixed;display:flex;flex-flow:row;gap:1px;top:calc(15px + env(safe-area-inset-top));right:calc(21px + env(safe-area-inset-right));left:auto;transform:none;z-index:14;}
+body.valley .controls button {color:#e0e9f3d9;background:transparent;border:0;border-radius:4px;box-shadow:none;backdrop-filter:none}
+body.valley .controls button::before {display:none}
+body.valley button {-webkit-tap-highlight-color:transparent}
+body.valley .controls button:active {background:#ccdcf317}
+@media (orientation:portrait) and (max-height:700px){
+ body.valley.has-landscape-direction .identity-lockup {bottom:max(3.4dvh,calc(env(safe-area-inset-bottom) + 8px));gap:3px}
+ body.valley.has-landscape-direction .xsy-target {height:32px;width:117px}
+ body.valley.has-landscape-direction .identity-script {font-size:21px}
+}
+body.valley .controls .control-icon svg {width:18px;height:18px;stroke-width:1.35}
+body.valley .controls #pause-toggle .control-icon {transform:scale(.79)}
+body.valley .controls button:hover,body.valley .controls button:focus-visible {background:#bccfe91c;color:white}
+body.valley #scene-tools {position:absolute;top:48px;right:0;display:grid;grid-template-columns:repeat(2,76px);gap:2px;padding:6px;pointer-events:auto;max-height:calc(100dvh - 76px);overflow:auto;background:#111d30f2;border-radius:9px;box-shadow:0 12px 28px #040c191f;overscroll-behavior:contain;}
+body.valley #scene-tools button {display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 12px;grid-column:span 2;width:auto;height:44px;line-height:1.25;}
+body.valley #scene-tools :is(#zoom-in,#zoom-out) {grid-column:span 1;padding:0 4px;gap:4px;justify-content:center}
+body.valley .tool-caption {font-size:12px;font-weight:400;letter-spacing:.08em;white-space:nowrap}
+body.valley #reading-panel {background:#122035fa;border:0;border-radius:9px;box-shadow:0 9px 36px #01091729;padding:20px;color:#e4eaf0;}
+body.valley #reading-panel > strong {font:normal 24px/1.35 Cinzel,serif;text-transform:none;margin-top:10px}
+body.valley #reading-panel > em {font-size:24px}
+body.valley #reading-panel #close-reader {position:absolute;right:4px;top:4px;min-height:44px;min-width:44px;background:none;border:0;color:#d5dee6;cursor:pointer;font:300 22px system-ui;}
+body.valley #reading-panel :is(.reading-actions,.tour-actions,.tour-chapters) button {border:none;background:#c4dcf00e;border-radius:4px;font-size:12px;padding-inline:10px;color:#e2e8ee;letter-spacing:.05em;}
+body.valley #reading-panel #save-postcard {background:#e1e8ed;color:#182934;}
+body.valley #reading-panel #last-card {background:#c1d6f124;}
+body.valley.is-reading-zoom #scene-tools {position:relative;grid-template-columns:repeat(2,minmax(0,1fr));top:auto;max-width:100%;padding:0;}
+body.valley.is-reading-zoom #scene-tools .tool-caption {white-space:normal}
+body.valley #reading-panel:has(.controls) .controls {transform:none;gap:3px}
+body.valley .mobile-explore-tip {top:max(68px,calc(env(safe-area-inset-top) + 60px));font-size:10px}
+@media (orientation:portrait){body.valley .identity-lockup {bottom:max(7dvh,calc(env(safe-area-inset-bottom) + 18px));gap:5px}body.valley .identity-kicker {font-size:8px}body.valley .xsy-target {width:min(43vw,174px);height:min(13vw,51px)}}
+@media (max-width:740px),(max-height:520px){body.valley:not(.is-reading-zoom) .controls {top:calc(env(safe-area-inset-top) + 6px);right:calc(env(safe-area-inset-right) + 8px)}body.valley:not(.is-reading-zoom) #scene-tools {max-height:calc(100dvh - 62px)}body.valley #reading-panel {padding:16px}}
+@media (orientation:landscape) and (max-height:540px){body.valley.has-landscape-direction .identity-lockup {bottom:max(3.8dvh,env(safe-area-inset-bottom));gap:2px}body.valley.has-landscape-direction .xsy-target {width:116px;height:33px}body.valley.has-landscape-direction .identity-script {font-size:20px;margin:0}body.valley .identity-kicker {font-size:7px}body.valley .hint {display:none}}
+@media (forced-colors:active){body.valley :is(#scene-tools,#reading-panel){background:Canvas;color:CanvasText;border:1px solid CanvasText}body.valley .controls button {background:ButtonFace;color:ButtonText;border:1px solid ButtonText}}

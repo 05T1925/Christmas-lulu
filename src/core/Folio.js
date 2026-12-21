@@ -1,4 +1,5 @@
 import './folio.css';
+import './album.css';
 import { makeDiptych } from './Diptych.js';
 
 const labels = { tree: '圣诞树', crystal: '雪晶', scene: '冬夜' };
@@ -10,7 +11,7 @@ function matched(pin, last) {
   return null;
 }
 
-export function installFolio(panel, { busy, onView, onForget }) {
+export function installFolio(panel, { busy, onView, onForget, album = false, memory }) {
   const modal = document.createElement('dialog');
   if (!modal.showModal) return null;
   const save = panel.querySelector('#save-postcard'), status = panel.querySelector('#save-status');
@@ -46,6 +47,45 @@ export function installFolio(panel, { busy, onView, onForget }) {
   const at = id => modal.querySelector('#folio-'+id);
   const paper = at('paper'), leaf = paper.querySelector('.folio-leaf'), photos = [...paper.querySelectorAll('img')];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const tools = modal.querySelector('.folio-tools');
+  const recall=document.createElement('button');
+  recall.type='button';recall.id='folio-recall';recall.textContent='回到取景';recall.hidden=true;
+  if(memory)at('save').before(recall);
+  let more, drawer, caption;
+  function options(expand,focus=false) {
+    if(!album)return;
+    drawer.hidden=!expand;more.setAttribute('aria-expanded',String(expand));
+    if (expand) describe();
+    if (focus) (expand?drawer.querySelector('button:not([hidden])'):more)?.focus({preventScroll:true});
+  }
+  if(album){
+    modal.classList.add('album');
+    drawer=document.createElement('div');drawer.id='album-options';drawer.hidden=true;
+    const bar=document.createElement('div');bar.className='album-bar';
+    more=document.createElement('button');more.id='folio-more';more.type='button';more.textContent='更多';
+    more.setAttribute('aria-controls',drawer.id);more.setAttribute('aria-expanded','false');
+    caption=document.createElement('span');caption.id='album-caption';caption.setAttribute('aria-live','polite');
+    at('back').textContent='合信';at('back').setAttribute('aria-label','合信，返回当前场景');
+    at('flip').textContent='翻面';at('flip').setAttribute('aria-label','翻面，翻看另一面');
+    bar.append(at('back'),caption,at('flip'),more);
+    drawer.append(at('side'),at('hint'),modal.querySelector('.folio-actions'),modal.querySelector('.folio-links'));
+    tools.append(bar,drawer,at('note'));
+    more.onclick=()=>options(drawer.hidden,true);
+    modal.addEventListener('click',e=>{
+      if(e.target.closest('a[download]'))return;
+      if(!drawer.hidden&&!drawer.contains(e.target)&&e.target!==more)options(false);
+    });
+    // Native dialog cancellation also covers the device back gesture.
+  }
+  function checkReceipt(){
+    recall.hidden=!memory || !viewing || !memory.available(visibleCard());
+  }
+  window.addEventListener('resize',checkReceipt);
+  recall.onclick=()=>{
+    if(!memory?.recall(visibleCard())) {checkReceipt();say('当前无法还原取景，仍可查看原图。');return;}
+    close();if(!panel.hidden)document.getElementById('reading-toggle')?.click();
+    document.getElementById('scene')?.focus({preventScroll:true});
+  };
   let last = null, pin = null, pair = null, back = false, viewing = false, disposed = false;
   let generation = 0, request = 0, shareBusy = false;
   const urls = [], downloads = new Map();
@@ -84,6 +124,8 @@ export function installFolio(panel, { busy, onView, onForget }) {
   function describe() {
     const current = pair ? visibleCard() : last;
     const reverse = pair && current === pair[1];
+    if (album) caption.textContent = pair ? (reverse?'02   /   雪晶':'01   /   圣诞树') : labels[current.kind];
+    checkReceipt();
     at('side').textContent = `${pair ? (reverse ? '背面 · ' : '正面 · ') : ''}${labels[current.kind]}　${current.width} × ${current.height}`;
     photos.forEach((img,i)=>img.setAttribute('aria-hidden',String(i!==Number(!!reverse))));
     paper.setAttribute('aria-label',pair ? (reverse ? '雪晶背面，翻回圣诞树' : '圣诞树正面，翻看雪晶') : labels[current.kind]+'明信片');
@@ -92,7 +134,7 @@ export function installFolio(panel, { busy, onView, onForget }) {
   }
   function render() {
     const epoch = ++generation;
-    release(); say(''); back = false;
+    release(); say(''); back = false; options(false);
     pair = matched(pin,last);
     const pinned = pin && last.blob === pin.blob;
     modal.dataset.paired = String(!!pair);
@@ -117,11 +159,13 @@ export function installFolio(panel, { busy, onView, onForget }) {
   }
   function flip() {
     if (!pair || !viewing) return;
-    back = !back; paper.dataset.back = String(back);
+    options(false); back = !back; paper.dataset.back = String(back);
     say('');
     const transition = leaf.getAnimations().find(a => a.transitionProperty === 'transform');
     if (motion.matches || !transition) { describe(); return; }
     const epoch = generation, target = back;
+    if(album) caption.textContent='翻面中';
+    recall.hidden=true;
     at('side').textContent = `翻面中　${last.width} × ${last.height}`;
     paper.setAttribute('aria-label','翻面中，再次轻触可反向');
     transition.finished.then(() => {
@@ -139,7 +183,7 @@ export function installFolio(panel, { busy, onView, onForget }) {
     if (busy() || !last || disposed || viewing) return;
     try {
       viewing = true; render(); modal.showModal(); onView(true);
-      (pair ? at('flip') : !at('pin').hidden ? at('pin') : at('back')).focus({preventScroll:true});
+      (pair ? at('flip') : album ? more : !at('pin').hidden ? at('pin') : at('back')).focus({preventScroll:true});
     } catch { close(); status.textContent = '暂时无法打开回看，请重新尝试。'; }
   });
   at('pin').onclick = () => {
@@ -155,7 +199,7 @@ export function installFolio(panel, { busy, onView, onForget }) {
       request++; close(); status.textContent = `已固定${labels[pin.kind]}，下次保存可替换另一面。`;
       if (!panel.hidden) document.getElementById('reading-toggle')?.click();
       document.getElementById('scene')?.focus({preventScroll:true});
-    } else { render(); (at('pin').hidden ? at('back') : at('pin')).focus(); }
+    } else { render(); if(album)options(true,true);else (at('pin').hidden ? at('back') : at('pin')).focus(); }
   };
   at('flip').onclick = paper.onclick = flip;
   at('both').onclick = async () => {
@@ -165,7 +209,7 @@ export function installFolio(panel, { busy, onView, onForget }) {
     const current = () => !disposed && viewing && generation === id && pair === captured;
     button.disabled = true; say('正在拼合两幅原图…');
     try {
-      const result = await makeDiptych(captured, photos, current);
+      const result = await makeDiptych(captured, photos, current, album);
       if (result && current()) download(result);
     } catch {
       if (current()) say('暂时无法拼合，可分别保存两面。');
@@ -193,7 +237,10 @@ export function installFolio(panel, { busy, onView, onForget }) {
     e.stopPropagation();
     if (pair && ['ArrowRight','ArrowLeft'].includes(e.key) && !e.repeat) { e.preventDefault(); flip(); }
   });
-  modal.addEventListener('cancel',e=>{ e.preventDefault(); close(); });
+  modal.addEventListener('cancel',e=>{
+    e.preventDefault();
+    if (album && !drawer.hidden) options(false,true); else close();
+  });
   modal.addEventListener('close',()=>{ if (!modal.open) close(); });
   const settle = () => {
     if (!motion.matches) return;
@@ -215,6 +262,7 @@ export function installFolio(panel, { busy, onView, onForget }) {
     },
     dispose(){
       disposed = true; request++; close(); pin = last = pair = null; cancelDownloads();
+      window.removeEventListener('resize',checkReceipt);
       motion.removeEventListener('change',settle); modal.remove(); open.remove();
     },
   };

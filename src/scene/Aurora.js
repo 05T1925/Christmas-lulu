@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 import { createRandom } from '../utils/random.js';
 
-function createStarField(scene, quality) {
+function createStarField(scene, quality, valley) {
   const random = createRandom(CONFIG.seed ^ 0x3c6ef372);
   const positions = [], sizes = [], alphas = [], phases = [], colors = [];
   const starPalette = ['#9db3c3', '#c6d3d8', '#acbdd0'].map((hex) => new THREE.Color(hex));
@@ -11,6 +11,11 @@ function createStarField(scene, quality) {
     const bright = random() < 0.075;
     sizes.push(bright ? random.range(1.05, 1.65) : random.range(...CONFIG.aurora.starSize));
     alphas.push(bright ? random.range(0.18, 0.32) : random.range(...CONFIG.aurora.starAlpha));
+    if (valley) {
+      const cluster = .58+.21*Math.cos(positions.at(-3)*1.42)+.21*Math.sin(positions.at(-2)*1.14);
+      alphas[index] *= cluster*(bright?1.81:1.26);
+      sizes[index] *= bright?1.18:.91;
+    }
     phases.push(random());
     const color = random.pick(starPalette).multiplyScalar(random.range(0.78, 1.02));
     colors.push(color.r, color.g, color.b);
@@ -64,7 +69,7 @@ function createStarField(scene, quality) {
   return { stars, material };
 }
 
-export function createAurora(scene, quality, { structureEnabled = true, veil, folds = false } = {}) {
+export function createAurora(scene, quality, { structureEnabled = true, veil, folds = false, valley = false } = {}) {
   // Independent layers: only veil=off removes the added panel. The original
   // structure flag continues to control FBM envelopes and their camera shear.
   const panel = veil === 'off' ? 0 : veil === 'wash' ? 1 : 2;
@@ -79,6 +84,7 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
       uWindShear: { value: 0 },
       uStructureEnabled: { value: structureEnabled ? 1 : 0 },
       uVeil: { value: panel },
+      uValley: { value: valley ? 1 : 0 },
       uViewDirection: { value: new THREE.Vector2() },
       uCyan: { value: new THREE.Color(CONFIG.palette.auroraCyan) },
       uIce: { value: new THREE.Color(CONFIG.palette.auroraIce) },
@@ -101,6 +107,7 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
       uniform float uWindShear;
       uniform float uStructureEnabled;
       uniform float uVeil;
+      uniform float uValley;
       uniform vec2 uViewDirection;
       uniform vec3 uCyan;
       uniform vec3 uIce;
@@ -158,6 +165,7 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
         float atmosphere = exp(-length((uv - vec2(0.5, 0.32)) * vec2(1.25, 1.0)) * 3.4);
         color += vec3(0.0035, 0.0070, 0.0120) * atmosphere;
 
+        vec3 originalNight = color;
         float edge = smoothstep(0.0, 0.16, uv.x) * (1.0 - smoothstep(0.84, 1.0, uv.x));
         float first = curtain(curtainUv, x, 0.71, 1.7);
         float second = curtain(curtainUv, x * 0.83, 0.85, 4.3) * 0.45;
@@ -210,6 +218,19 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
             color += ribbon * (plume*stream+hemLight) * wing * breath;
           }` : ''}
         }
+        if (uValley > .5) {
+          float horizon = 1.-smoothstep(.37,1.05,uv.y);
+          vec3 dusk = mix(vec3(.009,.015,.041),vec3(.054,.087,.175),horizon);
+          dusk += vec3(.079,.075,.092)*exp(-pow(abs(uv.y-.442)*5.,2.));
+          vec2 moon = (uv-vec2(.21,.68))*vec2(clamp(uAspect,.74,1.6),1.);
+          dusk += vec3(.044,.047,.057)*exp(-dot(moon,moon)*13.);
+          vec3 light = max(color-originalNight,vec3(0.));
+          float sweep = .15+.97*exp(-pow(abs(uv.x-.25)*3.7,2.));
+          float veil = dot(light,vec3(.26,.62,.32));
+          vec3 dye = mix(vec3(.21,1.16,1.29),vec3(.92,.76,1.31),smoothstep(.66,.92,uv.y+.09*uv.x));
+          vec3 glow = dye*veil*sweep*(.89+.12*sin(x*1.82+uTime*.12));
+          color = mix(color,dusk+glow,smoothstep(.025,.59,uEnvironmentWeight));
+        }
         gl_FragColor = vec4(color, 1.0);
       }
     `,
@@ -220,7 +241,7 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
   sky.frustumCulled = false;
   sky.renderOrder = -1000;
   scene.add(sky);
-  const starField = createStarField(scene, quality);
+  const starField = createStarField(scene, quality, valley);
   const viewDirection = new THREE.Vector3();
 
   return {

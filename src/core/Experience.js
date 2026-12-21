@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { CONFIG, selectQuality } from '../config.js';
 import { installLastCard } from './LastCard.js';
 import { installFolio } from './Folio.js';
+import { installQuietMenu } from './QuietMenu.js';
+import { createViewMemory } from './ViewMemory.js';
 import { smootherstep } from '../utils/random.js';
 import { createTree } from '../scene/Tree.js';
 import { createGround } from '../scene/Ground.js';
@@ -36,6 +38,15 @@ export class Experience {
     const mode = this.params.get('look')?.toUpperCase();
     this.look = ['A', 'B', 'C', 'F'].includes(mode) ? mode : 'NEW';
     const next = this.look === 'NEW' && this.params.get('edition') !== '01';
+    const valley = next && !['01','02'].includes(this.params.get('edition')) && !mode;
+    this.reply = { state:'idle', start:null, count:0, anchor:null, settle:null };
+    this.valley = {
+      active: valley, tree: valley && this.params.get('tree') !== 'off',
+      world: valley && this.params.get('world') !== 'off',
+      ui: valley && this.params.get('ui') !== 'classic',
+      memory: valley && this.params.get('memory') !== 'off',
+    };
+    document.body.classList.toggle('valley', this.valley.ui);
     this.edition = {
       card: next && this.params.get('card') !== 'off',
       star: next && this.params.get('star') !== 'off',
@@ -110,7 +121,7 @@ export class Experience {
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(CONFIG.camera.fov, 1, CONFIG.camera.near, CONFIG.camera.far);
-    this.aurora = createAurora(this.scene, this.quality, {
+    this.aurora = createAurora(this.scene, this.quality, { valley: this.valley.world,
       structureEnabled: this.params.get('aurora-structure') !== 'off', veil: this.params.get('veil'),
       folds: this.look === 'C' || this.look === 'NEW',
     });
@@ -119,15 +130,15 @@ export class Experience {
       mode: this.crystalStyle !== 'window' || ink === 'off' ? 'off' : ink === 'all' ? 'all' : 'sequence',
       hold: this.params.get('single') === 'hold',
     });
-    this.wind = createWind();
+    this.wind = createWind(this.valley.world);
     const worldSnow = this.params.get('snowfield') !== 'off';
     const relief = this.params.get('relief');
     this.relief = !worldSnow || relief === 'off' ? 0 : relief === 'shade' ? 1 : 2;
-    this.environment = createWinterEnvironment(this.scene, {
+    this.environment = createWinterEnvironment(this.scene, { valley: this.valley.world,
       enabled: this.params.get('env') !== 'off', worldSnow, vista: this.vista,
       moonlit: this.look === 'B' || this.look === 'NEW',
     });
-    this.snowfield = createSnowfield(this.scene, {
+    this.snowfield = createSnowfield(this.scene, { valley: this.valley.world,
       enabled: worldSnow, groundLight: this.edition.groundLight,
       wind: this.wind.state,
       creekEnabled: this.params.get('creek') !== 'off',
@@ -135,9 +146,10 @@ export class Experience {
       afterglowEnabled: this.params.get('creek-afterglow') !== 'off',
       vista: this.vista, relief: this.relief,
     });
-    this.ground = createGround(this.scene, this.quality);
-    this.tree = createTree(this.scene, this.quality, { starlight: this.edition.star, branchesEnabled: this.params.get('crown-branches') === 'on', rimeEnabled: this.params.get('rime') === 'on', sheddingEnabled: this.params.get('branch-shedding') === 'on', style: this.treeStyle, form: this.branchForm });
-    this.snow = createSnow(this.scene, this.quality, {
+    this.ground = createGround(this.scene, this.quality,this.valley.world);
+    const starForm = this.valley.tree && this.edition.star ? (this.params.get('crown') || 'C') : 'A';
+    this.tree = createTree(this.scene, this.quality, { spruce: this.valley.tree, starForm, starlight: this.edition.star, branchesEnabled: this.params.get('crown-branches') === 'on', rimeEnabled: this.params.get('rime') === 'on', sheddingEnabled: this.params.get('branch-shedding') === 'on', style: this.treeStyle, form: this.branchForm });
+    this.snow = createSnow(this.scene, this.quality, { valley: this.valley.world,
       shapeEnabled: this.params.get('snow-shapes') === 'on', crystalStyle: this.crystalStyle,
       entry: this.params.get('snow-entry') !== 'off', filigree: this.filigree, fullShader: this.reviewSeek && this.params.get('crystal-loop') === 'full',
     });
@@ -180,7 +192,10 @@ export class Experience {
       getSnowTarget: () => this.record ? null : this.snow.focusBounds,
       onPause: () => this.togglePause(),
       onInput: (inputAt) => this.requestRender(inputAt),
-      onViewInput: kind => { this.invitation.viewInput(kind); this.tour?.takeover(); },
+      onViewInput: kind => {
+        this.handleReplyInput(kind);
+        this.invitation.viewInput(kind); this.tour?.takeover();
+      },
     });
     this.tour = createWinterTour({
       interaction: this.interaction,
@@ -189,17 +204,24 @@ export class Experience {
       onRequestRender: () => this.requestRender(),
     });
     if (this.reviewZoom) this.interaction.setReviewZoom(this.reviewZoom);
+    if (this.valley.ui) this.disposeQuietMenu = installQuietMenu();
     this.setupReadingPanel();
     this.setupPostcard();
     this.viewingCard = false;
+    this.viewMemory = this.valley.memory && this.edition.card ? createViewMemory(this) : null;
     if (this.look === 'F' || this.look === 'NEW') {
       const install = this.edition.card ? installFolio : installLastCard;
       this.keepsake = install(this.readingPanel, {
+        album: this.valley.ui, memory: this.viewMemory,
         onForget: () => { this.postcardCache = this.lastPostcard = null; },
         busy: () => this.postcardSaving || this.failed || this.disposed,
         onView: open => {
+          if (open) this.interaction.cutRecall();
           this.viewingCard = open;
-          if (open) this.stop();
+          if (open) {
+            if(this.reply.state==='returning')this.reply.state='idle';
+            this.stop();
+          }
           else this.start(); // requestRender respects pause, reduced motion and visibility.
         },
       });
@@ -415,6 +437,7 @@ export class Experience {
     }
     // Copy the current composition before yielding. The encoder may finish after
     // a resize, font arrival or camera move; it still belongs to this key.
+    const view = this.viewMemory?.snapshot(kind);
     let pending;
     try {
       this.snowfield.setRoom(printTop);
@@ -425,7 +448,10 @@ export class Experience {
     }
     const result = { ...await pending, kind };
     if (!result.blob?.size || result.blob.type !== 'image/png') throw Error('图片生成失败，请重试');
-    if (!this.disposed && !this.failed) this.postcardCache = { key, result };
+    if (!this.disposed && !this.failed) {
+      this.viewMemory?.bind(result,view);
+      this.postcardCache = { key, result };
+    }
     return result;
   }
 
@@ -628,6 +654,7 @@ export class Experience {
   togglePause() {
     if (this.record || this.failed) return;
     this.interaction.cancelPointers();
+    this.interaction.cutRecall();
     this.paused = !this.paused;
     if (this.paused) this.tour?.pause();
     document.body.classList.toggle('is-paused', this.paused);
@@ -682,6 +709,44 @@ export class Experience {
     // Monotone, slow at the ends and during the crossing; no second animation clock.
     const phase = 2 * Math.PI * x;
     this.gather = x === 0 || x === 1 ? x : x - (.42 * Math.sin(phase) + .27 * Math.sin(2 * phase)) / (2 * Math.PI);
+  }
+
+  handleReplyInput(kind) {
+    const r=this.reply;
+    if(!this.valley.tree || r.count || this.reducedMotion || this.freezeTime || this.record)return;
+    const z=this.interaction.getDiagnostics();
+    if(kind==='focus' || kind==='guided') {
+      r.state=z.mode==='tree' && z.zoom<=.14 && !this.tour.active ? 'reading' : 'idle';
+    } else if(kind==='return') {
+      r.state=r.state==='read' && z.zoom>=.62 && z.viewReturn.saved?.zoom<=.14 ? 'returning' : 'idle';
+      r.settle=null;
+    } else if(kind!=='view'||z.zoom<.61||r.state==='returning')r.state='idle';
+  }
+
+  advanceReply(ink,z) {
+    const r=this.reply;
+    if (!this.valley.tree) return;
+    if(this.reducedMotion || this.freezeTime || this.record || this.tour.active || z.recalling || this.targetGather!==1){
+      r.state=r.count?'done':'idle';this.tree.setAnswerAge(-1);return;
+    }
+    if(r.state==='reading' && !this.readingPanel.hidden)return;
+    if(r.state==='reading' && ink.arm===-1 && ink.age>=1.48 && ink.strength>.96 &&
+      Math.min(ink.levels[0],ink.levels[1],ink.levels[2])>.81 && !this.snow.focusBounds?.fullyOffscreen)r.state='read';
+    if(r.state==='read' && z.zoom<.61)r.state='idle';
+    if(r.state==='returning'){
+      if(!this.readingPanel.hidden || z.pointerCount || this.viewingCard){r.state='idle';return;}
+      if(!z.settled || z.mode!=='tree' || this.gather<.998)return;
+      r.settle??=this.time;
+      if(this.time-r.settle<.18)return;
+      r.anchor=this.tree.answerAt(this.camera);
+      if(!r.anchor){r.state='idle';return;}
+      r.start=this.time;r.state='falling';r.count++;
+    }
+    if(r.state==='falling'){
+      const age=this.time-r.start;
+      if(age>2.56||z.zoom>.25){r.state='done';this.tree.setAnswerAge(-1);}
+      else this.tree.setAnswerAge(age);
+    }
   }
 
   updateWinterLight(zoom) {
@@ -891,6 +956,7 @@ export class Experience {
         * smootherstep((this.gather - .75) / .25) * (1 - smootherstep((zoom.zoom - .38) / .10));
       const ink = this.letter.update(this.time, zoom.zoom, this.reducedMotion, this.freezeTime, this.record || this.tour.active);
       this.snow.setInk(ink);
+      this.advanceReply(ink,zoom);
       this.snow.update(this.time, this.camera, zoom.focusWeight, this.wind.state, reveal);
       this.interaction.updateActions();
       const blocked = this.record || this.tour.active || this.pureMode || !this.readingPanel.hidden || this.targetGather !== 1;
@@ -1051,6 +1117,7 @@ export class Experience {
         morphCursor: this.morphCursor, targetGather: this.targetGather,
         winter: { resonance: this.resonance, filigree: this.filigree && this.crystalStyle === 'window', relief: this.relief },
         letter: this.letter.diagnostics, inkFrame: this.snow.inkFrame,
+        reply: {...this.reply}, valley: {...this.valley},
         invitation: this.invitation.diagnostics,
         state: this.gather > 0.995 ? 'tree' : this.gather < 0.005 ? 'scatter' : 'morphing',
         record: this.record,
@@ -1151,6 +1218,7 @@ export class Experience {
     if (this.disposed) return;
     this.disposed = true;
     this.keepsake?.dispose();
+    this.disposeQuietMenu?.();
     this.footerObserver?.disconnect();
     if (this.measureFooter) document.fonts?.removeEventListener('loadingdone',this.measureFooter);
     this.stop();

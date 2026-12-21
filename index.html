@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#02060e" />
+    <script>
+      const search = new URLSearchParams(location.search);
+      if (!search.has('look') && !['01','02'].includes(search.get('edition')) && search.get('world')!=='off') {
+        document.documentElement.classList.add('blue-hour');
+        document.querySelector('meta[name="theme-color"]').content='#101728';
+      }
+    </script>
+    <style>
+      .blue-hour body:not(.has-fallback) #opening-poster {background:linear-gradient(#101728,#354865 53%,#18253a);}
+      .blue-hour body:not(.has-fallback) #opening-poster img {visibility:hidden}
+    </style>
     <meta name="description" content="A winter letter for XSY. 银白极光雪夜，一片藏着名字的雪。" />
     <meta property="og:title" content="For XSY · A Winter Letter" />
     <meta property="og:description" content="远看是冬夜的树，靠近，发现雪里藏着 XSY。" />

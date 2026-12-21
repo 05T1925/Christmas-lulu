@@ -4,6 +4,7 @@ import { clamp01, createRandom, smoothstep } from '../utils/random.js';
 import { createRadialTexture } from '../utils/textures.js';
 import { createTreeMicrodetail } from './TreeMicrodetail.js';
 import { windGustAt } from './Wind.js';
+import { makeSpruce } from './Spruce.js';
 import { meshCenter, ribbonCenter, sculptVolumePositions, treeStyleDiagnostics } from './VisualVariants.js';
 
 const TAU = Math.PI * 2;
@@ -37,6 +38,7 @@ const pointVertexShader = /* glsl */ `
   attribute float aShedSource;
   uniform vec4 uShedEvents;
   uniform vec2 uShedWind;
+  uniform vec4 uAnswer; // branch tip in tree space + scene age, -1 while idle
 #endif
   varying vec3 vColor;
   varying float vAlpha;
@@ -106,6 +108,18 @@ const pointVertexShader = /* glsl */ `
       powder.y -= shedAge * shedAge * 0.88;
       p = mix(p, powder, shedWeight);
     }
+    // Borrow a small subset of the existing dust pool. Their departure lags
+    // vary; the weight returns continuously to the settled canopy afterwards.
+    float reply = 0.;
+    if (uAnswer.w >= 0. && gl_VertexID < 44) {
+      float a = clamp((uAnswer.w - .38*aPhase)/(1.22+.34*fract(phase*7.7)),0.,1.);
+      reply = smoothstep(0.,.115,a)*(1.-smoothstep(.52,1.,a));
+      vec2 spread = vec2(cos(phase),sin(phase*3.))* (.048+.118*a);
+      vec3 slip = uAnswer.xyz + vec3(spread.x,.044+.043*sin(phase*7.),spread.y);
+      slip.xz += uShedWind*(.044*a+.31*a*a)+.086*a*sin(vec2(10.,6.)*a+phase);
+      slip.y -= (.74+.52*fract(phase*3.1))*a*a+.11*a;
+      if(a>0. && a<1.) p=slip;
+    }
 #endif
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     float depth = max(-mv.z, 1.0);
@@ -124,6 +138,12 @@ const pointVertexShader = /* glsl */ `
     vAlpha *= mix(1.0, 1.0 - smoothstep(0.28, 1.0, shedAge), shedWeight);
 #endif
     vColor = aColor * (vec3(1.0) + vec3(0.32, 0.53, 0.62) * crest);
+#ifdef USE_SHED
+    if(reply>0.) {
+      gl_PointSize=uPixelRatio*(1.24+2.1*fract(phase*4.2));
+      vAlpha=.72*reply; vColor=vec3(.72,.84,1.);
+    }
+#endif
   }
 `;
 
@@ -278,6 +298,7 @@ function createPointLayer({ positions, sizes, phases, alphas, colors, micro, ran
   if (shedding) {
     material.uniforms.uShedEvents = { value: new THREE.Vector4(-1000, -1000, 2.2, 0) };
     material.uniforms.uShedWind = { value: new THREE.Vector2() };
+    material.uniforms.uAnswer = { value: new THREE.Vector4(0,0,0,-1) };
   }
   const points = new THREE.Points(geometry, material);
   points.frustumCulled = false;
@@ -528,7 +549,7 @@ function createRibbonMesh(random, radiusScale, widthScale, opacity, palette, pha
   return { mesh, material, crown: { selectedVertices, opacityCompensation: branchSpec?.meshOpacityCompensation || 1 } };
 }
 
-function createTopStar(starlight) {
+function createTopStar(starlight,form) {
   const { outerRadius, innerRadius, offsetY, haloScale, glintScale, haloOpacity } = CONFIG.tree.star;
   const group = new THREE.Group();
   group.position.set(0, CONFIG.tree.baseY + CONFIG.tree.height + offsetY, 0);
@@ -623,8 +644,30 @@ function createTopStar(starlight) {
         }`);
     };
   }
+  if (form !== 'A') {
+    const minimal = form === 'C';
+    star.scale.setScalar(minimal ? .285 : .67);
+    outline.scale.copy(star.scale); outline.visible = !minimal;
+    fillMaterial.color.set('#fff7ee');
+    glintMaterial.color.set('#fff2df');haloMaterial.color.set('#ffe8c9');
+    for(let i=0;i<facetColors.length;i+=3){
+      const f = minimal ? 2.2 : .44+facetLight[Math.floor(i/9)%10]*.78;
+      starGeometry.attributes.color.setXYZ(i/3,f,f*.895,f*.74);
+    }
+    if (starlight) {
+      const baseCompile = glintMaterial.onBeforeCompile;
+      glintMaterial.customProgramCacheKey=()=>`silver-tip-${form}`;
+      glintMaterial.onBeforeCompile=shader=>{
+        baseCompile(shader);
+        shader.fragmentShader=shader.fragmentShader.replace('smoothstep(.31,.48,r)','smoothstep(.06,.22,r)')
+          .replace('vec2(.024,.018)','vec2(.008,.006)').replace('vec2(.61,.43)','vec2(.37,.32)')
+          .replace('vec3(1.,.764,.415)','vec3(1.,.885,.706)')
+          .replace('float sum = diffuseColor.a+glimmer;', 'glimmer+=opacity*(1.6*exp(-r*r*43.)+.092*exp(-r*r*5.)); float sum = diffuseColor.a+glimmer;');
+      };
+    }
+  }
   const glint = new THREE.Sprite(glintMaterial);
-  glint.scale.setScalar(glintScale);
+  glint.scale.setScalar(glintScale * (form==='A'?1:.78));
   glint.renderOrder = 7;
   group.add(glint);
 
@@ -804,7 +847,7 @@ function createBranchShedding(volume, layer, group, enabled) {
   };
 }
 
-export function createTree(scene, quality, { starlight = false, branchesEnabled = false, rimeEnabled = true, sheddingEnabled = false, style = 'baseline', form = 'frost' } = {}) {
+export function createTree(scene, quality, { spruce = false, starForm = 'A', starlight = false, branchesEnabled = false, rimeEnabled = true, sheddingEnabled = false, style = 'baseline', form = 'frost' } = {}) {
   const random = createRandom(CONFIG.seed);
   const group = new THREE.Group();
   scene.add(group);
@@ -826,20 +869,30 @@ export function createTree(scene, quality, { starlight = false, branchesEnabled 
   };
 
   const volume = createVolume(random, quality.tree.volume, palette, style, form);
+  const canopy = spruce ? makeSpruce(group, quality) : null;
+  canopy?.fit(volume,0);
+  volume.spruce = !!canopy;
   volume.shedding = true;
   const microdetail = createTreeMicrodetail(group, volume, random, quality, { rimeEnabled, style });
   const volumeLayer = addLayer(volume, false, 'volume');
+  const answer = volumeLayer.material.uniforms.uAnswer.value;
+  if(canopy)canopy.mat.uniforms.uDetach.value=answer;
   if (volume.relayered) volumeLayer.material.uniforms.uFullPixel.value = microdetail.semanticFullPixel;
   Object.assign(styleInfo, { form, baseColorHash: volume.baseColorHash,
     parentFullPixel: volumeLayer.material.uniforms.uFullPixel.value, childFullPixel: microdetail.semanticFullPixel });
   const ribbonData = createRibbonPoints(random, quality.tree.ribbon, ribbonPalette, false, branchesEnabled ? crownSpec : null, style);
+  canopy?.fit(ribbonData,1);
   addLayer(ribbonData, false, 'ribbon');
-  addLayer(createRibbonPoints(random, quality.tree.echo, palette, true, null, style), false, 'echo');
+  const echo = createRibbonPoints(random, quality.tree.echo, palette, true, null, style);
+  canopy?.fit(echo,2);
+  addLayer(echo, false, 'echo');
 
   const glintSource = createRibbonPoints(random, quality.tree.glints, ribbonPalette, false, null, style);
   glintSource.sizes = glintSource.sizes.map(() => random.range(...CONFIG.tree.pointSize.glints));
   glintSource.alphas = glintSource.alphas.map(() => random.range(...CONFIG.tree.alpha.glints));
+  canopy?.fit(glintSource,3);
   addLayer(glintSource, true, 'glints');
+  if (canopy) for (const mat of materials) mat.uniforms.uOrganic.value = .008;
 
   const ribbonSettings = [
     [1, 1, CONFIG.tree.ribbonOpacity[0], 0],
@@ -856,13 +909,29 @@ export function createTree(scene, quality, { starlight = false, branchesEnabled 
   }
 
   const shedding = createBranchShedding(volume, volumeLayer, group, sheddingEnabled);
-  const star = createTopStar(starlight);
+  const star = createTopStar(starlight,starForm);
+  if (canopy) for(const mat of ribbonMaterials) mat.visible = false;
   scene.add(star.group);
   const count = Object.values(quality.tree).reduce((sum, value) => sum + value, 0);
 
   return {
     group,
     topStar: star,
+    answerAt(camera){
+      if(!canopy)return null;
+      group.updateMatrixWorld(true);
+      const v=new THREE.Vector3(); let nearest=Infinity,best=null;
+      for(const {p} of canopy.bases){
+        v.copy(p).applyMatrix4(group.matrixWorld);
+        const distance=v.distanceTo(camera.position);v.project(camera);
+        if(Math.abs(v.x)>.84 || Math.abs(v.y)>.69 || v.z< -1 || v.z>1)continue;
+        const score=distance+.92*Math.abs(v.y-.10)+1.4*Math.abs(v.x+.31);
+        if(score<nearest){nearest=score;best=p;}
+      }
+      if(!best)return null;
+      answer.set(best.x,best.y,best.z,0);return best.toArray();
+    },
+    setAnswerAge(age){answer.w=age;},
     count,
     microCapacity: microdetail.capacity,
     get activeMicroParticles() { return microdetail.activeChildren; },
@@ -870,7 +939,7 @@ export function createTree(scene, quality, { starlight = false, branchesEnabled 
     get visibleMicroClusters() { return microdetail.visibleClusters; },
     getDiagnostics() {
       return {
-        visualStyle: styleInfo, starRays: star.rays,
+        visualStyle: styleInfo, starRays: star.rays, answer: answer.toArray(),
         crown: {
           enabled: branchesEnabled,
           tier: crownSpec.tier,
@@ -899,7 +968,8 @@ export function createTree(scene, quality, { starlight = false, branchesEnabled 
     },
     update(time, gather, camera, motionScale = 1, microDetail = 0, detailPost = 0, skyStory = null, semanticZoom = 0.38, sheddingOptions = null) {
       const globalFade = 1 - detailPost * 0.997;
-      group.rotation.y = time * CONFIG.tree.spinSpeed * motionScale;
+      canopy?.update(time,gather,semanticZoom,sheddingOptions?.wind,motionScale);
+      group.rotation.y = time * CONFIG.tree.spinSpeed * motionScale * (canopy ? .13 : 1);
       group.rotation.z = Math.sin(time * 0.31) * 0.004 * motionScale;
       const breath = 1 + Math.sin(time * CONFIG.tree.breathSpeed) * CONFIG.tree.breathAmount * motionScale;
       group.scale.setScalar(breath);
@@ -916,7 +986,8 @@ export function createTree(scene, quality, { starlight = false, branchesEnabled 
         material.uniforms.uGather.value = gather;
         material.uniforms.uMicroDetail.value = microDetail * parentMix;
         material.uniforms.uFlow.value.set(wave, arc ? 1 : 0);
-        material.uniforms.uGlobalFade.value = globalFade;
+        const dust = canopy && material !== materials[3] ? 1-.85*smoothstep((gather-.68)/.28) : 1;
+        material.uniforms.uGlobalFade.value = globalFade*dust;
         material.uniforms.uStoryResponse.value = skyStory?.aftermathWeight || 0;
       }
       for (const material of ribbonMaterials) {

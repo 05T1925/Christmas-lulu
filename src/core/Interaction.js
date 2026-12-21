@@ -57,7 +57,40 @@ export function createInteraction({
   const align = document.getElementById('tip-center');
   let preferTip = false;
 
+  let recall = null;
+  function currentView() {
+    return { zoom, yaw, pitch, anchor:anchor.toArray(), pan:panOffset.toArray() };
+  }
+  function cutRecall() {
+    if (!recall) return;
+    recall = null;
+    zoomTarget=zoom; yawTarget=yaw; pitchTarget=pitch;
+    anchorTarget.copy(anchor);panTarget.copy(panOffset);
+    syncZoomControls();
+  }
+  function advanceRecall(delta) {
+    const shot = recall;
+    if (!shot) return;
+    shot.elapsed += delta;
+    const t = isReduced ? 1 : THREE.MathUtils.smootherstep(shot.elapsed,0,.61);
+    const {from,to}=shot;
+    const mix=(a,b)=>a+(b-a)*t;
+    zoomTarget=zoom=mix(from.zoom,to.zoom);
+    yawTarget=yaw=from.yaw+shot.turn*t;
+    pitchTarget=pitch=mix(from.pitch,to.pitch);
+    anchor.fromArray(from.anchor).lerp(anchorTarget.fromArray(to.anchor),t);
+    anchorTarget.copy(anchor);
+    panOffset.fromArray(from.pan).lerp(panTarget.fromArray(to.pan),t);
+    panTarget.copy(panOffset);
+    if(t===1){
+      zoom=zoomTarget=to.zoom; yaw=yawTarget=to.yaw; pitch=pitchTarget=to.pitch;
+      anchor.fromArray(to.anchor); anchorTarget.copy(anchor); panOffset.fromArray(to.pan);panTarget.copy(panOffset);
+      recall=null;
+    }
+    syncZoomControls();
+  }
   function takeView(kind) {
+    cutRecall();
     pan.interrupt(); preferTip = false;
     onViewInput?.(kind);
   }
@@ -418,6 +451,7 @@ export function createInteraction({
   }
 
   const onPointerDown = (event) => {
+    cutRecall();
     pan.interrupt();
     const pressed = !pointers.size && event.button === 0 ? tapTarget(event) : null;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, pressed });
@@ -509,6 +543,7 @@ export function createInteraction({
     zoomBy(-event.deltaY * unit * CONFIG.camera.wheelSpeed, event.clientX, event.clientY);
   };
   const onKeyDown = (event) => {
+    if (!event.metaKey && !event.ctrlKey && !event.altKey) cutRecall();
     if (disabled || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target?.isContentEditable) return;
     if (event.target instanceof HTMLButtonElement && (event.key === ' ' || event.key === 'Enter')) return;
     const canvasKey = event.target === canvas && !event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat;
@@ -599,8 +634,17 @@ export function createInteraction({
   return {
     target,
     cancelPointers, updateActions, resizePan: pan.resize,
+    currentView, cutRecall,
+    recall(view) {
+      if (disabled || pointers.size || !view || focusWeight(view.zoom)>0) return false;
+      takeView('recall');clearPreviousView();
+      const from=currentView(),angle=view.yaw-from.yaw;
+      recall={from,to:view,turn:Math.atan2(Math.sin(angle),Math.cos(angle)),elapsed:0};
+      notify();return true;
+    },
     update(delta, time, nextFocusPosition, resizing = false) {
       focusPosition = nextFocusPosition;
+      if(resizing)cutRecall();else advanceRecall(delta);
       const zoomEase = isReduced ? 1 : 1 - Math.exp(-CONFIG.camera.zoomDamping * delta);
       const orbitEase = isReduced ? 1 : 1 - Math.exp(-10 * delta);
       zoom += (zoomTarget - zoom) * zoomEase;
@@ -635,6 +679,7 @@ export function createInteraction({
     },
     applyTourTarget(view, immediate = false) {
       if (!view) return false;
+      cutRecall();
       pan.interrupt(); preferTip = false;
       zoomTarget = clamp01(view.zoom);
       yawTarget = view.yaw;
@@ -711,7 +756,8 @@ export function createInteraction({
         pointerState: gestureState,
         tapPending: pointers.size === 1 && !moved,
         shift: pan.action,
-        settled: zoom === zoomTarget && yaw === yawTarget && pitch === pitchTarget && anchor.equals(anchorTarget) && panOffset.equals(panTarget),
+        recalling: !!recall,
+        settled: !recall && zoom === zoomTarget && yaw === yawTarget && pitch === pitchTarget && anchor.equals(anchorTarget) && panOffset.equals(panTarget),
         gestureRevision,
         lastGestureTransition,
         zoomBoundary: zoomTarget >= 1 ? 'max' : zoomTarget <= 0 ? 'min' : null,

@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 
-export function createWinterEnvironment(scene, { enabled = true, worldSnow = false, vista = false, moonlit = false } = {}) {
+export function createWinterEnvironment(scene, { enabled = true, worldSnow = false, vista = false, moonlit = false, valley = false } = {}) {
   const settings = CONFIG.environment;
   const material = new THREE.ShaderMaterial({
     uniforms: {
       uAspect: { value: 1 },
       uMoon: { value: 0 },
+      uValley: { value: valley ? 1 : 0 },
       uYaw: { value: 0 },
       uPitch: { value: CONFIG.camera.defaultPitch },
       uWeight: { value: 1 },
@@ -34,6 +35,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
     fragmentShader: /* glsl */ `
       uniform float uAspect;
       uniform float uMoon;
+      uniform float uValley;
       uniform float uYaw;
       uniform float uPitch;
       uniform float uWeight;
@@ -104,8 +106,25 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
         float trunk = softBelow(x, 0.022, 0.012) * softBelow(y, 0.30, 0.02);
         return max(max(lower, middle), max(upper, trunk)) * (0.88 + hash(seed) * 0.12);
       }
+      // Two overlapping scales of tree groups. Width breaks at the branch tiers,
+      // leaving small pockets of snow and air instead of a sawtooth silhouette.
+      vec2 timber(float x,float y,float freq,float height,float seed) {
+        float f = x*freq+seed, id=floor(f), hsh=hash(id+seed);
+        float bank=noise(id*.097+seed);
+        float H=height*(.29+.81*hsh)*(.52+.74*bank);
+        float t=y/H;
+        float bend=.045*(hash(id+1.)-.5)*t;
+        float u=abs((fract(f)-.5-.12*(hash(id+2.)-.5)+bend)*2.);
+        float twig=fract(t*(6.+floor(hsh*4.))+.35*noise(f*13.)+.18*hash(id));
+        float tip=.033+.91*max(0.,1.-t)*(.56+.51*twig);
+        float shape=(1.-smoothstep(tip-.07,tip+.07,u))*(1.-smoothstep(.92,1.03,t));
+        shape*=smoothstep(-.32,.07,t)*smoothstep(.11,.39,bank+.36*hsh);
+        return vec2(shape,shape*smoothstep(.58,.9,twig)*(.36+.64*hsh));
+      }
       void main() {
         float horizon = uHorizon + uPitch * 0.022 + uVista * 0.018;
+        float valley = uValley*smoothstep(.04,.67,uWeight);
+        horizon -= .117*valley;
         vec2 uv = vUv;
         float x = (uv.x - 0.5) * uAspect;
 
@@ -126,6 +145,8 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
           float p = farX * (1.+.63*portrait);
           farHeight += moon*crown*(.049*(crag(p*7.2+4.6)-.30) + .016*(crag(p*22.+9.)-.5) + .004*(crag(p*81.)-.5));
         }
+        float valleyWing = smoothstep(.07,.49,abs(uv.x-.46));
+        farHeight += valley*(.114*valleyWing-.032+.042*(crag(farX*5.9+8.4)-.5));
         float farMask = softBelow(uv.y, farHeight, mix(.007,.0021,moon)) * smoothstep(horizon - 0.14, horizon - 0.012, uv.y);
         color = composite(color, alpha, mix(uHorizonColor, uMountainFar, 0.64), farMask * uMountainOpacity * 0.46, alpha);
 
@@ -135,11 +156,13 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
           float p = midX * (1.+.44*portrait);
           midHeight += moon*crown*(.038*(crag(p*9.3-3.7)-.38) + .011*(crag(p*34.+13.)-.5));
         }
+        midHeight += valley*(.084*valleyWing-.047+.018*(crag(midX*8.4)-.34));
         float midMask = softBelow(uv.y, midHeight, mix(.005,.0016,moon)) * smoothstep(horizon - 0.10, horizon - 0.006, uv.y);
         color = composite(color, alpha, mix(uHorizonColor, uMountainFar, 0.82), midMask * uMountainOpacity * 0.64, alpha);
 
         float nearX = x + uYaw * 0.53;
         float nearHeight = horizon - 0.006 + ridge(nearX, 12.8) * 0.046;
+        nearHeight += valley*(.053*valleyWing-.055);
         float nearMask = softBelow(uv.y, nearHeight, 0.0035) * smoothstep(horizon - 0.072, horizon - 0.002, uv.y);
         color = composite(color, alpha, uMountainNear, nearMask * uMountainOpacity * 0.62, alpha);
 
@@ -223,13 +246,59 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
         float forest = tree * present * softBelow(uv.y, horizon + treeHeight, 0.004) * smoothstep(horizon - 0.014, horizon - 0.002, uv.y);
         color = composite(color, alpha, mix(uHorizonColor, uForest, 0.78), forest * uForestOpacity * mix(1.0, 0.68, uVista), alpha);
 
+        if(valley>.001){
+          float y=uv.y-horizon;
+          float bank=.47+.53*valleyWing;
+          vec3 ice=vec3(.143,.184,.255);
+          vec3 fog=vec3(.27,.304,.397);
+          float crest=exp(-abs(uv.y-farHeight)*24.);
+          float filigree=snowLight(farX,farHeight-uv.y,slopes.x,1.41);
+          float gullies=crag(farX*26.+(uv.y-farHeight)*12.+noise(farX*9.)*.8);
+          float faces=(.18+.36*gullies+.29*noise(farX*31.+uv.y*5.))*mix(.37+.41*noise(farX*10.+uv.y*8.),smoothstep(-.55,.34,slopes.x),crest*.64);
+          vec3 high = mix(ice*.67, fog, .12+.18*crest+.36*faces)+vec3(.155,.174,.19)*filigree;
+          vec3 middle=vec3(.057,.083,.143)+vec3(.128,.156,.201)*snowLight(midX+7.2,midHeight-uv.y,slopes.y,1.4);
+          vec3 mountain=mix(fog,high,farMask);
+          mountain=mix(mountain,middle,midMask);
+          mountain=mix(mountain,vec3(.025,.047,.088),nearMask);
+          float haze=exp(-pow(abs(y-.018+.017*noise(midX*4.))*16.,2.));
+          mountain=mix(mountain,fog,haze*(.28+.23*noise(farX*14.4+uv.y*4.)));
+          float floorEdge=horizon-.021+.021*noise(nearX*4.1)+.016*valleyWing;
+          float groundLevel = softBelow(uv.y,floorEdge,.024);
+          vec3 twilight=mix(vec3(.009,.016,.035),vec3(.147,.202,.295),smoothstep(.045,.48,uv.y));
+          twilight+=vec3(.014,.022,.034)*(drift+undulation+wind*.21+ridgeA*.36+ridgeB*.29);
+          vec2 baseContact = (uv-uContact)*vec2(uAspect,1.);
+          vec2 footing = (baseContact+vec2(-.018,.014))*vec2(5.35,29.);
+          float shadeBelow=exp(-dot(footing,footing));
+          vec2 bankFoot=(baseContact-vec2(.012,-.031+.004*drift))*vec2(5.9,47.);
+          float snowShadow=exp(-dot(bankFoot,bankFoot));
+          twilight*=1.-clamp(.85*shadeBelow+.64*snowShadow,0.,.94)*uGather;
+          twilight+=vec3(.030,.044,.055)*smoothstep(.14,.88,noise(nearX*9.+7.))
+            *exp(-pow(abs(baseContact.y+.056+.012*noise(nearX*8.))*72.,2.));
+          mountain=mix(mountain,twilight,groundLevel);
+          if(y>-.14 && y<.245){
+            float quiet=.56+.44*valleyWing;
+            float rowY=floorEdge+.006+.012*noise(midX*12.7);
+            vec2 distant=timber(midX,uv.y-rowY,66.,.062*bank,37.);
+            vec2 pines=timber(nearX,uv.y-floorEdge,32.,.117*bank,12.);
+            float line=floorEdge-.026+.013*noise(nearX*9.);
+            vec2 groups=timber(nearX+.375,uv.y-line,20.,.159*bank,8.4);
+            mountain=mix(mountain,vec3(.082,.118,.189)+.044*distant.y,quiet*distant.x*.78);
+            mountain=mix(mountain,vec3(.03,.054,.104)+.039*pines.y,pines.x*quiet);
+            mountain=mix(mountain,vec3(.009,.02,.045)+vec3(.035,.045,.068)*groups.y,groups.x*quiet*.96);
+            float lowMist=exp(-pow(abs(uv.y-floorEdge+.025)*34.,2.));
+            mountain=mix(mountain,ice,.36*lowMist);
+          }
+          float air=1.-smoothstep(farHeight-.006,farHeight+.028+.012*noise(farX*5.),uv.y);
+          color=mix(color,mountain,valley*air);
+          alpha=mix(alpha,.98*air,valley);
+        }
         vec2 backdropP = (uv - vec2(0.5, uContact.y + 0.24)) * vec2(uAspect * 2.0, 2.25);
         float subjectBackdrop = exp(-dot(backdropP, backdropP) * 1.35);
         color *= 1.0 - subjectBackdrop * uVista * 0.22;
 
         // 纹理与轮廓不随时间重排；缩放只改变统一环境权重。
         float edgeFade = smoothstep(0.0, 0.055, uv.x) * (1.0 - smoothstep(0.945, 1.0, uv.x));
-        gl_FragColor = vec4(color, clamp(alpha * uWeight * edgeFade, 0.0, 0.96));
+        gl_FragColor = vec4(color, clamp(alpha * uWeight * mix(edgeFade,1.,valley), 0.0, 0.96));
       }
     `,
     transparent: true,
