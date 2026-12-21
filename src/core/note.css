@@ -1,0 +1,21 @@
+#cabin-actions:has(#note-open:not([hidden])) #note-open,#cabin-bar #note-save,#cabin-bar #note-start{background:#f2eadbe8;color:#382917;text-shadow:none}
+#cabin-actions:has(#note-open:not([hidden])) #cabin-photo{color:inherit;background:#101924a1;text-shadow:inherit}
+#note-open svg{height:17px;width:17px}
+#note-stage{position:fixed;inset:0;z-index:12;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none;outline:none}
+#note-stage:focus-visible{outline:1px solid #f9e9cf66;outline-offset:-5px}
+#note-stage>*{pointer-events:none}
+#stationery{position:absolute;left:0;top:0;transform-origin:0 0;isolation:isolate;--land:0;box-shadow:3px 5px 5px rgba(27,12,4,calc(.28 * var(--land))),10px 17px 33px rgba(23,11,4,calc(.3 * var(--land)))}
+#stationery .note-half{position:absolute;left:0;right:0;height:50.08%;background:linear-gradient(124deg,#fffbf0 0%,#f4eddf 49%,#e3d6c2 100%);background-size:100% 200%;box-shadow:inset -1px 0 #76604c3d,inset 1px 0 #ffffffe0}
+#stationery .upper{top:0;transform-origin:50% 100%}
+#stationery .lower{bottom:0;background-position:0 100%;box-shadow:inset 0 -2px #b49f80}
+#stationery canvas.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.note-access{position:absolute;width:1px;height:1px;overflow:hidden;white-space:pre;clip-path:inset(50%)}
+#cabin-bar #note-close{position:absolute;left:calc(14px + env(safe-area-inset-left));top:calc(13px + env(safe-area-inset-top));background:#1c1512a6}
+#note-result{position:absolute;left:50%;bottom:75px;transform:translateX(-50%);background:#251811e8;padding:8px 13px;border-radius:5px;white-space:nowrap}
+#note-commands{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:9px}
+body.at-desk .controls{background:#1c15128c;border-radius:6px}
+body.visiting.is-window #scene.over-note{cursor:pointer}
+body.visiting #scene:focus-visible{outline:2px solid #f3e6d2;outline-offset:-4px}
+@media(max-width:350px){#note-commands button{font-size:12px;padding-inline:10px}}
+@media(max-width:405px){#cabin-actions:has(#note-open:not([hidden])){gap:5px}#cabin-actions:has(#note-open:not([hidden])) button{font-size:12px;letter-spacing:.01em;padding-inline:9px}#note-open svg{display:none}}
+@media(max-height:520px) and (min-aspect-ratio:123/100){#note-commands{bottom:calc(9px + env(safe-area-inset-bottom));left:auto;right:calc(8px + env(safe-area-inset-right));transform:none;flex-direction:column}#cabin-bar #note-close{top:calc(6px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left))}#note-commands button{padding-inline:10px;justify-content:center}}

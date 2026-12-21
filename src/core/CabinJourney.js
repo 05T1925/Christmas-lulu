@@ -2,6 +2,7 @@ import * as T from 'three';
 import {CONFIG} from '../config.js';
 import {createCabin} from '../scene/Cabin.js';
 import './cabin.css';
+import {createDeskNote} from './DeskNote.js';
 
 const V=T.Vector3, ease=T.MathUtils.smootherstep,mix=T.MathUtils.lerp;
 const clamp=T.MathUtils.clamp;
@@ -16,13 +17,23 @@ export function createCabinJourney(e){
   let timeBuilt=0,builds=0,skyPan=0,travel=0,originalLabel;
   let stroke=null,shot=null,refrost,save,serial=0,latest=null,dead=false;
   const urls=new Map();
-  const available=()=>stage==='Window'&&!e.paused&&!document.hidden&&!e.sleeping&&!e.failed;
+  let note=null,tap=null;
+  const available=()=>stage==='Window'&&!note?.active&&!e.paused&&!document.hidden&&!e.sleeping&&!e.failed;
   function wipe(event){
-    const bounds=canvas.getBoundingClientRect();
-    const uv=model.glass.point(event.clientX-bounds.left,event.clientY-bounds.top);
+    const r=canvas.getBoundingClientRect(),x=event.clientX-r.left,y=event.clientY-r.top;
+    const uv=model.glass.point(x,y);
     if(stroke===null){
       if(event.type!=='pointerdown'||!model.glass.valid(uv))return;
+      if(note?.hit(x,y))tap={x,y,uv,time:event.timeStamp,limit:event.pointerType==='mouse'?5:9};
+      else if(!model.glass.frost)return;
       stroke=event.pointerId;canvas.setPointerCapture(stroke);
+    }
+    if(tap){
+      if(Math.hypot(tap.x-x,tap.y-y)<=tap.limit){
+        if(event.type==='pointerup'&&event.timeStamp-tap.time<600&&note.hit(x,y))note.begin();
+        return;
+      }
+      model.glass.rub(tap.uv);tap=null;
     }
     model.glass.rub(uv);
   }
@@ -113,10 +124,16 @@ export function createCabinJourney(e){
     actions.innerHTML='<button id="cabin-reset" type="button">重新结霜</button><button id="cabin-photo" type="button">保存木屋原图</button>';
     save=actions.querySelector('#cabin-photo');refrost=actions.querySelector('#cabin-reset');
     refrost.hidden=e.params.get('frost')==='off';
+    if(e.noteEnabled)note=createDeskNote(e,{bar,actions,back,on,available,cancel});
     on(refrost,'click',()=>{if(available()){cancel();model.glass.reset();}});on(save,'click',shoot);
+    on(canvas,'wheel',cancel,{passive:true});on(window,'blur',cancel);
+    on(canvas,'pointerleave',()=>note?.hover(false));
+    on(document,'pointerdown',ev=>{if(!ev.isPrimary&&stroke!==null)cancel();},{capture:true});
     on(back,'click',leave);on(canvas,'pointerleave',()=>hover(false));
     on(canvas,'pointerdown',ev=>{if(!available())return;if(!ev.isPrimary){cancel();return;}if(ev.button===0)wipe(ev);});
-    on(canvas,'pointermove',ev=>{if(!available()||ev.pointerId!==stroke)return;
+    on(canvas,'pointermove',ev=>{if(!available())return;
+      if(stroke===null&&ev.pointerType==='mouse'&&note){const r=canvas.getBoundingClientRect();note.hover(!!note.hit(ev.clientX-r.left,ev.clientY-r.top));}
+      if(ev.pointerId!==stroke)return;
       const list=ev.getCoalescedEvents?.();if(list?.length)for(const item of list)wipe(item);else wipe(ev);
     });
     for(const type of ['pointerup','pointercancel','lostpointercapture'])on(canvas,type,ev=>{
@@ -141,18 +158,19 @@ export function createCabinJourney(e){
       catch{ /* Synchronous local fallback on devices without module workers. */ }
     }
     model=createCabin(e,worker);
-    if(worker)e.post.prepareLocal(model.root);
+    if(worker&&!e.noteEnabled)e.post.prepareLocal(model.root);
     timeBuilt=performance.now()-begin;builds++;
     stage='Approach';elapsed=auto?3.85+alignment:0;auto=false;
     bar.hidden=false;actions.hidden=true;back.disabled=false;document.body.classList.add('visiting');
     canvas.setAttribute('aria-label','雪径。按 Escape 回到树下。');
-    if(e.ready)queueMicrotask(()=>back.focus({preventScroll:true}));
+    if(e.ready)queueMicrotask(()=>{if(!note?.active)back.focus({preventScroll:true});});
     if(source!=='direct')e.requestRender();
     return true;
   }
   function leave(){
     if(!active()||stage==='Return')return;
-    cancel();stage='Return';actions.hidden=true;back.disabled=true;document.body.classList.remove('is-window');
+    if(note?.active){note.close();return;}
+    note?.reset();cancel();stage='Return';actions.hidden=true;back.disabled=true;document.body.classList.remove('is-window');
     if(e.paused&&e.announcer)e.announcer.textContent='已选择回到树下，继续播放后返回';
     e.requestRender();
   }
@@ -165,6 +183,7 @@ export function createCabinJourney(e){
   }
   function step(dt){
     if(!active())return;
+    note?.step(dt);
     const total=3.85+alignment;
     elapsed=e.reducedMotion?(stage==='Return'?0:total):clamp(elapsed+(stage==='Return'?-dt:dt),0,total);
     if(stage==='Return'&&!elapsed){restore();return;}
@@ -180,6 +199,7 @@ export function createCabinJourney(e){
       const hint=model.glass.frost?'在玻璃上滑动，或聚焦画面按 Enter 拂开窗霜。':'';
       canvas.setAttribute('aria-label','林间木屋的窗户。'+hint+'按 Escape 回到树下。');
       if(e.announcer)e.announcer.textContent='已到窗前。'+hint;
+      if(note&&document.activeElement===back)canvas.focus({preventScroll:true});
     }
   }
   function direct(){
@@ -209,20 +229,24 @@ export function createCabinJourney(e){
     const aim=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(pos,frame,upright));
     camera.position.copy(pos);camera.quaternion.copy(q).slerp(aim,ease(t,.098,.45));camera.updateMatrixWorld();
     model.update(t,uniforms.uWalk.value,ease(t,.145,.35));
+    if(stage==='Window'&&note){note.inspect(model,stroke!==null&&!tap);note.direct(model);}
     e.tree.setAway(t>.39);e.ground.setAway(t>.30);e.snow.shelter(t);
   }
   function cancel() {
     hover(false);
+    note?.hover(false);tap=null;
     const id=stroke;stroke=null;model?.glass.stop();
+    if(id!==null&&e.reducedMotion)e.requestRender();
     if(id!==null && canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
   }
   return {uniforms,install,enter,leave,step,direct,place,cancel,hover,syncEntry,afterRender,
     get active(){return active();},get progress(){return travel;},get pan(){return skyPan;},
     hit:(x,y)=>allowed()&&exposed(x,y),brushKey,
-    paused(value){save.disabled=value||!!shot;refrost.disabled=value;},
-    diagnostics(){return {stage,travel,pose,builds,timeBuilt,from,eye:camera.position.toArray(),mix:uniforms.uWalk.value,
-      woodsMs:model?.woodsMs,workerWoods:model?.workerWoods,glass:model?.glass.info(),drawing:stroke!==null,latest,encoding:!!shot};},
-    dispose(){if(dead)return;dead=true;cancel();abort.abort();model?.dispose();model=null;bar?.remove();
+    get indoor(){return note?.depth||0;},get readingNote(){return !!note?.active;},
+    paused(value){save.disabled=value||!!shot;refrost.disabled=value;note?.paused();},
+    diagnostics(){return {stage:note?.stage||stage,note:note?.diagnostics(),travel,pose,builds,timeBuilt,from,eye:camera.position.toArray(),mix:uniforms.uWalk.value,
+      preparation:model?.prep,woodsMs:model?.woodsMs,workerWoods:model?.workerWoods,glass:model?.glass.info(),drawing:stroke!==null,latest,encoding:!!shot};},
+    dispose(){if(dead)return;dead=true;cancel();abort.abort();note?.dispose();model?.dispose();model=null;bar?.remove();
       for(const [url,timer] of urls){clearTimeout(timer);URL.revokeObjectURL(url);}urls.clear();
       document.body.classList.remove('visiting','is-window');}
   };

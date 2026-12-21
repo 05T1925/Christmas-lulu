@@ -5,7 +5,7 @@ import {createRandom} from '../utils/random.js';
 export function createWinterSound(scene) {
   let context, master, landscape, bass, needles, air, paper, powder, notify;
   let enabled=false, dead=false, fault=false, timer, revision=0, last=-1;
-  const nodes=[], sources=[], counts={contexts:0,paper:0,powder:0,frost:0};
+  const nodes=[], sources=[], counts={contexts:0,paper:0,powder:0,frost:0,note:0};
   const active=()=>enabled&&!document.hidden&&!scene.sleeping&&!scene.paused&&!scene.disposed&&!scene.failed;
   function track(n){nodes.push(n);return n;}
   function gain(dest,level=0){const n=track(context.createGain());n.gain.value=level;n.connect(dest);return n;}
@@ -74,11 +74,25 @@ export function createWinterSound(scene) {
     if(!active()||scene.viewingCard||!context||context.state!=='running')return;
     const now=context.currentTime;if(!force&&!scene.reducedMotion&&now-last<.085)return;last=now;
     const t=scene.journey?.progress||0, cover=t*t*(3-2*t);
-    const distance=(1-.32*amount)*(1-.63*focus)*(1-.74*cover);
+    const distance=(1-.32*amount)*(1-.63*focus)*(1-.74*cover)*(1-.79*(scene.journey?.indoor||0));
     const mod=(v,hz,level,tc)=>{v.hz.setTargetAtTime(hz,now,tc);v.gain.setTargetAtTime(distance*level,now,tc);};
     mod(bass,228+143*wind.distant-40*amount,.139+.094*wind.distant,.43);
     mod(needles,(668+535*wind.air-103*amount)*(1-.37*cover),.036+.042*wind.air,.28);
     mod(air,1860+760*wind.foreground,(.007+.007*wind.sky)*(1-.77*cover),.32);
+  }
+  // The album and the desk can never be active together. Re-target the same
+  // filtered source, cancelling its previous envelope even on a fast reversal.
+  const gestures={seal:[.139,2590,.026],flap:[.235,1860,.030],pull:[.43,1420,.024],spread:[.39,2240,.042],close:[.34,1540,.034]};
+  function noteSound(action){
+    if(!active()||!scene.journey?.readingNote||scene.viewingCard||context?.state!=='running'||fault)return;
+    try{
+      const t=context.currentTime;hold(paper.gain,t);hold(paper.hz,t);
+      if(!gestures[action]){paper.gain.linearRampToValueAtTime(0,t+.035);return;}
+      const [span,hz,peak]=gestures[action];
+      paper.hz.linearRampToValueAtTime(hz,t+.023);paper.hz.exponentialRampToValueAtTime(hz*.44,t+span);
+      for(const [s,a] of [[.11,.67],[.34,.38],[.5,1],[.72,.29],[1,0]])paper.gain.linearRampToValueAtTime(a*peak,t+s*span);
+      counts.note++;
+    }catch{quietFailure();}
   }
   function rustle(kind){
     const leaf=kind==='paper';
@@ -94,7 +108,7 @@ export function createWinterSound(scene) {
     get enabled(){return enabled;},get fault(){return fault;},
     subscribe(callback){notify=callback;callback();},
     toggle(){if(dead||fault)return;try{if(!context)init();enabled=!enabled;sync();notify?.();}catch{quietFailure();}},
-    update, sync, rustle,
+    update, sync, rustle, noteSound,
     diagnostics(){return {...counts,enabled,fault,state:context?.state||'uncreated',sources:sources.length,nodes:nodes.length,master:master?.gain.value||0,bed:landscape?.gain.value||0,wind:bass?.gain.value||0};},
     dispose(){if(dead)return;dead=true;enabled=false;revision++;clearTimeout(timer);notify=null;
       for(const s of sources)s.stop();for(const n of nodes)n.disconnect();sources.length=nodes.length=0;

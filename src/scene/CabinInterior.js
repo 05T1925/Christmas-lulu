@@ -2,7 +2,7 @@ import * as T from 'three';
 import {createRandom} from '../utils/random.js';
 
 // A real table behind the glazing. Dimensions are in local space, not CSS pixels.
-export function furnish(room){
+export function furnish(room,interactive=false){
   const {shape,box,round,ell}=room,r=createRandom(465344);
   const brass=0x926846, iron=0x342525, ivory=0xf3dfb8;
   box(0,1.65,-2.58,6.3,4,.23,0x372522,5);
@@ -27,9 +27,14 @@ export function furnish(room){
     }
     g.computeVertexNormals();shape(g,0,1.59,-.30,0xbfaa89,8);
   }
-  for(let i=0;i<6;i++)box(0,.951,-.28-i*.219,2.84,.103,.218,r.pick([0x976444,0x8e5a39,0x936141]),5);
+  for(let i=0;i<6;i++)box(0,.951,-.28-i*.219,interactive?4.8:2.84,.103,interactive?.219:.218,r.pick([0x976444,0x8e5a39,0x936141]),interactive?13:5);
+  if(interactive){
+    // The matched interior setup extends the same planks beyond the window ledge.
+    for(let j=1;j<=7;j++)box(0,.951,-.28+j*.219,4.8,.103,.219,0x845639,15);
+    box(0,.945,-1.88,4.8,.113,.90,0x7b5139,13);
+  }
   box(0,.848,-.31,2.56,.145,.091,0x573528,5);
-  box(.59,1.006,-.59,.65,.009,.78,0x92745c,6);
+  box(.59,1.006,-.59,.65,.009,.78,0x92745c,interactive?14:6);
   const ring=(x,y,z,rad,tube,c)=>shape(new T.TorusGeometry(rad,tube,8,48),x,y,z,c,6,Math.PI/2,'x');
   // Turned lamp foot, stem, diffuser, silk pleats, rims and finial.
   const x=-.635,z=-.705;
@@ -45,6 +50,7 @@ export function furnish(room){
   round(cx,1.146,cz,.133,.102,.223,0xb3c6be,6,48);ring(cx,1.26,cz,.132,.008,ivory);
   round(cx,1.259,cz,.124,.124,.004,0x522d1c,6,48);ring(cx,1.209,cz,.128,.003,0x40565d);
   shape(new T.TorusGeometry(.075,.017,10,36,Math.PI*1.32),cx+.122,1.153,cz,0xabbbb1,6,-Math.PI*.66);
+  if(interactive)return; // The articulated packet replaces, not overlays, this batch.
   // Blank ivory envelope, folded flap and unmarked seal.
   box(.573,1.075,-.401,.409,.013,.274,ivory,6,.44,'x');
   const flap=new T.BufferGeometry();flap.setAttribute('position',new T.Float32BufferAttribute([.37,1.145,-.517,.776,1.145,-.517,.57,1.061,-.343],3));flap.computeVertexNormals();shape(flap,0,0,0,0xb59c7d,6);

@@ -1,15 +1,16 @@
 import * as T from 'three';
 import {createRandom} from '../utils/random.js';
 import {CONFIG} from '../config.js';
+import {envelope} from './Envelope.js';
 import {furnish} from './CabinInterior.js';
 import {makeWindow,makeSpindrift} from './CabinWindow.js';
 
 // All measurements are relative to the window, glass plane z=0, y=1.55.
 // Batched surfaces share one palette and one draw each, including the whole woodlot.
-export function batch(uniforms, order) {
+export function batch(uniforms, order, empty=false) {
   // Preallocate the two local batches to avoid growing millions of boxed numbers on entry.
-  const trees=order<-.3,cap=trees?88000:26000;
-  const xyz=new Float32Array(cap*3),normals=new Float32Array(cap*3),color=new Float32Array(cap*3),kinds=new Uint8Array(cap),ids=new Uint32Array(trees?160000:90000);
+  const trees=order<-.3,cap=empty?0:trees?88000:26000;
+  const xyz=new Float32Array(cap*3),normals=new Float32Array(cap*3),color=new Float32Array(cap*3),kinds=new Uint8Array(cap),ids=new Uint32Array(empty?0:trees?160000:90000);
   let vertices=0,count=0;
   const shape=(g,x,y,z,c,kind=0,angle=0,axis='z')=>{
     const base=vertices;
@@ -34,9 +35,9 @@ export function batch(uniforms, order) {
     vertexShader:`attribute vec3 aPaint;attribute float aKind;varying vec3 vP,vN,vC;varying float kind,depth;
     uniform float uTime;
     void main(){vP=position;vN=normal;vC=aPaint;kind=aKind;
-      if(aKind>7.5)vP.x+=.012*sin(uTime*.54+position.y*3.)*(1.-smoothstep(1.,2.6,position.y));
+      if(aKind>7.5 && aKind<8.5)vP.x+=.012*sin(uTime*.54+position.y*3.)*(1.-smoothstep(1.,2.6,position.y));
       vec4 mv=modelViewMatrix*vec4(vP,1.);depth=-mv.z/.145;gl_Position=projectionMatrix*mv;}`,
-    fragmentShader:`varying vec3 vP,vN,vC;varying float kind,depth;uniform vec4 uDusk;uniform float uNearMix,uPath,uTime,uOpen;
+    fragmentShader:`varying vec3 vP,vN,vC;varying float kind,depth;uniform vec4 uDusk;uniform float uNearMix,uPath,uTime,uOpen,uDesk,uHover,uBreath;
     float hash(vec2 p){vec3 h=fract(p.xyx*vec3(.1031,.11369,.13787));h+=dot(h,h.yzx+19.19);return fract((h.x+h.y)*h.z);}
     float noise(vec2 p){vec2 i=floor(p),a=fract(p);a=a*a*(3.-2.*a);return mix(mix(hash(i),hash(i+vec2(1,0)),a.x),mix(hash(i+vec2(0,1)),hash(i+1.),a.x),a.y);}
     void main(){
@@ -88,12 +89,69 @@ export function batch(uniforms, order) {
           float pleat=.92+.08*cos(atan(p.z+.705,p.x+.635)*49.);
           c=vC*(1.29+.29*uOpen)*pleat*(1.04-.58*smoothstep(1.46,1.8,p.y));
         }
-        if(kind>7.5)c*=.53+.47*abs(n.z);
+        if(kind>7.5 && kind<8.5)c*=.53+.47*abs(n.z);
+        if(kind>8.5 && kind<12.5){
+          float soft=clamp(.94-.55*(p.x-.37)+.18*(1.15-p.y),.66,1.);
+          c=vC*vec3(1.15,.94,.78)*soft*(1.+.12*uHover);
+          if(kind>9.5 && kind<10.5)c*=.90+.17*abs(n.y);
+          if(kind>10.5 && kind<11.5)c=vec3(.84,.730,.562)*(.95+.05*soft);
+          if(kind>11.5)c+=vec3(.21,.14,.092)*(.17+uHover*.34)*smoothstep(.53,.60,p.x);
+        }
         if(kind>5.5&&kind<6.5)c+=vec3(.067,.052,.029)*pow(max(0.,n.y),6.);
+        if(kind>12.5){
+          // The grain follows each plank, never the lens. Shallow scratches
+          // catch the left-hand lamp; broad occlusion grounds the props.
+          vec2 a=p.xz;float row=(a.y+.28)/.219;float board=floor(row+.5);
+          float seam=abs(fract(row)-.5);
+          float wiggle=.012*noise(a*vec2(2.8,7.))+.004*sin(8.*a.x+board*2.);
+          vec2 grainUV=vec2(a.x+board*1.45,a.y+wiggle);
+          float fiber=noise(grainUV*vec2(3.,133.))+.36*noise(grainUV*vec2(16.,460.));
+          float cut=pow(noise(vec2(a.x*12.,(a.y+.061*a.x)*350.)),14.);
+          float groove=smoothstep(.0,.018,seam);
+          float pool=exp(-1.75*length((a+vec2(.58,.63))*vec2(.89,1.27)));
+          float v=.64+.42*fiber+.12*hash(vec2(board,7.));
+          vec3 walnut=vec3(.139,.066,.038)*v*(.59+.41*groove);
+          vec2 delta=abs(a-vec2(.59,-.59))-vec2(.325,.39);
+          walnut*=1.-.46*exp(-length(max(delta,0.))*65.);
+          if(kind>13.5&&kind<14.5){
+            float skin=noise(a*495.);float hem=min(-delta.x,-delta.y);
+            float thread=(1.-smoothstep(.0003,.0018,abs(hem-.013)))*smoothstep(.24,.53,fract((a.x+a.y)*105.));
+            walnut=vec3(.165,.083,.046)*(.83+.31*skin+.53*thread+.06*noise(a*59.));
+          }
+          vec3 room=vec3(.115,.143,.221)+vec3(1.23,.89,.578)*(.245+pool*(1.96+.20*uBreath));
+          vec3 desk=walnut*room+vec3(.024,.012,.004)*cut;
+          vec2 tea=a+vec2(.033,.55);float D=length(tea);
+          float shade=1.-.71*(1.-smoothstep(.154,.225,D));
+          shade*=1.-.45*exp(-length((tea-vec2(.225,.05))*vec2(4.3,10.)));
+          shade*=.29+.71*smoothstep(.145,.195,length(a+vec2(.635,.705)));
+          shade*=.36+.64*smoothstep(.082,.163,length(a-vec2(.727,-1.16)));
+          vec2 ed=abs(a-vec2(.604,-.383))-vec2(.202,.124);
+          shade*=1.-.71*exp(-length(max(ed,0.))*35.);
+          c=desk*shade+vec3(.006,.007,.011)+vec3(.064,.040,.016)*pool*pow(fiber*.74,4.);
+        }
+        if(kind>5.5 && kind<6.5 && uDesk>0.){
+          vec2 rel=p.xz+vec2(.033,.55);float radius=length(rel);
+          if(radius<.234 && p.y<1.272){
+            float shine=pow(max(dot(n,normalize(vec3(-.68,.32,.67))),0.),12.);
+            vec3 ceramic=vec3(.227,.315,.332)*(.50+.68*max(n.y,0.)+.52*direct)+vec3(.186,.104,.038)*direct;
+            ceramic*=.56+.44*smoothstep(1.02,1.23,p.y);
+            if(p.y<1.038)ceramic*=.62+.8*smoothstep(.10,.20,radius);
+            if(p.y>1.245 && radius<.124){
+              ceramic=vec3(.057,.018,.009)+vec3(.074,.028,.004)*smoothstep(.071,.124,radius);
+              ceramic+=vec3(.39,.281,.156)*exp(-460.*abs(radius-.114))*smoothstep(.01,.09,-rel.x);
+            }
+            if(p.y>1.25&&radius>.124)ceramic+=vec3(.25,.19,.13);
+            c=mix(c,ceramic+vec3(.48,.31,.19)*shine,uDesk);
+          }else c*=1.-.51*uDesk;
+        }
+        if(kind>6.5 && kind<7.5)c*=1.+uBreath*.095;
+        if(kind>4.5 && kind<5.5)c*=1.-.72*uDesk;
       }
       vec3 haze=mix(vec3(.163,.21,.312),vec3(.014,.038,.088),night);
       float fog=1.-exp(-.009*max(0.,depth-6.));
       float a=uNearMix;
+      if(kind<1.5 || (kind>3.5&&kind<4.5) || (kind>7.5&&kind<8.5))a*=1.-smoothstep(.22,.64,uDesk);
+      if(kind>14.5)a*=smoothstep(.39,.68,uDesk);
       if(kind>1.5 && kind<3.5){a=uPath;fog*=.83;}
       if(a<.002)discard;
       gl_FragColor=vec4(mix(c,haze,min(.70,fog)),a);
@@ -148,8 +206,9 @@ export function makeWoods(u) {
   return mesh();
 }
 
-export function makeShell(u){
+export function makeShell(u,interactive=false){
   const room=batch(u,-.28),{box,ell,shape,mesh}=room,snow=0xd6e6f3,r=createRandom(927512),timber=0x543b34;
+  if(interactive)furnish(room,true);
   // Gable with a true opening; the interior is never a luminous decal.
   for(let i=0;i<22;i++){
     const y=.087+i*.174,half=Math.min(3.05,(5.78-y)*1.12);const c=new T.Color(i%4===0?0x785749:0x6a4c3e).multiplyScalar(r.range(.77,1.2));
@@ -197,35 +256,54 @@ export function makeShell(u){
   for(const sign of [-1,1])box(2.033*sign,1.43,-.32,2.027,3.04,.065,0x20181a);
   box(0,3.04,-.32,6.15,1.22,.062,0x231c20);
   box(0,.268,-.32,6.13,.692,.06,0x1d1513);
-  furnish(room);
+  if(!interactive)furnish(room);
   return mesh();
 }
 
 export function createCabin(e,worker){
   const root=new T.Object3D();root.name='snow-trail';root.scale.setScalar(.145);
   const u={...e.evening.uniforms,uOpen:{value:0},uBreeze:{value:0},uTime:{value:0},uNearMix:{value:0},uPath:{value:0}};
-  const shell=makeShell(u),glass=makeWindow(e,u),snow=makeSpindrift(u);
+  Object.assign(u,{uDesk:{value:0},uHover:{value:0},uBreath:{value:0}});
+  const asyncShell=!!worker&&e.noteEnabled;
+  const now=performance.now(),prep={shellWorker:false,shellMs:0,compile:[],fallback:false};
+  const shell=asyncShell?batch(u,-.28,true).mesh():makeShell(u,e.noteEnabled);
+  let filled=!asyncShell;
+  if(filled)prep.shellMs=performance.now()-now;
+  const glass=makeWindow(e,u),snow=makeSpindrift(u);
+  const warm=asyncShell?[shell,glass.pane,snow,glass.vapor]:[];
+  const packet=e.noteEnabled?envelope(e,root,shell,glass,u):null;
   let woods=null,woodsMs=0,workerWoods=false,closed=false;
   root.add(shell,glass.pane,glass.vapor,snow);e.scene.add(root);
   if(worker){
     worker.onmessage=({data})=>{
       if(closed)return;
       if(data.ice){glass.acceptIce(data.ice,data.ms);return;}
-      if(woods)return;
+      if(data.shell?filled:woods)return;
       const g=new T.BufferGeometry();g.setIndex(new T.BufferAttribute(data.index,1));
       for(const [key,array] of Object.entries(data.attributes))g.setAttribute(key,new T.BufferAttribute(array,key==='aKind'?1:3));
+      if(data.shell){
+        shell.geometry.dispose();shell.geometry=g;filled=true;prep.shellWorker=true;prep.shellMs=data.ms;return;
+      }
       woods=new T.Mesh(g,shell.material);woods.renderOrder=-.34;woods.visible=false;root.add(woods);
       woodsMs=data.ms;workerWoods=true;
     };
     worker.onerror=ev=>{ev.preventDefault();worker.terminate();};
-    worker.postMessage({frost:glass.frost});
+    worker.postMessage({frost:glass.frost,shell:asyncShell});
   }
-  return {root,glass,get woodsMs(){return woodsMs;},get workerWoods(){return workerWoods;},update(t,fade,path){
+  return {root,glass,snow,packet,u,prep,get woodsMs(){return woodsMs;},get workerWoods(){return workerWoods;},update(t,fade,path){
+    if(warm.length&&t>.001){
+      const begin=performance.now();e.post.prepareLocal(warm.shift());prep.compile.push(performance.now()-begin);
+    }
+    if(!filled&&t>.075){
+      const begin=performance.now(),local=makeShell(u,true);shell.geometry.dispose();shell.geometry=local.geometry;
+      local.material.dispose();filled=true;prep.fallback=true;prep.shellMs=performance.now()-begin;
+    }
     if(!woods&&t>.136){const begin=performance.now();woods=makeWoods(u);root.add(woods);woodsMs=performance.now()-begin;}
     u.uTime.value=e.time;u.uNearMix.value=fade;u.uPath.value=path;u.uBreeze.value=e.wind.state.air;
     // Stage first uses: wall, distant lit pane, trail, flakes, then interior vapour.
     // A transparent vapour shader is unnecessary while the cup is subpixel.
-    shell.visible=t>.018;
+    shell.visible=filled&&t>.018;
+    if(packet)packet.mesh.visible=t>.32;
     glass.pane.visible=t>.048;
     if(woods)woods.visible=path>.002;
     snow.visible=t>.21;

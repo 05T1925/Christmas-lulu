@@ -69,6 +69,7 @@ export function installQuietMenu(evening, onSky, sound, cabin) {
   listen(root,'focusout',e=>{if(e.relatedTarget&&!root.contains(e.relatedTarget))show(false);});
   listen(document,'keydown',e=>{
     if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
+    if(e.repeat && cabin?.active){e.preventDefault();e.stopPropagation();return;}
     if(!box.hidden){show(false,true);}else if(!panel.hidden){reader.click();toggle.focus({preventScroll:true});}else if(cabin?.active)cabin.leave();else return;
     e.preventDefault();e.stopPropagation();
   },{capture:true});

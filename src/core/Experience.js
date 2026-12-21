@@ -50,10 +50,11 @@ export class Experience {
       memory: valley && this.params.get('memory') !== 'off',
     };
     document.body.classList.toggle('valley', this.valley.ui);
-    this.evening = this.valley.world && [null,'04','05'].includes(this.params.get('edition')) ? createNightfall(this.params) : null;
+    this.evening = this.valley.world && [null,'04','05','06'].includes(this.params.get('edition')) ? createNightfall(this.params) : null;
     this.visitEnabled = this.evening?.flags.cabin && this.valley.ui && this.params.get('edition')!=='04' &&
       this.params.get('journey')!=='off' && this.params.get('env')!=='off' && this.params.get('record')!=='1';
     this.atWindow = this.visitEnabled && this.params.get('visit')==='cabin';
+    this.noteEnabled = !!this.visitEnabled && [null,'06'].includes(this.params.get('edition')) && this.params.get('note')!=='off';
     this.edition = {
       card: next && this.params.get('card') !== 'off',
       star: next && this.params.get('star') !== 'off',
@@ -903,7 +904,7 @@ export class Experience {
     this.interaction.setReducedMotion(reduced);
     if (reduced && !this.record) this.aimGather(this.targetGather);
     if (reduced && !this.tour?.active && !this.record) {
-      this.time = 7.5;
+      this.time = this.noteEnabled && this.journey?.active ? Math.max(this.time,7.5) : 7.5;
       this.nameGather = 1;
       this.nameSweep = 0;
       this.storyProgress = 1;

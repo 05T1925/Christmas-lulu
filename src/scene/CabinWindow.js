@@ -45,7 +45,7 @@ export function makeWindow(e,u){
   let ice=null;
   // A single transfer is attached to the existing pane, never retained at the tree.
   const pane=new T.Mesh(new T.PlaneGeometry(1.92,1.77),new T.ShaderMaterial({uniforms:{...u,uFrost:{value:ice},uClear:{value:map}},transparent:true,depthWrite:false,vertexShader:planeVertex,
-    fragmentShader:`varying vec2 vUv;varying vec3 vView;uniform vec4 uDusk;uniform float uTime,uNearMix,uOpen;uniform sampler2D uFrost,uClear;
+    fragmentShader:`varying vec2 vUv;varying vec3 vView;uniform vec4 uDusk;uniform float uTime,uNearMix,uOpen,uDesk;uniform sampler2D uFrost,uClear;
     ${winterNoise}
     void main(){
       vec2 p=vUv,edge=min(p,1.-p);float border=min(min(edge.x,edge.y),min(abs(abs(p.x-.5)-.1594),abs(p.y-.785)));
@@ -68,25 +68,25 @@ export function makeWindow(e,u){
       vec3 tint=mix(glass,coat,opaque/max(.001,a));
       float farWeight=1.-smoothstep(.075,.27,gl_FragCoord.w);
       vec3 lamp=mix(vec3(.17,.19,.22),vec3(1.24,.52,.18),.25+.75*uDusk.w);
-      gl_FragColor=vec4(mix(tint,lamp,farWeight),mix(a,.92,farWeight)*uNearMix);
+      gl_FragColor=vec4(mix(tint,lamp,farWeight),mix(a,.92,farWeight)*uNearMix*(1.-smoothstep(.05,.6,uDesk)));
     }`}));
   pane.position.set(0,1.55,-.023);pane.renderOrder=1;
   const vapor=new T.Mesh(new T.PlaneGeometry(.36,.488),new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,vertexShader:planeVertex,
-    fragmentShader:`varying vec2 vUv;uniform float uNearMix,uTime,uOpen;${winterNoise}
+    fragmentShader:`varying vec2 vUv;uniform float uNearMix,uTime,uOpen,uDesk,uBreath;${winterNoise}
       void main(){vec2 p=vUv;float t=uTime*.66;
         float n=noise(vec2(5.*p.x,4.*p.y-1.3*t));float fog=noise(vec2(p.x*13.,p.y*7.-2.6*t));
         float x=p.x-.5-.09*sin(t*1.4+p.y*8.)-.26*(n-.5)*p.y;
         float w=.035+.192*p.y;float m=exp(-pow(abs(x)/w,2.))*(.28+.45*n+.38*fog);
         float thread=exp(-pow(abs(x-.078*sin(10.*p.y-t*1.72))/(w*.62),2.));
         float a=(m+.32*thread)*smoothstep(.0,.13,p.y)*(1.-smoothstep(.22,.97,p.y));
-        gl_FragColor=vec4(vec3(1.,.86,.68),a*(.085+.21*uOpen)*uNearMix*smoothstep(.50,1.76,gl_FragCoord.w));
+        gl_FragColor=vec4(vec3(1.,.86,.68),a*(.085+.21*uOpen+uDesk*.075+.14*uBreath)*uNearMix*smoothstep(.50,1.76,gl_FragCoord.w));
       }`}));
   vapor.position.set(-.033,1.508,-.542);vapor.renderOrder=.54;vapor.visible=steam;
   let dirty=false,version=0,uploads=0,total=0,first=false,litAt=null,last=null;
   const ray=new T.Raycaster(),ndc=new T.Vector2();
   let keyStep=0;
   function point(x,y){
-    if(!frost)return null;
+    // The physical pane remains a visibility test even without frost.
     pane.updateWorldMatrix(true,false);ray.setFromCamera(ndc.set(2*x/e.width-1,1-2*y/e.height),e.camera);
     const hit=ray.intersectObject(pane,false)[0];return hit?.uv||null;
   }
@@ -133,7 +133,14 @@ export function makeWindow(e,u){
     u.uOpen.value=litAt===null?0:e.reducedMotion?1:T.MathUtils.smootherstep(e.time-litAt,0,.75);
     if(dirty){requestUpload();version++;uploads++;dirty=false;}
   }
-  return {pane,vapor,point,rub,key,reset,update,frost,acceptIce,stop(){last=null;},valid:uv=>uv&&!rail(uv.x,uv.y),
+  function clearAt(uv){
+    if(!uv||rail(uv.x,uv.y))return false;
+    if(!frost)return true;
+    const x=uv.x*S-.5,y=uv.y*S-.5,k=Math.floor(x)+S*Math.floor(y),fx=x%1,fy=y%1;
+    const lerp=T.MathUtils.lerp;
+    return lerp(lerp(data[k],data[k+1],fx),lerp(data[k+S],data[k+S+1],fx),fy)>151;
+  }
+  return {pane,vapor,point,rub,key,reset,update,frost,acceptIce,clearAt,stop(){last=null;},valid:uv=>uv&&!rail(uv.x,uv.y),
     info(){return {frost,steam,version,uploads,submitMs,laceMs,workerIce,pending:dirty,cleared:total/(255*S*S),open:u.uOpen.value};},
     dispose(){map.dispose();ice?.dispose();}};
 }
