@@ -2,6 +2,18 @@
 
 **For XSY · A Winter Letter**
 
+> **当前分支 `experience/winter-interactive` 是体验 01–08 的公开源码快照。** 以 24A 为起点，未合入 `main`，不代表正式版审核通过或网站已部署。桌信使用[示例文案](src/content/WinterNote.js)与系统字体。本页后面的阶段记录和历史画面以主线为准。
+
+### 体验分支试玩
+
+启动方式见[本地运行](#本地运行)。默认进入体验 08。右上角菜单可切换暮夜、开启风雪声、查看阅读与保存操作。声音默认关闭。
+
+- **拍照与回看**：保存树景，在回看中固定一面；再保存同尺寸雪晶近景即可翻看、分别保存或拼成双景图。只有满足条件的树景支持回到拍摄机位，时间与天色不会回退。
+- **林间木屋**：等雪松聚合后点木屋，或在菜单选择「沿雪径去木屋」。拂开茶杯旁的霜，松手后点信封。可用 `?edition=08&visit=cabin&sky=night` 直达窗前。
+- **星空与湖岸**：在树下菜单或读完桌信后选择「抬头看星」，触碰暖橙星，等星座显名后选择「去湖边」。在开阔水面划动可拨散倒光。用 `?edition=08&view=stars` 或 `?edition=08&view=lake` 直接对照。
+
+版本参数用于兼容体验；精确追溯各版请使用[分批提交记录](ROADMAP.md#独立体验分支)。本分支不附带个人原件、手写字体子集或本地验收录屏。
+
 远看是一棵落满星尘的树。点开树旁那片发亮的雪晶，再靠近一些，就能在六个晶尖上读到藏起来的名字。
 
 [体验指南](#体验指南) · [本地运行](#本地运行) · [渲染架构](#渲染架构) · [验证与复现](#验证与复现) · [开发路线](ROADMAP.md)
@@ -42,7 +54,7 @@
 建议使用 **Node.js 22.12+ 和 npm**，以及支持 WebGL 2 的浏览器。仓库保留了大量历史画面和审核数据。只想运行作品时，可以先按需检出源码和静态资源：
 
 ```bash
-git clone --depth 1 --filter=blob:none --sparse https://github.com/05T1925/Christmas-lulu.git
+git clone --branch experience/winter-interactive --depth 1 --filter=blob:none --sparse https://github.com/05T1925/Christmas-lulu.git
 cd Christmas-lulu
 git sparse-checkout set src public
 npm ci --registry=https://registry.npmjs.org --replace-registry-host=always --no-audit --no-fund

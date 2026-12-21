@@ -6,6 +6,23 @@
 
 本规划只跟踪 [Vite 入口](index.html) 和 [Three.js 场景](src/scene) 的功能阶段。旧版 Pink Christmas 的 R 编号、研究轮次与本表的阶段号独立。原有落款保持 `A WINTER LETTER / XSY / Merry Christmas`；阅读卡单独显示 `FOR TreeTree`。
 
+## 独立体验分支
+
+2026-12-21 · `experience/winter-interactive` 从主线 `ccc35bd` 分出，仅记录可独立检出的体验源码。下面的编号不属于正式阶段，不覆盖主线 24B 的验收条件。未合并，未部署。
+
+| 体验 | 功能提交 | 从哪里开始 |
+| --- | --- | --- |
+| 01 | [96094c1](https://github.com/05T1925/Christmas-lulu/commit/96094c1618e2777b794ac21c722e115f8980329b) | 月照雪岭、极光折帘与回看最近一张 |
+| 02 | [d34cf09](https://github.com/05T1925/Christmas-lulu/commit/d34cf09ba6f054d04c184093d4ff702033f793b2) | 双面卡、双景图、树顶星芒和雪地回光 |
+| 03 | [8b00b05](https://github.com/05T1925/Christmas-lulu/commit/8b00b0550b4339e3e38402461310a01048e33d55) | 暮蓝雪谷、雪松枝层、菜单及机位召回 |
+| 04 | [b438867](https://github.com/05T1925/Christmas-lulu/commit/b4388670e43092b48874668bab1c6c5441f4960a) | 暮夜切换、林间暖窗和风雪声 |
+| 05 | [5a61851](https://github.com/05T1925/Christmas-lulu/commit/5a618512dd16f2fefba0af0548c0098655c6d40c) | 穿林、拂霜与窗前摄影 |
+| 06 | [dae46f5](https://github.com/05T1925/Christmas-lulu/commit/dae46f5a0b55cc3df8f5f9b2d8fc70d0b17cc87e) | 桌面拆信、重读和独立信笺导出 |
+| 07 | [4ba789c](https://github.com/05T1925/Christmas-lulu/commit/4ba789c561ced7ade9bee1cd45af0eda43d218ee) | 树下与桌信两处入口、交互星空 |
+| 08 | [c1f48bc](https://github.com/05T1925/Christmas-lulu/commit/c1f48bc56748342e10accebc59137eacdcb52b9f) | 冰湖、涟漪、独立星空与湖景摄影 |
+
+同步复核：01–05 的构建文件逐项匹配本地交付物；06–08 公开快照使用示例正文和系统字体，逐版两次构建结果一致，不等于原信纸的像素复刻。未重做浏览器和真机验收。首次进湖的单帧峰值仍需观察。
+
 ## 已推送的功能阶段
 
 | 阶段与提交日期 | 默认体验变化 | 版本与实图 | 历史验证记录 |
