@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG, selectQuality } from '../config.js';
 import { installLastCard } from './LastCard.js';
+import { installFolio } from './Folio.js';
 import { smootherstep } from '../utils/random.js';
 import { createTree } from '../scene/Tree.js';
 import { createGround } from '../scene/Ground.js';
@@ -14,7 +15,7 @@ import { createSkyStory } from '../scene/SkyStory.js';
 import { createPostProcessing } from '../scene/PostProcessing.js';
 import { createInteraction } from './Interaction.js';
 import { createPostcard } from './Postcard.js';
-import { captureLayout } from './PostcardLayout.js';
+import { captureLayout, fontFor, words } from './PostcardLayout.js';
 import { createWinterTour } from './WinterTour.js';
 import { createLetterReading } from './LetterReading.js';
 import { createLetterInvitation } from './LetterInvitation.js';
@@ -34,6 +35,12 @@ export class Experience {
     this.params = new URLSearchParams(window.location.search);
     const mode = this.params.get('look')?.toUpperCase();
     this.look = ['A', 'B', 'C', 'F'].includes(mode) ? mode : 'NEW';
+    const next = this.look === 'NEW' && this.params.get('edition') !== '01';
+    this.edition = {
+      card: next && this.params.get('card') !== 'off',
+      star: next && this.params.get('star') !== 'off',
+      groundLight: next && this.params.get('groundLight') !== 'off',
+    };
     this.landscapeDirection = this.params.get('landscape-direction') !== 'off';
     const requestedTreeStyle = this.params.get('tree-style');
     const requestedCrystalStyle = this.params.get('crystal-style');
@@ -121,7 +128,7 @@ export class Experience {
       moonlit: this.look === 'B' || this.look === 'NEW',
     });
     this.snowfield = createSnowfield(this.scene, {
-      enabled: worldSnow,
+      enabled: worldSnow, groundLight: this.edition.groundLight,
       wind: this.wind.state,
       creekEnabled: this.params.get('creek') !== 'off',
       reflectionEnabled: this.params.get('creek-reflection') === 'on',
@@ -129,7 +136,7 @@ export class Experience {
       vista: this.vista, relief: this.relief,
     });
     this.ground = createGround(this.scene, this.quality);
-    this.tree = createTree(this.scene, this.quality, { branchesEnabled: this.params.get('crown-branches') === 'on', rimeEnabled: this.params.get('rime') === 'on', sheddingEnabled: this.params.get('branch-shedding') === 'on', style: this.treeStyle, form: this.branchForm });
+    this.tree = createTree(this.scene, this.quality, { starlight: this.edition.star, branchesEnabled: this.params.get('crown-branches') === 'on', rimeEnabled: this.params.get('rime') === 'on', sheddingEnabled: this.params.get('branch-shedding') === 'on', style: this.treeStyle, form: this.branchForm });
     this.snow = createSnow(this.scene, this.quality, {
       shapeEnabled: this.params.get('snow-shapes') === 'on', crystalStyle: this.crystalStyle,
       entry: this.params.get('snow-entry') !== 'off', filigree: this.filigree, fullShader: this.reviewSeek && this.params.get('crystal-loop') === 'full',
@@ -186,7 +193,9 @@ export class Experience {
     this.setupPostcard();
     this.viewingCard = false;
     if (this.look === 'F' || this.look === 'NEW') {
-      this.keepsake = installLastCard(this.readingPanel, {
+      const install = this.edition.card ? installFolio : installLastCard;
+      this.keepsake = install(this.readingPanel, {
+        onForget: () => { this.postcardCache = this.lastPostcard = null; },
         busy: () => this.postcardSaving || this.failed || this.disposed,
         onView: open => {
           this.viewingCard = open;
@@ -196,6 +205,23 @@ export class Experience {
       });
     }
 
+    this.lightLayout = { top: null, width: 0, height: 0 };
+    this.lightCue = { star: 0, bounce: 0, gatheredAt: null, previous: this.gather, story: this.storyProgress };
+    if (this.edition.groundLight && worldSnow) {
+      this.kicker = document.querySelector('#identity-lockup .identity-kicker');
+      this.measureFooter = () => {
+        if (this.disposed) return;
+        const rect = this.kicker?.getBoundingClientRect();
+        this.lightLayout.top = rect?.width > 0 && rect.height > 0 && rect.top > 0 && rect.top < this.height ? rect.top : null;
+        this.lightLayout.width = this.width; this.lightLayout.height = this.height;
+      };
+      if (this.kicker && window.ResizeObserver) {
+        this.footerObserver = new ResizeObserver(this.measureFooter);
+        this.footerObserver.observe(this.kicker.parentElement);
+        this.footerObserver.observe(this.kicker);
+      }
+      document.fonts?.addEventListener('loadingdone',this.measureFooter);
+    }
     this.resize();
     this.post = createPostProcessing(this.renderer, this.scene, this.camera, this.width, this.height, this.pixelRatio);
     this.markBoot('warmup-done');
@@ -360,8 +386,23 @@ export class Experience {
       sceneTitle: stable && zoom.lockupDetail < 0.05,
       bounds: zoom.zoom >= CONFIG.camera.focusFull ? this.snow.focusBounds : null,
     });
+    // Use the composition being copied, never the camera at PNG completion.
+    const kind = layout.crystal && zoom.focusWeight > .95 && this.snow.focusBounds?.diameter > 0
+      ? 'crystal' : layout.wide && this.gather > .995 && zoom.zoom < CONFIG.camera.presets.detail ? 'tree' : 'scene';
+    // The PNG has its own font metrics. Use the more conservative of the two
+    // landmarks and convert to CSS units before drawing. No per-frame DOM reads.
+    let printTop = null;
+    if (this.edition.groundLight && layout.wide && this.lightLayout.top != null) {
+      const meter = document.createElement('canvas').getContext('2d');
+      if (meter) {
+        meter.font = fontFor(layout.fonts, 0, layout.wide.sizes[0]);
+        meter.textBaseline = 'middle';
+        const top = (layout.wide.y[0] - meter.measureText(words[0]).actualBoundingBoxAscent) * this.height / layout.height;
+        if (Number.isFinite(top)) printTop = Math.min(this.lightLayout.top,top);
+      }
+    }
     const key = JSON.stringify({
-      layout,
+      layout, kind, printTop, star: this.tree.topStar.rays, bounce: this.lightCue.bounce,
       width: this.width, height: this.height, pixelRatio: this.pixelRatio,
       time: this.time, gather: this.gather, name: this.nameGather, sweep: this.nameSweep,
       story: this.storyProgress, paused: this.paused, ink: this.snow.inkFrame,
@@ -374,21 +415,31 @@ export class Experience {
     }
     // Copy the current composition before yielding. The encoder may finish after
     // a resize, font arrival or camera move; it still belongs to this key.
-    this.post.render(this.time, 0, { detail: zoom.detailPost, nameStable: stable ? 1 : 0 });
-    const result = await createPostcard(this.canvas, layout);
-    if (!this.disposed) this.postcardCache = { key, result };
+    let pending;
+    try {
+      this.snowfield.setRoom(printTop);
+      this.post.render(this.time, 0, { detail: zoom.detailPost, nameStable: stable ? 1 : 0 });
+      pending = createPostcard(this.canvas, layout);
+    } finally {
+      this.snowfield.setRoom(this.lightLayout.top);
+    }
+    const result = { ...await pending, kind };
+    if (!result.blob?.size || result.blob.type !== 'image/png') throw Error('图片生成失败，请重试');
+    if (!this.disposed && !this.failed) this.postcardCache = { key, result };
     return result;
   }
 
   async saveCurrentPostcard() {
     if (this.postcardSaving) return null;
     this.postcardSaving = true;
+    const ticket = this.keepsake?.begin?.();
     this.postcardOperation = 'download';
     if (this.saveButton) this.saveButton.disabled = true;
     if (this.shareButton) this.shareButton.disabled = true;
     if (this.saveStatus) this.saveStatus.textContent = '正在生成当前画面的明信片…';
     try {
       const result = await this.createCurrentPostcard();
+      if (this.failed || this.disposed || this.keepsake?.current?.(ticket) === false) return null;
       if (this.postcardUrl) URL.revokeObjectURL(this.postcardUrl);
       const url = URL.createObjectURL(result.blob);
       this.postcardUrl = url;
@@ -399,9 +450,9 @@ export class Experience {
       anchor.click();
       anchor.remove();
       this.postcardDownloadCount += 1;
-      this.keepsake?.remember(result);
+      const message = this.keepsake?.remember(result, ticket);
       this.lastPostcard = { width: result.width, height: result.height, filename: result.filename, text: result.text, titleSource: result.titleSource };
-      if (this.saveStatus) this.saveStatus.textContent = '已生成 PNG 下载';
+      if (this.saveStatus) this.saveStatus.textContent = message || '已生成 PNG 下载';
       this.announcer.textContent = '已生成当前画面的 PNG 明信片下载';
       this.postcardUrlTimer = window.setTimeout(() => {
         if (this.postcardUrl === url) {
@@ -561,6 +612,7 @@ export class Experience {
     this.snow.setPixelRatio(pixelRatio, height);
     this.name.resize(width, height, pixelRatio);
     this.skyStory.resize(width, height, pixelRatio);
+    this.measureFooter?.();
     this.updateReadingLayout();
     this.requestRender();
   }
@@ -630,6 +682,23 @@ export class Experience {
     // Monotone, slow at the ends and during the crossing; no second animation clock.
     const phase = 2 * Math.PI * x;
     this.gather = x === 0 || x === 1 ? x : x - (.42 * Math.sin(phase) + .27 * Math.sin(2 * phase)) / (2 * Math.PI);
+  }
+
+  updateWinterLight(zoom) {
+    const cue = this.lightCue;
+    // A single arrival accent, driven by the same time as the particles. The
+    // return on the ground comes later, with a longer tail, never on a timer.
+    const arrived = (cue.previous < .975 && this.gather >= .975) || (cue.story < .965 && this.storyProgress >= .965);
+    if (arrived) cue.gatheredAt = this.time;
+    if (this.reducedMotion || this.freezeTime || this.record || this.gather < .55 || (cue.gatheredAt !== null && this.time < cue.gatheredAt)) cue.gatheredAt = null;
+    cue.previous = this.gather; cue.story = this.storyProgress;
+    const age = cue.gatheredAt === null ? 10 : this.time - cue.gatheredAt;
+    const far = 1 - smootherstep((zoom - CONFIG.camera.presets.tree) / (CONFIG.camera.presets.detail - CONFIG.camera.presets.tree));
+    const light = far * smootherstep((this.gather-.79)/.21) * smootherstep((this.storyProgress-.86)/.14);
+    const flash = smootherstep(age/.33) * (1-smootherstep((age-.42)/1.18));
+    const echo = smootherstep((age-.16)/.71) * (1-smootherstep((age-.93)/1.55));
+    cue.star = this.edition.star ? light * (.88 + .62*flash) : 0;
+    cue.bounce = this.edition.groundLight ? light * (.91 + .25*echo) : 0;
   }
 
   updateNameGather() {
@@ -811,8 +880,9 @@ export class Experience {
       this.skyStory.update(this.storyProgress, this.camera, this.time);
       const skyState = this.skyStory.state;
       const activeSkyStory = skyState.enabled && skyState.storyProgress < 0.9999 ? skyState : null;
+      this.updateWinterLight(zoom.zoom);
       this.tree.update(this.time, this.gather, this.camera, motionScale, zoom.microDetail, zoom.detailPost, activeSkyStory, zoom.zoom, {
-        wind: this.wind.state, resonance: this.resonance,
+        wind: this.wind.state, resonance: this.resonance, starLight: this.lightCue.star,
         allow: !this.reducedMotion && this.storyProgress >= 0.9999 && this.nameGather >= 0.995 && this.gather > 0.96 && zoom.zoom < CONFIG.camera.presets.flake,
       });
       const shelter = this.relief ? smootherstep((this.gather - .15) / .83) * (1 - zoom.detailPost) : 0;
@@ -829,6 +899,7 @@ export class Experience {
       this.timelineSweep = this.nameSweep;
       this.nameSweep = this.invitation.light.evaluate(this.time, this.timelineSweep, zoom);
       this.snowfield.update(this.time, zoom.environmentWeight, skyState.aftermathWeight, this.camera, shelter);
+      this.snowfield.setLight(this.lightCue.bounce, this.lightLayout, this.snow.focusBounds);
       this.environment.update(zoom, this.camera, this.gather);
       this.aurora.update(this.time, zoom.environmentWeight, this.wind.state, this.camera);
       this.actorBridge.focusWeight = zoom.focusWeight;
@@ -1080,6 +1151,8 @@ export class Experience {
     if (this.disposed) return;
     this.disposed = true;
     this.keepsake?.dispose();
+    this.footerObserver?.disconnect();
+    if (this.measureFooter) document.fonts?.removeEventListener('loadingdone',this.measureFooter);
     this.stop();
     window.clearTimeout(this.readyTimer);
     this.longTaskObserver?.disconnect();

@@ -21,7 +21,7 @@ function creekMaskAt(x, z, weight, enabled) {
   return Math.min(1, body * broken + edge * 0.55) * smooth(0.04, 0.14, weight);
 }
 
-export function createSnowfield(scene, { enabled = false, wind, creekEnabled = true, reflectionEnabled = true, afterglowEnabled = true, vista = false, relief = 0 } = {}) {
+export function createSnowfield(scene, { enabled = false, wind, creekEnabled = true, reflectionEnabled = true, afterglowEnabled = true, vista = false, relief = 0, groundLight = false } = {}) {
   const geometry = new THREE.PlaneGeometry(36, 36, 48, 48);
   geometry.rotateX(-Math.PI / 2);
   const positions = geometry.getAttribute('position');
@@ -50,14 +50,19 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
       uVista: { value: vista ? 1 : 0 },
       uShelter: { value: 0 },
       uDrifts: { value: relief === 2 ? 1 : 0 },
+      uBounce: { value: new THREE.Vector4() }, // amplitude, first line, CSS width/height
+      uCrystalGuard: { value: new THREE.Vector3() },
+      uFoot: { value: new THREE.Vector2() },
     },
     vertexShader: /* glsl */ `
       varying vec3 vWorld;
       varying vec3 vWorldNormal;
+      varying vec4 vClip;
       void main() {
         vWorld = (modelMatrix * vec4(position, 1.0)).xyz;
         vWorldNormal = normalize(mat3(modelMatrix) * normal);
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        vClip = gl_Position;
       }
     `,
     fragmentShader: /* glsl */ `
@@ -74,6 +79,10 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
       uniform float uVista;
       uniform float uShelter;
       uniform float uDrifts;
+      uniform vec4 uBounce;
+      uniform vec3 uCrystalGuard;
+      uniform vec2 uFoot;
+      varying vec4 vClip;
       varying vec3 vWorld;
       varying vec3 vWorldNormal;
 
@@ -154,6 +163,29 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
             color += vec3(0.013,0.021,0.029)*(lip + 0.61*drift)*(0.76+0.44*fine);
           }
         }
+        ${groundLight ? /* glsl */ `
+        if (uBounce.x > 0. && distanceFromTree < 5.2) {
+          vec2 screen = (.5 + .5*vClip.xy/ max(.0001,vClip.w)*vec2(1.,-1.))*uBounce.zw;
+          float above = smoothstep(12.,24.,uBounce.y-screen.y);
+          float clearCrystal = smoothstep(uCrystalGuard.z,uCrystalGuard.z+12.,length(screen-uCrystalGuard.xy));
+          float sideClear = smoothstep(.16,.67,abs(screen.x-uFoot.x)/max(1.,uFoot.y));
+          vec2 driftAxis = vec2(dot(p,uWindDir),dot(p,vec2(-uWindDir.y,uWindDir.x)));
+          float driftBreak = noise(driftAxis*vec2(1.36,2.51)+7.7);
+          float relief = (vWorld.y - ${CONFIG.ground.y.toFixed(3)})*.38 + dot(vWorldNormal.xz,vec2(.82,-.22));
+          float hollow = length((p-vec2(.12,.03))*vec2(.77,1.08)) + .28*(driftBreak-.5) + relief;
+          // Inner wind-scoured shelves just below the boughs stay in frame on tall phones.
+          float terrace = 1.-smoothstep(.06,.88,abs(hollow-2.15));
+          vec2 banks = vec2(abs(p.x)-1.63,p.y-.13+.28*sin(p.x*2.26)+.22*(driftBreak-.5));
+          float pocket = 1.-smoothstep(.12,1.04,length(banks*vec2(.92,1.31)));
+          float flakes = noise(p*vec2(3.1,6.)+ridgeWave*.58);
+          float scattered = smoothstep(.16,.76,driftBreak*.8+flakes*.2);
+          float glancing = .24 + .7*scattered + .42*ridge + .23*lip;
+          float shelf = (.60*terrace*smoothstep(-.84,.38,p.y)+.92*pocket)*smoothstep(.56,1.42,abs(p.x));
+          float iceX = -.20-.22*p.y-.055*p.y*p.y;
+          float keepCreek = mix(1.,smoothstep(.40,.74,abs(p.x-iceX)),uCreekEnabled*smoothstep(.0,.7,p.y));
+          float bounce = shelf*glancing*(.64+.40*fine+.27*flakes)*(1.-clamp(shade,0.,1.));
+          color += vec3(.051,.115,.175)*bounce*above*sideClear*clearCrystal*keepCreek*uBounce.x;
+        }` : ''}
         float alpha = farFade * uWeight * (0.42 + 0.26*shade + 0.10*lip);
         if (alpha < 0.002) discard;
         gl_FragColor = vec4(color, alpha);
@@ -173,6 +205,32 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
   let lastCamera = null;
   const sampleWorld = new THREE.Vector3();
   const projected = new THREE.Vector3();
+  const center = new THREE.Vector3().fromBufferAttribute(positions,(positions.count-1)/2);
+  const foot = new THREE.Vector3();
+  let room = 0, gap = null, intensity = 0;
+  function setRoom(top) {
+    const vec = material.uniforms.uBounce.value;
+    gap = Number.isFinite(top) && top > 0 && top < vec.w && foot.z >= -1 && foot.z <= 1
+      && Math.abs(foot.x) < 1 && Math.abs(foot.y) < 1 ? top - (.5-.5*foot.y)*vec.w : null;
+    room = gap === null ? 0 : THREE.MathUtils.smoothstep(gap,12,32);
+    vec.y = gap === null ? 0 : top;
+    vec.x = room * intensity;
+  }
+  function setLight(value,layout,bounds) {
+    const vec = material.uniforms.uBounce.value;
+    intensity = 0;
+    if (!enabled || !groundLight || !lastCamera || !layout || !bounds || !Number.isFinite(bounds.diameter)) {
+      setRoom(null); return;
+    }
+    const {top,width,height} = layout;
+    vec.set(0,0,width,height);
+    foot.copy(center).project(lastCamera);
+    const radius = .5*height*CONFIG.tree.radius*lastCamera.projectionMatrix.elements[5] / Math.max(.001,center.distanceTo(lastCamera.position));
+    material.uniforms.uFoot.value.set((.5+.5*foot.x)*width,radius);
+    material.uniforms.uCrystalGuard.value.set(bounds.centerX,bounds.centerY,Math.max(22,bounds.diameter*.9));
+    intensity = value;
+    setRoom(top);
+  }
   function creekDiagnostics() {
     const samples = [];
     for (const z of [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5]) {
@@ -210,6 +268,9 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
 
   return {
     get enabled() { return enabled; },
+    setLight,
+    setRoom,
+    get bounce() { return material.uniforms.uBounce.value.x; },
     update(time, environmentWeight, storyResponse = 0, camera = null, shelter = 0) {
       material.uniforms.uShelter.value = relief ? shelter : 0;
       weight = environmentWeight;
@@ -229,6 +290,7 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
         vista,
         visible: mesh.visible,
         relief, shelter: material.uniforms.uShelter.value,
+        groundLight: { enabled: groundLight && enabled, gap, room, amount: material.uniforms.uBounce.value.x, top: material.uniforms.uBounce.value.y },
         weight: Number(weight.toFixed(4)),
         drawCalls: mesh.visible ? 1 : 0,
         vertices: positions.count,

@@ -528,7 +528,7 @@ function createRibbonMesh(random, radiusScale, widthScale, opacity, palette, pha
   return { mesh, material, crown: { selectedVertices, opacityCompensation: branchSpec?.meshOpacityCompensation || 1 } };
 }
 
-function createTopStar() {
+function createTopStar(starlight) {
   const { outerRadius, innerRadius, offsetY, haloScale, glintScale, haloOpacity } = CONFIG.tree.star;
   const group = new THREE.Group();
   group.position.set(0, CONFIG.tree.baseY + CONFIG.tree.height + offsetY, 0);
@@ -591,6 +591,38 @@ function createTopStar() {
     map: glintTexture, color: '#fff0c9', transparent: true, opacity: 0,
     depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
   });
+  const rays = { value: new THREE.Vector3() };
+  const starView = new THREE.Vector3();
+  if (starlight) {
+    // Keep the original sprite sample at its original world size. Only its newly
+    // transparent margins carry the diffraction tails. No new sprite or pass.
+    glintMaterial.customProgramCacheKey = () => 'winter-post-star-02';
+    glintMaterial.onBeforeCompile = shader => {
+      shader.uniforms.uStarRays = rays;
+      shader.vertexShader = `uniform vec3 uStarRays;\n` + shader.vertexShader.replace(
+        'mvPosition.xy += rotatedPosition;',
+        'mvPosition.xy += rotatedPosition * (uStarRays.x > 0. ? 1.82 : 1.);');
+      shader.fragmentShader = `uniform vec3 uStarRays;\n` + shader.fragmentShader.replace('#include <map_fragment>', /* glsl */ `
+        vec2 st = (vMapUv - .5) * (uStarRays.x > 0. ? 1.82 : 1.);
+        vec2 q = abs(st * 2.);
+        vec4 original = texture2D(map, clamp(st+.5,0.,1.));
+        diffuseColor *= original * step(max(q.x,q.y),1.);
+        if (uStarRays.x > 0.) {
+          vec2 aa = max(fwidth(st)*1.74,vec2(.002));
+          float r = length(q);
+          float feather = smoothstep(.31,.48,r);
+          vec2 reach = max(vec2(.51),uStarRays.yz);
+          vec2 taper = (1.-smoothstep(vec2(.49),reach,q))*smoothstep(vec2(.52),vec2(.82),reach);
+          vec2 beam = (1.-smoothstep(vec2(.0),aa.yx+vec2(.024,.018)*taper,q.yx))*taper;
+          vec2 soft = exp(-q.yx*19.)*taper*taper;
+          float glimmer = (dot(beam,vec2(.61,.43))+dot(soft,vec2(.125,.085))) * feather * uStarRays.x * opacity;
+          vec3 metal = mix(vec3(1.,.764,.415),vec3(.82,.905,1.),smoothstep(.53,1.63,r));
+          float sum = diffuseColor.a+glimmer;
+          diffuseColor.rgb = mix(diffuseColor.rgb,metal,glimmer/max(sum,.00001));
+          diffuseColor.a = min(1.,sum);
+        }`);
+    };
+  }
   const glint = new THREE.Sprite(glintMaterial);
   glint.scale.setScalar(glintScale);
   glint.renderOrder = 7;
@@ -599,7 +631,8 @@ function createTopStar() {
   return {
     group,
     instanceCount: 1,
-    update(time, gather, camera, fade = 1, story = null) {
+    get rays() { return rays.value.toArray(); },
+    update(time, gather, camera, fade = 1, story = null, light = 0) {
       const storyActive = story && story.storyProgress < 0.9999;
       const gatheredAppear = smoothstep((gather - 0.56) / 0.44) * fade;
       const appear = storyActive ? Math.max(gatheredAppear, 1 - smoothstep(story.storyProgress)) : gatheredAppear;
@@ -616,6 +649,15 @@ function createTopStar() {
       outlineMaterial.opacity = appear * 0.68;
       haloMaterial.opacity = appear * haloOpacity;
       glintMaterial.opacity = appear * CONFIG.tree.star.glintOpacity;
+      if (starlight && light > 0 && appear > .01) {
+        starView.copy(group.position).applyMatrix4(camera.matrixWorldInverse);
+        const ry = glintScale * group.scale.y * .5 * camera.projectionMatrix.elements[5] / Math.max(.001,-starView.z);
+        starView.applyMatrix4(camera.projectionMatrix);
+        const xRoom = (1.-Math.abs(starView.x)) * camera.aspect;
+        const yRoom = 1.-Math.abs(starView.y);
+        const guard = smoothstep((Math.min(xRoom,yRoom)-.012)/.065);
+        rays.value.set(light*guard, Math.min(1.76,(xRoom-.018)/ry), Math.min(1.28,(yRoom-.018)/ry));
+      } else rays.value.set(0,0,0);
     },
     dispose() {
       star.geometry.dispose();
@@ -762,7 +804,7 @@ function createBranchShedding(volume, layer, group, enabled) {
   };
 }
 
-export function createTree(scene, quality, { branchesEnabled = false, rimeEnabled = true, sheddingEnabled = false, style = 'baseline', form = 'frost' } = {}) {
+export function createTree(scene, quality, { starlight = false, branchesEnabled = false, rimeEnabled = true, sheddingEnabled = false, style = 'baseline', form = 'frost' } = {}) {
   const random = createRandom(CONFIG.seed);
   const group = new THREE.Group();
   scene.add(group);
@@ -814,7 +856,7 @@ export function createTree(scene, quality, { branchesEnabled = false, rimeEnable
   }
 
   const shedding = createBranchShedding(volume, volumeLayer, group, sheddingEnabled);
-  const star = createTopStar();
+  const star = createTopStar(starlight);
   scene.add(star.group);
   const count = Object.values(quality.tree).reduce((sum, value) => sum + value, 0);
 
@@ -828,7 +870,7 @@ export function createTree(scene, quality, { branchesEnabled = false, rimeEnable
     get visibleMicroClusters() { return microdetail.visibleClusters; },
     getDiagnostics() {
       return {
-        visualStyle: styleInfo,
+        visualStyle: styleInfo, starRays: star.rays,
         crown: {
           enabled: branchesEnabled,
           tier: crownSpec.tier,
@@ -882,7 +924,7 @@ export function createTree(scene, quality, { branchesEnabled = false, rimeEnable
         material.uniforms.uGather.value = gather;
         material.uniforms.uGlobalFade.value = globalFade * strips;
       }
-      star.update(time, gather, camera, globalFade, skyStory);
+      star.update(time, gather, camera, globalFade, skyStory, sheddingOptions?.starLight);
       microdetail.update(time, gather, camera, microDetail * globalFade, semanticZoom);
       if (sheddingOptions?.wind) shedding.update(time, sheddingOptions.wind, Boolean(sheddingOptions.allow), camera);
     },

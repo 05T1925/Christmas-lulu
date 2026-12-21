@@ -1,0 +1,80 @@
+#folio {
+  --f-ice: #c3d8e4; --f-gold: #efd5a9; --max-photo: 74vh; --max-photo: min(74dvh,740px);
+  box-sizing: border-box; width:min(94vw,920px); max-width:96vw; max-height:94vh; max-height:94dvh;
+  padding:clamp(16px,3vw,32px); margin:auto; overflow:auto; overscroll-behavior:contain;
+  border:1px solid #acc8d84d; border-radius:20px; color:#e3edf2; background:radial-gradient(ellipse at 20% 10%,#18354adb,transparent 66%),linear-gradient(145deg,#0c1e30f7,#05101dfc);
+  font:14px/1.5 Inter,'PingFang SC',system-ui,sans-serif; box-shadow:0 22px 74px #000a, inset 0 0 0 5px #bfdde507;
+}
+#folio::backdrop {background:#010813c9; backdrop-filter:blur(6px)}
+#folio[open] {display:grid; grid-template-columns:minmax(0,1fr) min(32vw,258px); gap:clamp(16px,3vw,36px);align-items:center}
+#folio button {font:inherit; color:inherit; background:transparent; cursor:pointer; border:0; min-height:44px; padding:0 10px; touch-action:manipulation; -webkit-tap-highlight-color:transparent;}
+#folio button:focus-visible {outline:2px solid var(--f-gold);outline-offset:3px}
+#folio button:disabled {cursor:default}
+.folio-stage {min-width:0; display:grid; place-items:center; padding:9px; background:radial-gradient(ellipse,#9fcbe312,transparent 72%)}
+#folio #folio-paper {position:relative; display:block; width:min(100%, calc(var(--max-photo) * var(--ratio))); aspect-ratio:var(--ratio); padding:0; min-height:0; perspective:1650px; isolation:isolate; border-radius:4px; touch-action:pan-y pinch-zoom;}
+.folio-leaf,.folio-face {position:absolute; inset:0;display:block; border-radius:4px;}
+.folio-leaf {transform-style:preserve-3d;transform:rotateY(0deg); transition:transform 640ms cubic-bezier(.38,.07,.21,1)}
+#folio-paper[data-back=true] .folio-leaf {transform:rotateY(-180deg)}
+.folio-face {backface-visibility:hidden; -webkit-backface-visibility:hidden; transform:translateZ(.85px);background:#071523;outline:1px solid #cee2ef85; outline-offset:1px; box-shadow:0 0 0 5px #243a49,0 0 0 6px #c3a5749e,0 18px 40px #0009;}
+.folio-face::after,.folio-face::before {content:'';position:absolute; z-index:1; width:16px;height:16px;pointer-events:none}
+.folio-face::before {top:-6px;left:-6px;border-top:2px solid var(--f-gold);border-left:2px solid var(--f-gold)}
+.folio-face::after {bottom:-6px;right:-6px;border-right:2px solid var(--f-gold);border-bottom:2px solid var(--f-gold)}
+.folio-reverse {transform:rotateY(180deg) translateZ(.85px)}
+.folio-edge {position:absolute;left:-1px;top:0;height:100%;width:2px;transform:rotateY(90deg);background:linear-gradient(#718695,#e9d7b4 42%,#afbdc6);box-shadow:0 0 8px #edcc924d}
+.folio-face img {width:100%;height:100%;max-width:none;max-height:none;display:block;object-fit:contain;user-select:none;border-radius:3px;pointer-events:none}
+.folio-tools {text-align:center;min-width:0}
+.folio-mark {display:flex;gap:11px;align-items:center;justify-content:center;font:10px/1.4 Georgia,serif;letter-spacing:.24em;color:var(--f-gold)}
+.folio-mark i {display:block;width:5px;height:5px;transform:rotate(45deg);border:1px solid #c9ad7a}
+#folio-title {margin:12px 0 8px;font:500 24px/1.25 'Songti SC',serif;letter-spacing:.15em}
+#folio p {margin:0;color:var(--f-ice);font-size:12px}
+#folio #folio-side {color:var(--f-gold);font-size:12px;letter-spacing:.055em}
+#folio #folio-hint {margin:8px 0 16px}
+.folio-actions {display:grid; grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#folio .folio-actions button {border-radius:999px; border:1px solid #acced044;background:#b7dbea0b;padding-inline:5px;font-size:13px}
+#folio .folio-actions button:hover {border-color:#efd5a99e}
+#folio :is(#folio-flip,#folio-pin) {grid-column:1/-1;background:linear-gradient(110deg,#ead4b0,#f0e1c7);color:#132639;border-color:transparent;letter-spacing:.055em}
+#folio #folio-back:last-child {grid-column:1/-1}
+#folio #folio-both {grid-column:1/-1; border-color:#b799647d; color:var(--f-gold); background:#c4a4670c}
+#folio .folio-actions:has(#folio-both:not([hidden])) #folio-back {grid-column:1/-1}
+#folio #folio-share:disabled {opacity:.62}
+#folio .folio-actions #folio-both:disabled {opacity:.62}
+@media (max-height: 350px) and (orientation:landscape) {
+  #folio[data-paired=true] #folio-hint {display:none}
+  #folio[data-paired=true] .folio-actions {margin-top:6px}
+  #folio[data-paired=true] #folio-side {font-size:11px}
+  #folio[data-paired=true] .folio-tools {font-size:12px}
+  #folio[data-paired=true] #folio-title {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #folio[data-paired=true] .folio-actions {gap:3px}
+  #folio[data-paired=true] .folio-actions button {min-height:40px}
+  #folio[data-paired=true] .folio-links button {min-height:36px}
+}
+#folio[data-paired=false] .folio-actions:has(#folio-share[hidden]) #folio-back {grid-column:auto}
+#folio .folio-leaf::before {content:''; position:absolute; inset:2px; transform:translateZ(0); background:#233646; box-shadow:0 6px 27px #01050ac9; pointer-events:none}
+#folio .folio-face {box-shadow:0 0 0 5px #243a49,0 0 0 6px #c3a5749e,0 16px 38px #0008}
+#folio[data-paired=true] .folio-stage {padding-inline:12px}
+#folio[data-paired=true] .folio-stage:has(#folio-paper:focus-visible) {outline:1px solid #e6cd9b;outline-offset:2px;border-radius:6px}
+#folio[data-paired=true] .folio-actions:has(#folio-share[hidden]) #folio-save {grid-column:1/-1}
+#folio .folio-links button {font-size:12px;color:#aec5d4;min-width:52px}
+#folio .folio-links {margin-top:3px}
+#folio #folio-note {min-height:18px;color:#dfc99f}
+@media (orientation:portrait) and (max-width:760px) {
+  #folio[open] {--max-photo:49vh;--max-photo:min(49dvh,480px);width:min(92vw,490px);grid-template-columns:minmax(0,1fr);gap:17px;padding:17px 16px 10px}
+  #folio-title {margin:6px 0;font-size:20px} #folio #folio-hint {margin:5px 0 10px}
+  .folio-actions {gap:6px} #folio .folio-mark {display:none}
+  #folio .folio-actions:has(#folio-share:not([hidden])) {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #folio .folio-actions:has(#folio-share:not([hidden])) #folio-back {grid-column:auto}
+  #folio #folio-both {order:2}
+  #folio[data-paired=true] {--max-photo:min(46dvh,450px)}
+  #folio[data-paired=true] #folio-hint {font-size:11px}
+  #folio[data-paired=true] .folio-actions:has(#folio-share[hidden]) #folio-save,
+  #folio[data-paired=true] .folio-actions:has(#folio-share[hidden]) #folio-back {grid-column:auto}
+}
+@media (max-height:460px) {
+  #folio[open] {--max-photo:71vh;--max-photo:71dvh;grid-template-columns:minmax(0,1fr) min(42vw,244px);gap:13px;padding:12px 15px;}
+  #folio-title {margin:0 0 3px; font-size:18px} #folio #folio-hint {margin:3px 0 6px}
+  #folio .folio-mark {display:none} .folio-actions {gap:5px} #folio .folio-links {margin:0}
+  #folio .folio-actions button {font-size:12px} #folio #folio-note:empty {display:none}
+}
+@media (max-height:640px) and (orientation:portrait){#folio[open]{--max-photo:40dvh;gap:9px;padding:12px}}
+@media (prefers-reduced-motion:reduce){.folio-leaf{transition:none}}
+@media (forced-colors:active) {#folio{background:Canvas;color:CanvasText} #folio .folio-actions button {background:ButtonFace;color:ButtonText;border:1px solid ButtonText}}
