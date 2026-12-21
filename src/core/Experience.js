@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { CONFIG, selectQuality } from '../config.js';
 import { installLastCard } from './LastCard.js';
 import { installFolio } from './Folio.js';
+import { createStargaze } from './Stargaze.js';
 import { installQuietMenu } from './QuietMenu.js';
 import { createNightfall } from './Nightfall.js';
 import { createCabinJourney } from './CabinJourney.js';
@@ -50,11 +51,13 @@ export class Experience {
       memory: valley && this.params.get('memory') !== 'off',
     };
     document.body.classList.toggle('valley', this.valley.ui);
-    this.evening = this.valley.world && [null,'04','05','06'].includes(this.params.get('edition')) ? createNightfall(this.params) : null;
+    this.evening = this.valley.world && [null,'04','05','06','07'].includes(this.params.get('edition')) ? createNightfall(this.params) : null;
     this.visitEnabled = this.evening?.flags.cabin && this.valley.ui && this.params.get('edition')!=='04' &&
       this.params.get('journey')!=='off' && this.params.get('env')!=='off' && this.params.get('record')!=='1';
     this.atWindow = this.visitEnabled && this.params.get('visit')==='cabin';
-    this.noteEnabled = !!this.visitEnabled && [null,'06'].includes(this.params.get('edition')) && this.params.get('note')!=='off';
+    this.noteEnabled = !!this.visitEnabled && [null,'06','07'].includes(this.params.get('edition')) && this.params.get('note')!=='off';
+    this.starsEnabled = !!this.evening && this.valley.ui && [null,'07'].includes(this.params.get('edition')) && this.params.get('stars')!=='off' && this.params.get('record')!=='1';
+    this.atStars = this.starsEnabled && !this.atWindow && this.params.get('view')==='stars';
     this.edition = {
       card: next && this.params.get('card') !== 'off',
       star: next && this.params.get('star') !== 'off',
@@ -74,7 +77,7 @@ export class Experience {
     document.body.classList.toggle('has-landscape-direction', this.landscapeDirection);
     this.record = this.params.get('record') === '1';
     this.reviewState = ['tree', 'scatter', 'xsy'].includes(this.params.get('state')) ? this.params.get('state') : null;
-    this.reviewZoom = this.atWindow ? 'tree' : ['overview', 'tree', 'detail', 'threshold', 'flake', 'glyph', 'max'].includes(this.params.get('zoom')) ? this.params.get('zoom') : null;
+    this.reviewZoom = this.atWindow || this.atStars ? 'tree' : ['overview', 'tree', 'detail', 'threshold', 'flake', 'glyph', 'max'].includes(this.params.get('zoom')) ? this.params.get('zoom') : null;
     this.freezeTime = this.params.get('freeze') === '1';
     const requestedName = this.params.get('name');
     this.reviewName = requestedName === null ? null : requestedName === 'manual' ? 0 : THREE.MathUtils.clamp(Number(requestedName) || 0, 0, 1);
@@ -214,14 +217,16 @@ export class Experience {
     });
     if (this.reviewZoom) this.interaction.setReviewZoom(this.reviewZoom);
     this.sound = this.evening && this.valley.ui ? createWinterSound(this) : null;
+    this.gaze = this.starsEnabled ? createStargaze(this) : null;
     if (this.valley.ui) this.disposeQuietMenu = installQuietMenu(this.evening, () => {
       const dark=this.evening.turn();
       if(this.announcer)this.announcer.textContent=(dark?'入夜':'回到暮色')+(this.paused?'，继续播放后生效':'');
       this.requestRender();
-    },this.sound,this.journey);
+    },this.sound,this.journey,this.gaze);
     this.setupReadingPanel();
     this.setupPostcard();
     this.journey?.install();
+    this.gaze?.install();
     this.viewingCard = false;
     this.viewMemory = this.valley.memory && this.edition.card ? createViewMemory(this) : null;
     if (this.look === 'F' || this.look === 'NEW') {
@@ -315,7 +320,7 @@ export class Experience {
     this.readingManual = false;
     this.readingDismissed = false;
     this.onReadingToggle = () => {
-      if(this.journey?.active)return;
+      if(this.journey?.active || this.gaze?.active)return;
       this.readingManual = this.readingPanel.hidden;
       this.readingDismissed = !this.readingManual;
       this.updateReadingLayout();
@@ -343,7 +348,7 @@ export class Experience {
     this.tourStatus = document.getElementById('tour-status');
     this.tourChapterButtons = [...document.querySelectorAll('[data-tour-chapter]')];
     this.onTourToggle = () => {
-      if(this.journey?.active)return;
+      if(this.journey?.active || this.gaze?.active)return;
       if (this.paused) this.togglePause();
       this.tour.toggle();
     };
@@ -414,7 +419,7 @@ export class Experience {
     this.onSavePostcard = () => { this.saveCurrentPostcard(); };
     this.onSharePostcard = () => { this.shareCurrentPostcard(); };
     this.onPureKey = (event) => {
-      if(this.journey?.active)return;
+      if(this.journey?.active || this.gaze?.active)return;
       if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target?.isContentEditable) return;
       if (event.key.toLowerCase() === 'h') {
         event.preventDefault();
@@ -494,7 +499,7 @@ export class Experience {
   }
 
   async saveCurrentPostcard() {
-    if (this.postcardSaving || this.journey?.active) return null;
+    if (this.postcardSaving || this.journey?.active || this.gaze?.active) return null;
     this.postcardSaving = true;
     const ticket = this.keepsake?.begin?.();
     this.postcardOperation = 'download';
@@ -538,7 +543,7 @@ export class Experience {
   }
 
   async shareCurrentPostcard() {
-    if (this.postcardSaving || !this.shareAvailable || this.journey?.active) return null;
+    if (this.postcardSaving || !this.shareAvailable || this.journey?.active || this.gaze?.active) return null;
     this.postcardSaving = true;
     this.postcardOperation = 'share';
     this.lastShareError = null;
@@ -591,9 +596,9 @@ export class Experience {
     const auto = magnified || this.readingQuery?.matches;
     if (!auto || (magnified && !this.wasMagnified)) this.readingDismissed = false;
     this.wasMagnified = magnified;
-    const visible = !this.journey?.active && (this.readingManual || (auto && !this.readingDismissed));
+    const visible = !this.gaze?.active && !this.journey?.active && (this.readingManual || (auto && !this.readingDismissed));
     if (visible && this.readingPanel.hidden) {
-      this.journey?.cancel();
+      this.gaze?.cancel();this.journey?.cancel();
       this.interaction.cancelPointers();
       this.invitation.interrupt();
     }
@@ -644,7 +649,7 @@ export class Experience {
     const width = Math.max(1, Math.round(bounds.width || window.innerWidth));
     const height = Math.max(1, Math.round(bounds.height || window.innerHeight));
     const pixelRatio = this.reviewDpr ?? Math.min(Math.max(window.devicePixelRatio || 1, 1), this.quality.dprCap);
-    if (this.width !== width || this.height !== height) {this.journey?.cancel();this.interaction.cancelPointers();}
+    if (this.width !== width || this.height !== height) {this.gaze?.cancel();this.journey?.cancel();this.interaction.cancelPointers();}
     this.width = width;
     this.height = height;
     this.pixelRatio = pixelRatio;
@@ -683,7 +688,7 @@ export class Experience {
   }
 
   toggle() {
-    if (this.record || this.failed || this.journey?.active) return;
+    if (this.record || this.failed || this.journey?.active || this.gaze?.active) return;
     this.tour?.takeover();
     this.aimGather(1 - this.targetGather);
     if (this.announcer) this.announcer.textContent = this.targetGather ? '星尘汇聚成树' : '圣诞树散开为星尘';
@@ -697,6 +702,7 @@ export class Experience {
     this.interaction.cutRecall();
     this.paused = !this.paused;
     this.journey?.paused(this.paused);
+    this.gaze?.pause();
     this.sound?.sync();
     if (this.paused) this.tour?.pause();
     document.body.classList.toggle('is-paused', this.paused);
@@ -892,7 +898,7 @@ export class Experience {
   handleVisibility() {
     this.sound?.sync();
     if (document.hidden || this.sleeping) {
-      this.journey?.cancel();
+      this.gaze?.cancel();this.journey?.cancel();
       this.interaction.cancelPointers();
       this.stop();
     } else this.start();
@@ -904,7 +910,7 @@ export class Experience {
     this.interaction.setReducedMotion(reduced);
     if (reduced && !this.record) this.aimGather(this.targetGather);
     if (reduced && !this.tour?.active && !this.record) {
-      this.time = this.noteEnabled && this.journey?.active ? Math.max(this.time,7.5) : 7.5;
+      this.time = (this.gaze?.active || this.noteEnabled && this.journey?.active) ? Math.max(this.time,7.5) : 7.5;
       this.nameGather = 1;
       this.nameSweep = 0;
       this.storyProgress = 1;
@@ -964,18 +970,23 @@ export class Experience {
     };
   }
 
-  frame(now) {
+  paintPausedReturn() {
+    if(this.paused && !this.failed && !this.disposed){this.lastNow=performance.now();this.frame(this.lastNow,true);}
+  }
+
+  frame(now,still=false) {
     this.raf = null;
-    if (this.disposed || this.failed || document.hidden || this.sleeping || this.paused) return;
+    if (this.disposed || this.failed || document.hidden || this.sleeping || (this.paused&&!still)) return;
     const rawDelta = Math.max(0, (now - this.lastNow) / 1000);
     this.lastNow = now;
     const delta = Math.min(rawDelta, CONFIG.motion.maxDelta);
     try {
       if (this.reviewTime !== null) this.time = this.reviewTime;
       if (this.ready && !this.reducedMotion && !this.freezeTime) this.time += delta;
+      this.gaze?.step(delta);
       this.journey?.step(delta);
       const walk = this.journey?.progress || 0;
-      if (!this.record && !this.journey?.active) this.tour.update(delta);
+      if (!this.record && !this.journey?.active && !this.gaze?.active) this.tour.update(delta);
       this.updateGather(delta);
       this.updateNameGather();
       this.updateStoryProgress();
@@ -987,7 +998,7 @@ export class Experience {
         const opening = 1 - smootherstep(this.time / CONFIG.record.gatherEnd);
         zoom.environmentWeight = Math.max(zoom.environmentWeight, THREE.MathUtils.lerp(CONFIG.environment.scaleWeights[1][1], 1, opening));
       }
-      this.evening?.advance(this.ready && !this.freezeTime ? delta : 0,zoom.zoom,this.reducedMotion);
+      this.evening?.advance(this.ready && !this.freezeTime && !this.gaze?.active ? delta : 0,zoom.zoom,this.reducedMotion && !this.gaze?.active);
       const motionScale = this.reducedMotion ? 0 : 1;
       this.skyStory.update(this.storyProgress, this.camera, this.time);
       const skyState = this.skyStory.state;
@@ -1005,9 +1016,10 @@ export class Experience {
       const ink = this.letter.update(this.time, zoom.zoom, this.reducedMotion, this.freezeTime, this.record || this.tour.active);
       this.snow.setInk(ink);
       const replies = this.reply.count;
-      this.advanceReply(ink,zoom);
+      if(!this.gaze?.active)this.advanceReply(ink,zoom);
       if(this.evening){
-        this.evening.glimpse(this.time,!this.journey?.active && zoom.settled && zoom.zoom<=.15 && !zoom.pointerCount &&
+        if(this.gaze?.active)this.evening.holdGlimpse(this.reducedMotion||this.freezeTime?0:delta);
+        else this.evening.glimpse(this.time,!this.journey?.active && zoom.settled && zoom.zoom<=.15 && !zoom.pointerCount &&
           this.gather>.998 && this.nameGather>.998 && this.targetGather===1 &&
           this.readingPanel.hidden && !this.tour.active && !zoom.recalling &&
           ['idle','done'].includes(this.reply.state),this.reducedMotion||this.freezeTime||this.record);
@@ -1016,18 +1028,19 @@ export class Experience {
       }
       this.snow.update(this.time, this.camera, zoom.focusWeight, this.wind.state, reveal);
       this.interaction.updateActions();
-      const blocked = this.journey?.active || this.record || this.tour.active || this.pureMode || !this.readingPanel.hidden || this.targetGather !== 1;
+      const blocked = this.gaze?.active || this.journey?.active || this.record || this.tour.active || this.pureMode || !this.readingPanel.hidden || this.targetGather !== 1;
       this.invitation.update(this.time, zoom, this.snow.focusBounds, this.nameGather, this.nameSweep, this.reducedMotion, blocked);
       if (!this.freezeTime && !this.record) this.invitation.reading(ink, !blocked && !this.reducedMotion && this.height > 440);
       this.timelineSweep = this.nameSweep;
       this.nameSweep = this.invitation.light.evaluate(this.time, this.timelineSweep, zoom);
-      this.snowfield.update(this.time, zoom.environmentWeight*(1-THREE.MathUtils.smootherstep(walk,.10,.27)), skyState.aftermathWeight, this.camera, shelter);
+      this.snowfield.update(this.time, zoom.environmentWeight*(1-THREE.MathUtils.smootherstep(Math.max(walk,this.gaze?.progress||0),.10,.27)), skyState.aftermathWeight, this.camera, shelter);
       this.snowfield.setLight(this.lightCue.bounce, this.lightLayout, this.snow.focusBounds);
       this.environment.update(zoom, this.camera, this.gather);
       this.aurora.update(this.time, zoom.environmentWeight, this.wind.state, this.camera);
       this.actorBridge.focusWeight = zoom.focusWeight;
       this.journey?.direct();
-      const away=this.journey?.progress || 0;
+      this.gaze?.direct(zoom);
+      const away=Math.max(this.journey?.progress||0,this.gaze?.progress||0);
       this.name.update(this.nameGather, Math.max(zoom.lockupDetail,THREE.MathUtils.smootherstep(away,0,.13)), this.nameSweep, this.actorBridge);
       this.invitation.sample(this.time, this.nameSweep, this.name.opacity);
       if (Math.abs(this.gather - this.lastCssGather) > 0.003 || (this.gather === this.targetGather && this.gather !== this.lastCssGather)) {
@@ -1178,7 +1191,7 @@ export class Experience {
         letter: this.letter.diagnostics, inkFrame: this.snow.inkFrame,
         reply: {...this.reply}, valley: {...this.valley},
         evening: this.evening?.diagnostics(), sound: this.sound?.diagnostics(),
-        cabin: this.journey?.diagnostics(),
+        cabin: this.journey?.diagnostics(), gaze:this.gaze?.diagnostics(),
         invitation: this.invitation.diagnostics,
         state: this.gather > 0.995 ? 'tree' : this.gather < 0.005 ? 'scatter' : 'morphing',
         record: this.record,
@@ -1268,6 +1281,7 @@ export class Experience {
   fail(error, message) {
     if (this.failed) return;
     this.failed = true;
+    this.gaze?.dispose();
     this.journey?.dispose();
     this.sound?.dispose();
     this.keepsake?.dispose();
@@ -1280,6 +1294,7 @@ export class Experience {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.gaze?.dispose();
     this.journey?.dispose();
     this.sound?.dispose();
     this.keepsake?.dispose();

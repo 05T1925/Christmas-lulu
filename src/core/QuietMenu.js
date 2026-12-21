@@ -1,6 +1,6 @@
 import './quiet.css';
 
-export function installQuietMenu(evening, onSky, sound, cabin) {
+export function installQuietMenu(evening, onSky, sound, cabin, gaze) {
   const root=document.querySelector('.controls'), pause=document.getElementById('pause-toggle');
   const toggle=document.createElement('button'), box=document.createElement('div');
   const panel=document.getElementById('reading-panel'), reader=document.getElementById('reading-toggle');
@@ -28,6 +28,10 @@ export function installQuietMenu(evening, onSky, sound, cabin) {
       walk.lastElementChild.textContent='沿雪径去木屋';
       listen(walk,'click',()=>cabin.enter());
     }
+    if(gaze){
+      const look=action('star-visit','M4 17l7-11 9 7M9 6h4M11 4v4M2 17h4M4 15v4M18 13h4M20 11v4');
+      look.lastElementChild.textContent='抬头看星';listen(look,'click',()=>gaze.enter('Tree'));
+    }
     const sky=action('night-toggle','M20.7 14.4A9 9 0 0 1 9.6 3.3a9 9 0 1 0 11.1 11.1ZM17 3v6m-3-3h6');
     const refresh=()=>{sky.lastElementChild.textContent=evening.target?'回到暮色':'入夜';};
     refresh();listen(sky,'click',()=>{onSky();refresh();});
@@ -48,6 +52,7 @@ export function installQuietMenu(evening, onSky, sound, cabin) {
       const reading=panel.hidden?'阅读与保存':'关闭阅读';
       reader.lastElementChild.textContent=reading;label(reader,reading);
     }
+    if(value)gaze?.sync();
     if(value && cabin){
       cabin.syncEntry();
       box.scrollTop=0;
@@ -63,7 +68,7 @@ export function installQuietMenu(evening, onSky, sound, cabin) {
   listen(box,'click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b===reader){show(false);if(!panel.hidden)closeReader.focus({preventScroll:true});else toggle.focus({preventScroll:true});}
-    else if(!['zoom-in','zoom-out'].includes(b.id))show(false,b.id!=='visit-cabin');
+    else if(!['zoom-in','zoom-out'].includes(b.id))show(false,!['visit-cabin','star-visit'].includes(b.id));
   });
   listen(document,'pointerdown',e=>{if(!root.contains(e.target))show(false);}, {capture:true});
   listen(root,'focusout',e=>{if(e.relatedTarget&&!root.contains(e.relatedTarget))show(false);});

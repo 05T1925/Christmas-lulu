@@ -110,7 +110,7 @@ export function trees({forest,cabin}, journey) {
     if(uFarView>0. && abs(local.x)<1.5){
       vec3 house=cottage(mountain,local,dx/size*.82,shade,uDusk.w);
       ${journey ? 'house+=vec3(.21,.125,.048)*uHut.w*snowBox(local-vec2(-.162,.156),vec2(.106,.089),dx/size);':''}
-      mountain=mix(mountain,house,uFarView*access*.965${journey?'*(1.-uWalk)':''});
+      mountain=mix(mountain,house,uFarView*access*.965${journey?'*(1.-uWalk*(1.-uLookUp))':''});
     }`:''}
     ${journey?`
     // Near boughs can mask the ends of the house; the common aperture is
@@ -119,7 +119,8 @@ export function trees({forest,cabin}, journey) {
       softBelow(abs(local.x),.77,.14)*softBelow(abs(local.y-.3),.54,.12));`:''}
     float vapour=exp(-pow(abs(uv.y-floorEdge+.019+.012*noise(midX*11.))*42.,2.));
     mountain=mix(mountain,ice,.24*vapour);
-    mountain=mix(mountain,lineC+vec3(.043,.057,.081)*closePine.y,quiet*closePine.x*.98);
+    float echo=uEcho*exp(-pow(abs(uv.x-.372)*9.,2.))*closePine.y;
+    mountain=mix(mountain,lineC+vec3(.043,.057,.081)*closePine.y+vec3(.086,.043,.013)*echo,quiet*closePine.x*.98);
     mountain=mix(mountain,ice,.15*exp(-pow(abs(uv.y-bed+.006)*53.,2.)));
   `;
 }

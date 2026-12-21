@@ -90,6 +90,7 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
       uSpeed: { value: CONFIG.aurora.speed },
       uScale: { value: CONFIG.aurora.scale },
       uEnvironmentWeight: { value: 1 },
+      uLookUp: {value:0}, uAwake: {value:0},
       uWindShear: { value: 0 },
       uStructureEnabled: { value: structureEnabled ? 1 : 0 },
       uVeil: { value: panel },
@@ -113,6 +114,7 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
       uniform float uSpeed;
       uniform float uScale;
       uniform float uEnvironmentWeight;
+      uniform float uLookUp,uAwake;
       uniform float uWindShear;
       uniform float uStructureEnabled;
       uniform float uVeil;
@@ -165,8 +167,8 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
         return envelope * rays * mix(0.30, 1.0, breaks) * fine;
       }
       void main() {
-        vec2 uv = vUv;
-        vec2 curtainUv = vUv + vec2(uViewDirection.x * 0.045, uViewDirection.y * 0.028) * uStructureEnabled;
+        vec2 uv = vUv + vec2(0.,uLookUp*(.42-.19*pow(abs(2.*vUv.x-1.),2.)));
+        vec2 curtainUv = uv + vec2(uViewDirection.x * 0.045, uViewDirection.y * 0.028) * uStructureEnabled;
         float x = (curtainUv.x - 0.5) * uAspect * uScale + uWindShear * 0.018;
         vec3 lowerNight = vec3(0.0010, 0.0027, 0.0065);
         vec3 upperNight = vec3(0.0020, 0.0060, 0.0130);
@@ -255,6 +257,17 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
           vec3 pure=mix(vec3(.18,1.20,1.19),vec3(.79,.60,1.29),purples);
           vec3 blueFire=veil*pure*(.23+bank*(1.21+1.38*sweep));
           glow=mix(faint,blueFire,silkNight);` : ''}
+          if(uLookUp>0.){
+            vec2 p=(vUv-.5)*vec2(uAspect,1.);
+            float haze=exp(-4.9*vUv.y);
+            vec3 noon=mix(vec3(.0026,.0048,.016),vec3(.014,.031,.071),1.-smoothstep(.01,.83,vUv.y));
+            noon+=vec3(.024,.042,.068)*haze;
+            float band=p.y-.31*p.x-.13+.106*noise(p*3.);
+            float dust=exp(-18.*band*band)*fbm(p*6.34+vec2(34.,18.));
+            noon+=vec3(.009,.012,.028)*dust;
+            dusk=mix(dusk,noon,uLookUp);
+            glow*=mix(1.,(.026+.56*smoothstep(.21,.48,abs(vUv.x-.5)))*(1.-.27*uAwake),uLookUp);
+          }
           color = mix(color,dusk+glow,smoothstep(.025,.59,uEnvironmentWeight));
         }${evening?.flags.meteor ? `
         // A single distant streak in the dark break between curtains.
@@ -282,6 +295,7 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
   const viewDirection = new THREE.Vector3();
 
   return {
+    lookUp(value,awake){material.uniforms.uLookUp.value=value;material.uniforms.uAwake.value=awake;starField.stars.visible=value<.96;},
     update(time, environmentWeight = 1, wind, camera) {
       if (camera) {
         camera.getWorldDirection(viewDirection);

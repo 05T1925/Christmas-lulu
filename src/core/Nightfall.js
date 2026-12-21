@@ -34,6 +34,9 @@ export function createNightfall(params) {
   }
   advance(0,0,true);
   return { flags, uniforms, advance, glimpse,
+    // Suspend the discovery clock only. A pending meteor must not expire while
+    // another sky owns the camera. The user-selected night target is untouched.
+    holdGlimpse(dt){if(settledAt!==null)settledAt+=dt;},
     get target(){return target;}, get amount(){return amount;},
     get warmth(){return cues.w*distance;},
     turn(){target=1-target;return target;},

@@ -17,9 +17,13 @@ export function createDeskNote(e,{bar,actions,back,on,available,cancel}){
   bar.append(controls);
   const [closeButton,start,skip,again,save]=controls.querySelectorAll('button');
   const status=controls.querySelector('#note-result'),urls=new Map();
+  const look=e.gaze?document.createElement('button'):null;
+  if(look){look.id='note-stars';look.type='button';look.textContent='抬头看星';look.hidden=true;
+    save.after(look);on(look,'click',()=>e.gaze.enter('Note'));}
   let dead=false,cycle=0,saving=false,response=null,answered=false,downloads=0,closingAge=0;
   async function collect(){
-    if(phase!=='Reading'||saving||dead)return;
+    if(phase!=='Reading'||saving||dead||e.gaze?.active)return;
+    if(look)look.disabled=true;
     const id=cycle;status.hidden=true;saving=save.disabled=true;
     try{
       const blob=await printSheet(e.params.get('paper')==='classic');if(dead)return;
@@ -29,7 +33,7 @@ export function createDeskNote(e,{bar,actions,back,on,available,cancel}){
       if(id===cycle&&phase==='Reading')e.announcer.textContent='已发起信笺下载';
     }catch{
       if(!dead&&id===cycle&&phase==='Reading'){status.textContent='未能生成信笺，请再试一次';status.hidden=false;}
-    }finally{saving=false;if(!dead)save.disabled=false;}
+    }finally{saving=false;if(!dead){save.disabled=false;if(look)look.disabled=e.paused;}}
   }
   const paper=createSheet(e,stage);
   let model,phase='',clock=0,holding=false,closing=false,exposed=false,hint=e.atWindow?e.params.get('note'):null;
@@ -39,6 +43,7 @@ export function createDeskNote(e,{bar,actions,back,on,available,cancel}){
     phase=next;stage.hidden=controls.hidden=!phase;back.hidden=actions.hidden=!!phase;
     closeButton.disabled=closing;start.hidden=!holding||closing;skip.hidden=holding||closing||clock===end;
     save.hidden=phase!=='Reading';again.hidden=save.hidden||e.reducedMotion;
+    if(look){look.hidden=save.hidden;look.disabled=saving||e.paused;}
     if(save.hidden)status.hidden=true;
     if(phase==='Reading'&&!answered){answered=true;if(!e.reducedMotion)response=e.time;}
     again.disabled=start.disabled=skip.disabled=open.disabled=e.paused;
@@ -133,8 +138,8 @@ export function createDeskNote(e,{bar,actions,back,on,available,cancel}){
   on(stage,'pointerdown',ev=>{press=ev.isPrimary&&ev.button===0?[ev.pointerId,ev.clientX,ev.clientY]:null;});
   on(stage,'pointerup',ev=>{if(press&&ev.pointerId===press[0]&&Math.hypot(ev.clientX-press[1],ev.clientY-press[2])<9)advance();press=null;});
   on(stage,'pointercancel',()=>{press=null;});
-  return {inspect,hit,hover,step,direct,begin,close,paused(){press=null;again.disabled=open.disabled=skip.disabled=start.disabled=e.paused;},
-    get active(){return !!phase;},get stage(){return phase;},get depth(){return ease(clock,0,dolly);},
+  return {inspect,hit,hover,step,direct,begin,close,paused(){press=null;if(look)look.disabled=e.paused||saving;again.disabled=open.disabled=skip.disabled=start.disabled=e.paused;},
+    get saving(){return saving;},get active(){return !!phase;},get stage(){return phase;},get depth(){return ease(clock,0,dolly);},
     diagnostics(){return {phase,clock,exposed,holding,answered,response:model?.u.uBreath.value,downloads,saving,urls:urls.size,center:model?.packet.center};},
     reset(){hover(false);model=null;press=null;exposed=false;open.hidden=true;paper.release();},
     dispose(){dead=true;paper.release();for(const [url,timer] of urls){clearTimeout(timer);URL.revokeObjectURL(url);}urls.clear();stage.remove();document.body.classList.remove('at-desk');canvas.inert=false;}

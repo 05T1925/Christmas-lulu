@@ -8,6 +8,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
     uniforms: {
       ...evening?.uniforms,
       ...journey?.uniforms,
+      uLookUp: {value:0},uEcho:{value:0},
       uCssHeight: {value: 1},
       uAspect: { value: 1 },
       uMoon: { value: 0 },
@@ -45,6 +46,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
       uniform float uWeight;
       uniform vec2 uContact;
       uniform float uGather;
+      uniform float uLookUp,uEcho;
       uniform float uHorizon;
       uniform float uHorizonGlow;
       uniform float uSnowOpacity;
@@ -130,7 +132,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
         float horizon = uHorizon + uPitch * 0.022 + uVista * 0.018;
         float valley = uValley*smoothstep(.04,.67,uWeight);
         horizon -= .117*valley;
-        vec2 uv = vUv;
+        vec2 uv = vUv + vec2(0.,uLookUp*.366);
         float x = (uv.x - 0.5) * uAspect;
 
         // L0：地平线光。所有远景最终回到同一个低饱和冷色。
@@ -282,7 +284,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
           float shadeBelow=exp(-dot(footing,footing));
           vec2 bankFoot=(baseContact-vec2(.012,-.031+.004*drift))*vec2(5.9,47.);
           float snowShadow=exp(-dot(bankFoot,bankFoot));
-          twilight*=1.-clamp(.85*shadeBelow+.64*snowShadow,0.,.94)*uGather;
+          twilight*=1.-clamp(.85*shadeBelow+.64*snowShadow,0.,.94)*uGather*(1.-smoothstep(.01,.30,uLookUp));
           twilight+=vec3(.030,.044,.055)*smoothstep(.14,.88,noise(nearX*9.+7.))
             *exp(-pow(abs(baseContact.y+.056+.012*noise(nearX*8.))*72.,2.));
           ${evening?`
@@ -333,6 +335,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
   const contactPoint = new THREE.Vector3();
 
   return {
+    lookUp(value,echo=0){material.uniforms.uLookUp.value=value;material.uniforms.uEcho.value=echo;},
     get enabled() { return enabled; },
     get weight() { return weight; },
     getDiagnostics() {

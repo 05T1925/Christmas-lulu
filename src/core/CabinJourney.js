@@ -86,7 +86,7 @@ export function createCabinJourney(e){
     pose={x,y,side,wx:x-.162*side,wy:y-.156*side,yaw:z.yaw,weight:w};
   }
   function allowed(z=e.interaction.getDiagnostics()){
-    return !active() && !e.paused && !e.failed && !e.disposed && !e.pureMode && !document.hidden && !e.sleeping &&
+    return !active() && !e.gaze?.active && !e.paused && !e.failed && !e.disposed && !e.pureMode && !document.hidden && !e.sleeping &&
       !['returning','falling'].includes(e.reply.state) &&
       !e.tour.active&&!e.viewingCard&&!e.postcardSaving&&e.readingPanel.hidden&&!z.recalling&&!z.shift&&
       !z.viewReturn.active && z.zoom<.25 && z.zoomTarget<.25 && e.storyProgress>=.998 && e.gather>.998 && e.targetGather===1 && !document.querySelector('dialog[open]');
@@ -168,7 +168,7 @@ export function createCabinJourney(e){
     return true;
   }
   function leave(){
-    if(!active()||stage==='Return')return;
+    if(!active()||stage==='Return'||e.gaze?.active)return;
     if(note?.active){note.close();return;}
     note?.reset();cancel();stage='Return';actions.hidden=true;back.disabled=true;document.body.classList.remove('is-window');
     if(e.paused&&e.announcer)e.announcer.textContent='已选择回到树下，继续播放后返回';
@@ -230,6 +230,14 @@ export function createCabinJourney(e){
     camera.position.copy(pos);camera.quaternion.copy(q).slerp(aim,ease(t,.098,.45));camera.updateMatrixWorld();
     model.update(t,uniforms.uWalk.value,ease(t,.145,.35));
     if(stage==='Window'&&note){note.inspect(model,stroke!==null&&!tap);note.direct(model);}
+    if(e.gaze?.active){
+      const t=e.gaze.progress;
+      const edge=e.gaze.sill;
+      model.u.uSill.value.set(edge,1/Math.max(1,canvas.height));
+      model.u.uBreath.value=Math.max(model.u.uBreath.value,.54*ease(t,.015,.17)*(1-ease(t,.21,.46)));
+      model.u.uPath.value=0;model.root.visible=edge<1;
+      model.glass.vapor.visible=model.glass.vapor.visible&&edge<.46;
+    }else {model.root.visible=true;model.u.uSill.value.set(-1,0);}
     e.tree.setAway(t>.39);e.ground.setAway(t>.30);e.snow.shelter(t);
   }
   function cancel() {
@@ -242,6 +250,7 @@ export function createCabinJourney(e){
   return {uniforms,install,enter,leave,step,direct,place,cancel,hover,syncEntry,afterRender,
     get active(){return active();},get progress(){return travel;},get pan(){return skyPan;},
     hit:(x,y)=>allowed()&&exposed(x,y),brushKey,
+    get stableNote(){return note?.stage==='Reading';},get saving(){return !!shot||!!note?.saving;},
     get indoor(){return note?.depth||0;},get readingNote(){return !!note?.active;},
     paused(value){save.disabled=value||!!shot;refrost.disabled=value;note?.paused();},
     diagnostics(){return {stage:note?.stage||stage,note:note?.diagnostics(),travel,pose,builds,timeBuilt,from,eye:camera.position.toArray(),mix:uniforms.uWalk.value,

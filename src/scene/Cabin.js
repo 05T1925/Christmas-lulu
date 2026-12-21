@@ -37,10 +37,11 @@ export function batch(uniforms, order, empty=false) {
     void main(){vP=position;vN=normal;vC=aPaint;kind=aKind;
       if(aKind>7.5 && aKind<8.5)vP.x+=.012*sin(uTime*.54+position.y*3.)*(1.-smoothstep(1.,2.6,position.y));
       vec4 mv=modelViewMatrix*vec4(vP,1.);depth=-mv.z/.145;gl_Position=projectionMatrix*mv;}`,
-    fragmentShader:`varying vec3 vP,vN,vC;varying float kind,depth;uniform vec4 uDusk;uniform float uNearMix,uPath,uTime,uOpen,uDesk,uHover,uBreath;
+    fragmentShader:`varying vec3 vP,vN,vC;varying float kind,depth;uniform vec4 uDusk;uniform float uNearMix,uPath,uTime,uOpen,uDesk,uHover,uBreath;uniform vec2 uSill;
     float hash(vec2 p){vec3 h=fract(p.xyx*vec3(.1031,.11369,.13787));h+=dot(h,h.yzx+19.19);return fract((h.x+h.y)*h.z);}
     float noise(vec2 p){vec2 i=floor(p),a=fract(p);a=a*a*(3.-2.*a);return mix(mix(hash(i),hash(i+vec2(1,0)),a.x),mix(hash(i+vec2(0,1)),hash(i+1.),a.x),a.y);}
     void main(){
+      if(uSill.x>0. && gl_FragCoord.y*uSill.y>1.-uSill.x)discard;
       vec3 p=vP;vec3 n=normalize(vN);float night=uDusk.y;
       float moon=clamp(dot(n,normalize(vec3(-.54,.83,.33))),0.,1.);
       float nearLamp=exp(-length((p-vec3(-.43,1.39,-.59))*vec3(1.44,1.45,1.2)));
@@ -263,7 +264,7 @@ export function makeShell(u,interactive=false){
 export function createCabin(e,worker){
   const root=new T.Object3D();root.name='snow-trail';root.scale.setScalar(.145);
   const u={...e.evening.uniforms,uOpen:{value:0},uBreeze:{value:0},uTime:{value:0},uNearMix:{value:0},uPath:{value:0}};
-  Object.assign(u,{uDesk:{value:0},uHover:{value:0},uBreath:{value:0}});
+  Object.assign(u,{uSill:{value:new T.Vector2(-1,0)},uDesk:{value:0},uHover:{value:0},uBreath:{value:0}});
   const asyncShell=!!worker&&e.noteEnabled;
   const now=performance.now(),prep={shellWorker:false,shellMs:0,compile:[],fallback:false};
   const shell=asyncShell?batch(u,-.28,true).mesh():makeShell(u,e.noteEnabled);

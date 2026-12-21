@@ -72,8 +72,8 @@ export function makeWindow(e,u){
     }`}));
   pane.position.set(0,1.55,-.023);pane.renderOrder=1;
   const vapor=new T.Mesh(new T.PlaneGeometry(.36,.488),new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,vertexShader:planeVertex,
-    fragmentShader:`varying vec2 vUv;uniform float uNearMix,uTime,uOpen,uDesk,uBreath;${winterNoise}
-      void main(){vec2 p=vUv;float t=uTime*.66;
+    fragmentShader:`varying vec2 vUv;uniform float uNearMix,uTime,uOpen,uDesk,uBreath;uniform vec2 uSill;${winterNoise}
+      void main(){if(uSill.x>0. && gl_FragCoord.y*uSill.y>1.-uSill.x)discard;vec2 p=vUv;float t=uTime*.66;
         float n=noise(vec2(5.*p.x,4.*p.y-1.3*t));float fog=noise(vec2(p.x*13.,p.y*7.-2.6*t));
         float x=p.x-.5-.09*sin(t*1.4+p.y*8.)-.26*(n-.5)*p.y;
         float w=.035+.192*p.y;float m=exp(-pow(abs(x)/w,2.))*(.28+.45*n+.38*fog);

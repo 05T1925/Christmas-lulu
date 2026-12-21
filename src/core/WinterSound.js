@@ -74,10 +74,11 @@ export function createWinterSound(scene) {
     if(!active()||scene.viewingCard||!context||context.state!=='running')return;
     const now=context.currentTime;if(!force&&!scene.reducedMotion&&now-last<.085)return;last=now;
     const t=scene.journey?.progress||0, cover=t*t*(3-2*t);
-    const distance=(1-.32*amount)*(1-.63*focus)*(1-.74*cover)*(1-.79*(scene.journey?.indoor||0));
+    const sky=scene.gaze?.progress||0,high=sky*sky*(3-2*sky);
+    const distance=(1-.32*amount)*(1-.63*focus)*(1-.74*cover)*(1-.79*(scene.journey?.indoor||0))*(1-.68*high);
     const mod=(v,hz,level,tc)=>{v.hz.setTargetAtTime(hz,now,tc);v.gain.setTargetAtTime(distance*level,now,tc);};
     mod(bass,228+143*wind.distant-40*amount,.139+.094*wind.distant,.43);
-    mod(needles,(668+535*wind.air-103*amount)*(1-.37*cover),.036+.042*wind.air,.28);
+    mod(needles,(668+535*wind.air-103*amount)*(1-.37*cover)*(1-.35*high),(.036+.042*wind.air)*(1-.66*high),.28);
     mod(air,1860+760*wind.foreground,(.007+.007*wind.sky)*(1-.77*cover),.32);
   }
   // The album and the desk can never be active together. Re-target the same
