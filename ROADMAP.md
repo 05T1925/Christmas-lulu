@@ -20,8 +20,10 @@
 | 06 | [dae46f5](https://github.com/05T1925/Christmas-lulu/commit/dae46f5a0b55cc3df8f5f9b2d8fc70d0b17cc87e) | 桌面拆信、重读和独立信笺导出 |
 | 07 | [4ba789c](https://github.com/05T1925/Christmas-lulu/commit/4ba789c561ced7ade9bee1cd45af0eda43d218ee) | 树下与桌信两处入口、交互星空 |
 | 08 | [c1f48bc](https://github.com/05T1925/Christmas-lulu/commit/c1f48bc56748342e10accebc59137eacdcb52b9f) | 冰湖、涟漪、独立星空与湖景摄影 |
+| 09 | [e3036a4](https://github.com/05T1925/Christmas-lulu/commit/e3036a4ea06b5161ac610ad6e24454774b3cb4a1) | 蹄印寻踪、雪岸小鹿、鼻息与原位返回；在该提交运行 `?view=shore` |
+| 09G | [ee95d11](https://github.com/05T1925/Christmas-lulu/commit/ee95d1159944c54515826167e0059fb8a0410cdd) | 金毛幼犬、爪印、歪头招呼和雪岸摄影；直达 `?view=shore` |
 
-同步复核：01–05 的构建文件逐项匹配本地交付物；06–08 公开快照使用示例正文和系统字体，逐版两次构建结果一致，不等于原信纸的像素复刻。未重做浏览器和真机验收。首次进湖的单帧峰值仍需观察。
+同步复核：01–05 的构建文件逐项匹配本地交付物；06–09G 公开快照使用示例正文和系统字体，逐版两次构建结果一致，不等于原信纸的像素复刻。09 和 09G 在公开构建上另做了 Chrome 390×844 模拟短测，覆盖足迹入林、角色回应、暂停复拍像素一致、回湖资源回落和 1200×1600 示例信笺导出。未重做完整画册回归、移动真机或长时间验收。首次进湖的单帧峰值仍需观察。
 
 ## 已推送的功能阶段
 
