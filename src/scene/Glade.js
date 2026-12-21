@@ -68,14 +68,14 @@ export const glade = /* glsl */ `
   }
 `;
 
-export function trees({forest,cabin}) {
+export function trees({forest,cabin}, journey) {
   return /* glsl */ `
     float shade=uDusk.y;
-    float size=clamp(.050-.013*portrait,24./uCssHeight,max(.054,24./uCssHeight));
-    float home=-uAspect*mix(.257,.398,portrait);
+    float size=${journey?'uHut.z':'clamp(.050-.013*portrait,24./uCssHeight,max(.054,24./uCssHeight))'};
+    float home=${journey?'uHut.x':'-uAspect*mix(.257,.398,portrait)'};
     float fromHome=midX-home;
     float slope=horizon+woodline(midX);
-    float sill=horizon+woodline(home)-.012;
+    float sill=${journey?'uHut.y':'horizon+woodline(home)-.012'}; // 05 shares this precise bank with the hit test.
     float access=smoothstep(.04,.22,abs(uv.x-.5));
     vec2 local=vec2(fromHome,uv.y-sill)/size;
     float bed=floorEdge-.027+.014*noise(nearX*8.3+1.1);
@@ -109,8 +109,14 @@ export function trees({forest,cabin}) {
     ${cabin?`
     if(uFarView>0. && abs(local.x)<1.5){
       vec3 house=cottage(mountain,local,dx/size*.82,shade,uDusk.w);
-      mountain=mix(mountain,house,uFarView*access*.965);
+      ${journey ? 'house+=vec3(.21,.125,.048)*uHut.w*snowBox(local-vec2(-.162,.156),vec2(.106,.089),dx/size);':''}
+      mountain=mix(mountain,house,uFarView*access*.965${journey?'*(1.-uWalk)':''});
     }`:''}
+    ${journey?`
+    // Near boughs can mask the ends of the house; the common aperture is
+    // intentionally smaller than the whole width of the roof.
+    closePine*=mix(1.,smoothstep(.53,.94,abs(nearX-home)/size),
+      softBelow(abs(local.x),.77,.14)*softBelow(abs(local.y-.3),.54,.12));`:''}
     float vapour=exp(-pow(abs(uv.y-floorEdge+.019+.012*noise(midX*11.))*42.,2.));
     mountain=mix(mountain,ice,.24*vapour);
     mountain=mix(mountain,lineC+vec3(.043,.057,.081)*closePine.y,quiet*closePine.x*.98);

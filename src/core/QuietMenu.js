@@ -1,6 +1,6 @@
 import './quiet.css';
 
-export function installQuietMenu(evening, onSky, sound) {
+export function installQuietMenu(evening, onSky, sound, cabin) {
   const root=document.querySelector('.controls'), pause=document.getElementById('pause-toggle');
   const toggle=document.createElement('button'), box=document.createElement('div');
   const panel=document.getElementById('reading-panel'), reader=document.getElementById('reading-toggle');
@@ -23,6 +23,11 @@ export function installQuietMenu(evening, onSky, sound) {
       box.insertBefore(b, document.getElementById('zoom-in'));
       return b;
     }
+    if(cabin){
+      const walk=action('visit-cabin','M2 11 12 3l10 8M5 9v11h14V9M10 20v-7h4v7M16 6V3h2v5');
+      walk.lastElementChild.textContent='沿雪径去木屋';
+      listen(walk,'click',()=>cabin.enter());
+    }
     const sky=action('night-toggle','M20.7 14.4A9 9 0 0 1 9.6 3.3a9 9 0 1 0 11.1 11.1ZM17 3v6m-3-3h6');
     const refresh=()=>{sky.lastElementChild.textContent=evening.target?'回到暮色':'入夜';};
     refresh();listen(sky,'click',()=>{onSky();refresh();});
@@ -43,7 +48,11 @@ export function installQuietMenu(evening, onSky, sound) {
       const reading=panel.hidden?'阅读与保存':'关闭阅读';
       reader.lastElementChild.textContent=reading;label(reader,reading);
     }
-    if(focus)(value?box.querySelector('button'):toggle).focus({preventScroll:true});
+    if(value && cabin){
+      cabin.syncEntry();
+      box.scrollTop=0;
+    }
+    if(focus)(value?box.querySelector(cabin?.active?'#night-toggle':'button'):toggle).focus({preventScroll:true});
   }
   show(false);
   listen(toggle,'click',()=>{
@@ -54,13 +63,13 @@ export function installQuietMenu(evening, onSky, sound) {
   listen(box,'click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b===reader){show(false);if(!panel.hidden)closeReader.focus({preventScroll:true});else toggle.focus({preventScroll:true});}
-    else if(!['zoom-in','zoom-out'].includes(b.id))show(false,true);
+    else if(!['zoom-in','zoom-out'].includes(b.id))show(false,b.id!=='visit-cabin');
   });
   listen(document,'pointerdown',e=>{if(!root.contains(e.target))show(false);}, {capture:true});
   listen(root,'focusout',e=>{if(e.relatedTarget&&!root.contains(e.relatedTarget))show(false);});
   listen(document,'keydown',e=>{
     if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
-    if(!box.hidden){show(false,true);}else if(!panel.hidden){reader.click();toggle.focus({preventScroll:true});}else return;
+    if(!box.hidden){show(false,true);}else if(!panel.hidden){reader.click();toggle.focus({preventScroll:true});}else if(cabin?.active)cabin.leave();else return;
     e.preventDefault();e.stopPropagation();
   },{capture:true});
   return ()=>abort.abort();

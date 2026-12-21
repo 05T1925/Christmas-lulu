@@ -2,11 +2,12 @@ import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 import { glade, trees } from './Glade.js';
 
-export function createWinterEnvironment(scene, { enabled = true, worldSnow = false, vista = false, moonlit = false, valley = false, evening } = {}) {
+export function createWinterEnvironment(scene, { enabled = true, worldSnow = false, vista = false, moonlit = false, valley = false, evening, journey } = {}) {
   const settings = CONFIG.environment;
   const material = new THREE.ShaderMaterial({
     uniforms: {
       ...evening?.uniforms,
+      ...journey?.uniforms,
       uCssHeight: {value: 1},
       uAspect: { value: 1 },
       uMoon: { value: 0 },
@@ -124,6 +125,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
         shape*=smoothstep(-.32,.07,t)*smoothstep(.11,.39,bank+.36*hsh);
         return vec2(shape,shape*smoothstep(.58,.9,twig)*(.36+.64*hsh));
       }
+      ${journey ? 'uniform vec4 uHut; uniform float uWalk;' : ''}
       ${evening ? glade : ''}void main() {
         float horizon = uHorizon + uPitch * 0.022 + uVista * 0.018;
         float valley = uValley*smoothstep(.04,.67,uWeight);
@@ -291,7 +293,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
           twilight=mix(twilight,twilight*vec3(.171,.231,.348)+vec3(.004,.009,.017)*bankLight,night);
           mountain*=1.-.44*nearMask*night;
           `:''}mountain=mix(mountain,twilight,groundLevel);
-          if(y>-.14 && y<.245){${evening ? trees(evening.flags) : `
+          if(y>-.14 && y<.245){${evening ? trees(evening.flags,journey) : `
             float quiet=.56+.44*valleyWing;
             float rowY=floorEdge+.006+.012*noise(midX*12.7);
             vec2 distant=timber(midX,uv.y-rowY,66.,.062*bank,37.);
@@ -360,8 +362,9 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
       material.uniforms.uWeight.value = weight;
       const { tree, detail } = CONFIG.camera.presets;
       material.uniforms.uMoon.value = moonlit ? 1 - THREE.MathUtils.smootherstep(zoom.zoom, tree, detail) : 0;
-      material.uniforms.uYaw.value = zoom.yaw;
+      material.uniforms.uYaw.value = zoom.yaw - (journey?.pan || 0);
       material.uniforms.uPitch.value = zoom.pitch;
+      journey?.place(zoom,weight);
       material.uniforms.uGather.value = gather;
       contactPoint.set(0, CONFIG.ground.y, 0).project(camera);
       material.uniforms.uContact.value.set(contactPoint.x * 0.5 + 0.5, contactPoint.y * 0.5 + 0.5);

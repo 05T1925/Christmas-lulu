@@ -42,6 +42,7 @@ function createSnowLayer(random, count, layer, index, shapeEnabled, valley, even
       ...evening?.uniforms,
       uTime: { value: 0 },
       uPixelRatio: { value: 1 },
+      uShelter: { value: 0 },
       uSizeScale: { value: 1 },
       uHeight: { value: CONFIG.snow.height },
       uYMin: { value: CONFIG.snow.yMin },
@@ -65,6 +66,7 @@ function createSnowLayer(random, count, layer, index, shapeEnabled, valley, even
       uniform float uTime;
       uniform float uPixelRatio;
       uniform float uSizeScale;
+      uniform float uShelter;
       uniform float uHeight;
       uniform float uYMin;
       uniform float uGustA;
@@ -96,7 +98,7 @@ function createSnowLayer(random, count, layer, index, shapeEnabled, valley, even
         gl_Position = projectionMatrix * mv;
         float horizonFade = smoothstep(-4.1, -2.6, p.y) * (1.0 - smoothstep(7.6, 10.2, p.y));
         float subpixelCompensation = mix(1.16, 1.0, smoothstep(0.55 * uPixelRatio, 1.2 * uPixelRatio, rawSize));
-        vAlpha = aAlpha * horizonFade * subpixelCompensation * (0.88 + 0.12 * sin(uTime * 0.31 + phase * 3.0));
+        vAlpha = aAlpha * horizonFade * subpixelCompensation * (0.88 + 0.12 * sin(uTime * 0.31 + phase * 3.0)) * (1.-uShelter);
         float viewNear = 1.0 - smoothstep(5.5, 16.5, depth);
         vNear = mix(step(2.5, position.z), viewNear, uShapeEnabled);
         vShapeType = aShape;
@@ -258,6 +260,10 @@ export function createSnow(scene, quality, { shapeEnabled = true, crystalStyle =
     get semanticDetail() { return signatures.semanticDetail; },
     get focusBounds() { return signatures.focusBounds; },
     setInk: signatures.setInk,
+    shelter(progress){
+      signatures.setAway(progress>.14);
+      for(const {points,material} of layers){points.visible=progress<.43;material.uniforms.uShelter.value=THREE.MathUtils.smootherstep(progress,.12,.43);}
+    },
     get inkFrame() { return signatures.inkFrame; },
     engravingAt: signatures.engravingAt,
     armOffset: signatures.armOffset,

@@ -73,6 +73,15 @@ export function createPostProcessing(renderer, scene, camera, width, height, pix
   composer.addPass(output);
 
   return {
+    // Compile only the new local materials, against the linear target they
+    // actually render into. No extra scene render or allocation.
+    prepareLocal(group) {
+      const previous=renderer.getRenderTarget();
+      try {
+        renderer.setRenderTarget(composer.readBuffer);
+        renderer.compile(group,camera,scene);
+      } finally {renderer.setRenderTarget(previous);}
+    },
     get targetCount() {
       const targets = [composer.renderTarget1, composer.renderTarget2, bloom.renderTargetBright,
         ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical];

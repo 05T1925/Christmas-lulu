@@ -1,0 +1,21 @@
+body.valley #scene-tools:has(#visit-cabin) {grid-template-columns:repeat(2,84px)}
+body.valley #scene-tools #visit-cabin {gap:9px}
+#cabin-bar{position:fixed;inset:0;z-index:13;pointer-events:none;color:#f3f2ec;font:400 13px/1.4 system-ui,sans-serif;letter-spacing:.06em}
+#cabin-bar button{pointer-events:auto;min-height:44px;min-width:44px;display:inline-flex;gap:8px;align-items:center;border:0;color:inherit;background:rgba(10,18,27,.55);border-radius:6px;cursor:pointer;font:inherit;letter-spacing:inherit;padding:0 15px;text-shadow:0 1px 3px #0008;-webkit-tap-highlight-color:transparent}
+#cabin-bar [hidden]{display:none!important}
+#cabin-bar #cabin-photo {background:#e9e5dcea;color:#352b25;text-shadow:none}
+#cabin-bar #cabin-photo:hover {background:#fffdf4}
+body.visiting #scene-tools:not([hidden]){min-height:100px}
+body.visiting #scene-tools button {flex-shrink:0}
+#cabin-bar button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#cabin-bar button:disabled{opacity:.59;cursor:default}
+#cabin-bar button:hover{background:#111d30db}
+#cabin-back{position:absolute;left:calc(14px + env(safe-area-inset-left));top:calc(13px + env(safe-area-inset-top))}
+#cabin-actions{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;white-space:nowrap;}
+body.visiting :is(.hint,#invitation,#crystal-actions,.mobile-explore-tip),body.visiting #scene-tools button:not(#night-toggle,#sound-toggle){display:none!important}
+body.visiting #scene{cursor:default;touch-action:none}
+body.visiting.is-window #scene{cursor:crosshair}
+body.valley #scene.hut-over{cursor:pointer}
+body.visiting #scene-tools button:is(#sound-toggle,#night-toggle){display:flex}
+@media(max-height:465px){#cabin-bar{font-size:12px}#cabin-back{top:calc(6px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left))}#cabin-actions{bottom:calc(5px + env(safe-area-inset-bottom))}}
+@media(forced-colors:active){#cabin-bar button{border:1px solid ButtonText}}

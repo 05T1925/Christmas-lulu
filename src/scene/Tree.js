@@ -917,6 +917,7 @@ export function createTree(scene, quality, { spruce = false, evening, starForm =
   return {
     group,
     topStar: star,
+    setAway(away){group.visible=star.group.visible=!away;},
     answerAt(camera){
       if(!canopy)return null;
       group.updateMatrixWorld(true);
@@ -967,8 +968,10 @@ export function createTree(scene, quality, { spruce = false, evening, starForm =
       };
     },
     update(time, gather, camera, motionScale = 1, microDetail = 0, detailPost = 0, skyStory = null, semanticZoom = 0.38, sheddingOptions = null) {
-      const globalFade = 1 - detailPost * 0.997;
+      const remaining=1-(sheddingOptions?.away||0);
+      const globalFade = (1 - detailPost * 0.997)*remaining;
       canopy?.update(time,gather,semanticZoom,sheddingOptions?.wind,motionScale);
+      if(canopy)canopy.mat.uniforms.uShow.value*=remaining;
       group.rotation.y = time * CONFIG.tree.spinSpeed * motionScale * (canopy ? .13 : 1);
       group.rotation.z = Math.sin(time * 0.31) * 0.004 * motionScale;
       const breath = 1 + Math.sin(time * CONFIG.tree.breathSpeed) * CONFIG.tree.breathAmount * motionScale;

@@ -10,7 +10,7 @@ export function createViewMemory(scene) {
   };
   function safe() {
     const d=scene.interaction.getDiagnostics();
-    return !scene.failed && !scene.disposed && !scene.record && !scene.paused && !document.hidden &&
+    return !scene.journey?.active && !scene.failed && !scene.disposed && !scene.record && !scene.paused && !document.hidden &&
       !scene.pureMode && !scene.tour.active && !d.pointerCount && !d.recalling && !d.shift &&
       scene.gather>.995 && scene.targetGather===1 && scene.storyProgress>=.999 &&
       scene.camera.isPerspectiveCamera && scene.width===innerWidth && scene.height===innerHeight &&

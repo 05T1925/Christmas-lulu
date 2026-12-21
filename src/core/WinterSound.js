@@ -5,7 +5,7 @@ import {createRandom} from '../utils/random.js';
 export function createWinterSound(scene) {
   let context, master, landscape, bass, needles, air, paper, powder, notify;
   let enabled=false, dead=false, fault=false, timer, revision=0, last=-1;
-  const nodes=[], sources=[], counts={contexts:0,paper:0,powder:0};
+  const nodes=[], sources=[], counts={contexts:0,paper:0,powder:0,frost:0};
   const active=()=>enabled&&!document.hidden&&!scene.sleeping&&!scene.paused&&!scene.disposed&&!scene.failed;
   function track(n){nodes.push(n);return n;}
   function gain(dest,level=0){const n=track(context.createGain());n.gain.value=level;n.connect(dest);return n;}
@@ -73,11 +73,12 @@ export function createWinterSound(scene) {
   function update(wind,amount,focus,force=false){
     if(!active()||scene.viewingCard||!context||context.state!=='running')return;
     const now=context.currentTime;if(!force&&!scene.reducedMotion&&now-last<.085)return;last=now;
-    const distance=(1-.32*amount)*(1-.63*focus);
+    const t=scene.journey?.progress||0, cover=t*t*(3-2*t);
+    const distance=(1-.32*amount)*(1-.63*focus)*(1-.74*cover);
     const mod=(v,hz,level,tc)=>{v.hz.setTargetAtTime(hz,now,tc);v.gain.setTargetAtTime(distance*level,now,tc);};
     mod(bass,228+143*wind.distant-40*amount,.139+.094*wind.distant,.43);
-    mod(needles,668+535*wind.air-103*amount,.036+.042*wind.air,.28);
-    mod(air,1860+760*wind.foreground,.007+.007*wind.sky,.32);
+    mod(needles,(668+535*wind.air-103*amount)*(1-.37*cover),.036+.042*wind.air,.28);
+    mod(air,1860+760*wind.foreground,(.007+.007*wind.sky)*(1-.77*cover),.32);
   }
   function rustle(kind){
     const leaf=kind==='paper';
@@ -86,7 +87,7 @@ export function createWinterSound(scene) {
     hold(v.gain,t);hold(v.hz,t);
     v.hz.linearRampToValueAtTime(leaf?2460:1750,t+.035);v.hz.exponentialRampToValueAtTime(leaf?805:620,t+(leaf ? .36 : .69));
     const times=leaf?[[.037,.023],[.091,.009],[.175,.049],[.29,.014],[.48,0]]:[[.098,.042],[.21,.016],[.33,.028],[.53,.011],[.81,0]];
-    for(const [dt,level] of times)v.gain.linearRampToValueAtTime(level,t+dt);
+    for(const [dt,level] of times)v.gain.linearRampToValueAtTime(level*(kind==='frost' ? .38 : 1),t+dt*(kind==='frost' ? .46 : 1));
     counts[kind]++;
   }
   return {

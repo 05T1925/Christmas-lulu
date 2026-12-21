@@ -140,6 +140,7 @@ export function createGround(scene, quality, valley = false) {
 
   return {
     count: quality.ground,
+    setAway(away){ dust.visible=glow.visible=!away; },
     update(time, wind, shelter = 0) {
       material.uniforms.uShelter.value = shelter;
       glowMaterial.uniforms.uOpacity.value = CONFIG.ground.glowOpacity * (1 - 0.53 * shelter);

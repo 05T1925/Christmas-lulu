@@ -614,6 +614,7 @@ export function createSignatureSnow(scene, quality, { style = 'baseline', entry 
     get lodCounts() { return [...lodCounts]; },
     get culledCount() { return culled; },
     get focusBounds() { return focusBounds; },
+    setAway(away){ mesh.visible=!away; },
     setInk({ strength, levels, stages }) {
       material.uniforms.uInk.value = strength;
       const marks = material.uniforms.uEngraving.value;

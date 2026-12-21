@@ -5,7 +5,7 @@ import { clamp01, smoothstep } from '../utils/random.js';
 
 export function createInteraction({
   canvas, camera, onToggle, onPause, onInput, onViewInput, onCrystalTap, getSnowTarget, canTap,
-  canReadInk, engravingAt, readInk, selectedArm, armOffset, onAlign, allowPanActions,
+  canReadInk, engravingAt, readInk, selectedArm, armOffset, onAlign, allowPanActions, cabin,
   disabled = false, reducedMotion = false,
 }) {
   let zoom = CONFIG.camera.presets.tree;
@@ -435,10 +435,10 @@ export function createInteraction({
     // Pointer capture retargets up even if another element now covers the canvas.
     if (event.type === 'pointerup' && document.elementFromPoint(event.clientX, event.clientY) !== canvas) return null;
     const target = getSnowTarget();
-    if (!target?.discoverable) return miss;
     const r = canvas.getBoundingClientRect();
     const x = event.clientX - r.left, y = event.clientY - r.top;
-    if (Math.hypot(x - target.centerX, y - target.centerY) > target.hitRadius) return miss;
+    if (!target?.discoverable || Math.hypot(x - target.centerX, y - target.centerY) > target.hitRadius)
+      return cabin?.hit(x,y) ? 'cabin' : miss;
     if (document.elementFromPoint(r.left + target.centerX, r.top + target.centerY) !== canvas) return null;
     return target.id;
   }
@@ -451,9 +451,11 @@ export function createInteraction({
   }
 
   const onPointerDown = (event) => {
+    if(cabin?.active)return;
+    const wasRecalling=!!recall;
     cutRecall();
     pan.interrupt();
-    const pressed = !pointers.size && event.button === 0 ? tapTarget(event) : null;
+    const pressed = !pointers.size && event.button === 0 && !(wasRecalling && cabin) ? tapTarget(event) : null;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, pressed });
     try { canvas.setPointerCapture?.(event.pointerId); } catch { /* Synthetic events may not own capture. */ }
     if (pointers.size === 1) {
@@ -465,7 +467,11 @@ export function createInteraction({
   };
 
   const onPointerMove = (event) => {
-    if (!pointers.has(event.pointerId)) return;
+    if (!pointers.has(event.pointerId)) {
+      if(cabin && event.pointerType==='mouse' && !cabin.active) cabin.hover(tapTarget(event)==='cabin');
+      return;
+    }
+    cabin?.hover(false);
     const pointer = pointers.get(event.pointerId);
     pointer.x = event.clientX;
     pointer.y = event.clientY;
@@ -524,7 +530,8 @@ export function createInteraction({
     // A drifting or newly occluded crystal never falls through to scatter.
     if (!canToggle || !pressed || Math.hypot(event.clientX - startX, event.clientY - startY) > CONFIG.interaction.tapSlop
         || tapTarget(event) !== pressed) return;
-    if (pressed === 'background') onToggle();
+    if (pressed === 'cabin') cabin.enter('tap');
+    else if (pressed === 'background') onToggle();
     else if (pressed.startsWith('ink:')) select(Number(pressed.slice(4)));
     else {
       // A user can wheel all the way back without consuming the button's return slot.
@@ -537,12 +544,20 @@ export function createInteraction({
   const onPointerUp = (event) => finishPointer(event, false);
   const onPointerCancel = (event) => finishPointer(event, true);
   const onWheel = (event) => {
+    if (cabin?.active) {event.preventDefault();return;}
     if (disabled || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
     zoomBy(-event.deltaY * unit * CONFIG.camera.wheelSpeed, event.clientX, event.clientY);
   };
   const onKeyDown = (event) => {
+    if(cabin?.active){
+      if(event.target instanceof HTMLButtonElement && ['Enter',' '].includes(event.key))return;
+      if(event.ctrlKey||event.altKey||event.metaKey||event.repeat)return;
+      if(event.key.toLowerCase()==='p'||event.key===' '){event.preventDefault();onPause?.();}
+      else if(event.target===canvas && event.key==='Enter'){event.preventDefault();cabin.brushKey();}
+      return;
+    }
     if (!event.metaKey && !event.ctrlKey && !event.altKey) cutRecall();
     if (disabled || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target?.isContentEditable) return;
     if (event.target instanceof HTMLButtonElement && (event.key === ' ' || event.key === 'Enter')) return;
@@ -612,8 +627,9 @@ export function createInteraction({
   for (const [id, handler] of bindings) {
     const button = document.getElementById(id);
     if (button) {
-      button.addEventListener('click', handler);
-      buttonHandlers.push([button, handler]);
+      const action=event=>{if(!cabin?.active)handler(event);};
+      button.addEventListener('click', action);
+      buttonHandlers.push([button, action]);
     }
   }
 
