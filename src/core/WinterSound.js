@@ -5,7 +5,8 @@ import {createRandom} from '../utils/random.js';
 export function createWinterSound(scene) {
   let context, master, landscape, bass, needles, air, paper, powder, notify;
   let enabled=false, dead=false, fault=false, timer, revision=0, last=-1;
-  const nodes=[], sources=[], counts={contexts:0,paper:0,powder:0,frost:0,note:0};
+  const nodes=[], sources=[], counts={contexts:0,paper:0,powder:0,frost:0,note:0,water:0};
+  let splash=-1;
   const active=()=>enabled&&!document.hidden&&!scene.sleeping&&!scene.paused&&!scene.disposed&&!scene.failed;
   function track(n){nodes.push(n);return n;}
   function gain(dest,level=0){const n=track(context.createGain());n.gain.value=level;n.connect(dest);return n;}
@@ -77,7 +78,8 @@ export function createWinterSound(scene) {
     const sky=scene.gaze?.progress||0,high=sky*sky*(3-2*sky);
     const distance=(1-.32*amount)*(1-.63*focus)*(1-.74*cover)*(1-.79*(scene.journey?.indoor||0))*(1-.68*high);
     const mod=(v,hz,level,tc)=>{v.hz.setTargetAtTime(hz,now,tc);v.gain.setTargetAtTime(distance*level,now,tc);};
-    mod(bass,228+143*wind.distant-40*amount,.139+.094*wind.distant,.43);
+    const lake=scene.gaze?.lakeAmount||0;
+    mod(bass,(228+143*wind.distant-40*amount)*(1-.23*lake),(.139+.094*wind.distant)*(1+.17*lake),.43);
     mod(needles,(668+535*wind.air-103*amount)*(1-.37*cover)*(1-.35*high),(.036+.042*wind.air)*(1-.66*high),.28);
     mod(air,1860+760*wind.foreground,(.007+.007*wind.sky)*(1-.77*cover),.32);
   }
@@ -110,6 +112,18 @@ export function createWinterSound(scene) {
     subscribe(callback){notify=callback;callback();},
     toggle(){if(dead||fault)return;try{if(!context)init();enabled=!enabled;sync();notify?.();}catch{quietFailure();}},
     update, sync, rustle, noteSound,
+    // Use the existing, mutually exclusive snow channel. One envelope per
+    // gesture at most, never a new node for a sample in a drag.
+    surface(stop=false){
+      if(!active()||context?.state!=='running'||fault)return;
+      try{
+        if(stop){if(splash>=0)fade(powder.gain,0,.044);return;}
+        const t=context.currentTime;if(t-splash<.32||!scene.gaze?.active)return;
+        splash=t;counts.water++;hold(powder.gain,t);hold(powder.hz,t);
+        powder.hz.linearRampToValueAtTime(1190,t+.015);powder.hz.exponentialRampToValueAtTime(365,t+.26);
+        for(const [dt,level] of [[.034,.013],[.065,.006],[.106,.008],[.27,0]])powder.gain.linearRampToValueAtTime(level,t+dt);
+      }catch{quietFailure();}
+    },
     diagnostics(){return {...counts,enabled,fault,state:context?.state||'uncreated',sources:sources.length,nodes:nodes.length,master:master?.gain.value||0,bed:landscape?.gain.value||0,wind:bass?.gain.value||0};},
     dispose(){if(dead)return;dead=true;enabled=false;revision++;clearTimeout(timer);notify=null;
       for(const s of sources)s.stop();for(const n of nodes)n.disconnect();sources.length=nodes.length=0;

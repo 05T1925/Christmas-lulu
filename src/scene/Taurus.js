@@ -104,12 +104,14 @@ export function createTaurus(e){
   }
   e.scene.add(group);
   let w=0,h=0;const eye=new T.Vector3(),m45=new T.Vector3(),projected=new T.Vector3();
-  function fit(){
-    if(e.width===w&&e.height===h)return;w=e.width;h=e.height;
+  let shore=-1;
+  function fit(lake){
+    if(e.width===w&&e.height===h&&lake===shore)return;w=e.width;h=e.height;shore=lake;
     const aspect=w/h,portrait=1-T.MathUtils.smootherstep(aspect,.65,1.27),angle=-.125-.833*portrait;
     const c=Math.cos(angle),s=Math.sin(angle),f=2/e.camera.projectionMatrix.elements[5];
     const k=Math.min((.71+.055*portrait)*aspect/(.474-.157*portrait),(.54+.046*portrait)/(.273+.092*portrait))*f;
-    map.set(c*k,-s*k,(.008-.025*portrait)*f,s*k,c*k,(.068-.033*portrait)*f,0,0,1);
+    const scale=k*(1-lake*(.275-.10*portrait));
+    map.set(c*scale,-s*scale,(.008-.025*portrait)*f,s*scale,c*scale,(.068-.033*portrait+.056*lake)*f,0,0,1);
     u.uViewport.value.set(w,h);u.uPx.value=e.pixelRatio;u.uScale.value=T.MathUtils.clamp(Math.min(w,h)/590,.79,1.17);
   }
   function project(s,out){
@@ -117,16 +119,16 @@ export function createTaurus(e){
     projected.applyMatrix4(group.matrixWorld).project(e.camera);
     out.set((1+projected.x)*w*.5,(1-projected.y)*h*.5,projected.z);return out;
   }
-  function update(q,opacity,age,strength,match){
+  function update(q,opacity,age,strength,match,lake=0){
     u.uMatch.value=match;
-    fit();group.position.copy(e.camera.position);group.quaternion.copy(q);group.updateMatrixWorld(true);
+    fit(lake);group.position.copy(e.camera.position);group.quaternion.copy(q);group.updateMatrixWorld(true);
     group.visible=opacity>.0001;
     u.uTime.value=e.time;u.uOpacity.value=opacity;u.uAge.value=age;u.uStrength.value=strength;
     if(paths)paths.visible=age>=.21&&strength>.001;
     project(byId.alpha,eye);project(byId.alcyone,m45);
   }
   const count=p.length/3;
-  return {update,eye,group,diagnostics(){return {eye:eye.toArray(),m45:m45.toArray(),count,trails:!!paths?.visible,
+  return {update,eye,m45,group,diagnostics(){return {eye:eye.toArray(),m45:m45.toArray(),count,trails:!!paths?.visible,
     chart:Object.fromEntries(catalogue.map(s=>[s.id,project(s,new T.Vector3()).toArray().slice(0,2)]))};},
     dispose(){group.removeFromParent();for(const obj of group.children){obj.geometry.dispose();obj.material.dispose();}}};
 }

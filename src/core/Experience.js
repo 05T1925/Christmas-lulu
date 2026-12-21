@@ -51,13 +51,16 @@ export class Experience {
       memory: valley && this.params.get('memory') !== 'off',
     };
     document.body.classList.toggle('valley', this.valley.ui);
-    this.evening = this.valley.world && [null,'04','05','06','07'].includes(this.params.get('edition')) ? createNightfall(this.params) : null;
+    this.evening = this.valley.world && [null,'04','05','06','07','08'].includes(this.params.get('edition')) ? createNightfall(this.params) : null;
     this.visitEnabled = this.evening?.flags.cabin && this.valley.ui && this.params.get('edition')!=='04' &&
       this.params.get('journey')!=='off' && this.params.get('env')!=='off' && this.params.get('record')!=='1';
     this.atWindow = this.visitEnabled && this.params.get('visit')==='cabin';
-    this.noteEnabled = !!this.visitEnabled && [null,'06','07'].includes(this.params.get('edition')) && this.params.get('note')!=='off';
-    this.starsEnabled = !!this.evening && this.valley.ui && [null,'07'].includes(this.params.get('edition')) && this.params.get('stars')!=='off' && this.params.get('record')!=='1';
-    this.atStars = this.starsEnabled && !this.atWindow && this.params.get('view')==='stars';
+    this.noteEnabled = !!this.visitEnabled && [null,'06','07','08'].includes(this.params.get('edition')) && this.params.get('note')!=='off';
+    this.starsEnabled = !!this.evening && this.valley.ui && [null,'07','08'].includes(this.params.get('edition')) && this.params.get('stars')!=='off' && this.params.get('record')!=='1';
+    this.photoEnabled = this.starsEnabled && [null,'08'].includes(this.params.get('edition'));
+    this.lakeEnabled = this.photoEnabled && this.params.get('lake')!=='off' && this.params.get('env')!=='off';
+    this.atLake = this.lakeEnabled && !this.atWindow && this.params.get('view')==='lake';
+    this.atStars = this.starsEnabled && !this.atWindow && (this.params.get('view')==='stars'||this.atLake);
     this.edition = {
       card: next && this.params.get('card') !== 'off',
       star: next && this.params.get('star') !== 'off',
@@ -684,7 +687,7 @@ export class Experience {
     this.skyStory.resize(width, height, pixelRatio);
     this.measureFooter?.();
     this.updateReadingLayout();
-    this.requestRender();
+    if(this.paused&&this.gaze?.active)this.paintPausedReturn();else this.requestRender();
   }
 
   toggle() {
@@ -1052,13 +1055,14 @@ export class Experience {
       if (this.posterAudit && !this.ready) this.firstCompositeImage = this.canvas.toDataURL('image/png');
       this.markBoot('first-composite-frame');
       this.renderedFrameCount += 1;
+      this.gaze?.presented(this.renderedFrameCount,zoom.detailPost,this.nameGather>.995?1:0);
       if (this.pendingInputAt !== null) {
         this.performance.inputLatencies.push(performance.now() - this.pendingInputAt);
         this.pendingInputAt = null;
       }
       this.markReady();
       this.recordPerformance(rawDelta);
-      if (this.raf===null && (!this.reducedMotion || this.tour.playing) && !this.paused) this.raf = requestAnimationFrame((next) => this.frame(next));
+      if (this.raf===null && (!this.reducedMotion || this.tour.playing || this.gaze?.needsFrame) && !this.paused) this.raf = requestAnimationFrame((next) => this.frame(next));
     } catch (error) {
       this.fail(error, '雪景渲染遇到问题，已切换为静态作品。请重新尝试。');
     }

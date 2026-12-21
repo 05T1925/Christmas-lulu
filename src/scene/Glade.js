@@ -108,7 +108,7 @@ export function trees({forest,cabin}, journey) {
     mountain+=mix(vec3(.027,.035,.045),vec3(.008,.014,.025),shade)*clearing;
     ${cabin?`
     if(uFarView>0. && abs(local.x)<1.5){
-      vec3 house=cottage(mountain,local,dx/size*.82,shade,uDusk.w);
+      vec3 house=cottage(mountain,local,dx/size*.82,shade,mirror>0.?0.:uDusk.w);
       ${journey ? 'house+=vec3(.21,.125,.048)*uHut.w*snowBox(local-vec2(-.162,.156),vec2(.106,.089),dx/size);':''}
       mountain=mix(mountain,house,uFarView*access*.965${journey?'*(1.-uWalk*(1.-uLookUp))':''});
     }`:''}

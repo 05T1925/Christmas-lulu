@@ -90,7 +90,7 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
       uSpeed: { value: CONFIG.aurora.speed },
       uScale: { value: CONFIG.aurora.scale },
       uEnvironmentWeight: { value: 1 },
-      uLookUp: {value:0}, uAwake: {value:0},
+      uLookUp: {value:0}, uAwake: {value:0},uCoast:{value:0},
       uWindShear: { value: 0 },
       uStructureEnabled: { value: structureEnabled ? 1 : 0 },
       uVeil: { value: panel },
@@ -114,7 +114,7 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
       uniform float uSpeed;
       uniform float uScale;
       uniform float uEnvironmentWeight;
-      uniform float uLookUp,uAwake;
+      uniform float uLookUp,uAwake,uCoast;
       uniform float uWindShear;
       uniform float uStructureEnabled;
       uniform float uVeil;
@@ -167,7 +167,7 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
         return envelope * rays * mix(0.30, 1.0, breaks) * fine;
       }
       void main() {
-        vec2 uv = vUv + vec2(0.,uLookUp*(.42-.19*pow(abs(2.*vUv.x-1.),2.)));
+        vec2 uv = vUv + vec2(0.,uLookUp*(.42-.19*pow(abs(2.*vUv.x-1.),2.))-.218*uCoast);
         vec2 curtainUv = uv + vec2(uViewDirection.x * 0.045, uViewDirection.y * 0.028) * uStructureEnabled;
         float x = (curtainUv.x - 0.5) * uAspect * uScale + uWindShear * 0.018;
         vec3 lowerNight = vec3(0.0010, 0.0027, 0.0065);
@@ -295,7 +295,7 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
   const viewDirection = new THREE.Vector3();
 
   return {
-    lookUp(value,awake){material.uniforms.uLookUp.value=value;material.uniforms.uAwake.value=awake;starField.stars.visible=value<.96;},
+    lookUp(value,awake,coast=0){material.uniforms.uCoast.value=coast;material.uniforms.uLookUp.value=value;material.uniforms.uAwake.value=awake;starField.stars.visible=value<.96;},
     update(time, environmentWeight = 1, wind, camera) {
       if (camera) {
         camera.getWorldDirection(viewDirection);

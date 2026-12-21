@@ -8,7 +8,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
     uniforms: {
       ...evening?.uniforms,
       ...journey?.uniforms,
-      uLookUp: {value:0},uEcho:{value:0},
+      uLookUp: {value:0},uEcho:{value:0},uShore:{value:new THREE.Vector4(0,-1,0,0)},
       uCssHeight: {value: 1},
       uAspect: { value: 1 },
       uMoon: { value: 0 },
@@ -47,6 +47,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
       uniform vec2 uContact;
       uniform float uGather;
       uniform float uLookUp,uEcho;
+      uniform vec4 uShore;
       uniform float uHorizon;
       uniform float uHorizonGlow;
       uniform float uSnowOpacity;
@@ -132,7 +133,15 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
         float horizon = uHorizon + uPitch * 0.022 + uVista * 0.018;
         float valley = uValley*smoothstep(.04,.67,uWeight);
         horizon -= .117*valley;
-        vec2 uv = vUv + vec2(0.,uLookUp*.366);
+        // Re-evaluate the same analytic relief across the waterline, not a
+        // screen copy. Stars, labels, foreground and post never enter this fold.
+        vec2 uv = vUv + vec2(0.,uLookUp*.366-uShore.x);
+        float mirror=uShore.y-vUv.y;
+        if(mirror>0.){
+          float chop=noise(vUv.y*417.+uShore.z*.38)-.5;
+          uv.y+=mirror*1.94+(.001+mirror*.09)*chop;
+          uv.x+=chop*(.002+mirror*.067)/uAspect;
+        }
         float x = (uv.x - 0.5) * uAspect;
 
         // L0：地平线光。所有远景最终回到同一个低饱和冷色。
@@ -336,6 +345,11 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
 
   return {
     lookUp(value,echo=0){material.uniforms.uLookUp.value=value;material.uniforms.uEcho.value=echo;},
+    shore(lift=0,line=-1,time=0,t=0){
+      material.uniforms.uShore.value.set(lift,line,time,t);
+      material.uniforms.uYaw.value*=1-t;
+      return material.uniforms.uYaw.value;
+    },
     get enabled() { return enabled; },
     get weight() { return weight; },
     getDiagnostics() {

@@ -1,5 +1,7 @@
 import * as T from 'three';
 import {createTaurus} from '../scene/Taurus.js';
+import {createNightCamera} from './NightCamera.js';
+import {createLakeside} from './Lakeside.js';
 import './stargaze.css';
 
 const {smootherstep:ease,clamp}=T.MathUtils;
@@ -12,7 +14,9 @@ export function createStargaze(e){
   let layer,back,wake,label,entry,stroke=null,rounds=0,dead=false,restoreFocus=null;
   const target=new T.Quaternion(),up=new T.Vector3(0,1,0),side=new T.Vector3(),chartPose=new T.Quaternion();
   let spark,sill,leaf,match=null,readyAt=0,replyAt=null,responded=false,started=false;
-  let lastPaint=-1;
+  let lastPaint=-1,lake=null,photo=null;
+  const lower=new T.Quaternion(),xAxis=new T.Vector3(1,0,0);
+  const stable=()=>state==='Observing'||state==='Revealing'||state==='Resting';
   const active=()=>state!=='Idle';
   function valid(origin,z=e.interaction.getDiagnostics()){
     if(dead||active()||e.disposed||e.failed||document.hidden||e.sleeping||e.paused||e.pureMode||e.postcardSaving||e.viewingCard||e.tour.active||!e.readingPanel.hidden||document.querySelector('dialog[open]'))return false;
@@ -25,13 +29,15 @@ export function createStargaze(e){
     const disabled=!valid('Tree',z);if(disabled!==entry.disabled)entry.disabled=disabled;
   }
   function cancel(){
-    const s=stroke;stroke=null;if(s&&layer.hasPointerCapture(s.id))layer.releasePointerCapture(s.id);
+    lake?.cancel();const s=stroke;stroke=null;if(s&&layer.hasPointerCapture(s.id))layer.releasePointerCapture(s.id);
   }
   function ui(){
     layer.classList.remove('is-over');layer.hidden=!active();wake.disabled=e.paused||state==='Entering'||state==='Returning';
     wake.hidden=!(state==='Observing'||state==='Resting');
     wake.textContent=state==='Resting'?'再看一次':'唤星';
     back.disabled=state==='Returning'&&!e.paused;
+    lake?.ui(stable());
+    photo?.ui(!stable()?'':lake?.phase==='Lake'?'lake':!lake||lake.phase==='Sky'?'sky':'');
   }
   function enter(origin,direct=false){
     if(dead||active()||(!direct&&!valid(origin)))return;
@@ -49,10 +55,10 @@ export function createStargaze(e){
     restoreFocus=document.getElementById(origin==='Note'?'note-stars':'scene-menu');
     body.classList.add('gazing');e.canvas.inert=true;
     for(const el of [document.getElementById('cabin-bar'),document.getElementById('note-stage')])if(el)el.inert=true;
-    ui();focus(layer);if(!direct)e.requestRender();
+    ui();focus(layer);if(direct&&e.atLake)lake?.open(true);if(!direct)e.requestRender();
   }
   function finish(){
-    cancel();sky?.dispose();sky=null;
+    cancel();lake?.reset();sky?.dispose();sky=null;
     if(!dead)e.interaction.applyTourTarget(receipt.view,true);
     if(source==='Tree'){e.snow.shelter(0);e.tree.setAway(false);e.ground.setAway(false);}
     e.aurora.lookUp(0,0);e.environment.lookUp(0);
@@ -69,6 +75,7 @@ export function createStargaze(e){
   }
   function leave(){
     if(!active())return;
+    if(lake?.leave())return;
     cancel();state='Returning';full=false;ui();lastPaint=-1;
     if(e.paused){finish();e.paintPausedReturn();return;}
     if(e.reducedMotion||progress===0){finish();}
@@ -80,6 +87,7 @@ export function createStargaze(e){
   }
   function step(dt){
     if(!active())return;
+    lake?.step(dt);
     if(state==='Returning'){
       progress=e.reducedMotion?0:Math.max(0,progress-dt/1.95);if(!progress)finish();
     }else if(state==='Entering'){
@@ -129,30 +137,34 @@ export function createStargaze(e){
       // A matched view across the sill, without moving the lens through walls.
       cam.quaternion.slerp(target,.048*ease(t,.04,.53)+.952*ease(t,.535,.985));
     }
+    const shore=lake?.amount||0;
+    if(shore>0)cam.quaternion.multiply(lower.setFromAxisAngle(xAxis,-.036*shore));
     cam.updateMatrixWorld();
     const strength=age<0?0:1-ease(age,3.91,6.95),title=ease(age,2.84,3.42)*(1-ease(age,4.61,6.66));
     const daylight=ease(t,.04,.76);
     e.evening.uniforms.uDusk.value.lerp(midnight,daylight);e.evening.uniforms.uTrail.value=-1;
     const glint=replyAt===null||e.reducedMotion?0:ease(e.time-replyAt,0,.55)*(1-ease(e.time-replyAt,.56,1.97));
-    e.aurora.lookUp(fade,strength);e.environment.lookUp(fade,glint);
+    e.aurora.lookUp(fade,strength,shore);e.environment.lookUp(fade,glint);
     if(!started&&t>.03&&t<.5){
       started=true;sky.group.visible=true;
       for(const child of sky.group.children)child.visible=true;
       e.post.prepareLocal(sky.group);
     }
-    if(isNote){
+    if(isNote&&!shore){
       chartPose.setFromAxisAngle(side.set(1,0,0),.102*(1-ease(t,.27,.93))).premultiply(cam.quaternion);
     }else chartPose.copy(target);
-    sky.update(chartPose,ease(t,isNote?.13:.19,isNote?.65:.89),age,strength,isNote?ease(t,.73,.94):1);
+    sky.update(chartPose,ease(t,isNote?.13:.19,isNote?.65:.89),age,strength,isNote?ease(t,.73,.94):1,shore);
+    lake?.paint(sky,z);
     if(isNote)throughWindow(t);
     const visible=title>.001&&t>.59;
     if(visible){
+      if(state==='Revealing')lake?.discover();
       if(label.hidden){label.innerHTML='金牛座<span lang="en">Taurus</span>';label.hidden=false;}
       label.style.opacity=String(title*ease(t,.59,1));
       const {x,y}=sky.eye,small=e.width/e.height<.95;
       const offset=small?.305*e.width:Math.min(.258*e.width,.455*e.height);
       label.style.left=clamp(x+offset,65,e.width-65)+'px';
-      label.style.top=clamp(y+(small?-.100:-.025)*e.height,68,e.height-68)+'px';
+      label.style.top=clamp(y+((small?-.100:-.025)-shore*(small?.008:.068))*e.height,68,e.height-68)+'px';
     }else if(!label.hidden){label.hidden=true;label.textContent='';}
   }
   const midnight=new T.Vector4(1,1,1,1);
@@ -169,34 +181,42 @@ export function createStargaze(e){
     document.getElementById('experience').append(layer);[back,label,wake]=layer.children;
     sill=document.createElement('div');sill.id='star-sill';spark=document.createElement('div');spark.id='star-spark';
     for(const n of [sill,spark]){n.hidden=true;n.setAttribute('aria-hidden','true');layer.prepend(n);}
+    if(e.lakeEnabled)lake=createLakeside(e,layer,back,wake,on,cancel,ui);
+    if(e.photoEnabled)photo=createNightCamera(e,layer,on,()=>({state,age,source,progress,
+      main:sky.eye.toArray(),cluster:sky.m45.toArray(),lake:lake?.snapshot()}));
+    if(e.lakeEnabled)on(document,'pointerdown',ev=>{if(!ev.isPrimary&&active())cancel();},true);
     on(back,'click',leave);on(wake,'click',trigger);on(window,'blur',cancel);
     on(layer,'pointerdown',ev=>{
       if(!ev.isPrimary||ev.button!==0||stroke){cancel();return;}
-      if(ev.target!==layer||!['Observing','Resting'].includes(state)||e.paused)return;
+      if(ev.target!==layer||e.paused||document.hidden||e.sleeping)return;
+      if(lake?.route(ev)||!['Observing','Resting'].includes(state))return;
       stroke={id:ev.pointerId,x:ev.clientX,y:ev.clientY,radius:ev.pointerType==='mouse'?15:24,hit:false};
       layer.setPointerCapture(stroke.id);hit(stroke.x,stroke.y);
     });
     on(layer,'pointermove',ev=>{
+      if(lake?.drag(ev))return;
       if(ev.pointerType==='mouse'&&!stroke&&sky&&!e.paused){
-        const hot=!wake.hidden&&Math.hypot(ev.clientX-sky.eye.x,ev.clientY-sky.eye.y)<=15;
+        const hot=(!wake.hidden||lake?.phase==='Lake'&&state==='Resting')&&Math.hypot(ev.clientX-sky.eye.x,ev.clientY-sky.eye.y)<=15;
         layer.classList.toggle('is-over',hot);
       }
       if(ev.pointerId!==stroke?.id)return;
       for(const v of ev.getCoalescedEvents?.()||[])hit(v.clientX,v.clientY);
       hit(ev.clientX,ev.clientY);
     });
-    on(layer,'pointerup',ev=>{if(ev.pointerId!==stroke?.id)return;hit(ev.clientX,ev.clientY);const lit=stroke.hit;cancel();if(lit)trigger();});
+    on(layer,'pointerup',ev=>{if(lake?.drag(ev)){cancel();return;}if(ev.pointerId!==stroke?.id)return;hit(ev.clientX,ev.clientY);const lit=stroke.hit;cancel();if(lit)trigger();});
     for(const k of ['pointercancel','lostpointercapture','wheel'])on(layer,k,cancel);
     on(window,'keydown',ev=>{
       if(!active()||ev.ctrlKey||ev.metaKey||ev.altKey)return;
       if(ev.key==='Tab'||(ev.target instanceof HTMLButtonElement&&['Enter',' '].includes(ev.key)))return;
       ev.stopImmediatePropagation();ev.preventDefault();if(ev.repeat)return;
-      if(ev.key==='Escape')leave();else if(ev.key==='Enter')trigger();else if(ev.key===' '||ev.key.toLowerCase()==='p')e.togglePause();
+      if(ev.key==='Escape')leave();else if(ev.key==='Enter'){if(!lake?.key())trigger();}else if(ev.key===' '||ev.key.toLowerCase()==='p')e.togglePause();
     },true);
   }
   return {install,sync,enter,cancel,step,direct,pause(){cancel();if(active())ui();},
     get progress(){return progress;},get sill(){return sillPosition(progress);},get active(){return active();},
-    diagnostics(){return {state,source,progress,age,rounds,receipt,readyAt,responded,stroke:!!stroke,shown:!label.hidden,...sky?.diagnostics()};},
-    dispose(){if(dead)return;dead=true;if(active())finish();abort.abort();layer?.remove();}
+    get needsFrame(){return !!lake?.alive;},get lakeAmount(){return lake?.amount||0;},
+    presented(id,detail,lock){if(active()){photo?.presented(id,detail,lock);lake?.presented();}},
+    diagnostics(){return {state,source,progress,age,rounds,receipt,readyAt,responded,photo:photo?.diagnostics(),lake:lake?.diagnostics(),stroke:!!stroke,shown:!label.hidden,...sky?.diagnostics()};},
+    dispose(){if(dead)return;dead=true;if(active())finish();photo?.dispose();abort.abort();layer?.remove();}
   };
 }
