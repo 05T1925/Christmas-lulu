@@ -37,7 +37,7 @@ export function createStargaze(e){
     wake.textContent=state==='Resting'?'再看一次':'唤星';
     back.disabled=state==='Returning'&&!e.paused;
     lake?.ui(stable());
-    photo?.ui(!stable()?'':lake?.phase==='Lake'?'lake':!lake||lake.phase==='Sky'?'sky':'');
+    photo?.ui(!stable()?'':lake?.phase==='Lake'?(lake.inForest?'shore':'lake'):!lake||lake.phase==='Sky'?'sky':'');
   }
   function enter(origin,direct=false){
     if(dead||active()||(!direct&&!valid(origin)))return;
@@ -212,6 +212,7 @@ export function createStargaze(e){
       if(ev.key==='Tab'||(ev.target instanceof HTMLButtonElement&&['Enter',' '].includes(ev.key)))return;
       ev.stopImmediatePropagation();ev.preventDefault();if(ev.repeat)return;
       if(ev.key==='ArrowRight'&&lake?.right())return;
+      if(ev.key.toLowerCase()==='g'&&lake?.greet())return;
       if(ev.key==='Escape')leave();else if(ev.key==='Enter'){if(!lake?.key())trigger();}else if(ev.key===' '||ev.key.toLowerCase()==='p')e.togglePause();
     },true);
   }

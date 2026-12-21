@@ -51,15 +51,15 @@ export class Experience {
       memory: valley && this.params.get('memory') !== 'off',
     };
     document.body.classList.toggle('valley', this.valley.ui);
-    this.evening = this.valley.world && [null,'04','05','06','07','08','09'].includes(this.params.get('edition')) ? createNightfall(this.params) : null;
+    this.evening = this.valley.world && [null,'04','05','06','07','08','09','09g'].includes(this.params.get('edition')) ? createNightfall(this.params) : null;
     this.visitEnabled = this.evening?.flags.cabin && this.valley.ui && this.params.get('edition')!=='04' &&
       this.params.get('journey')!=='off' && this.params.get('env')!=='off' && this.params.get('record')!=='1';
     this.atWindow = this.visitEnabled && this.params.get('visit')==='cabin';
-    this.noteEnabled = !!this.visitEnabled && [null,'06','07','08','09'].includes(this.params.get('edition')) && this.params.get('note')!=='off';
-    this.starsEnabled = !!this.evening && this.valley.ui && [null,'07','08','09'].includes(this.params.get('edition')) && this.params.get('stars')!=='off' && this.params.get('record')!=='1';
-    this.photoEnabled = this.starsEnabled && [null,'08','09'].includes(this.params.get('edition'));
+    this.noteEnabled = !!this.visitEnabled && [null,'06','07','08','09','09g'].includes(this.params.get('edition')) && this.params.get('note')!=='off';
+    this.starsEnabled = !!this.evening && this.valley.ui && [null,'07','08','09','09g'].includes(this.params.get('edition')) && this.params.get('stars')!=='off' && this.params.get('record')!=='1';
+    this.photoEnabled = this.starsEnabled && [null,'08','09','09g'].includes(this.params.get('edition'));
     this.lakeEnabled = this.photoEnabled && this.params.get('lake')!=='off' && this.params.get('env')!=='off';
-    this.roamEnabled = this.lakeEnabled && [null,'09'].includes(this.params.get('edition')) && this.params.get('roam')!=='off';
+    this.roamEnabled = this.lakeEnabled && [null,'09','09g'].includes(this.params.get('edition')) && this.params.get('roam')!=='off';
     this.atShore = this.roamEnabled && !this.atWindow && this.params.get('view')==='shore';
     this.atLake = this.atShore || (this.lakeEnabled && !this.atWindow && this.params.get('view')==='lake');
     this.atStars = this.starsEnabled && !this.atWindow && (this.params.get('view')==='stars'||this.atLake);

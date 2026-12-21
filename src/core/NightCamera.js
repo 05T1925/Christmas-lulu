@@ -11,7 +11,7 @@ export function createNightCamera(e,layer,on,subject){
   function ui(kind){
     if(mode!==kind){token++;status.hidden=true;mode=kind;}
     button.hidden=!mode;button.disabled=!!pending;
-    button.lastChild.textContent=kind==='lake'?'保存湖景':'保存星空';
+    button.lastChild.textContent=kind==='shore'?'保存雪岸':kind==='lake'?'保存湖景':'保存星空';
   }
   function shot(){
     if(pending||dead||!mode||painted!==token||e.disposed||e.failed||e.sleeping||document.hidden||!frame)return;

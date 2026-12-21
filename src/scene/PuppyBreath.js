@@ -32,7 +32,8 @@ export function createBreath(e){
    if(!still)for(const start of schedule)if(at>=start&&at<start+1.39)phase=(at-start)/1.39;
    m.visible=phase>=0;if(!m.visible)return;
    u.source.value.set(nose.x/e.width,1-nose.y/e.height);
-   u.scale.value.set(unit/e.width,unit/e.height);u.axis.value.set(aim.x-nose.x,nose.y-aim.y).normalize();
+   u.scale.value.set(.61*unit/e.width,.61*unit/e.height);
+   u.axis.value.set(Math.min(-.046*unit,aim.x-nose.x),Math.min(0,nose.y-aim.y)*.46).normalize();
    u.life.value=phase;u.wind.value=e.wind.state.air;
  },dispose(){m.removeFromParent();g.dispose();mat.dispose();}};
 }

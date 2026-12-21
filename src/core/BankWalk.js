@@ -1,15 +1,15 @@
 import {MathUtils} from 'three';
 import {createBank} from '../scene/SnowBank.js';
 import {createCopse} from '../scene/Copse.js';
-import {createDeer} from '../scene/Deer.js';
+import {createPuppy} from '../scene/GoldenPuppy.js';
 import {createForestAir} from '../scene/ForestAir.js';
 
 export function createWalk(e,layer,refresh){
-  const bank=createBank(e),show=e.params.get('deer')!=='off',still=e.params.get('deer')==='still';
-  let mode='Lake',pan=0,start=0,goal=0,elapsed=0,duration=0,age=0,hold=null,trees=null,deer=null,buildMs=0;
+  const bank=createBank(e),show=e.params.get('puppy')!=='off',still=e.params.get('puppy')==='still';
+  let mode='Lake',pan=0,start=0,goal=0,elapsed=0,duration=0,age=0,hold=null,trees=null,puppy=null,buildMs=0;
   const focus=()=>layer.focus({preventScroll:true});
   let air=null;
-  function clear(){deer?.dispose();trees?.dispose();air?.dispose();air=deer=trees=null;age=0;}
+  function clear(){puppy?.dispose();trees?.dispose();air?.dispose();air=puppy=trees=null;age=0;}
   function arrive(end){
     pan=end;mode=end?'Forest':'Lake';if(!end)clear();else if(e.reducedMotion||still)age=4.3;
     refresh();focus();
@@ -24,7 +24,7 @@ export function createWalk(e,layer,refresh){
   function cancel(){bank.over(false);layer.classList.remove('is-track');if(hold){drop();if(mode==='Dragging')move(0,true);}}
   function down(ev){
     if(mode==='Forest'){
-      if(deer?.hit(ev.clientX,ev.clientY)){if(!still&&!e.reducedMotion)deer.attend();return true;}
+      if(puppy?.hit(ev.clientX,ev.clientY)){if(!still&&!e.reducedMotion)puppy.attend();return true;}
       return bank.snow(ev.clientX,ev.clientY);
     }
     if(mode!=='Lake')return true;
@@ -66,17 +66,21 @@ export function createWalk(e,layer,refresh){
     bank.update(pan,k);
     if(!trees&&pan>0)trees=createCopse(e);
     if(!air&&pan>.08&&!e.reducedMotion)air=createForestAir(e);
-    if(!deer&&pan>.16&&show){const begin=performance.now();deer=createDeer(e);buildMs=performance.now()-begin;}
+    if(!puppy&&pan>.16&&show){const begin=performance.now();puppy=createPuppy(e);buildMs=performance.now()-begin;}
     const quiet=e.reducedMotion||still;
-    trees?.update(pan);deer?.update(pan,quiet?4.3:age,quiet);
-    air?.update(pan,deer?.eye);
+    trees?.update(pan);puppy?.update(pan,quiet?4.3:age,quiet);
+    air?.update(pan,puppy?.eye);
   }
   return {get mode(){return mode;},get pan(){return pan;},step,paint,down,drag,cancel,
-    listen(){if(mode==='Forest'&&!still&&!e.reducedMotion)deer?.attend();},
+    get canGreet(){return mode==='Forest'&&show&&!still&&!e.reducedMotion;},
+    listen(){if(mode==='Forest'&&!still&&!e.reducedMotion&&!e.paused)puppy?.attend();},
     right(direct=false){if(mode==='Lake'&&!hold&&!e.paused){bank.over(false);layer.classList.remove('is-track');if(direct)arrive(1);else move(1);}return true;},
-    leave(){if(mode==='Lake'&&!hold)return false;drop();if(mode!=='FromForest'||e.paused)move(0);return true;},
-    hover(ev){if(ev.pointerType!=='mouse')return;const hot=mode==='Lake'&&!e.paused&&bank.hit(ev.clientX,ev.clientY,false);bank.over(hot);layer.classList.toggle('is-track',hot);},
+    leave(){if(mode==='Lake'&&!hold)return false;drop();layer.classList.remove('is-track');if(mode!=='FromForest'||e.paused)move(0);return true;},
+    hover(ev){if(ev.pointerType!=='mouse')return;
+      const hot=mode==='Lake'&&!e.paused&&bank.hit(ev.clientX,ev.clientY,false);
+      const greet=this.canGreet&&!e.paused&&puppy?.hit(ev.clientX,ev.clientY);
+      bank.over(hot);layer.classList.toggle('is-track',!!(hot||greet));},
     snow:bank.snow,
-    snapshot(){return {mode,pan,age,buildMs,marks:bank.marks(),deer:deer?.snapshot(),hold:!!hold};},
+    snapshot(){return {mode,pan,age,buildMs,marks:bank.marks(),puppy:puppy?.snapshot(),hold:!!hold};},
     dispose(){drop();clear();bank.dispose();layer.classList.remove('is-track');}};
 }
