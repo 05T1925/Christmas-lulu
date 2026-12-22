@@ -8,7 +8,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
     uniforms: {
       ...evening?.uniforms,
       ...journey?.uniforms,
-      uLookUp: {value:0},uEcho:{value:0},uShore:{value:new THREE.Vector4(0,-1,0,0)},
+      uSideLight:{value:0},uLookUp: {value:0},uEcho:{value:0},uShore:{value:new THREE.Vector4(0,-1,0,0)},
       uCssHeight: {value: 1},
       uAspect: { value: 1 },
       uMoon: { value: 0 },
@@ -46,7 +46,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
       uniform float uWeight;
       uniform vec2 uContact;
       uniform float uGather;
-      uniform float uLookUp,uEcho;
+      uniform float uLookUp,uEcho,uSideLight;
       uniform vec4 uShore;
       uniform float uHorizon;
       uniform float uHorizonGlow;
@@ -345,7 +345,8 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
 
   return {
     lookUp(value,echo=0){material.uniforms.uLookUp.value=value;material.uniforms.uEcho.value=echo;},
-    shore(lift=0,line=-1,time=0,t=0,pan=0){
+    shore(lift=0,line=-1,time=0,t=0,pan=0,moon=0){
+      material.uniforms.uSideLight.value=moon;
       material.uniforms.uShore.value.set(lift,line,time,t);
       material.uniforms.uYaw.value=material.uniforms.uYaw.value*(1-t)+pan;
       return material.uniforms.uYaw.value;

@@ -103,6 +103,16 @@ export function trees({forest,cabin}, journey) {
     vec3 lineC=mix(vec3(.008,.018,.042),vec3(.002,.006,.017),shade);
     float quiet=.5+.5*access;
     mountain=mix(mountain,lineA+.047*farPine.y,farPine.x*quiet*.75);
+    ${forest?`
+    // One opening behind the middle pines. The existing trees below occlude it.
+    if(mirror<=0. && uSideLight>.001){
+      float zGap=uv.y-slope;
+      float path=fromHome-1.25*size-.41*zGap;
+      float mask=exp(-pow(abs(zGap-.059)*22.,2.))*smoothstep(.003,.032,zGap);
+      float ray=.68*exp(-pow(abs(path-.015)*54.,2.))+.31*exp(-pow(abs(path+.016)*107.,2.))+.24*exp(-pow(abs(path-.049)*86.,2.));
+      float dust=mask*(.42+.58*noise(13.*farX+17.))*(ray+.13*exp(-pow(abs(path)*18.,2.)));
+      mountain+=vec3(.047,.112,.143)*uSideLight*dust;
+    }`:''}
     mountain=mix(mountain,lineB+.057*midPine.y,midPine.x*quiet);
     float clearing=exp(-pow(abs(uv.y-slope+.017)*62.,2.))*(.46+.54*noise(midX*14.));
     mountain+=mix(vec3(.027,.035,.045),vec3(.008,.014,.025),shade)*clearing;

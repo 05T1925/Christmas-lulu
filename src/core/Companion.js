@@ -1,0 +1,495 @@
+import {MathUtils} from 'three';
+
+const {clamp, smootherstep: s} = MathUtils;
+const gate = (x, a, b, c, d) => s(x, a, b) * (1 - s(x, c, d));
+
+// Critically damped spring channel driven by the single scene clock.
+// Retains velocity cleanly on reversal; zero timers own any joint or the lens.
+function channel(rate) {
+  let speed = 0, value = 0;
+  return (goal, dt, instant = false) => {
+    if (instant) {
+      speed = 0;
+      return (value = goal);
+    }
+    const displacement = value - goal;
+    const k = speed + rate * displacement;
+    const decay = Math.exp(-rate * dt);
+    speed = (speed - k * rate * dt) * decay;
+    return (value = goal + (displacement + k * dt) * decay);
+  };
+}
+
+export function companion(e) {
+  // Tiered response rates (approx settling ~2.5/rate):
+  // Eyes:   0.08–0.16s (rate 18–26)
+  // Ears:   0.10–0.30s (rate 9–14, left/right staggered by gesture direction)
+  // Head:   0.22–0.45s (rate 6.5–8.8)
+  // Neck/Chest weight: 0.35–0.70s (rate 4.0–5.4)
+  // Tail chain: root -> mid -> tip cascaded damping
+  const camera = channel(5.0);
+  const leadEye = channel(20);
+  const lookNeckCh = channel(7.4);
+  const lookHeadCh = channel(6.2);
+  const lookChestCh = channel(4.4);
+
+  const lookX = channel(24);
+  const lookY = channel(24);
+  const petEyeCh = channel(19);     // ~0.13s: eyes softly squint first
+  const petHeadCh = channel(7.2);   // ~0.35s: head gently leans toward hand
+  const petBodyCh = channel(4.6);   // ~0.54s: chest & shoulders quietly shift weight
+  const headXCh = channel(7.6);
+  const headYCh = channel(7.6);
+  const bodyXCh = channel(4.5);
+  const bodyYCh = channel(4.5);
+
+  const earDropLCh = channel(10.5); // ~0.24s: ear roots relax half a beat behind eyes
+  const earDropRCh = channel(8.8);
+  const earPerkLCh = channel(13.5);
+  const earPerkRCh = channel(11.5);
+  // Secondary ear-tip channels: distinctly lag behind ear roots for velvety floppy weight
+  const earTipDropLCh = channel(6.4);
+  const earTipDropRCh = channel(5.8);
+  const earTipPerkLCh = channel(7.2);
+  const earTipPerkRCh = channel(6.6);
+  const earTipSwingCh = channel(14.5);
+
+  const noticeCh = channel(12);
+  const softSmileCh = channel(4.8);
+  const greetCh = channel(7.5);
+  const joyCh = channel(5.2);
+  const snowAimCh = channel(10.5);
+  const tossCh = channel(28);
+
+  // Cascaded 3-stage tail channels: root leads, mid follows, tip settles last
+  const tailRootCh = channel(6.4);
+  const tailMidCh = channel(4.8);
+  const tailTipCh = channel(3.6);
+
+  const a = {
+    state: 'Sniff',
+    time: 0,
+    paired: false,
+    view: 0,
+    star: 0,
+    look: 0,
+    lookNeck: 0,
+    lookChest: 0,
+    light: 0,
+    lead: 0,
+    snow: -1,
+    shake: 0,
+    reach: 0,
+    pet: 0,
+    petEye: 0,
+    petHead: 0,
+    petBody: 0,
+    x: 0,
+    y: 0,
+    headX: 0,
+    headY: 0,
+    bodyX: 0,
+    bodyY: 0,
+    eyeX: 0,
+    eyeY: 0,
+    earDropL: 0,
+    earDropR: 0,
+    earPerkL: 0,
+    earPerkR: 0,
+    earTipDropL: 0,
+    earTipDropR: 0,
+    earTipPerkL: 0,
+    earTipPerkR: 0,
+    earTipSwing: 0,
+    notice: 0,
+    softSmile: 0,
+    joy: 0,
+    hello: 0,
+    ear: 0,
+    tailDrive: 0,
+    tailLag1: 0,
+    tailLag2: 0,
+    petting: false,
+    fire: false,
+    boughImpulse: 0,
+  };
+
+  let shared = -1;
+  let snow = -1;
+  let keyUntil = -1;
+  let lastSnow = -20;
+  let lastHello = -20;
+  let lastPair = -20;
+  let lastTapAt = -20;
+  let lastTapPart = null;
+  let contact = null;
+  let auto = false;
+  let release = -20;
+  let releasePose = {x: 0, y: 0, pet: 0};
+  let hello = -20;
+  // Subtle light-tap notice state (replaces automatic full Greeting on tap)
+  let noticeAt = -20;
+  let noticeGoal = {x: 0, y: 0, side: 0, part: ''};
+
+  const quiet = () => e.reducedMotion;
+
+  function interrupt() {
+    shared = -1;
+    a.paired = false;
+    snow = -1;
+    hello = -20;
+    keyUntil = -1;
+    noticeAt = -20;
+    auto = true;
+  }
+
+  function cancel() {
+    if (contact) {
+      release = a.time;
+      // On explicit cancel/interrupt/blur/resize, release ownership immediately without lingering full performance
+      releasePose = {x: 0, y: 0, pet: 0};
+    }
+    contact = null;
+    keyUntil = -1;
+    a.petting = false;
+  }
+
+  function startSnow() {
+    if (contact || (!quiet() && a.time - lastSnow < 5.0) || e.params.get('snowcatch') === 'off') return;
+    interrupt();
+    snow = quiet() ? 2 : 0;
+    lastSnow = a.time;
+    e.requestRender();
+  }
+
+  // Deliberate greeting (G key or deliberate double-tap), with cooldown and gentle layered response
+  function greetUser() {
+    if (contact || (!quiet() && a.time - lastHello < 2.6)) return;
+    interrupt();
+    lastHello = hello = a.time;
+    e.requestRender();
+  }
+
+  // Soft, restrained response to a single light tap on forehead/cheek/ear (no full Greeting show!)
+  function noticeUser(xNorm, yNorm, part) {
+    if (contact) return;
+    // Do not disrupt active snowcatch or stargazing with a stray tap unless idle/notice
+    if (snow >= 0 || shared >= 0) return;
+    noticeAt = a.time;
+    noticeGoal = {
+      x: clamp(xNorm, -1, 1),
+      y: clamp(yNorm, -1, 1),
+      side: part === 'cheekL' || part === 'earL' ? -1 : part === 'cheekR' || part === 'earR' ? 1 : Math.sign(xNorm || 0),
+      part,
+    };
+    e.requestRender();
+  }
+
+  function together(direct = false) {
+    if (contact || (!quiet() && a.time - lastPair < 2.2) || (shared >= 0 && shared < 8.8)) return false;
+    interrupt();
+    lastPair = a.time;
+    shared = direct || quiet() ? 6.07 : 0;
+    a.paired = true;
+    if (direct || quiet()) {
+      a.star = shared;
+      a.lead = leadEye(1, 0, true);
+      a.lookNeck = lookNeckCh(1, 0, true);
+      a.look = lookHeadCh(1, 0, true);
+      a.lookChest = lookChestCh(1, 0, true);
+      a.view = camera(1, 0, true);
+      a.state = 'LookAtStars';
+    }
+    if (!direct) e.requestRender();
+    return true;
+  }
+
+  function strokeKey() {
+    if (contact) return;
+    interrupt();
+    keyUntil = a.time + 2.1;
+    e.requestRender();
+  }
+
+  function press(ev, part) {
+    if (contact) return false;
+    contact = {
+      id: ev.pointerId,
+      part,
+      startPart: part,
+      x: ev.clientX,
+      y: ev.clientY,
+      travel: 0,
+      start: a.time,
+      last: a.time,
+      over: true,
+      soft: 0,
+      speedAvg: 0,
+      committed: false,
+      visitedEar: part === 'earL' || part === 'earR',
+    };
+    return true;
+  }
+
+  function move(ev, pup) {
+    if (!contact || contact.id !== ev.pointerId) return false;
+    const c = contact;
+    const dx = ev.clientX - c.x;
+    const dy = ev.clientY - c.y;
+    const dist = Math.hypot(dx, dy);
+    const part = pup.part(ev.clientX, ev.clientY, ev.pointerType !== 'mouse');
+    const dtMove = Math.max(0.012, a.time - c.last);
+    const speed = dist / dtMove / Math.max(1, pup.unit);
+
+    if (part && c.over) {
+      // Gentle slow strokes (forehead -> ear/cheek) build deeper trust & calm softness than frantic rubbing
+      const calmFactor = speed < 2.8 ? 1.38 : speed < 4.5 ? 0.72 : 0.28;
+      const earBonus = (c.startPart === 'forehead' && (part === 'earL' || part === 'earR' || part === 'cheekL' || part === 'cheekR')) ? 1.25 : 1.0;
+      c.soft = Math.min(1, c.soft + Math.min(0.14, dist / Math.max(1, pup.unit)) * calmFactor * earBonus);
+      c.speedAvg = c.speedAvg * 0.82 + Math.min(2.0, speed) * 0.18;
+    }
+    if (part === 'earL' || part === 'earR') c.visitedEar = true;
+    c.x = ev.clientX;
+    c.y = ev.clientY;
+    c.part = part || c.part;
+    c.over = !!part;
+    c.travel += dist;
+    c.last = a.time;
+
+    if (ev.type === 'pointerup') {
+      const held = a.time - c.start;
+      const wasCommitted = c.committed;
+      const tapX = clamp((c.x - pup.eye.x) / (0.34 * Math.max(1, pup.unit)), -1, 1);
+      const tapY = clamp((pup.eye.y - c.y) / (0.24 * Math.max(1, pup.unit)), -1, 1);
+      contact = null;
+      release = a.time;
+
+      if (wasCommitted) {
+        // Brief natural hold & settle inertia after petting — never launches Greeting on lift!
+        releasePose = {x: a.x * 0.65, y: a.y * 0.65, pet: a.pet * 0.72};
+      } else {
+        releasePose = {x: 0, y: 0, pet: 0};
+        if (c.travel < 8 && held < 0.31 && part) {
+          if (part === 'nose' && c.startPart === 'nose') {
+            startSnow();
+          } else {
+            // Single light tap -> calm layered Notice (eye -> ear -> slight head).
+            // Deliberate double tap within 0.48s -> intentional Greeting (cooldown gated).
+            const isDoubleTap = (a.time - lastTapAt < 0.48) && lastTapPart !== 'nose';
+            lastTapAt = a.time;
+            lastTapPart = part;
+            if (isDoubleTap) greetUser();
+            else noticeUser(tapX, tapY, part);
+          }
+        }
+      }
+    }
+    e.requestRender();
+    return true;
+  }
+
+  function step(dt, age, pup, inland) {
+    const fixed = quiet();
+    a.time += dt;
+    const t = a.time;
+
+    // Commit continuous petting once finger glides (>=6px) or rests gently (>0.17s) on the puppy
+    if (contact?.over && !contact.committed && (contact.travel >= 6 || t - contact.start > 0.17)) {
+      interrupt();
+      contact.committed = true;
+    }
+
+    // Keep automatic snowcatch disabled during interaction; allow gentle ambient snowcatch only if untouched & enabled
+    if (inland && !auto && age > 9.5 && !fixed && !contact && e.params.get('autoSnow') !== 'off') {
+      auto = true;
+      startSnow();
+    }
+
+    if (snow >= 0 && !fixed) {
+      snow += dt;
+      if (snow > 4.6) snow = -1;
+    }
+    const prev = shared;
+    if (shared >= 0) shared = fixed ? 6.07 : Math.min(11, shared + dt);
+    if (fixed && snow >= 0 && t - lastSnow > 0.62) snow = -1;
+
+    a.fire = prev >= 0 && prev < 2.32 && shared >= 2.32;
+    a.snow = snow;
+    a.star = shared;
+
+    // Layered stargazing sequence: eyes lock -> neck extends -> head tilts -> chest shifts -> lens lifts
+    a.lead = leadEye(s(shared, 0.34, 0.96), dt, fixed);
+    a.lookNeck = lookNeckCh(s(shared, 0.62, 1.85), dt, fixed);
+    a.look = lookHeadCh(s(shared, 0.80, 2.32), dt, fixed);
+    a.lookChest = lookChestCh(s(shared, 1.05, 2.75), dt, fixed);
+    a.view = camera(s(shared, 0.98, 3.35), dt, fixed);
+    a.light = fixed ? 0 : gate(shared, 1.38, 4.3, 5.21, 8.54);
+
+    // Continuous petting vs release linger vs keyboard stroke vs subtle light-tap notice
+    const c = contact;
+    const held = c ? t - c.start : 0;
+    const key = t < keyUntil;
+    const pressing = !!c?.over && (c.travel >= 6 || held > 0.17);
+    const lingerAmt = !pressing && !key && !fixed ? (1 - s(t - release, 0.04, 0.42)) * releasePose.pet : 0;
+
+    // Gradual warmth curve during petting: smooth onset, grows with gentle glide & duration
+    const strokeIntensity = pressing
+      ? clamp(0.28 + 0.34 * s(held, 0.14, 1.25) + 0.38 * c.soft, 0, 1)
+      : key
+        ? (fixed ? 0.65 : 0.88)
+        : lingerAmt;
+
+    // Light tap notice envelope (eyes first ~0.12s, gentle fade by 1.35s)
+    const noticeAge = t - noticeAt;
+    const noticeEnv = noticeAt >= 0 && noticeAge < 1.45
+      ? (fixed ? (noticeAge < 0.7 ? 0.75 : 0) : gate(noticeAge, 0, 0.14, 0.65, 1.38))
+      : 0;
+
+    // Immediate pointer gaze target even before petting commits (eyes always notice finger first!)
+    const rawX = c
+      ? clamp((c.x - pup.eye.x) / (0.34 * Math.max(1, pup.unit)), -1, 1)
+      : key
+        ? (fixed ? 0.25 : 0.55 * Math.sin((keyUntil - t) * 3.2))
+        : lingerAmt > 0.01
+          ? releasePose.x
+          : noticeEnv > 0.01
+            ? noticeGoal.x
+            : 0;
+    const rawY = c
+      ? clamp((pup.eye.y - c.y) / (0.24 * Math.max(1, pup.unit)), -1, 1)
+      : key
+        ? (fixed ? 0.35 : 0.58)
+        : lingerAmt > 0.01
+          ? releasePose.y
+          : noticeEnv > 0.01
+            ? noticeGoal.y
+            : 0;
+
+    // Eyes lead (0.08–0.16s)
+    a.eyeX = lookX(rawX, dt, fixed);
+    a.eyeY = lookY(rawY, dt, fixed);
+    a.petEye = petEyeCh(strokeIntensity, dt, fixed);
+    a.notice = noticeCh(noticeEnv, dt, fixed);
+
+    // Ears follow half a beat behind eyes (0.10–0.30s), staggered by touch side
+    const touchBiasL = rawX < -0.1 ? 1.15 : rawX > 0.1 ? 0.78 : 1.0;
+    const touchBiasR = rawX > 0.1 ? 1.15 : rawX < -0.1 ? 0.78 : 1.0;
+    const earRelaxTarget = strokeIntensity * (c?.visitedEar ? 1.12 : 0.96);
+    a.earDropL = earDropLCh(clamp(earRelaxTarget * touchBiasL, 0, 1.15), dt, fixed);
+    a.earDropR = earDropRCh(clamp(earRelaxTarget * touchBiasR, 0, 1.15), dt, fixed);
+
+    const perkTargetL = noticeEnv * (noticeGoal.side <= 0 ? 0.85 : 0.35) + a.hello * 0.45;
+    const perkTargetR = noticeEnv * (noticeGoal.side >= 0 ? 0.85 : 0.35) + a.hello * 0.45;
+    a.earPerkL = earPerkLCh(clamp(perkTargetL, 0, 1), dt, fixed);
+    a.earPerkR = earPerkRCh(clamp(perkTargetR, 0, 1), dt, fixed);
+
+    // Ear tips follow ear roots with a distinct secondary phase lag
+    a.earTipDropL = earTipDropLCh(a.earDropL, dt, fixed);
+    a.earTipDropR = earTipDropRCh(a.earDropR, dt, fixed);
+    a.earTipPerkL = earTipPerkLCh(a.earPerkL, dt, fixed);
+    a.earTipPerkR = earTipPerkRCh(a.earPerkR, dt, fixed);
+
+    // Head follows (0.22–0.45s): small response for light tap, warm leaning for petting
+    const headFollowGain = pressing || key
+      ? strokeIntensity
+      : lingerAmt > 0.01
+        ? lingerAmt
+        : noticeEnv * 0.32;
+    a.petHead = petHeadCh(strokeIntensity, dt, fixed);
+    a.headX = headXCh(rawX * headFollowGain, dt, fixed);
+    a.headY = headYCh(rawY * headFollowGain, dt, fixed);
+    a.x = a.headX;
+    a.y = a.headY;
+
+    // Neck & chest weight follows slowest (0.35–0.70s): quietly leans slightly closer when petted
+    const bodyTarget = fixed ? 0 : (pressing || key ? strokeIntensity * 0.92 : lingerAmt * 0.85);
+    a.petBody = petBodyCh(bodyTarget, dt, fixed);
+    a.bodyX = bodyXCh(fixed ? 0 : rawX * bodyTarget * 0.75, dt, fixed);
+    a.bodyY = bodyYCh(fixed ? 0 : rawY * bodyTarget * 0.55, dt, fixed);
+
+    // Overall pet level reflects natural layered progression
+    a.pet = a.petHead;
+    a.petting = !!pressing || key;
+
+    // Deliberate greeting (reduced motion uses calm static slight head nod, no full show)
+    const helloEnv = t - hello < 2.2
+      ? (fixed ? (t - hello < 0.7 ? 0.45 : 0) : gate(t - hello, 0, 0.34, 1.08, 2.08))
+      : 0;
+    a.hello = greetCh(helloEnv, dt, fixed);
+
+    // Subtle relaxed mouth corner ONLY after sustained gentle petting (>0.32) or clear joy peak
+    const smileGoal = fixed
+      ? 0
+      : clamp((a.petBody - 0.28) * 1.15 + a.hello * 0.38 + gate(snow, 2.95, 3.45, 3.70, 4.35) * 0.35, 0, 0.85);
+    a.softSmile = softSmileCh(smileGoal, dt, fixed);
+
+    // Joy & gradual speed/duration-aware tail chain (root -> mid -> tip)
+    const petTailGoal = pressing
+      ? clamp(0.18 + 0.45 * s(held, 0.45, 2.4) + 0.25 * (c?.soft ?? 0), 0, 0.85)
+      : key
+        ? 0.68
+        : lingerAmt * 0.55;
+    const noticeTailGoal = noticeEnv * 0.16; // light tap keeps tail low-amplitude!
+    const snowJoyGoal = gate(snow, 2.85, 3.45, 3.75, 4.45) * 0.55;
+    const rawJoy = Math.max(petTailGoal, noticeTailGoal, a.hello * 0.78, snowJoyGoal);
+    a.joy = joyCh(rawJoy, dt, fixed);
+
+    a.tailDrive = tailRootCh(fixed ? 0 : rawJoy, dt, fixed);
+    a.tailLag1 = tailMidCh(a.tailDrive, dt, fixed);
+    a.tailLag2 = tailTipCh(a.tailLag1, dt, fixed);
+
+    // Snowcatch 3-step & shake
+    a.reach = snowAimCh(gate(snow, 0.38, 1.48, 2.28, 3.00), dt, fixed);
+    const shakeEnv = gate(snow, 2.42, 2.58, 3.04, 3.36);
+    a.shake = tossCh(fixed ? 0 : shakeEnv * Math.sin((snow - 2.45) * 22.8), dt, fixed);
+    a.ear = fixed ? 0 : gate(snow, 2.52, 2.68, 3.16, 3.55) * Math.sin((snow - 2.55) * 22.8);
+    a.earTipSwing = earTipSwingCh(a.ear, dt, fixed);
+
+    // Motion impulse passed to ForestAir bough shedding (only when shake or lively move nears low bough)
+    a.boughImpulse = fixed ? 0 : clamp(Math.abs(a.shake) * 1.15 + Math.max(0, a.tailDrive - 0.65) * 0.45, 0, 1);
+
+    a.state = pressing || key || a.pet > 0.12
+      ? 'Petting'
+      : snow >= 0
+        ? (snow >= 2.46 && snow < 3.45 ? 'Shake' : 'CatchSnow')
+        : shared >= 0
+          ? 'LookAtStars'
+          : t - hello < 2.04
+            ? 'Greeting'
+            : noticeEnv > 0.05
+              ? 'Notice'
+              : age < 1.92
+                ? 'Sniff'
+                : 'Idle';
+  }
+
+  return {
+    a,
+    step,
+    together,
+    startSnow,
+    greetUser,
+    noticeUser,
+    press,
+    move,
+    cancel,
+    strokeKey,
+    get pointer() { return contact?.id; },
+    get busy() { return !!contact; },
+    get ticking() {
+      return quiet() && (
+        snow >= 0 ||
+        keyUntil > a.time ||
+        contact !== null ||
+        a.time - hello < 0.85 ||
+        a.time - noticeAt < 0.85 ||
+        a.time - release < 0.12
+      );
+    },
+    exit() {
+      cancel();
+      interrupt();
+    },
+    snapshot: () => ({...a, pointer: !!contact}),
+  };
+}

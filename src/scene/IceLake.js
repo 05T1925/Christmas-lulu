@@ -18,7 +18,7 @@ function rock(x,y,a,b,w,h){
 const vertexShader=`uniform float uLine;varying vec2 vLake;
 void main(){vLake=uv;gl_Position=vec4(2.*uv.x-1.,2.*uv.y*uLine-1.,0.,1.);}`;
 const fragmentShader=`
-uniform vec2 uSize,uStar,uCluster;uniform float uRoam;
+uniform vec2 uSize,uStar,uCluster;uniform float uRoam,uShared;
 uniform vec3 uLamp;uniform vec4 uWaves[${N}];
 uniform float uLine,uTime,uClock,uSurprise,uStill,uShore,uGlow,uWind,uStrength;
 varying vec2 vLake;
@@ -100,7 +100,8 @@ void main(){
     float cx=(x-uCluster.x)*metric.x;
     float spark=exp(-sq((cx+.5*shift)/.040)-sq((y-uCluster.y)/.20))*smoothstep(.59,.87,broken)*ripple;
     float lamp=exp(-sq(((x-uLamp.x)*metric.x+.48*jitter+.015*wave)/.012)-sq((y-uLamp.y)/.125))*uLamp.z;
-    c+=(vec3(.93,.355,.112)*ember+vec3(.125,.255,.43)*spark+vec3(.79,.327,.082)*lamp*glints)*openWater;
+    c+=curtain*veil*uShared*.45;
+    c+=(vec3(.93,.355,.112)*ember*(1.+.52*uShared)+vec3(.125,.255,.43)*spark+vec3(.79,.327,.082)*lamp*glints)*openWater;
   }
   c*=1.-.20*min(force,1.);
   c+=vec3(.068,.124,.173)*rim*(.36+broken*.86);
@@ -141,7 +142,7 @@ export function createIceLake(e,response){
   const reflection=e.params.get('reflection')!=='off',shore=e.params.get('shore')!=='off',ripple=e.params.get('ripple')!=='off';
   const pool=Array.from({length:N},()=>new T.Vector4(0,0,-9,0));
   const u={uTrip:{value:0},uSize:{value:new T.Vector2()},uStar:{value:new T.Vector2()},uCluster:{value:new T.Vector2()},uLamp:{value:new T.Vector3()},uLine:{value:0},uClock:{value:0},uTime:{value:0},uWind:{value:0},uWaves:{value:pool.map(w=>w.clone())},uSurprise:{value:-10},uStill:{value:0},uStrength:{value:0},uShore:{value:Number(shore)},uGlow:{value:Number(reflection)}};
-  u.uRoam={value:0};
+  u.uRoam={value:0};u.uShared={value:0};
   const material=new T.ShaderMaterial({uniforms:u,transparent:true,depthTest:false,depthWrite:false,vertexShader,fragmentShader});
   const mesh=new T.Mesh(new T.PlaneGeometry(2,2),material);mesh.frustumCulled=false;mesh.renderOrder=-890;e.scene.add(mesh);
   const spray=shore?lakeSpray(u):null;if(spray)e.scene.add(spray);
@@ -151,8 +152,9 @@ export function createIceLake(e,response){
   const target=new T.Vector2();
   const project=(v,out)=>out.set(v.x/width,clamp(.73-(1-v.y/height-line)*.82,.32,.67));
   const clear=()=>{for(const w of pool)w.w=0;flash=last=-10;count=0;};
-  function update(k,sky,z,pan=0){
+  function update(k,sky,z,pan=0,cue){
     u.uRoam.value=pan;
+    u.uShared.value=e.params.get('glimmer')==='off'?0:cue?.light||0;
     if(width!==e.width||height!==e.height){width=e.width;height=e.height;clear();}
     if(k<.5&&prepared<2){
       if(!prepared)e.post.prepareLocal(mesh);else if(spray)e.post.prepareLocal(spray);
@@ -163,7 +165,8 @@ export function createIceLake(e,response){
     const base=CONFIG.environment.horizonY+z.pitch*.022+(e.vista?.018:0)-.117*smoothstep(z.environmentWeight,.04,.67)-.366;
     const final=lerp(.272,.235,vertical),lift=(final+.048-base)*k;
     line=Math.max(0,base+lift-.048)*smoothstep(k,0,.17);
-    const yaw=e.environment.shore(lift,reflection?line:-1,e.time,k,pan*aspect*.122);
+    const moon=e.companion&&e.params.get('sideLight')!=='off'?smoothstep(k,.53,.98):0;
+    const yaw=e.environment.shore(lift,reflection?line:-1,e.time,k,pan*aspect*.122,moon);
     const hut=e.journey?.uniforms.uHut.value;
     const size=hut?.z??Math.max(.05-.013*vertical,24/height);
     const home=hut?.x??-aspect*lerp(.257,.398,vertical);

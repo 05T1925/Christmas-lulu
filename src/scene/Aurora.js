@@ -90,7 +90,7 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
       uSpeed: { value: CONFIG.aurora.speed },
       uScale: { value: CONFIG.aurora.scale },
       uEnvironmentWeight: { value: 1 },
-      uLookUp: {value:0}, uAwake: {value:0},uCoast:{value:0},
+      uLookUp: {value:0}, uAwake: {value:0},uCoast:{value:0},uGlowWave:{value:0},
       uWindShear: { value: 0 },
       uStructureEnabled: { value: structureEnabled ? 1 : 0 },
       uVeil: { value: panel },
@@ -114,7 +114,7 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
       uniform float uSpeed;
       uniform float uScale;
       uniform float uEnvironmentWeight;
-      uniform float uLookUp,uAwake,uCoast;
+      uniform float uLookUp,uAwake,uCoast,uGlowWave;
       uniform float uWindShear;
       uniform float uStructureEnabled;
       uniform float uVeil;
@@ -267,6 +267,7 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
             noon+=vec3(.009,.012,.028)*dust;
             dusk=mix(dusk,noon,uLookUp);
             glow*=mix(1.,(.026+.56*smoothstep(.21,.48,abs(vUv.x-.5)))*(1.-.27*uAwake),uLookUp);
+            glow*=1.+vec3(.07,.53,.34)*uGlowWave*(.65+.35*cos(8.*vUv.x-uTime*.48));
           }
           color = mix(color,dusk+glow,smoothstep(.025,.59,uEnvironmentWeight));
         }${evening?.flags.meteor ? `
@@ -295,7 +296,7 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
   const viewDirection = new THREE.Vector3();
 
   return {
-    lookUp(value,awake,coast=0){material.uniforms.uCoast.value=coast;material.uniforms.uLookUp.value=value;material.uniforms.uAwake.value=awake;starField.stars.visible=value<.96;},
+    lookUp(value,awake,coast=0,wave=0){material.uniforms.uGlowWave.value=wave;material.uniforms.uCoast.value=coast;material.uniforms.uLookUp.value=value;material.uniforms.uAwake.value=awake;starField.stars.visible=value<.96;},
     update(time, environmentWeight = 1, wind, camera) {
       if (camera) {
         camera.getWorldDirection(viewDirection);

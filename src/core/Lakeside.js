@@ -17,9 +17,9 @@ export function createLakeside(e,layer,back,wake,on,resetInput,refresh){
     back.lastChild.data=phase==='Sky'?'回去':inland?'回到湖边':'回到星空';
     const shore=inland?'林间雪岸，按 Escape 回到湖边':'冬夜冰湖，按 Escape 回到星空'+(walk?'，右方向键沿爪印进入林间':'');
     const greet=walk?.canGreet&&!e.paused;
-    const action=greet?'，按 G 和小金毛打招呼':'';
+    const action=walk?.canPlay?'，G 招呼小金毛，H 抚摸，N 接雪，T 一起看星星':greet?'，按 G 和小金毛打招呼':'';
     layer.setAttribute('aria-label',phase==='Sky'?skyName:shore+(water?.ripple?'，按 Enter 拨水':'')+action);
-    if(walk&&phase==='Lake')layer.setAttribute('aria-keyshortcuts',(inland?'':'ArrowRight ')+(greet?'G ':'')+'Enter Escape');else layer.removeAttribute('aria-keyshortcuts');
+    if(walk&&phase==='Lake')layer.setAttribute('aria-keyshortcuts',(inland?'':'ArrowRight ')+(walk.canPlay?'G H N T ':greet?'G ':'')+'Enter Escape');else layer.removeAttribute('aria-keyshortcuts');
   }
   function cancel(){walk?.cancel();const p=contact;contact=null;if(p&&layer.hasPointerCapture(p.id))layer.releasePointerCapture(p.id);}
   function open(direct=false){
@@ -78,13 +78,16 @@ export function createLakeside(e,layer,back,wake,on,resetInput,refresh){
   return {open,ui,leave,step,route,drag,cancel,reset,
     get pan(){return walk?.pan||0;},get inForest(){return walk?.mode==='Forest';},
     right(){return phase==='Lake'&&!contact&&walk?.right();},
+    get canPlay(){return !!walk?.canPlay;},get cue(){return walk?.cue;},
+    pair(direct=false){return !contact&&walk?.pair(direct);},
+    action(k){if(!contact&&!e.paused&&walk?.canPlay)walk.action(k);},
     greet(){if(phase!=='Lake'||contact||e.paused||!walk?.canGreet)return false;walk.listen();return true;},
     hover(ev){if(phase==='Lake'&&!contact)walk?.hover(ev);},
     release(ev){if(!drag(ev))return false;cancel();return true;},
     discover(){if(!known){known=true;refresh();}},
-    paint(sky,z){if(water){water.update(this.amount,sky,z,this.pan);walk?.paint(this.amount);}},
-    key(){if(phase==='Lake'&&!e.paused&&!contact&&(!walk||['Forest','Lake'].includes(walk.mode))&&water.touch(water.target.x,water.target.y,true))walk?.listen();return phase!=='Sky';},
-    get phase(){return phase;},get amount(){return MathUtils.smootherstep(m,0,1);},get alive(){return water?.alive;},
+    paint(sky,z){if(water){water.update(this.amount,sky,z,this.pan,this.cue);walk?.paint(this.amount,sky.eye,sky.meteor);}},
+    key(){if(phase==='Lake'&&!e.paused&&!contact&&(!walk||['Forest','Lake'].includes(walk.mode))&&!walk?.snow(water.target.x,water.target.y)&&water.touch(water.target.x,water.target.y,true))walk?.listen();return phase!=='Sky';},
+    get phase(){return phase;},get amount(){return MathUtils.smootherstep(m,0,1);},get alive(){return water?.alive||!!walk?.ticking;},
     presented(){water?.presented();},
     snapshot(){return {phase,m,walk:walk?.snapshot(),...water?.snapshot()};},
     diagnostics(){return {phase,known,m,initMs,walk:walk?.snapshot(),responded:response.played,drag:!!contact,...water?.diagnostics()};}};
