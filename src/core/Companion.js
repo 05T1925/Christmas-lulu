@@ -56,6 +56,7 @@ export function companion(e) {
 
   const noticeCh = channel(12);
   const softSmileCh = channel(4.8);
+  const nuzzleCh = channel(3.8);
   const greetCh = channel(7.5);
   const joyCh = channel(5.2);
   const snowAimCh = channel(10.5);
@@ -103,6 +104,7 @@ export function companion(e) {
     earTipSwing: 0,
     notice: 0,
     softSmile: 0,
+    nuzzle: 0,
     joy: 0,
     hello: 0,
     ear: 0,
@@ -417,11 +419,13 @@ export function companion(e) {
       : 0;
     a.hello = greetCh(helloEnv, dt, fixed);
 
-    // Subtle relaxed mouth corner ONLY after sustained gentle petting (>0.32) or clear joy peak
+    // Subtle relaxed mouth corner & affectionate head nuzzle only after sustained gentle petting
     const smileGoal = fixed
       ? 0
       : clamp((a.petBody - 0.28) * 1.15 + a.hello * 0.38 + gate(snow, 2.95, 3.45, 3.70, 4.35) * 0.35, 0, 0.85);
     a.softSmile = softSmileCh(smileGoal, dt, fixed);
+    const nuzzleGoal = fixed || !pressing ? 0 : clamp(s(held, 1.05, 2.2) * (c?.soft ?? 0.5) * Math.sign(rawX || 1), -1, 1);
+    a.nuzzle = nuzzleCh(nuzzleGoal, dt, fixed);
 
     // Joy & gradual speed/duration-aware tail chain (root -> mid -> tip)
     const petTailGoal = pressing

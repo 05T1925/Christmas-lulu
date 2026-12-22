@@ -267,7 +267,15 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
             noon+=vec3(.009,.012,.028)*dust;
             dusk=mix(dusk,noon,uLookUp);
             glow*=mix(1.,(.026+.56*smoothstep(.21,.48,abs(vUv.x-.5)))*(1.-.27*uAwake),uLookUp);
-            glow*=1.+vec3(.07,.53,.34)*uGlowWave*(.65+.35*cos(8.*vUv.x-uTime*.48));
+            float silkWave=.64+.36*cos(8.*vUv.x-uTime*.48+.9*noise(vec2(vUv.x*14.,uTime*.18)));
+            glow*=1.+vec3(.09,.58,.39)*uGlowWave*silkWave;
+            // Subtle vertical polar-curtain shimmer high above the constellation during shared stargazing
+            if(uGlowWave>.005){
+              float vFil=noise(vec2(vUv.x*34.-uTime*.16,vUv.y*2.4))*noise(vec2(vUv.x*68.+uTime*.22,vUv.y*1.2));
+              float arch=exp(-pow((vUv.y-.72-.06*sin(vUv.x*4.2+uTime*.11))*5.2,2.))*smoothstep(.08,.32,abs(vUv.x-.52));
+              vec3 polarTint=mix(vec3(.018,.085,.088),vec3(.048,.032,.092),smoothstep(.64,.92,vUv.y));
+              glow+=polarTint*vFil*arch*uGlowWave*1.35;
+            }
           }
           color = mix(color,dusk+glow,smoothstep(.025,.59,uEnvironmentWeight));
         }${evening?.flags.meteor ? `

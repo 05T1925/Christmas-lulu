@@ -31,7 +31,7 @@ export const glade = /* glsl */ `
   // The front gable, slanting roof, eaves, window and light on the drift all
   // use the same local origin. Their scale never changes with the dimmer.
   vec3 cottage(vec3 snow,vec2 p,float aa,float moon,float lamp){
-    if(abs(p.x)>1.45 || p.y<-.68 || p.y>.84)return snow;
+    if(abs(p.x)>1.45 || p.y<-.68 || p.y>1.95)return snow;
     float gable=.585-.86*abs(p.x+.17);
     float peak=.585-.08*(p.x+.17);
     float flank=.303-.085*(p.x-.11);
@@ -51,6 +51,20 @@ export const glade = /* glsl */ `
     snow=mix(snow,ice*(.7+.24*smoothstep(.26,.53,p.y)),roof);
     float lip=softBelow(abs(p.y-gable),.033,aa)*softBelow(abs(p.x+.17),.362,aa);
     snow=mix(snow,ice*1.18,lip);
+    // Small stone chimney & gentle moonlit hearth smoke curling softly in the winter breeze
+    float chimney=snowBox(p-vec2(.045,.595),vec2(.055,.110),aa);
+    snow=mix(snow,wood*.58,chimney);
+    if(lamp>.08){
+      float sy=p.y-.695;
+      if(sy>0. && sy<1.22){
+        float driftX=.14*sy+.058*sin(sy*4.5-uShore.z*.55)+.030*sin(sy*9.0-uShore.z*.92);
+        float wSmoke=.058+.195*sy;
+        float plume=exp(-pow((p.x-.045-driftX)/wSmoke,2.))*smoothstep(0.,.09,sy)*(1.-smoothstep(.35,1.18,sy));
+        float wisp=.58+.42*noise(sy*6.5-uShore.z*.38+(p.x-.045)*5.);
+        vec3 smokeCol=mix(vec3(.30,.36,.46),vec3(.22,.30,.42),moon);
+        snow=mix(snow,smokeCol,plume*wisp*lamp*.44);
+      }
+    }
     vec2 w=p-vec2(-.162,.156);
     float recess=snowBox(w,vec2(.121,.114),aa);
     float glass=snowBox(w,vec2(.095,.082),aa);
@@ -128,7 +142,8 @@ export function trees({forest,cabin}, journey) {
     closePine*=mix(1.,smoothstep(.53,.94,abs(nearX-home)/size),
       softBelow(abs(local.x),.77,.14)*softBelow(abs(local.y-.3),.54,.12));`:''}
     float vapour=exp(-pow(abs(uv.y-floorEdge+.019+.012*noise(midX*11.))*42.,2.));
-    mountain=mix(mountain,ice,.24*vapour);
+    float valleyBreath=.55+.45*noise(midX*6.2-uShore.z*.085+uv.y*9.);
+    mountain=mix(mountain,ice*vec3(.92,1.04,1.12),(.24+.10*uLookUp)*vapour*valleyBreath);
     float echo=uEcho*exp(-pow(abs(uv.x-.372)*9.,2.))*closePine.y;
     mountain=mix(mountain,lineC+vec3(.043,.057,.081)*closePine.y+vec3(.086,.043,.013)*echo,quiet*closePine.x*.98);
     mountain=mix(mountain,ice,.15*exp(-pow(abs(uv.y-bed+.006)*53.,2.)));

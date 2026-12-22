@@ -25,7 +25,7 @@ const vs = `attribute float bone, kind;
     N = normalize(mat3(joint) * normal);
   }`;
 
-const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow;
+const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint;
   varying vec3 hair, N, P, worldPos;
   varying float tag, part, height;
   float hash(vec2 p){
@@ -154,11 +154,14 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow;
         float cornealSpec = pow(max(0., dot(n, H1)), 92.) * .74;
         float skySheen = pow(max(0., dot(n, H2)), 20.) * .22;
         float warmGlint = pow(max(0., dot(n, H3)), 44.) * .11 * uWarmSide;
+        vec3 Hstar = normalize(normalize(vec3(-.58, .66, .72)) + V);
+        float aldebaranGlint = pow(max(0., dot(n, Hstar)), 120.) * .56 * uStarGlint;
         float fresnel = pow(1. - max(0., dot(n, V)), 3.0) * .13;
         c = hair * (.28 + .58 * key + .22 * top)
           + vec3(.72, .85, .98) * cornealSpec
           + vec3(.24, .36, .52) * skySheen
           + vec3(.72, .52, .32) * warmGlint
+          + vec3(1.0, .58, .28) * aldebaranGlint
           + vec3(.14, .22, .34) * fresnel;
       } else { // wet nose leather
         vec3 H = normalize(normalize(vec3(-.36, .70, .82)) + V);
@@ -222,6 +225,7 @@ export function createPuppy(e, prepared) {
       uSoftSmile: {value: 0},
       uWarmSide: {value: 1},
       uCoatSnow: {value: 0.16},
+      uStarGlint: {value: 0},
     },
     vertexShader: vs,
     fragmentShader: fs,
@@ -375,10 +379,12 @@ export function createPuppy(e, prepared) {
       - 0.055 * attention - 0.11 * (m.headY ?? m.y) - 0.155 * reach
       - look * (0.14 + 0.28 * Math.max(0.06, up));
     tilt = 0.015 + 0.020 * sway + 0.052 * envelope(t, 1.85, 2.55, 3.05, 4.10)
-      - 0.15 * attention - 0.19 * (m.headX ?? m.x) + 0.12 * shake - 0.048 * look - 0.045 * petHead;
+      - 0.15 * attention - 0.19 * (m.headX ?? m.x) + 0.12 * shake - 0.048 * look - 0.045 * petHead - 0.055 * (m.nuzzle ?? 0);
 
     mat.uniforms.uSoftSmile.value = clamp(m.softSmile ?? 0, 0, 1);
     mat.uniforms.uWarmSide.value = e.evening ? 0.55 + 0.45 * e.evening.uniforms.uDusk.value.w : 1;
+    mat.uniforms.uStarGlint.value = clamp(look * 0.85 + (m.light ?? 0) * 0.55, 0, 1);
+    const breeze = quiet ? 0 : (e.wind?.state?.air ?? 0);
 
     // 1. Pelvis
     const pelvisGround = (drift(restX + 0.22 * unit / w, vert) - base) * h / unit;
@@ -508,10 +514,11 @@ export function createPuppy(e, prepared) {
         earBaseRoll
       );
 
-      // Ear tip child: lags behind ear root on petting drop, notice perk, head tilt & snow shake!
+      // Ear tip child: lags behind ear root + catches subtle forest breeze flutter
       const tipSwing = m.earTipSwing ?? m.ear;
-      const tipPitch = -0.14 * headPitch + 0.12 * earTipDrop - 0.08 * earTipPerk + 0.10 * Math.abs(tipSwing);
-      const tipRoll = -0.16 * tilt + sign * (-0.12 * earTipDrop + 0.10 * earTipPerk + 0.14 * earTwitch + 0.012 * Math.sin(t * 1.42 - 0.35 + i * 1.3)) + 0.28 * tipSwing;
+      const windFlutter = breeze * (0.024 + 0.016 * Math.sin(t * 2.6 + i * 1.9));
+      const tipPitch = -0.14 * headPitch + 0.12 * earTipDrop - 0.08 * earTipPerk + 0.10 * Math.abs(tipSwing) + windFlutter * 0.4;
+      const tipRoll = -0.16 * tilt + sign * (-0.12 * earTipDrop + 0.10 * earTipPerk + 0.14 * earTwitch + 0.012 * Math.sin(t * 1.42 - 0.35 + i * 1.3)) + 0.28 * tipSwing + windFlutter;
       bind(
         J.leftEarTip + i, J.leftEar + i,
         0.078 * sign,
@@ -567,7 +574,7 @@ export function createPuppy(e, prepared) {
 
     const wRoot = sweep(t, wagAmp);
     const wMid = sweep(t - 0.085, wagAmpMid);
-    const wTip = sweep(t - 0.175, wagAmpTip);
+    const wTip = sweep(t - 0.175, wagAmpTip) + breeze * 0.032 * Math.sin(t * 2.1 + 0.7);
     wag = wRoot;
 
     bind(J.tailRoot, J.pelvis, 0.22 - 0.045 * vert, -0.075, -0.22, -0.26 + wRoot * 0.75, 0.14 + wRoot * 0.35, -0.68 + 0.18 * vert - 0.34 * wRoot);

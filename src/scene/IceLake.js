@@ -100,8 +100,11 @@ void main(){
     float cx=(x-uCluster.x)*metric.x;
     float spark=exp(-sq((cx+.5*shift)/.040)-sq((y-uCluster.y)/.20))*smoothstep(.59,.87,broken)*ripple;
     float lamp=exp(-sq(((x-uLamp.x)*metric.x+.48*jitter+.015*wave)/.012)-sq((y-uLamp.y)/.125))*uLamp.z;
+    float caustic=rim*smoothstep(.25,.85,broken)*openWater;
     c+=curtain*veil*uShared*.45;
     c+=(vec3(.93,.355,.112)*ember*(1.+.52*uShared)+vec3(.125,.255,.43)*spark+vec3(.79,.327,.082)*lamp*glints)*openWater;
+    // Ripples sweeping across starlight & hearth reflection catch crisp golden-silver wave caustics
+    c+=(vec3(.88,.44,.18)*exp(-sq(ax/.065))*stripe+vec3(.82,.42,.14)*exp(-sq((x-uLamp.x)*metric.x/.055))*uLamp.z)*caustic*.42;
   }
   c*=1.-.20*min(force,1.);
   c+=vec3(.068,.124,.173)*rim*(.36+broken*.86);
@@ -110,6 +113,13 @@ void main(){
   float relief=noise(p*vec2(21.,28.)+.26*n);
   float frost=noise(p*vec2(137.,93.)+n);
   vec3 glaze=vec3(.032,.076,.129)*(.60+.49*relief+.27*n+.21*grain);
+  // Delicate subsurface frozen-lake fractures & deep-ice aurora gleam (zero extra passes)
+  float fA=abs(noise(p*vec2(14.,32.)+vec2(2.4,relief*2.1))-.5);
+  float fB=abs(noise(p*vec2(31.,62.)+vec2(n*2.2,-1.3))-.5);
+  float veinA=exp(-fA*42.)*(1.-smoothstep(.02,.28,max(0.,iceEdge-y)))*.92;
+  float veinB=exp(-fB*78.)*(1.-smoothstep(.04,.34,max(0.,iceEdge-y)))*.65;
+  float fracture=clamp(veinA*.78+veinB*.52,0.,1.);
+  glaze+=mix(vec3(.135,.245,.325),vec3(.18,.38,.40),uShared*.75)*fracture*(.55+.45*uShared+.25*relief);
   float crack=abs(gap+.014+.008*(grain-.5)+.017*(frost-.5));
   glaze+=vec3(.138,.22,.28)*exp(-crack*172.)*(.14+.80*n);
   float drift=smoothstep(.015,.096,iceEdge-y+.038*(n-.5)+.02*(grain-.5)+.071*(relief-.5));
