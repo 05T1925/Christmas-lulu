@@ -26,8 +26,9 @@
 | 10C | [58a64c9](https://github.com/05T1925/Christmas-lulu/commit/58a64c9350ce76c9c9b7b139aeaecc8daa8eb4bd) | 冰湖次表面冰裂纹与拨水星芒折射、木屋石烟囱炉火炊烟与冷谷轻雾、共星极光垂丝、微风拂耳与毕宿五映眸；直达 `?view=lake` / `?view=together` |
 | 10D | [8b23551](https://github.com/05T1925/Christmas-lulu/commit/8b23551e971139ceb12e4f66bdb4b76bde651800) | 主树雪松极光冷银轮廓光与针叶冰晶微闪、树冠螺旋星息、3D 雪原钻石微晶与冰溪透光、木屋擦霜融冰金边与壁炉暖息；直达 `?zoom=tree&sky=night` / `?visit=cabin&sky=night` |
 | 10E | [d888c5b](https://github.com/05T1925/Christmas-lulu/commit/d888c5b8bb76ba82f273278968085c0215fe3723) | 树顶八芒柔冕与星晕呼吸、极光下缘电离亮边与暗空微银河、冰湖拨水岸冰回光与前景冷月松霜；直达 `?zoom=tree&sky=night` / `?view=lake` / `?view=together` |
+| 10F | [da12764](https://github.com/05T1925/Christmas-lulu/commit/da12764469759ba325ba7e380fbf6c4dc010f3fa) | 毕宿五四芒光学星尖、昴星团反射星云雾晕、金牛座星脉流光、鼻尖旋转六瓣雪晶、木屋台灯浮尘与树聚散双色流光；直达 `?view=snow` / `?view=together` / `?visit=cabin&sky=night` |
 
-同步复核：01–05 的构建文件逐项匹配本地交付物；06–10E 公开快照使用示例正文和系统字体，逐版构建结果一致，不等于原信纸的像素复刻。09、09G、10B、10C、10D 和 10E 在公开构建上均完成了 Chrome 模拟回归，10E 三轮完整进出 P50/P95 保持 16.7–16.8 ms（R2 返回树景出现单帧 33.3 ms）且资源与监听基线完全回落。未跑物理移动真机或长时间验收。
+同步复核：01–05 的构建文件逐项匹配本地交付物；06–10F 公开快照使用示例正文和系统字体，逐版构建结果一致，不等于原信纸的像素复刻。09、09G、10B–10F 在公开构建上均完成了 Chrome 模拟回归，10F 三轮完整进出 P50/P95/Max 均保持 16.7–16.8 ms 且资源与监听基线完全回落。未跑物理移动真机或长时间验收。
 
 ## 已推送的功能阶段
 
