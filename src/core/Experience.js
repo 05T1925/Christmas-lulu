@@ -1012,6 +1012,7 @@ export class Experience {
       this.updateWinterLight(zoom.zoom);
       this.tree.update(this.time, this.gather, this.camera, motionScale, zoom.microDetail, zoom.detailPost, activeSkyStory, zoom.zoom, {
         wind: this.wind.state, resonance: this.resonance, starLight: this.lightCue.star,
+        gatheredAt: this.lightCue.gatheredAt,
         away: THREE.MathUtils.smootherstep(walk,.235,.39),
         allow: !this.reducedMotion && this.storyProgress >= 0.9999 && this.nameGather >= 0.995 && this.gather > 0.96 && zoom.zoom < CONFIG.camera.presets.flake,
       });

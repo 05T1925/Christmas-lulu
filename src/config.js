@@ -183,7 +183,7 @@ export const CONFIG = Object.freeze({
       crystalExtent: 0.82,
       focusIndex: 0,
       focusBase: [2.3, 5.4, 2.4],
-      focusBaseMobile: [0.85, 5.4, 2.4],
+      focusBaseMobile: [1.28, 5.4, 2.4],
       focusSpeed: 0.16,
       focusDrift: 0.12,
       lod: [5, 24, 140, 220],

@@ -251,12 +251,13 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
           dusk=mix(dusk,indigo,cooling);
           `:''}${evening?.flags.aurora ? `
           float silkNight=uDusk.z*uFarView;
-          vec3 faint=.68*glow;
           float bank=smoothstep(.055,.27,abs(uv.x-.50));
           float purples=smoothstep(.67,.9,uv.y+.123*uv.x+.04*sin(x*4.7-uTime*.057));
           vec3 pure=mix(vec3(.18,1.20,1.19),vec3(.79,.60,1.29),purples);
           vec3 blueFire=veil*pure*(.23+bank*(1.21+1.38*sweep));
-          glow=mix(faint,blueFire,silkNight);
+          vec3 twilight = mix(vec3(.09,1.30,1.15),vec3(1.02,.50,1.42),purples);
+          vec3 curtains = twilight * veil * bank * (1.25 + .77*sweep);
+          glow=mix(.64*glow + curtains*(1.-uLookUp),blueFire,silkNight);
           // Delicate winter Milky Way dust arch tucked into the dark upper sky between aurora curtains
           if(uLookUp<.99 && silkNight>.01 && uv.y>.50){
             vec2 mp=(uv-vec2(.54,.78))*vec2(clamp(uAspect,.65,1.65),1.);

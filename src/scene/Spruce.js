@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 import { createRandom } from '../utils/random.js';
+import { decorateSpruce, lightSweep, sway } from './Garland.js';
 
 // One mesh, shared physical anchors for the old particle population and the new boughs.
 // Nested, drooping sprays carry irregular snow pillows on top of a dark evergreen underside.
@@ -57,6 +58,7 @@ export function makeSpruce(group, quality, evening) {
     const n=id+(k===6?-6:1);if(j) indices.push(id-7,id,n,n-7,id-7,n);
   }
   const levels=[.069,.154,.246,.315,.405,.49,.565,.637,.709,.782,.835,.892,.944,.98,1.014];
+  const whorls = levels.map(() => []);
   let bearing=.48;
   for(const [tier,t] of levels.entries()){
     bearing+=range(.43,1.17);
@@ -76,6 +78,7 @@ export function makeSpruce(group, quality, evening) {
       const sun=range(.73,1.1), tip=along(1), width=.038+length*.049;
       blade(origin,tip,width*.85,width*1.07,range(.35,.78),sun*.78,1,angle,false);
       tips.push(tip);
+      whorls[tier].push(tip);
       if(t>.25&&t<.82)bases.push({p:tip,angle,tier});
       const count=Math.max(2,Math.floor(3.1+length*3.36));
       for(let k=0;k<count;k++){
@@ -108,17 +111,19 @@ export function makeSpruce(group, quality, evening) {
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
   geometry.setAttribute('aSpray',new THREE.Float32BufferAttribute(tint,3));
   geometry.setIndex(indices);geometry.computeVertexNormals();
+  const garland = decorateSpruce(group, whorls, geometry, evening);
   const mat=new THREE.ShaderMaterial({
-    uniforms:{...evening?.uniforms,uShow:{value:1},uAir:{value:new THREE.Vector2()},uDetach:{value:new THREE.Vector4(0,0,0,-1)}},
-    vertexShader:`${evening ? 'uniform vec4 uDusk; uniform float uFarView;\n' : ''}attribute vec3 aSpray; uniform vec2 uAir; uniform vec4 uDetach; varying vec3 vTint; varying float vCoverage; varying vec3 vLocal;
+    uniforms:{...evening?.uniforms,...garland.uniforms,uShow:{value:1},uDetach:{value:new THREE.Vector4(0,0,0,-1)}},
+    vertexShader:`${evening ? 'uniform vec4 uDusk; uniform float uFarView;\n' : ''}attribute vec3 aSpray; uniform vec4 uDetach; varying vec3 vTint; varying float vCoverage; varying vec3 vLocal;
+    ${sway}
+    attribute float aLamplight;
+    ${lightSweep}
     void main(){
       vec3 p=position;
       float h=clamp((p.y+2.08)/4.85,0.,1.);
       float r=length(p.xz);
       float tip=aSpray.z*min(1.,r*1.65);
-      float branch=sin(uAir.x*.72+p.z*1.4+p.x*.69+p.y*1.2);
-      p.x+=tip*(.009*branch+.018*uAir.y);
-      p.y+=tip*.009*cos(p.x*2.1+uAir.x*.64+.64*p.y);
+      p=onBranch(p,aSpray.z);
       vec3 N=normalize(mat3(modelMatrix)*normal+vec3(.0001));
       if(N.y<0.)N=-N;
       vec3 radial=normalize(mat3(modelMatrix)*vec3(p.x,.13,p.z));
@@ -147,6 +152,7 @@ export function makeSpruce(group, quality, evening) {
       float warmRim = smoothstep(.14,.90,h)*smoothstep(.52,.94,tip)*load*(.45+.55*sin(p.y*4.8-uAir.x*.48+p.z*2.6));
       vTint+=vec3(.125,.078,.034)*uDusk.w*uFarView*warmRim;
       ` : ''}vTint+=vec3(.34,.208,.113)*event*smoothstep(.16,.52,uDetach.w)*(1.-smoothstep(.64,1.81,uDetach.w));
+      vTint += vec3(.56,.201,.039)*aLamplight*(.31+.69*load)*lampEnergy(h);
       p.y=max(p.y,-2.255+.017*sin(p.x*5.+p.z));
       vLocal=position;vCoverage=h;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
     }`,
@@ -178,9 +184,15 @@ export function makeSpruce(group, quality, evening) {
       if(warm){data.colors[i*3]=1.55;data.colors[i*3+1]=.87;data.colors[i*3+2]=.42;data.sizes[i]=dust.range(3.7,6.4);data.alphas[i]=.98;}
     }
   }
-  return {fit,bases,mat,update(time,gather,zoom,wind,motion){
-    const opacity=THREE.MathUtils.smootherstep(gather,.69,.998)*(1-THREE.MathUtils.smootherstep(zoom,.29,.57));
-    tree.visible=opacity>.004;mat.depthWrite=true;mat.uniforms.uShow.value=opacity;
-    mat.uniforms.uAir.value.set(time*motion,(wind?.air||0)*motion);
-  }};
+  return {
+    fit, bases, mat, setResolution: garland.setResolution,
+    update(time, gather, zoom, motion, remaining, options) {
+      const fade = THREE.MathUtils.smootherstep;
+      const opacity = remaining * fade(gather, .69, .998) * (1 - fade(zoom, .29, .57));
+      tree.visible = opacity > .004;
+      mat.uniforms.uShow.value = opacity;
+      mat.uniforms.uAir.value.set(time * motion, (options?.wind?.air || 0) * motion);
+      garland.update(opacity, time, options?.gatheredAt);
+    },
+  };
 }
