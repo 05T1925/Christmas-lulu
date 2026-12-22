@@ -11,7 +11,7 @@ const common = `uniform float uTime,uPx,uOpacity,uAge,uStrength,uScale,uMatch;
 
 const pointsVS = common + `
  attribute vec4 aStar;attribute vec3 aTint;
- varying vec3 tint;varying vec3 lens;
+ varying vec3 tint;varying vec3 lens;varying vec2 vStarMeta;
  void main(){
    bool field=position.z<0.;
    vec4 at=field ? projectionMatrix*modelViewMatrix*vec4(position,1.) : projectStar(position);
@@ -21,7 +21,9 @@ const pointsVS = common + `
    if(aStar.z==0.) pulse=exp(-pow(abs(uAge-.18)*5.,2.));
    float lit=smoothstep(-.11,.10,dt)*step(-1.,aStar.z)*uStrength;
    float twinkle=1.+(.03+.055*float(field))*sin(uTime*(.43+.45*aStar.w)+aStar.w*143.);
-   float diameter=aStar.x*(1.+.26*pulse+.11*lit)*uScale;
+   float isAldebaran = (!field && aStar.z == 0.) ? 1. : 0.;
+   float isPleiades = (!field && aTint.b > 1.15 && aStar.z < 0.) ? 1. : 0.;
+   float diameter=aStar.x*(1.+.26*pulse+.11*lit+(isAldebaran*.22))*uScale;
    float size=max(2.,diameter*uPx);
    gl_PointSize=size;
    float horizon=smoothstep(-.94,-.64,at.y/max(.01,at.w));
@@ -29,21 +31,35 @@ const pointsVS = common + `
    if(aStar.z==0.)tint*=uMatch;
    if(aStar.z< -15.)tint*=.20+.79*exp(-pow(abs(uAge-aStar.w*.42-.21)*5.,2.));
    lens=vec3(size,field?1.:0.,min(1.,diameter*uPx/2.));
+   vStarMeta=vec2(isAldebaran, isPleiades);
  }`;
 
-const pointsFS = `varying vec3 tint;varying vec3 lens;
+const pointsFS = `uniform float uTime;varying vec3 tint;varying vec3 lens;varying vec2 vStarMeta;
  void main(){
    vec2 p=gl_PointCoord-.5;float r=length(p)*2.;float d=r*r;
    float field=exp(-4.4*d)*lens.z;
    float core=exp(-d*151.)+ .119*exp(-d*23.)+.018*exp(-d*4.);
    float value=mix(core,field,lens.y)*(1.-smoothstep(.76,1.,r));
-   gl_FragColor=vec4(tint*value,1.);
+   vec3 outCol=tint*value;
+   if(vStarMeta.x>.5){
+     // Subtle 4-point optical diffraction spikes for warm orange Aldebaran (clipped cleanly inside disc)
+     vec2 q=abs(p)*2.;
+     float breathe=.86+.14*sin(uTime*1.25);
+     float rays=(exp(-q.y*28.)*exp(-q.x*3.6)+exp(-q.x*28.)*exp(-q.y*3.6))*smoothstep(.04,.16,r)*(1.-smoothstep(.58,.96,r));
+     outCol+=mix(tint,vec3(1.,.90,.74),.45)*rays*.28*breathe;
+   }else if(vStarMeta.y>.5){
+     // Soft blue reflection-nebula veil around Pleiades (M45)
+     float neb=exp(-d*4.8)*(1.-smoothstep(.65,1.,r));
+     outCol+=vec3(.12,.26,.54)*neb*length(tint)*.14;
+   }
+   gl_FragColor=vec4(outCol,1.);
  }`;
 
 const pathVS = common + `
  uniform vec2 uMeteorStart,uMeteorEnd;uniform float uMeteorProg,uMeteorAlpha;
- attribute vec3 aEnd;attribute vec4 aStrip;varying vec4 vTrail;varying float vMeteor;
+ attribute vec3 aEnd;attribute vec4 aStrip;varying vec4 vTrail;varying float vMeteor;varying float vSegX;
  void main(){
+   vSegX=0.;
    if(aStrip.z < -50.){
      vMeteor=1.;
      if(uMeteorAlpha<=.001){gl_Position=vec4(2.,2.,2.,1.);vTrail=vec4(0.);return;}
@@ -65,9 +81,10 @@ const pathVS = common + `
    gl_Position.xy+=n*aStrip.y*gl_Position.w*6./uViewport;
    float part=clamp((uAge-aStrip.z)/(aStrip.w-aStrip.z),0.,1.);
    vTrail=vec4(aStrip.y*3.,(aStrip.x-part)*len,part,step(0.,uAge-aStrip.z));
+   vSegX=aStrip.x;
  }`;
 
-const pathFS = `uniform float uStrength,uOpacity;varying vec4 vTrail;varying float vMeteor;
+const pathFS = `uniform float uStrength,uOpacity,uTime;varying vec4 vTrail;varying float vMeteor;varying float vSegX;
  void main(){
    if(vMeteor>.5){
      float y=vTrail.x,x=vTrail.y,op=vTrail.z;
@@ -84,8 +101,11 @@ const pathFS = `uniform float uStrength,uOpacity;varying vec4 vTrail;varying flo
    float fine=(.55/w)*exp(-y*y/(w*w))*.162+.012*exp(-.55*y*y);
    float tip=exp(-d*d*.076-y*y*.63)*(1.-smoothstep(.88,1.,vTrail.z));
    float tail=exp(-abs(d)*.062-y*y*1.95)*(1.-smoothstep(.89,1.,vTrail.z));
-   float intensity=(fine+.64*tip+.23*tail)*(1.-smoothstep(.0,2.,d))*vTrail.w;
-   gl_FragColor=vec4(vec3(.54,.72,.92)*intensity*uOpacity*uStrength,1.);
+   float vein=.5+.5*sin(vSegX*6.28318-uTime*.92);
+   float pulse=smoothstep(.85,1.,vTrail.z)*pow(vein,5.)*.052*exp(-y*y*1.4);
+   float intensity=(fine+.64*tip+.23*tail+pulse)*(1.-smoothstep(.0,2.,d))*vTrail.w;
+   vec3 lineCol=mix(vec3(.54,.72,.92),vec3(.74,.90,1.),pulse*8.);
+   gl_FragColor=vec4(lineCol*intensity*uOpacity*uStrength,1.);
  }`;
 
 const attr = (g, name, a, n) => g.setAttribute(name, new T.Float32BufferAttribute(a, n));

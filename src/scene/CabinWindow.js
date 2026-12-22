@@ -75,17 +75,39 @@ export function makeWindow(e,u){
       gl_FragColor=vec4(mix(tint,lamp,farWeight),mix(a,.92,farWeight)*uNearMix*(1.-smoothstep(.05,.6,uDesk)));
     }`}));
   pane.position.set(0,1.55,-.023);pane.renderOrder=1;
-  const vapor=new T.Mesh(new T.PlaneGeometry(.36,.488),new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,vertexShader:planeVertex,
+  const vapor=new T.Mesh(new T.PlaneGeometry(.92,.64),new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,vertexShader:planeVertex,
     fragmentShader:`varying vec2 vUv;uniform float uNearMix,uTime,uOpen,uDesk,uBreath;uniform vec2 uSill;${winterNoise}
-      void main(){if(uSill.x>0. && gl_FragCoord.y*uSill.y>1.-uSill.x)discard;vec2 p=vUv;float t=uTime*.66;
-        float n=noise(vec2(5.*p.x,4.*p.y-1.3*t));float fog=noise(vec2(p.x*13.,p.y*7.-2.6*t));
-        float x=p.x-.5-.09*sin(t*1.4+p.y*8.)-.26*(n-.5)*p.y;
-        float w=.035+.192*p.y;float m=exp(-pow(abs(x)/w,2.))*(.28+.45*n+.38*fog);
-        float thread=exp(-pow(abs(x-.078*sin(10.*p.y-t*1.72))/(w*.62),2.));
-        float a=(m+.32*thread)*smoothstep(.0,.13,p.y)*(1.-smoothstep(.22,.97,p.y));
-        gl_FragColor=vec4(vec3(1.,.86,.68),a*(.085+.21*uOpen+uDesk*.075+.14*uBreath)*uNearMix*smoothstep(.50,1.76,gl_FragCoord.w));
+      void main(){if(uSill.x>0. && gl_FragCoord.y*uSill.y>1.-uSill.x)discard;
+        // Original tea vapor centered over the cup (cup sits at x=0.66 in this widened plane)
+        vec2 cupUv=vec2((vUv.x-.46)/.391,vUv.y/.762);
+        float t=uTime*.66;
+        float teaA=0.;
+        if(cupUv.x>0.&&cupUv.x<1.&&cupUv.y>0.&&cupUv.y<1.){
+          float n=noise(vec2(5.*cupUv.x,4.*cupUv.y-1.3*t));float fog=noise(vec2(cupUv.x*13.,cupUv.y*7.-2.6*t));
+          float x=cupUv.x-.5-.09*sin(t*1.4+cupUv.y*8.)-.26*(n-.5)*cupUv.y;
+          float w=.035+.192*cupUv.y;float m=exp(-pow(abs(x)/w,2.))*(.28+.45*n+.38*fog);
+          float thread=exp(-pow(abs(x-.078*sin(10.*cupUv.y-t*1.72))/(w*.62),2.));
+          teaA=(m+.32*thread)*smoothstep(.0,.13,cupUv.y)*(1.-smoothstep(.22,.97,cupUv.y));
+        }
+        // Subtle drifting warm dust motes suspended in the left-side lamp cone (zero extra geometry)
+        float motes=0.;
+        float cone=exp(-dot((vUv-vec2(.22,.52))*vec2(2.6,1.8),(vUv-vec2(.22,.52))*vec2(2.6,1.8)));
+        if(cone>.04){
+          vec2 g=vUv*vec2(22.,16.)+vec2(-uTime*.11,-uTime*.18);
+          vec2 cid=floor(g);float h=hash(cid);
+          if(h>.86){
+            vec2 o=vec2(hash(cid+5.1),hash(cid+11.7));
+            vec2 f=fract(g)-(.22+.56*o)-.08*vec2(sin(uTime*.7+h*19.),cos(uTime*.5+h*23.));
+            float speck=exp(-dot(f,f)*82.)*(.5+.5*sin(uTime*1.2+h*41.));
+            motes=speck*cone*.38*(.45+.55*uOpen+.35*uDesk);
+          }
+        }
+        float a=teaA*(.085+.21*uOpen+uDesk*.075+.14*uBreath)+motes;
+        if(a<.0015)discard;
+        vec3 col=mix(vec3(1.,.86,.68),vec3(1.,.90,.70),motes/max(a,.001));
+        gl_FragColor=vec4(col,a*uNearMix*smoothstep(.50,1.76,gl_FragCoord.w));
       }`}));
-  vapor.position.set(-.033,1.508,-.542);vapor.renderOrder=.54;vapor.visible=steam;
+  vapor.position.set(-.18,1.57,-.542);vapor.renderOrder=.54;vapor.visible=steam;
   let dirty=false,version=0,uploads=0,total=0,first=false,litAt=null,last=null;
   const ray=new T.Raycaster(),ndc=new T.Vector2();
   let keyStep=0;

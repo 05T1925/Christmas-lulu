@@ -124,7 +124,7 @@ const pointVertexShader = /* glsl */ `
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     float depth = max(-mv.z, 1.0);
     float size = aSize * uPixelRatio * uSizeScale * (uPointScale / depth);
-    gl_PointSize = clamp(size * mix(1.18, 1.0, local), 0.65 * uPixelRatio, 5.0 * uPixelRatio);
+    gl_PointSize = clamp(size * mix(1.18, 1.0, local) * (1.0 + crest * 0.14), 0.65 * uPixelRatio, 5.2 * uPixelRatio);
     gl_Position = projectionMatrix * mv;
 
     float depthFade = 1.0 - smoothstep(12.0, 25.0, depth) * 0.42;
@@ -139,7 +139,8 @@ const pointVertexShader = /* glsl */ `
 #ifdef USE_SHED
     vAlpha *= mix(1.0, 1.0 - smoothstep(0.28, 1.0, shedAge), shedWeight);
 #endif
-    vColor = aColor * (vec3(1.0) + vec3(0.32, 0.53, 0.62) * crest + vec3(0.11, 0.16, 0.20) * spiralWave);
+    vec3 flowTint = mix(vec3(0.26, 0.62, 0.72), vec3(0.76, 0.56, 0.30), smoothstep(0.32, 0.76, aPhase));
+    vColor = aColor * (vec3(1.0) + flowTint * crest + vec3(0.11, 0.16, 0.20) * spiralWave);
 #ifdef USE_SHED
     if(reply>0.) {
       gl_PointSize=uPixelRatio*(1.24+2.1*fract(phase*4.2));
