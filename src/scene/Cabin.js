@@ -45,7 +45,8 @@ export function batch(uniforms, order, empty=false) {
       vec3 p=vP;vec3 n=normalize(vN);float night=uDusk.y;
       float moon=clamp(dot(n,normalize(vec3(-.54,.83,.33))),0.,1.);
       float nearLamp=exp(-length((p-vec3(-.43,1.39,-.59))*vec3(1.44,1.45,1.2)));
-      vec3 light=vec3(1.,.51,.20)*mix(.74,1.04,uDusk.w);
+      float hearth=(1.-.65*uDesk)*(.038*sin(uTime*1.35)+.022*sin(uTime*2.9+1.1));
+      vec3 light=vec3(1.,.51,.20)*mix(.74,1.04,uDusk.w)*(1.+hearth);
       vec3 sky=mix(vec3(.59,.69,.87),vec3(.152,.255,.454),night);
       vec3 c=vC*sky*(.34+.8*moon);
       vec2 q=abs(n.z)>.42?p.xy:p.zy;

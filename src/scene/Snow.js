@@ -151,7 +151,8 @@ function createSnowLayer(random, count, layer, index, shapeEnabled, valley, even
         float d = length(gl_PointCoord - 0.5);
         float disc = 1.0 - smoothstep(mix(0.16, 0.02, uNear), 0.5, d);
         float core = exp(-d * d * mix(22.0, 7.0, uNear));
-        float softAlpha = (disc * mix(0.72, 0.85, uNear) + core * 0.28) * vAlpha;
+        float bokehHalo = uNear * (1.0 - smoothstep(0.18, 0.49, d)) * smoothstep(0.05, 0.34, d) * 0.18;
+        float softAlpha = (disc * mix(0.72, 0.80, uNear) + core * mix(0.28, 0.22, uNear) + bokehHalo) * vAlpha;
         float shapeAlpha = 0.0;
         if (vShapeWeight > 0.001) {
           float c = cos(vRoll), s = sin(vRoll);

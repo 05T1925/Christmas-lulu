@@ -121,9 +121,11 @@ export function createGround(scene, quality, valley = false) {
       void main() {
         vec2 p = (vUv - 0.5) * 2.0;
         float radius = length(p);
-        float radial = exp(-radius * radius * 3.8) * (1.0 - smoothstep(0.48, 1.0, radius));
-        float texture = 0.88 + 0.12 * sin(p.x * 17.0 + p.y * 13.0 + uTime * 0.08);
-        gl_FragColor = vec4(uColor, radial * texture * uOpacity);
+        float breath = 0.94 + 0.06 * sin(uTime * 0.45);
+        float radial = exp(-radius * radius * 3.6) * (1.0 - smoothstep(0.46, 1.0, radius));
+        float texture = 0.86 + 0.14 * sin(p.x * 17.0 + p.y * 13.0 + uTime * 0.11);
+        vec3 tint = mix(uColor, vec3(0.56, 0.78, 0.86), 0.18 * (0.5 + 0.5 * sin(uTime * 0.27 + p.x * 2.1)));
+        gl_FragColor = vec4(tint, radial * texture * breath * uOpacity);
       }
     `,
     transparent: true,

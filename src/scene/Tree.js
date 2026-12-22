@@ -129,15 +129,17 @@ const pointVertexShader = /* glsl */ `
 
     float depthFade = 1.0 - smoothstep(12.0, 25.0, depth) * 0.42;
     float twinkle = 0.88 + 0.12 * sin(uTime * (0.42 + aPhase * 0.36) + phase * 3.0);
+    float treeH = clamp((position.y + 2.15) / 4.85, 0.0, 1.0);
+    float spiralWave = pow(max(0.0, sin(treeH * 6.4 - uTime * 0.68 + atan(position.z, position.x + 0.0001) * 0.85)), 4.0) * smoothstep(0.62, 0.98, local);
     vec2 ndc = gl_Position.xy / max(gl_Position.w, 0.001);
     float onScreen = step(abs(ndc.x), 1.08) * step(abs(ndc.y), 1.08);
     float micro = aMicro * uMicroDetail * onScreen * smoothstep(uMinPixel, uFullPixel, size);
     float storyRim = smoothstep(0.65, 1.85, length(position.xz)) * smoothstep(-2.1, 2.6, position.y);
-    vAlpha = aAlpha * depthFade * twinkle * mix(1.06, 1.0, local) * (1.0 - micro * uParentFade) * uGlobalFade * (1.0 + uStoryResponse * storyRim * 0.18);
+    vAlpha = aAlpha * depthFade * twinkle * (1.0 + spiralWave * 0.16) * mix(1.06, 1.0, local) * (1.0 - micro * uParentFade) * uGlobalFade * (1.0 + uStoryResponse * storyRim * 0.18);
 #ifdef USE_SHED
     vAlpha *= mix(1.0, 1.0 - smoothstep(0.28, 1.0, shedAge), shedWeight);
 #endif
-    vColor = aColor * (vec3(1.0) + vec3(0.32, 0.53, 0.62) * crest);
+    vColor = aColor * (vec3(1.0) + vec3(0.32, 0.53, 0.62) * crest + vec3(0.11, 0.16, 0.20) * spiralWave);
 #ifdef USE_SHED
     if(reply>0.) {
       gl_PointSize=uPixelRatio*(1.24+2.1*fract(phase*4.2));

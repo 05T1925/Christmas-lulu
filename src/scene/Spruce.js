@@ -137,20 +137,29 @@ export function makeSpruce(group, quality, evening) {
       float lunar = smoothstep(.35,1.04,key*.48+sun*.62)*ao;
       vec3 blue=mix(wood*vec3(.46,.59,.71),powder*vec3(.46,.59,.79),load);
       blue+=vec3(.126,.168,.205)*lunar*load*(.52+.46*tip);
+      float auroraFlow = .5+.5*sin(p.y*2.3-uAir.x*.34+p.x*.9+p.z*.7);
+      float auroraRim = smoothstep(.26,.94,lunar)*load*(.38+.62*tip)*auroraFlow;
+      blue += vec3(.082,.208,.238)*auroraRim;
       vTint=mix(vTint,blue,uDusk.y*uFarView);
       float tipLight=smoothstep(.845,1.,h)*load*(.46+.60*sun);
-      vTint+=vec3(.31,.174,.062)*uDusk.w*uFarView*tipLight;
+      float crownBreath=.90+.10*sin(uAir.x*.62-h*5.2+p.x*1.4);
+      vTint+=vec3(.33,.188,.070)*uDusk.w*uFarView*tipLight*crownBreath;
+      float warmRim = smoothstep(.14,.90,h)*smoothstep(.52,.94,tip)*load*(.45+.55*sin(p.y*4.8-uAir.x*.48+p.z*2.6));
+      vTint+=vec3(.125,.078,.034)*uDusk.w*uFarView*warmRim;
       ` : ''}vTint+=vec3(.34,.208,.113)*event*smoothstep(.16,.52,uDetach.w)*(1.-smoothstep(.64,1.81,uDetach.w));
       p.y=max(p.y,-2.255+.017*sin(p.x*5.+p.z));
       vLocal=position;vCoverage=h;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
     }`,
     fragmentShader:`varying vec3 vTint;varying float vCoverage;varying vec3 vLocal;uniform float uShow;
+    float rimeHash(vec2 q){vec3 h=fract(q.xyx*vec3(.1031,.11369,.13787));h+=dot(h,h.yzx+19.19);return fract((h.x+h.y)*h.z);}
     void main(){
       float coverage=smoothstep(.0,.83,uShow-.17*vCoverage);if(coverage<.008)discard;
       vec2 axis=vec2(vLocal.y*49.+vLocal.x*11.,vLocal.z*21.-vLocal.x*32.);
       float grain=sin(axis.x+sin(axis.y*1.3))*cos(axis.y+.65*sin(axis.x*1.9));
       float soft=1.-smoothstep(.42,2.2,fwidth(axis.x)+fwidth(axis.y));
-      vec3 frost = vTint*(1.+.152*grain*soft);
+      vec2 cell=floor(vec2(vLocal.x*26.+vLocal.z*19.,vLocal.y*34.));
+      float glint=smoothstep(.935,.995,rimeHash(cell))*soft*smoothstep(.12,.52,vTint.b);
+      vec3 frost = vTint*(1.+.152*grain*soft) + vec3(.19,.28,.36)*glint;
       gl_FragColor=vec4(frost,coverage);}`,
     side:THREE.DoubleSide,transparent:true,forceSinglePass:true,depthWrite:true,depthTest:true,
   });

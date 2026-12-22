@@ -140,7 +140,9 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
         vec3 viewDirection = normalize(cameraPosition - vWorld);
         float roughFresnel = pow(1.0 - max(dot(normalize(vWorldNormal), viewDirection), 0.0), 3.0);
         float reflection = roughFresnel * creekMask * (0.35 + 0.65 * noise(vec2(creekZ * 0.8, creekSide * 3.0)));
+        float creekBreath = 0.78 + 0.22 * sin(creekZ * 1.45 - uTime * 0.32 + creekSide * 2.1);
         color += vec3(0.0040, 0.0060, 0.0070) * reflection;
+        color += vec3(0.0095, 0.0225, 0.0265) * reflection * creekBreath * (0.45 + 0.55 * uVista);
         }
         float localAfterglow = exp(-pow((creekZ - 2.1) * 0.48, 2.0));
         color += vec3(0.0040, 0.0050, 0.0060) * creekMask * localAfterglow * uStoryResponse * uCreekAfterglow;
@@ -201,6 +203,19 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
         vec3 shadowSnow=color*vec3(.215,.304,.46);
         float glancingMoon=smoothstep(.33,.89,banks+.27*ridge+.23*lip);
         shadowSnow+=vec3(.009,.021,.038)*glancingMoon*(1.-umbra)*(.7+.3*fine);
+        float auroraDrift = 0.5 + 0.5 * sin(p.x * 0.38 + p.y * 0.24 - uTime * 0.16);
+        float outerValley = smoothstep(1.3, 4.8, distanceFromTree) * (1.0 - smoothstep(9.5, 16.0, distanceFromTree));
+        shadowSnow += vec3(0.0085, 0.0220, 0.0270) * outerValley * (0.38 + 0.62 * ridge + 0.45 * lip) * (0.55 + 0.45 * auroraDrift) * (1.0 - umbra * 0.8);
+        vec3 viewDir = normalize(cameraPosition - vWorld);
+        vec2 glintCell = floor(p * 16.0);
+        float cellSeed = hash21(glintCell);
+        vec2 cellF = fract(p * 16.0) - (0.22 + 0.56 * vec2(cellSeed, hash21(glintCell + 17.3)));
+        float glintAA = 1.0 - smoothstep(0.036, 0.105, max(fwidth(p.x), fwidth(p.y)));
+        float anglePhase = 0.5 + 0.5 * sin(cellSeed * 43.0 + dot(viewDir.xz, vec2(11.3, 7.9)) + uTime * 0.22);
+        float diamond = step(0.935, cellSeed) * (1.0 - smoothstep(0.018, 0.135, length(cellF))) * pow(anglePhase, 4.0) * glintAA;
+        vec2 gScreen = (.5 + .5*vClip.xy/max(.0001, vClip.w)*vec2(1.,-1.))*uBounce.zw;
+        float gCrystal = uBounce.z > 1.0 ? smoothstep(uCrystalGuard.z, uCrystalGuard.z + 14.0, length(gScreen - uCrystalGuard.xy)) : 1.0;
+        shadowSnow += vec3(0.18, 0.27, 0.35) * diamond * (0.50 + 0.50 * ridge + 0.42 * lip) * (1.0 - umbra * 0.82) * gCrystal * smoothstep(1.1, 3.8, distanceFromTree);
         color=mix(color,shadowSnow,uDusk.y*uFarView);` : ''}
         float alpha = farFade * uWeight * (0.42 + 0.26*shade + 0.10*lip);
         if (alpha < 0.002) discard;
