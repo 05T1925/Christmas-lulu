@@ -225,11 +225,11 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
             float plume = smoothstep(-.016,.012,rise)*(1.-smoothstep(.008,spread,rise));
             float stream = (.15+.61*flute+.33*silk)*(.39+.61*smoothstep(.1,.85,eddy+.27*fine));
             stream += .24*smoothstep(.49,.84,flute)*smoothstep(.34,.79,silk);
-            float hemLight = exp(-abs(rise)*105.)*(.23+.31*bend);
-            float breath = .90+.10*sin(1.72*t+turn*11.+flute*1.2);
-            vec3 ribbon = mix(vec3(.009,.084,.066),vec3(.019,.052,.078),smoothstep(.008,.115,rise));
-            ribbon = mix(ribbon,vec3(.037,.026,.075),smoothstep(.065,.18,rise)*(.48+.45*bend));
-            color += ribbon * (plume*stream+hemLight) * wing * breath;
+            float hemLight = exp(-abs(rise)*105.)*(.25+.34*bend);
+            float breath = .89+.11*sin(1.72*t+turn*11.+flute*1.2);
+            vec3 ribbon = mix(vec3(.011,.102,.076),vec3(.021,.058,.084),smoothstep(.008,.115,rise));
+            ribbon = mix(ribbon,vec3(.042,.029,.082),smoothstep(.065,.18,rise)*(.48+.45*bend));
+            color += (ribbon * plume * stream + vec3(.018,.138,.105) * hemLight) * wing * breath;
           }` : ''}
         }
         if (uValley > .5) {
@@ -256,7 +256,15 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
           float purples=smoothstep(.67,.9,uv.y+.123*uv.x+.04*sin(x*4.7-uTime*.057));
           vec3 pure=mix(vec3(.18,1.20,1.19),vec3(.79,.60,1.29),purples);
           vec3 blueFire=veil*pure*(.23+bank*(1.21+1.38*sweep));
-          glow=mix(faint,blueFire,silkNight);` : ''}
+          glow=mix(faint,blueFire,silkNight);
+          // Delicate winter Milky Way dust arch tucked into the dark upper sky between aurora curtains
+          if(uLookUp<.99 && silkNight>.01 && uv.y>.50){
+            vec2 mp=(uv-vec2(.54,.78))*vec2(clamp(uAspect,.65,1.65),1.);
+            float archLine=mp.y+.36*mp.x-.04+.075*noise(mp*3.2+vec2(4.1,1.7));
+            float mwDust=exp(-22.*archLine*archLine)*fbm(mp*7.4+vec2(19.3,8.6));
+            float mwClear=smoothstep(.52,.70,uv.y)*(1.-smoothstep(.88,1.,uv.y))*smoothstep(.06,.22,abs(uv.x-.50));
+            glow+=vec3(.015,.024,.044)*mwDust*mwClear*silkNight*(1.-uLookUp)*(.78+.22*sin(uTime*.14+mp.x*4.));
+          }` : ''}
           if(uLookUp>0.){
             vec2 p=(vUv-.5)*vec2(uAspect,1.);
             float haze=exp(-4.9*vUv.y);

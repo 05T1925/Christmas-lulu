@@ -615,17 +615,19 @@ function createTopStar(starlight,form) {
     depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
   });
   const rays = { value: new THREE.Vector3() };
+  const starTime = { value: 0 };
   const starView = new THREE.Vector3();
   if (starlight) {
     // Keep the original sprite sample at its original world size. Only its newly
     // transparent margins carry the diffraction tails. No new sprite or pass.
-    glintMaterial.customProgramCacheKey = () => 'winter-post-star-02';
+    glintMaterial.customProgramCacheKey = () => 'winter-post-star-10e';
     glintMaterial.onBeforeCompile = shader => {
       shader.uniforms.uStarRays = rays;
+      shader.uniforms.uStarTime = starTime;
       shader.vertexShader = `uniform vec3 uStarRays;\n` + shader.vertexShader.replace(
         'mvPosition.xy += rotatedPosition;',
         'mvPosition.xy += rotatedPosition * (uStarRays.x > 0. ? 1.82 : 1.);');
-      shader.fragmentShader = `uniform vec3 uStarRays;\n` + shader.fragmentShader.replace('#include <map_fragment>', /* glsl */ `
+      shader.fragmentShader = `uniform vec3 uStarRays; uniform float uStarTime;\n` + shader.fragmentShader.replace('#include <map_fragment>', /* glsl */ `
         vec2 st = (vMapUv - .5) * (uStarRays.x > 0. ? 1.82 : 1.);
         vec2 q = abs(st * 2.);
         vec4 original = texture2D(map, clamp(st+.5,0.,1.));
@@ -638,8 +640,15 @@ function createTopStar(starlight,form) {
           vec2 taper = (1.-smoothstep(vec2(.49),reach,q))*smoothstep(vec2(.52),vec2(.82),reach);
           vec2 beam = (1.-smoothstep(vec2(.0),aa.yx+vec2(.024,.018)*taper,q.yx))*taper;
           vec2 soft = exp(-q.yx*19.)*taper*taper;
-          float glimmer = (dot(beam,vec2(.61,.43))+dot(soft,vec2(.125,.085))) * feather * uStarRays.x * opacity;
-          vec3 metal = mix(vec3(1.,.764,.415),vec3(.82,.905,1.),smoothstep(.53,1.63,r));
+          // Delicate 45-deg secondary frost diffraction spokes + subtle corona shimmer
+          vec2 dq = abs(vec2(st.x + st.y, st.x - st.y) * 1.41421356);
+          float diagReach = min(min(reach.x, reach.y) * .56, .88);
+          vec2 dTaper = (1.-smoothstep(vec2(.16), vec2(max(.22, diagReach)), dq)) * smoothstep(.20, .55, diagReach);
+          float dPulse = .84 + .16 * sin(uStarTime * 1.15 + r * 3.8);
+          vec2 dBeam = (1.-smoothstep(vec2(.0), aa + vec2(.012,.012)*dTaper, dq.yx)) * dTaper * dPulse;
+          float corona = exp(-pow((r - .30) * 5.6, 2.)) * (.048 + .018 * sin(uStarTime * .82));
+          float glimmer = (dot(beam,vec2(.61,.43))+dot(soft,vec2(.125,.085))+dot(dBeam,vec2(.22,.22))+corona) * feather * uStarRays.x * opacity;
+          vec3 metal = mix(vec3(1.,.764,.415),vec3(.78,.915,1.),smoothstep(.48,1.55,r));
           float sum = diffuseColor.a+glimmer;
           diffuseColor.rgb = mix(diffuseColor.rgb,metal,glimmer/max(sum,.00001));
           diffuseColor.a = min(1.,sum);
@@ -695,6 +704,7 @@ function createTopStar(starlight,form) {
       haloMaterial.opacity = appear * haloOpacity;
       glintMaterial.opacity = appear * CONFIG.tree.star.glintOpacity;
       if (starlight && light > 0 && appear > .01) {
+        starTime.value = time;
         starView.copy(group.position).applyMatrix4(camera.matrixWorldInverse);
         const ry = glintScale * group.scale.y * .5 * camera.projectionMatrix.elements[5] / Math.max(.001,-starView.z);
         starView.applyMatrix4(camera.projectionMatrix);

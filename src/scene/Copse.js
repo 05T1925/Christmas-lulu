@@ -102,7 +102,10 @@ export function createCopse(e) {
     float reach=max(0.,1.707-pos.x);
     float tipBend=reach*reach*16.*(.0038*wind+.0022*sin(clock*1.45+pos.y*9.5));
     pos.x-=.71*p-dodge;pos.y-=drop+tipBend*.55;pos.x+=wind*.001*pos.y+tipBend;
-    gl_Position=vec4(pos*2.-1.,0.,1.);c=color;}`,
+    gl_Position=vec4(pos*2.-1.,0.,1.);
+    float snowTip=smoothstep(.045,.125,color.b)*smoothstep(.03,.16,reach);
+    float moonBreath=.86+.14*sin(clock*.72+pos.y*7.4);
+    c=color+vec3(.028,.062,.078)*snowTip*moonBreath;}`,
     fragmentShader: `varying vec3 c;void main(){gl_FragColor=vec4(c,1.);}`,
   });
   const foreground = new T.Mesh(front, m);

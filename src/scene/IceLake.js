@@ -122,6 +122,12 @@ void main(){
   glaze+=mix(vec3(.135,.245,.325),vec3(.18,.38,.40),uShared*.75)*fracture*(.55+.45*uShared+.25*relief);
   float crack=abs(gap+.014+.008*(grain-.5)+.017*(frost-.5));
   glaze+=vec3(.138,.22,.28)*exp(-crack*172.)*(.14+.80*n);
+  // Shore-ice lip catches shimmering pulse when active ripples lap the frozen edge
+  float lipBand=exp(-abs(iceEdge-y)*135.);
+  float waveLap=clamp(rim*.85+abs(wave)*.65+force*.45,0.,1.4);
+  glaze+=mix(vec3(.11,.24,.30),vec3(.42,.34,.22),exp(-sq((x-uStar.x)*metric.x/.12))*.55)*lipBand*(.16+waveLap*.95)*(.45+.55*frost);
+  float iceSpark=step(.962,hash(floor(p*vec2(260.,190.))))*exp(-abs(iceEdge-y)*48.)*(.45+.55*sin(uTime*1.3+p.x*53.+p.y*37.));
+  glaze+=vec3(.24,.36,.44)*iceSpark*(1.-uStill*.45);
   float drift=smoothstep(.015,.096,iceEdge-y+.038*(n-.5)+.02*(grain-.5)+.071*(relief-.5));
   vec3 snow=vec3(.16,.237,.344)*(.48+.33*n+.15*grain+.50*relief);
   glaze=mix(glaze,snow,drift*uShore);

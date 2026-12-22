@@ -56,10 +56,12 @@ export function createForestAir(e) {
       uniform float clock, amount, ratio, wind, fall, shedGain, dustAge, dustGain, layers;
       uniform vec2 face, star, bough, petOrigin;
       varying float alpha, nearBokeh, streak;
+      varying vec2 vScreen;
       void main(){
         float depth = position.z;
         nearBokeh = 0.;
         streak = 0.;
+        vScreen = vec2(.5);
         if (aSlot > 1.5) {
           // Dedicated ultra-fine frost dust brushed softly off the puppy's crown while petting
           if (dustAge < 0. || dustGain <= .01) {
@@ -112,18 +114,24 @@ export function createForestAir(e) {
         float quiet = smoothstep(.11, .23, length((q - face) * vec2(1., 1.35))) * smoothstep(.065, .17, length(q - star));
         alpha *= smoothstep(.19, .84, amount) * quiet * smoothstep(.02, .22, q.y) * (1. - smoothstep(.71, .95, q.y));
         gl_PointSize = ratio * diameter;
+        vScreen = q;
         gl_Position = vec4(q * 2. - 1., 0., 1.);
       }`,
     fragmentShader: `varying float alpha, nearBokeh, streak;
+      varying vec2 vScreen;
       void main(){
         if (alpha <= .001) discard;
         vec2 p = gl_PointCoord - .5;
-        vec2 stretched = vec2(p.x * (1. + .22 * streak * nearBokeh), p.y * (1. - .18 * nearBokeh));
+        vec2 stretched = vec2(p.x * (1. + .28 * streak * nearBokeh), p.y * (1. - .20 * nearBokeh));
         float r = length(stretched);
         float crisp = 1. - smoothstep(.05, .49, r);
-        float bokeh = (1. - smoothstep(.08, .50, r)) * (.68 + .32 * smoothstep(.20, .38, r) * (1. - smoothstep(.38, .50, r)));
+        float bokeh = (1. - smoothstep(.08, .50, r)) * (.66 + .34 * smoothstep(.20, .38, r) * (1. - smoothstep(.38, .50, r)));
         float mask = mix(crisp, bokeh, nearBokeh);
+        float hearthSide = (1. - smoothstep(.08, .48, vScreen.x)) * (1. - smoothstep(.18, .56, vScreen.y));
+        float auroraTop = smoothstep(.42, .86, vScreen.y);
         vec3 tint = mix(vec3(.58, .72, .86), vec3(.66, .80, .94), nearBokeh * .45);
+        tint = mix(tint, vec3(.86, .74, .60), hearthSide * .28);
+        tint = mix(tint, vec3(.58, .84, .88), auroraTop * .22);
         gl_FragColor = vec4(tint, alpha * mask);
       }`,
   });
