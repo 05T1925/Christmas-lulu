@@ -11,10 +11,11 @@ export function createSnowTracks(e) {
   const material = new T.ShaderMaterial({
     transparent:true, depthWrite:false, depthTest:false, side:T.BackSide,
     uniforms:{frame:{value:new T.Vector4()},contactFrame:{value:new T.Vector4()},fade:{value:0}},
-    vertexShader:`attribute vec4 mark; uniform vec4 frame,contactFrame; varying vec2 q; varying float shadow;
+    vertexShader:`attribute vec4 mark; uniform vec4 frame,contactFrame; varying vec2 q; varying float shadow,seed;
     void main(){
       shadow=mark.w;
-      vec2 scale=shadow>1. ? vec2(.52,.83) : vec2(shadow>0. ? .21 : .10);
+      seed=mark.z;
+      vec2 scale=shadow>1. ? vec2(.58,.89) : vec2(shadow>0. ? .24 : .108);
       float c=cos(mark.z),s=sin(mark.z);
       vec2 local=mat2(c,-s,s,c)*(position.xy*scale);
       q=position.xy;
@@ -23,27 +24,35 @@ export function createSnowTracks(e) {
       if(shadow<0.) {
         // Fresh powder lifts behind the toes, then settles into the impression.
         float age=1.+shadow;
-        vec2 puff=vec2(.052+.121*age,-.024-.051*age)*q;
-        puff+=vec2(.064+.089*age,.19*age*(1.-age));
+        vec2 puff=vec2(.056+.097*age,-.028-.062*age)*q;
+        puff+=vec2(.032+.104*age,(.21+.11*seed)*age*(1.-age));
         pixel=frame.xy+(mark.xy*vec2(1.,-.22)+puff)*frame.zw;
       }
       gl_Position=vec4(pixel*2.-1.,0.,1.);
     }`,
-    fragmentShader:`uniform float fade; varying vec2 q; varying float shadow;
+    fragmentShader:`uniform float fade; varying vec2 q; varying float shadow,seed;
     void main(){
       if(shadow<0.) {
         float age=1.+shadow;
         vec2 p=q*vec2(1.,1.24);
         float plume=exp(-3.7*dot(p,p));
-        vec2 flake=fract((q+vec2(.0,.65*age))*vec2(3.75,1.8))-.5;
-        float grains=1.-smoothstep(.018,.14,dot(flake,flake));
-        float alpha=plume*(.26+.48*grains)*smoothstep(0.,.12,age)*(1.-smoothstep(.22,.99,age));
+        // Offset each grain in its cell. The event seed stays fixed as
+        // the camera moves and when a photo redraws the same instant.
+        vec2 cell=(q+vec2(-.16*age,.58*age))*vec2(4.6,2.7)+seed*8.;
+        vec3 h=fract(floor(cell).xyx*vec3(.1031,.11369,.13787));
+        h+=dot(h,h.yzx+19.19);
+        vec2 offset=fract((h.xx+h.yz)*h.zy)-.5;
+        vec2 flake=fract(cell)-.5-.74*offset;
+        float grains=1.-smoothstep(.002,.076+.087*offset.x,dot(flake,flake));
+        float alpha=plume*(.27+.72*grains)*smoothstep(0.,.12,age)*(1.-smoothstep(.22,.99,age));
         gl_FragColor=vec4(.51,.68,.87,alpha*fade);
         return;
       }
       if(shadow>0.) {
-        float weight=shadow>1. ? .43 : shadow;
-        float penumbra=exp(-3.6*dot(q,q))*(1.-smoothstep(.72,1.,dot(q,q)));
+        float weight=shadow>1. ? .51 : shadow;
+        float r=dot(q,q);
+        float penumbra=exp(-3.6*r)*(1.-smoothstep(.72,1.,r));
+        if(shadow<=1.) penumbra=.72*penumbra+.48*exp(-13.*r);
         gl_FragColor=vec4(.008,.018,.042,smoothstep(.08,.66,fade)*weight*penumbra);
         return;
       }
@@ -83,7 +92,8 @@ export function createSnowTracks(e) {
           const {point,phase} = prints[i];
           const age = (trail.phase-phase)/.69;
           if (age >= 1) break;
-          instances.setXYZW(count++,point.x-pose.point.x,point.z-pose.point.z,0,age-1);
+          const seed = (i * .618034) % 1;
+          instances.setXYZW(count++,point.x-pose.point.x,point.z-pose.point.z,seed,age-1);
         }
       }
       // Paw joints already include the camera shear. Remove only the foot lift
@@ -93,11 +103,12 @@ export function createSnowTracks(e) {
       for (let i = 0; i < puppy.pawJoints.length; i++) {
         const joint = puppy.pawJoints[i].elements;
         const lift = Math.max(0, pose.legs[i].paw.y) * blend;
-        const x = joint[12], y = joint[13] - lift - .009;
+        const x = joint[12] + .035 * joint[8];
+        const y = joint[13] - lift - .009 - .0077 * joint[10];
         centerX += x;
         centerY += y;
         const strength = .81 - 6 * lift;
-        if (strength > 0) instances.setXYZW(count++, x, y, pose.yaw, strength);
+        if (strength > 0) instances.setXYZW(count++, x, y, pose.legs[i].yaw, strength);
       }
       instances.setXYZW(bodyIndex, centerX / 4 + .045, centerY / 4 - .008, pose.yaw, 2);
       geometry.instanceCount=count;

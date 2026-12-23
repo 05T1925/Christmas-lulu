@@ -116,7 +116,7 @@ export function makeSpruce(group, quality, evening) {
     uniforms:{...evening?.uniforms,...garland.uniforms,uShow:{value:1},uDetach:{value:new THREE.Vector4(0,0,0,-1)}},
     vertexShader:`${evening ? 'uniform vec4 uDusk; uniform float uFarView;\n' : ''}attribute vec3 aSpray; uniform vec4 uDetach; varying vec3 vTint; varying float vCoverage; varying vec3 vLocal;
     ${sway}
-    attribute float aLamplight;
+    attribute vec2 aLamplight;
     ${lightSweep}
     void main(){
       vec3 p=position;
@@ -152,7 +152,15 @@ export function makeSpruce(group, quality, evening) {
       float warmRim = smoothstep(.14,.90,h)*smoothstep(.52,.94,tip)*load*(.45+.55*sin(p.y*4.8-uAir.x*.48+p.z*2.6));
       vTint+=vec3(.125,.078,.034)*uDusk.w*uFarView*warmRim;
       ` : ''}vTint+=vec3(.34,.208,.113)*event*smoothstep(.16,.52,uDetach.w)*(1.-smoothstep(.64,1.81,uDetach.w));
-      vTint += vec3(.56,.201,.039)*aLamplight*(.31+.69*load)*lampEnergy(h);
+      vec3 view = normalize(cameraPosition-(modelMatrix*vec4(p,1.)).xyz);
+      float grazing = 1.-abs(dot(N,view));
+      vTint += vec3(.16,.28,.35)*load*tip*ao*grazing*grazing;
+      if (aLamplight.x > 0.) {
+        float heat = twinkle(aLamplight.y);
+        float silver = silverWave(h);
+        vec3 bounce = mix(vec3(.7,.25,.056),vec3(.26,.56,.76),silver);
+        vTint += bounce*aLamplight.x*(.32+.68*load)*(lampEnergy(h,heat)+silver);
+      }
       p.y=max(p.y,-2.255+.017*sin(p.x*5.+p.z));
       vLocal=position;vCoverage=h;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
     }`,
@@ -192,6 +200,8 @@ export function makeSpruce(group, quality, evening) {
       tree.visible = opacity > .004;
       mat.uniforms.uShow.value = opacity;
       mat.uniforms.uAir.value.set(time * motion, (options?.wind?.air || 0) * motion);
+      // Follow the reversible gather cursor, so a second tap retraces the light.
+      mat.uniforms.uSweep.value = motion ? 1.34 - 1.68*fade(gather,.838,.998) : -1;
       garland.update(opacity, time, options?.gatheredAt);
     },
   };

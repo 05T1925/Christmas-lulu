@@ -32,6 +32,8 @@ export function companion(e) {
   const lookNeckCh = channel(7.4);
   const lookHeadCh = channel(6.2);
   const lookChestCh = channel(4.4);
+  const glanceBack = channel(24);
+  const turnBack = channel(10);
 
   const lookX = channel(24);
   const lookY = channel(24);
@@ -77,6 +79,8 @@ export function companion(e) {
     look: 0,
     lookNeck: 0,
     lookChest: 0,
+    glanceBack: 0,
+    turnBack: 0,
     light: 0,
     lead: 0,
     snow: -1,
@@ -381,6 +385,10 @@ export function companion(e) {
     a.lookChest = lookChestCh(s(shared, 1.05, 2.75), dt, fixed);
     a.view = camera(s(shared, 0.98, 3.35), dt, fixed);
     a.light = fixed ? 0 : gate(shared, 1.38, 4.3, 5.21, 8.54);
+    // A single glance back between the star lighting up and the trail cue.
+    const reunion = fixed ? 0 : gate(shared, 3.12, 3.47, 4.01, 4.44);
+    a.glanceBack = glanceBack(reunion, dt, fixed);
+    a.turnBack = turnBack(a.glanceBack, dt, fixed);
 
     // Continuous petting vs release linger vs keyboard stroke vs subtle light-tap notice
     const c = contact;
@@ -464,7 +472,7 @@ export function companion(e) {
 
     const listen = .45 * a.hello + .28 * seek + .42 * gate(snow, .29, .8, 1.53, 2.2) + .34 * gate(shared, .54, 1.29, 2.27, 3.6);
     const perkTargetL = listen + noticeEnv * (noticeGoal.side <= 0 ? .85 : .35);
-    const perkTargetR = .8 * listen + noticeEnv * (noticeGoal.side >= 0 ? .85 : .35);
+    const perkTargetR = .8 * listen + .61 * a.turnBack + noticeEnv * (noticeGoal.side >= 0 ? .85 : .35);
     a.earPerkL = earPerkLCh(clamp(perkTargetL, 0, 1), dt, fixed);
     a.earPerkR = earPerkRCh(clamp(perkTargetR, 0, 1), dt, fixed);
 
@@ -512,7 +520,7 @@ export function companion(e) {
         : lingerAmt * 0.55;
     const noticeTailGoal = noticeEnv * 0.16; // light tap keeps tail low-amplitude!
     const snowJoyGoal = gate(snow, 2.85, 3.45, 3.75, 4.45) * 0.55;
-    const rawJoy = Math.max(petTailGoal, noticeTailGoal, a.hello * 0.78, snowJoyGoal, a.highFive);
+    const rawJoy = Math.max(petTailGoal, noticeTailGoal, a.hello * 0.78, snowJoyGoal, a.highFive, .32 * a.glanceBack);
     a.joy = joyCh(rawJoy, dt, fixed);
 
     a.tailDrive = tailRootCh(fixed ? 0 : rawJoy, dt, fixed);

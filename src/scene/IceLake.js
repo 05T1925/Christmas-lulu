@@ -49,6 +49,10 @@ void main(){
   float gust=noise(vec2(q.x*8.+time*.17,y*15.-time*.22));
   float tilt=noise(vec2(q.x*3.7-time*.08,q.y*32.+time*.14));
   float wave=0.,rim=0.,force=0.;
+  vec2 deflection=vec2(0.);
+  float filaments=0.;
+  float surfaceBias=.008*(tilt-.5)+.004*(n-.5);
+  float fringeWidth=.0024+1.24/unit;
   for(int i=0;i<${N};i++){
     vec4 w=uWaves[i];float age=uClock-w.z;
     if(age<0.||age>2.18||abs(w.w)<.001)continue;
@@ -57,18 +61,28 @@ void main(){
     float r=length(d);float speed=.136+.019*fract(w.x*21.+w.y*8.);
     float spread=.009+speed*age*(1.-.20*age);
     float fade=abs(w.w)*(1.-smoothstep(.05,2.17,age));
-    float s=r-spread;float slope=exp(-sq(s/(.012+.009*age)))-.63*exp(-sq((s+.028)/.016));
-    float wake=exp(-sq(r/(.041+age*.10)));
     if(uStill>.5){
       float local=exp(-sq(r/.056))*(1.-smoothstep(.05,.46,age));
       rim+=.66*local*abs(w.w);force+=local*abs(w.w);continue;
     }
+    float s=r-spread+surfaceBias;
+    float front=s/(.012+.009*age),back=(s+.028)/.016;
+    float crest=exp(-sq(front)),trough=.63*exp(-sq(back));
+    float slope=crest-trough;
+    float wake=exp(-sq(r/(.041+age*.10)));
+    // Opposite flanks of a travelling crest bend reflected light apart.
+    // The shallow inner trough pulls the same rays back into the column.
+    vec2 radial=d/max(r,.006);
+    deflection+=radial*fade*(front*crest-back*trough);
+    float fringe=exp(-sq((s-.004)/fringeWidth));
+    filaments+=fade*fringe*(.19+.81*abs(radial.y));
     wave+=fade*slope;
-    rim+=fade*(.46*max(0.,slope)+.40*exp(-sq((s-.004)/.004))+.13*wake);
+    rim+=fade*(.46*max(0.,slope)+.4*fringe+.13*wake);
     force+=fade*wake;
   }
   wave=clamp(wave,-1.3,1.45)*openWater;rim=min(1.35,rim)*openWater;force=min(1.2,force)*openWater;
-  vec2 flow=vec2(q.x+.017*wave,q.y+.009*wave);
+  deflection=clamp(deflection,vec2(-.78),vec2(.78))*openWater;
+  vec2 flow=q+vec2(.011,.005)*wave+vec2(.021,.012)*deflection;
   float ripple=noise(flow*vec2(15.,157.)+vec2(time*.23,time*.38+tilt));
   float broken=noise(flow*vec2(47.,388.)+vec2(time*.21,1.7*ripple+time*.28));
   float dark=.86+.18*gust+.20*(ripple-.5)+.09*(broken-.5);
@@ -97,7 +111,7 @@ void main(){
     float split=smoothstep(.0,.45,kick)*(1.-smoothstep(.67,2.12,kick))*(1.-uStill)*openWater;
     float ax=(x-uStar.x)*metric.x;
     float ay=y-uStar.y;
-    float shift=jitter+.032*wave+.062*split*(broken-.5);
+    float shift=jitter+.014*wave-.097*deflection.x+.062*split*(broken-.5);
     float radius=.004+.012*(1.-y)+.012*force;
     float stripe=exp(-sq(ay/.255));
     float glints=.036+.99*smoothstep(.35,.93,.54*broken+.57*ripple);
@@ -111,7 +125,7 @@ void main(){
     float spark=exp(-sq((cx+.5*shift)/.040)-sq((y-uCluster.y)/.20))*smoothstep(.59,.87,broken)*ripple;
     float lx=(x-uLamp.x)*metric.x;
     float ly=y-uLamp.y;
-    float lamp=exp(-sq((lx+.48*jitter+.015*wave)/.012)-sq(ly/.125))*uLamp.z;
+    float lamp=exp(-sq((lx+.48*jitter+.008*wave-.076*deflection.x)/.012)-sq(ly/.125))*uLamp.z;
     // Narrow facets face the moon at the far shore. Nearer ripples stretch
     // reflections sideways, breaking both light paths into small fragments.
     float facing=smoothstep(.48,.92,.54*broken+.52*ripple);
@@ -126,8 +140,16 @@ void main(){
     float caustic=rim*smoothstep(.25,.85,broken)*openWater;
     c+=curtain*veil*uShared*.45;
     c+=(vec3(.93,.355,.112)*ember*(1.+.52*uShared)+vec3(.125,.255,.43)*spark+vec3(.79,.327,.082)*lamp*glints)*openWater;
-    // Ripples sweeping across starlight & hearth reflection catch crisp golden-silver wave caustics
-    c+=(vec3(.88,.44,.18)*exp(-sq(ax/.065))*stripe+vec3(.82,.42,.14)*exp(-sq((x-uLamp.x)*metric.x/.055))*uLamp.z)*caustic*.42;
+    float gold=exp(-sq(ax/.065))*stripe;
+    float amber=exp(-sq(lx/.055)-sq(ly/.235))*uLamp.z;
+    c+=(vec3(.88,.44,.18)*gold+vec3(.82,.42,.14)*amber)*caustic*.42;
+    // Fragment the thin crest using the same facets as the reflected sky.
+    if(filaments>.001){
+      float facets=.45*broken+.3*ripple+.25*n;
+      float thread=min(filaments,.92)*smoothstep(.46,.78,facets)*openWater;
+      vec3 tint=mix(vec3(.16,.42,.56),vec3(1.,.65,.29),min(1.,1.43*(gold+amber)));
+      c+=tint*thread;
+    }
   }
   c*=1.-.20*min(force,1.);
   c+=vec3(.068,.124,.173)*rim*(.36+broken*.86);
@@ -247,7 +269,13 @@ export function createIceLake(e,response){
     const moved=Math.hypot((prev.x-x)*width,(prev.y-y)*height*line);
     if(!down&&moved<12&&clock-last<.09)return true;
     if(!down&&clock-last<.036&&moved<28)return true;
-    const amp=(down?.97:.54)*(aligned?1.23:1)*(dx<0?-1:1);
+    // Use distance since the last accepted contact, including coalesced moves.
+    let strength=down ? .97 : .54;
+    if(!down && !e.reducedMotion){
+      const speed=moved/(Math.min(width,height)*Math.max(1/60,clock-last));
+      strength=lerp(.39,.78,smoothstep(speed,.16,1.52));
+    }
+    const amp=strength*(aligned?1.23:1)*(dx<0?-1:1);
     pool[head].set(x,y,clock,amp);head=(head+1)%N;last=clock;inputs++;
     if(inputs===1){firstCost=performance.now()-begin;startInput=begin;}
     e.requestRender();return true;

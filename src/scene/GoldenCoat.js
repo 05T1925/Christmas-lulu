@@ -47,10 +47,10 @@ const skull = [
   [-.235, 0, .095, .003, .004, 0],
   [-.215, 0, .086, .119, .164, .046],
   [-.188, 0, .063, .183, .212, .097],
-  [-.156, 0, .046, .266, .249, .124],
-  [-.115, 0, .024, .321, .266, .149],
-  [-.062, 0, .010, .349, .275, .135],
-  [-.005, 0, -.002, .348, .281, .064],
+  [-.156, 0, .046, .244, .249, .124],
+  [-.115, 0, .024, .298, .266, .149],
+  [-.062, 0, .010, .326, .275, .135],
+  [-.005, 0, -.002, .336, .281, .064],
   [ .046, 0, -.011, .334, .280, .022],
   [ .104, 0, -.017, .329, .284, .002],
   [ .165, 0, -.022, .308, .282, 0],
@@ -71,7 +71,7 @@ function front(x, y, z, f, extra) {
   const lip = spot((a-.068)/.067, (ly+.133)/.043);
   const cleft = spot(x/.022, (ly+.142)/.043);
   const cheek = spot((a-.217)/.092, (ly+.070)/.080);
-  return z + f * (muzzle - .022*socket + .032*cornea + .024*brow + .043*lip - .012*cleft + .039*cheek);
+  return z + f * (muzzle - .022*socket + .027*cornea + .025*brow + .052*lip - .016*cleft + .034*cheek);
 }
 
 function sample(rows, t) {
@@ -88,12 +88,13 @@ function sample(rows, t) {
 function faceColor(x, y, z) {
   const a = Math.abs(x), ly = y - HY;
   const face = s(z-HZ, .048, .204);
-  const bib = s(-ly + .05*spot(x/.167,0) + .022*spot((a-.089)/.055,(ly+.114)/.09), .04, .107);
+  const bib = s(-ly + .043*spot(x/.16,0) + .028*spot((a-.089)/.055,(ly+.114)/.09), .032, .123)
+    * (1-.61*s(a,.124,.267));
   const blaze = spot(x / (.048 + .20*Math.max(0,-ly)), (ly - .028)/.154);
   const orbit = spot((a-eyeX)/.079, (ly-eyeY)/.067);
   return new T.Color(flax)
     .lerp(new T.Color(honey), .44*s(ly,.03,.32) + .42*s(a,.195,.35))
-    .lerp(new T.Color(cream), face*Math.min(1,bib+.59*blaze))
+    .lerp(new T.Color(cream), face*Math.min(1,bib+.42*blaze))
     .lerp(new T.Color(0xae5828), face*orbit*.68);
 }
 
@@ -155,15 +156,16 @@ export function goldenGeometry() {
           span *= 1+1.64*spot((x+.057)/.11,(z-.066)/.098);
         } else continue;
       } else if (ear) {
-        flow.set(curl,-1,.31+.16*Math.sin(29*y));
-        span *= .66 + .34*s(-y,.12,.36);
+        const fold = j === J.leftEar ? -.16 : .16;
+        flow.set(.58*curl-fold,-1,.34+.21*Math.sin(25*y));
+        span *= .62 + .66*s(-y,.115,.336);
       } else if (chest) {
         if (y > .12 || normal.y < -.83) continue;
         flow.set(.23*side+curl*.54,-1,.23);
         span *= .47 + .58*s(z,.079,.315);
       } else if (tail) {
         flow.set(-.37*s(y,.098,.358),.96,.27*normal.z+.23+.43*curl);
-        span *= .54+.6*s(normal.z,-.48,.71);
+        span *= (.54+.6*s(normal.z,-.48,.71))*(1-.83*s(y,.318,.437));
       } else if (j === J.back) {
         flow.set(.12*normal.x,-.65,.83);
       } else {
@@ -429,18 +431,19 @@ export function goldenGeometry() {
     // A high fold above the ear canal, a narrow waist and an uneven,
     // forward curling tip. Positions stay in the ear root's rest space.
     section(ear, [
-      [-.389,.060*side,.110,.003,.005],[-.371,.071*side,.109,.059,.061],
-      [-.335,.089*side,.089,.083,.082],[-.276,.103*side,.071,.098,.099],
-      [-.193,.111*side,.035,.095,.119],[-.102,.102*side,.009,.107,.148],
-      [-.019,.068*side,.001,.122,.146],[.047,.014*side,-.004,.094,.109],
-      [.078,-.032*side,-.022,.052,.057],[.089,-.044*side,-.038,.002,.003],
+      [-.408,.049*side,.114,.003,.005],[-.392,.068*side,.116,.057,.062],
+      [-.35,.088*side,.099,.079,.101],[-.287,.107*side,.069,.089,.117],
+      [-.191,.123*side,.022,.090,.140],[-.106,.119*side,-.009,.097,.159],
+      [-.028,.081*side,-.017,.116,.155],[.042,.028*side,-.012,.096,.13],
+      [.082,-.027*side,-.016,.072,.082],[.108,-.069*side,-.023,.002,.003],
     ],(x,y,z)=>new T.Color(earDeep).lerp(new T.Color(earMid),s(y,-.395,-.054))
       .lerp(new T.Color(honey),s(y,-.087,.071)*.83)
       .multiplyScalar(.71+.29*s(x*side+.19*z,-.02,.139)),{
-      sides:40, steps:4, down:.029, k:1,
+      sides:40, steps:4, down:.034, k:1,
       skin:{joint:J.leftEarTip+i,pivot:[.078*side,-.165,.036],weight:y=>s(-y,.075,.29)},
-      warp:(x,y,z,f)=>z+Math.max(0,f)*(.012*Math.sin(51*x*side+1.08*Math.sin(21*y))
-        +.019*spot((x*side-.056)/.028,(y+.125)/.185)),
+      warp:(x,y,z,f)=>z+Math.max(0,f)*(.011*Math.sin(54*x*side+.82*Math.sin(21*y))
+        +.032*spot((x*side-.054)/.046,(y+.102)/.146)
+        -.022*spot((x*side-.122)/.027,(y+.163)/.123)),
     });
 
     // The elbow and hock share a ring of vertices with the upper leg. Both
@@ -495,14 +498,15 @@ export function goldenGeometry() {
   }
 
   section(J.tailRoot, [
-    [-.067,0,0,.064,.065],[.018,0,0,.093,.085],
-    [.128,.008,0,.099,.09],[.224,.005,0,.088,.08],
+    [-.124,0,0,.083,.090],[-.036,0,.002,.106,.114],
+    [.057,.004,.008,.098,.108],[.128,.008,0,.087,.084],[.224,.005,0,.088,.08],
   ],honey,{sides:26,down:.053,skin:{joint:J.tailMid,pivot:[.008,.138,0],weight:y=>s(y,.047,.19)}});
   section(J.tailMid, [
     [.027,0,0,.085,.078],[.082,-.002,.004,.093,.089],
-    [.151,-.009,.017,.103,.112],[.234,-.024,.029,.096,.111],
-    [.303,-.048,.028,.069,.085],[.371,-.086,.021,.035,.044],[.417,-.139,.038,.003,.004],
-  ], (x,y,z)=>new T.Color(honey).lerp(new T.Color(cream),s(y+.35*z,.126,.411)),{
+    [.151,-.009,.011,.102,.106],[.234,-.021,.024,.108,.116],
+    [.316,-.044,.029,.084,.096],[.39,-.081,.03,.048,.062],[.448,-.119,.023,.003,.004],
+  ], (x,y,z)=>new T.Color(honey).lerp(new T.Color(flax),s(y+.18*z,.09,.33))
+    .lerp(new T.Color(cream),.78*s(y+.38*z,.241,.45)),{
     sides:30, steps:5, down:.077,
     warp:(x,y,z,f)=>z+.008*f*Math.sin(x*65+y*26)*s(y,.055,.24),
     skin:{joint:J.tailTip,pivot:[-.006,.148,0],weight:y=>s(y,.09,.23)},
