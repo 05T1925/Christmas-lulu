@@ -32,3 +32,25 @@ body.gazing .controls{z-index:25!important}
 @media(max-width:420px){#note-commands:has(#note-stars:not([hidden])){gap:6px}#note-commands:has(#note-stars:not([hidden])) button{padding:0 10px;font-size:12px;white-space:nowrap}}
 @media(max-height:520px) and (min-aspect-ratio:123/100){#note-commands:has(#note-stars:not([hidden])){gap:4px}#cabin-bar #note-stars{font-size:12px;padding:0 8px}}
 @media(max-height:500px),(max-width:740px){#star-back{top:calc(5px + env(safe-area-inset-top));left:calc(6px + env(safe-area-inset-left))}#star-sky #star-wake{bottom:calc(4px + env(safe-area-inset-bottom));right:calc(8px + env(safe-area-inset-right))}}
+#star-sky[data-shore="Lake"] #star-wake,
+#star-sky #follow-puppy {
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  right: calc(12px + env(safe-area-inset-right));
+  background: #071324a8;
+  color: #ffe3b9;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+#star-sky[data-shore="Lake"] #star-wake:hover,
+#star-sky #follow-puppy:hover {
+  color: #fff4e3;
+  background: #14283bd9;
+}
+#star-sky #follow-puppy::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}

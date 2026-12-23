@@ -1,5 +1,7 @@
-import {MathUtils} from 'three';
+import {MathUtils, Vector3} from 'three';
 import {companion} from './Companion.js';
+import {createTrail} from './Trail.js';
+import {createSnowTracks} from '../scene/SnowTracks.js';
 import {createBank} from '../scene/SnowBank.js';
 import {createCopse} from '../scene/Copse.js';
 import {createPuppy, prepareCoat} from '../scene/GoldenPuppy.js';
@@ -13,6 +15,73 @@ export function createWalk(e, layer, refresh) {
   let hold = null, trees = null, puppy = null, buildMs = 0;
   let air = null, act = null, prep = null, workerMs = null, forestMs = 0;
   let lastW = 0, lastH = 0;
+  let trail = null, tracks = null, generation = 0;
+  let passedBough = false;
+  const follow = document.createElement('button');
+  follow.id = 'follow-puppy';
+  follow.type = 'button';
+  follow.setAttribute('aria-keyshortcuts', 'ArrowRight');
+  follow.hidden = true;
+  layer.append(follow);
+
+  const stopped = () => trail?.state === 'Wait' || trail?.state === 'Arrival';
+  const palm = new Vector3();
+
+  function offeredPaw() {
+    if (!act?.canHighFive || trail || !puppy) return null;
+    const {frame, pawJoints} = puppy;
+    palm.set(0, .015, .087).applyMatrix4(pawJoints[0]);
+    return palm.set((frame.x + frame.z * palm.x) * e.width, (1 - frame.y - frame.w * palm.y) * e.height, 0);
+  }
+
+  function hitPaw(ev) {
+    const pt = offeredPaw();
+    if (!pt) return false;
+    const radius = Math.max(ev.pointerType === 'mouse' ? 12 : 22, puppy.unit * .124);
+    return Math.hypot(ev.clientX - pt.x, ev.clientY - pt.y) <= radius;
+  }
+
+  function canFollow() {
+    if (mode !== 'Forest') return false;
+    return trail ? trail.state === 'Wait' : act?.a.paired && act.a.star >= 5.6;
+  }
+
+  function syncTrail() {
+    const hidden = !canFollow();
+    if (follow.hidden !== hidden) {
+      follow.hidden = hidden;
+      if (!hidden) e.announcer.textContent = trail ? '小金毛停下等你，按右方向键继续走' : '小金毛望向林间，按右方向键跟上它';
+    }
+    if (follow.disabled !== e.paused) follow.disabled = e.paused;
+    const title = trail ? '继续走' : '跟上它';
+    if (follow.textContent !== title) follow.textContent = title;
+  }
+
+  function followPuppy() {
+    if (e.paused || e.sleeping || !canFollow() || (!trail && act.busy)) return;
+    if (trail) {
+      cancel();
+      act.exit();
+      trail.resume();
+    } else {
+      act.exit();
+      trail = createTrail(++generation);
+      passedBough = false;
+      tracks = createSnowTracks(e);
+    }
+    syncTrail();
+    refresh();
+    focus();
+    e.requestRender();
+  }
+  follow.onclick = followPuppy;
+
+  function releaseTrail() {
+    if (act) act.a.trail = 0;
+    tracks?.dispose();
+    tracks = trail = null;
+    follow.hidden = true;
+  }
   const focus = () => layer.focus({preventScroll: true});
 
   const ready = () => {
@@ -22,6 +91,7 @@ export function createWalk(e, layer, refresh) {
   };
 
   function clear() {
+    releaseTrail();
     prep?.dispose(); prep = null;
     puppy?.dispose();
     trees?.dispose();
@@ -60,9 +130,9 @@ export function createWalk(e, layer, refresh) {
     if (a && layer.hasPointerCapture(a.id)) layer.releasePointerCapture(a.id);
   }
 
-  function cancel() {
+  function cancel(event) {
     const id = act?.pointer;
-    act?.cancel();
+    act?.cancel(event);
     if (id != null && layer.hasPointerCapture(id)) layer.releasePointerCapture(id);
     bank.over(false);
     layer.classList.remove('is-track');
@@ -73,8 +143,14 @@ export function createWalk(e, layer, refresh) {
   }
 
   function down(ev) {
+    if (trail && !stopped()) return true;
     if (mode === 'Forest') {
       if (act?.busy) return true;
+      if (hitPaw(ev)) {
+        act.highFive();
+        focus();
+        return true;
+      }
       const part = puppy?.part(ev.clientX, ev.clientY, ev.pointerType !== 'mouse');
       if (part) {
         if (act?.press(ev, part)) {
@@ -86,7 +162,7 @@ export function createWalk(e, layer, refresh) {
         }
         return true;
       }
-      return bank.snow(ev.clientX, ev.clientY);
+      return !!trail || bank.snow(ev.clientX, ev.clientY);
     }
     if (mode !== 'Lake') return true;
     const touch = ev.pointerType !== 'mouse';
@@ -110,7 +186,7 @@ export function createWalk(e, layer, refresh) {
   }
 
   function drag(ev) {
-    if (act?.move(ev, puppy)) return true;
+    if (act?.move(ev, puppy, !!trail)) return true;
     if (ev.pointerId !== hold?.id) return false;
     const a = hold;
     const dx = a.x - ev.clientX, dy = ev.clientY - a.y;
@@ -140,7 +216,22 @@ export function createWalk(e, layer, refresh) {
   }
 
   function step(dt) {
-    act?.step(dt, age, puppy, mode === 'Forest');
+    const rising = trail?.state === 'Rise' && !e.reducedMotion;
+    const pathFocus = rising ? 1 - MathUtils.smootherstep(trail.blend, .26, .78) : 0;
+    act?.step(dt, age, puppy, mode === 'Forest' && !trail, pathFocus);
+    if (trail) {
+      const previous = trail.state;
+      trail.step(dt, e.reducedMotion);
+      act.a.trail = trail.blend * MathUtils.smootherstep(trail.phase, 4, 10);
+      if (trail.state === 'Done') {
+        releaseTrail();
+        refresh();
+      } else if (previous !== trail.state && (trail.state === 'Wait' || trail.state === 'Arrival')) {
+        refresh();
+        if (trail.state === 'Arrival') e.announcer.textContent = '小金毛在暖窗前停下，按 Escape 回到雪岸';
+      }
+    }
+    syncTrail();
     if (mode === 'Forest') {
       if (e.reducedMotion || still) age = 4.3;
       else age += dt;
@@ -181,13 +272,18 @@ export function createWalk(e, layer, refresh) {
       buildMs = performance.now() - begin;
     }
     const quiet = e.reducedMotion || still;
-    puppy?.update(pan, quiet ? 4.3 : age, quiet, act?.a, star, meteor);
-    bank.update(pan, k, view, auroraGlow, puppy?.pawPress || 0);
+    trail?.compose(e.width,e.height);
+    puppy?.update(pan, quiet ? 4.3 : age, quiet, act?.a, star, meteor, trail);
+    bank.update(pan, k, view, auroraGlow, puppy?.pawPress || 0, trail, act?.a.offerPaw);
+    tracks?.update(trail, puppy);
     // Multi-point face/ear/nose bounds drive subtle 6–8% foreground bough dodge & real bough anchor projection
     const sight = puppy?.sightPoints?.();
-    trees?.update(pan, view, sight);
+    trees?.update(pan, view, sight, trail);
     const crownPt = puppy?.crown ? [puppy.crown.x, puppy.crown.y] : null;
-    air?.update(pan, puppy?.eye, star, view, age, trees?.boughAnchor?.(), act?.a?.boughImpulse || 0, puppy?.dustBurst || 0, crownPt);
+    const pass = trail?.state === 'Run' && trail.phase > 3 && !passedBough;
+    if (pass) passedBough = true;
+    const impulse = trail ? Number(pass) : act?.a?.boughImpulse || 0;
+    air?.update(pan, puppy?.eye, star, age, trees.boughAnchor(), impulse, puppy?.dustBurst || 0, crownPt, trail, sight);
   }
 
   return {
@@ -200,8 +296,13 @@ export function createWalk(e, layer, refresh) {
     cancel,
     get cue() { return act?.a; },
     get ticking() { return act?.ticking; },
-    get canPlay() { return mode === 'Forest' && !!act; },
-    get canGreet() { return mode === 'Forest' && show && !still; },
+    get onTrail() { return !!trail; },
+    get trailState() { return trail?.state; },
+    syncTrail,
+    get canPlay() { return mode === 'Forest' && !!act && !trail; },
+    get canPet() { return this.canPlay || stopped(); },
+    get canPair() { return this.canPlay && !act.a.paired && act.pairReady; },
+    get canGreet() { return mode === 'Forest' && show && !still && !trail; },
     pair(direct) {
       if (!this.canPlay) return false;
       if (direct) age = 4.3;
@@ -210,7 +311,10 @@ export function createWalk(e, layer, refresh) {
     action(k) {
       if (k === 'h') act.strokeKey();
       if (k === 'n') act.startSnow();
-      if (k === 'g') act.greetUser();
+      if (k === 'g') {
+        if (act.canHighFive) act.highFive();
+        else act.greetUser();
+      }
     },
     listen() {
       // Water ripple elicits a subtle look toward the water (never a full Greeting show)
@@ -219,6 +323,7 @@ export function createWalk(e, layer, refresh) {
       else if (act.a.state === 'Idle') act.noticeUser(-0.65, -0.18, 'cheekL');
     },
     right(direct = false) {
+      if (!direct && canFollow()) { followPuppy(); return true; }
       if (mode === 'Lake' && !hold && !e.paused) {
         bank.over(false);
         layer.classList.remove('is-track');
@@ -228,6 +333,18 @@ export function createWalk(e, layer, refresh) {
       return true;
     },
     leave() {
+      if (trail) {
+        cancel();
+        act.exit();
+        trail.leave();
+        if (e.reducedMotion || e.paused) releaseTrail();
+        syncTrail();
+        refresh();
+        focus();
+        if (e.paused) e.paintPausedReturn();
+        else e.requestRender();
+        return true;
+      }
       if (mode === 'Lake' && !hold) return false;
       cancel();
       act?.exit();
@@ -239,7 +356,7 @@ export function createWalk(e, layer, refresh) {
     hover(ev) {
       if (ev.pointerType !== 'mouse') return;
       const hot = mode === 'Lake' && !e.paused && bank.hit(ev.clientX, ev.clientY, false);
-      const greet = this.canGreet && !e.paused && puppy?.hit(ev.clientX, ev.clientY);
+      const greet = (this.canGreet || stopped()) && !e.paused && (puppy?.hit(ev.clientX, ev.clientY) || hitPaw(ev));
       bank.over(hot);
       layer.classList.toggle('is-track', !!(hot || greet));
     },
@@ -247,14 +364,18 @@ export function createWalk(e, layer, refresh) {
     snapshot() {
       return {
         mode, pan, age, buildMs, workerMs, forestMs,
+        trail: trail?.snapshot(),
         action: act?.snapshot(),
         marks: bank.marks(),
         puppy: puppy?.snapshot(),
+        pawTarget: offeredPaw()?.toArray().slice(0,2),
         bough: trees?.snapshot?.(),
+        shed: air?.snapshot(),
         hold: !!hold,
       };
     },
     dispose() {
+      follow.remove();
       const id = act?.pointer;
       if (id != null && layer.hasPointerCapture(id)) layer.releasePointerCapture(id);
       drop();

@@ -46,8 +46,9 @@ export function noseSnow(e){
   const anchor=new T.Vector2();
   return {update(nose,unit,age){obj.visible=age>=0&&age<3.43;if(age<2.5)latched=false;
     if(!obj.visible)return;
-    u.origin.value.set(nose.x,nose.y);u.screen.value.set(e.width,e.height);u.age.value=age;u.unit.value=unit;u.px.value=e.pixelRatio;
-    if(!latched&&age>=2.5){anchor.set(nose.x/e.width,nose.y/e.height);latched=true;}
+    u.origin.value.set(nose.x,nose.y - .32*T.MathUtils.clamp(.074*unit,8.5,16.5));
+    u.screen.value.set(e.width,e.height);u.age.value=age;u.unit.value=unit;u.px.value=e.pixelRatio;
+    if(!latched&&age>=2.5){anchor.set(nose.x/e.width,u.origin.value.y/e.height);latched=true;}
     if(latched)u.anchor.value.set(anchor.x*e.width,anchor.y*e.height);
   },dispose(){obj.removeFromParent();m.dispose();g.dispose();}};
 }

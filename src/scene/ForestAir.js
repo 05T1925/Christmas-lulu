@@ -36,6 +36,7 @@ export function createForestAir(e) {
     ratio: {value: 1},
     wind: {value: 0},
     face: {value: new T.Vector2()},
+    muzzle: {value: new T.Vector4()},
     star: {value: new T.Vector2()},
     bough: {value: new T.Vector2(0.894, 0.688)},
     petOrigin: {value: new T.Vector2(0.66, 0.56)},
@@ -55,6 +56,11 @@ export function createForestAir(e) {
     vertexShader: `attribute float aSlot;
       uniform float clock, amount, ratio, wind, fall, shedGain, dustAge, dustGain, layers;
       uniform vec2 face, star, bough, petOrigin;
+      uniform vec4 muzzle;
+      float clearFace(vec2 q){
+        float d = min(length(q - muzzle.xy),length(q - muzzle.zw));
+        return smoothstep(.06,.13,d)*smoothstep(.09,.19,length(q-face))*smoothstep(.065,.17,length(q-star));
+      }
       varying float alpha, nearBokeh, streak;
       varying vec2 vScreen;
       void main(){
@@ -93,7 +99,7 @@ export function createForestAir(e) {
             bough.x + spread * (.07 + a) + .022 * a * wind,
             bough.y - .155 * a * a - .040 * a * depth
           );
-          float quiet = smoothstep(.11, .23, length((q - face) * vec2(1., 1.35))) * smoothstep(.065, .17, length(q - star));
+          float quiet = clearFace(q);
           alpha = .50 * shedGain * smoothstep(.0, .055, a) * (1. - smoothstep(.42, 1.05, a)) * smoothstep(.19, .84, amount) * quiet;
           gl_PointSize = ratio * (1.45 + 2.75 * depth);
           gl_Position = vec4(q * 2. - 1., 0., 1.);
@@ -111,7 +117,7 @@ export function createForestAir(e) {
         streak = clamp(abs(wind) * .45 + near * .35, 0., 1.);
         float diameter = 1.05 + 2.35 * depth * depth + near * 6.2;
         alpha = (.086 + .25 * depth) * (1. - .68 * near) * layers;
-        float quiet = smoothstep(.11, .23, length((q - face) * vec2(1., 1.35))) * smoothstep(.065, .17, length(q - star));
+        float quiet = clearFace(q);
         alpha *= smoothstep(.19, .84, amount) * quiet * smoothstep(.02, .22, q.y) * (1. - smoothstep(.71, .95, q.y));
         gl_PointSize = ratio * diameter;
         vScreen = q;
@@ -143,9 +149,11 @@ export function createForestAir(e) {
 
   let shedStart = -10, shedLoad = 1.0, lastTriggerAt = -20, lastAge = 0;
   let dustStart = -10, lastDustAt = -20;
+  const origin = new T.Vector2();
 
   return {
-    update(p, eye, star, view, age, boughAnchor = null, boughImpulse = 0, dustImpulse = 0, crownPt = null) {
+    snapshot: () => ({origin:origin.toArray(), age:u.fall.value, gain:u.shedGain.value}),
+    update(p, eye, star, age, boughAnchor, boughImpulse, dustImpulse, crownPt, trail, sight) {
       cloud.visible = !e.reducedMotion && p > 0.19;
       u.clock.value = e.time;
       u.ratio.value = e.pixelRatio;
@@ -155,19 +163,19 @@ export function createForestAir(e) {
       u.face.value.set(eye ? eye.x / e.width : 0.66, eye ? 1 - eye.y / e.height : 0.5);
       u.star.value.set(star.x / e.width, 1 - star.y / e.height);
 
-      if (boughAnchor) {
-        u.bough.value.set(boughAnchor.x, boughAnchor.y);
-      } else {
-        const drop = view * (0.064 + 0.039 * (1 - smoothstep(e.width / e.height, 0.59, 1.2)));
-        u.bough.value.set(0.894, 0.688 - drop);
-      }
+      if (sight) u.muzzle.value.set(sight.eyeR[0]/e.width,1-sight.eyeR[1]/e.height,
+        sight.nose[0]/e.width,1-sight.nose[1]/e.height);
 
       const dt = Math.max(0, Math.min(0.2, age - lastAge));
-      lastAge = age;
-      if (age < 0.05) {
+      // The reduced-motion pose rewinds the lakeside clock, invalidating old bursts.
+      if (e.reducedMotion || age < lastAge || age < 0.05) {
         shedStart = -10; shedLoad = 1.0; lastTriggerAt = -20;
         dustStart = -10; lastDustAt = -20;
+        origin.set(0, 0);
+        u.shedGain.value = 1;
+        u.dustGain.value = 0;
       }
+      lastAge = age;
 
       if (age - lastTriggerAt > 4.5) {
         shedLoad = Math.min(1.0, shedLoad + dt * 0.055);
@@ -175,14 +183,16 @@ export function createForestAir(e) {
 
       // Bough shed on genuine puppy disturbance or wind gust (diminishing yield)
       const gust = Math.abs(wind) > 0.82 && (age % 19.5) > 9.4 && (age % 19.5) < 9.75;
-      const disturbed = boughImpulse > 0.24 || gust;
+      const disturbed = boughImpulse > 0.24 || (!trail && gust);
       if (shedEnabled && !e.reducedMotion && p > 0.85 && disturbed && age - lastTriggerAt > 2.8 && shedLoad > 0.18) {
+        origin.set(boughAnchor.worldX,boughAnchor.worldY);
         shedStart = age;
         lastTriggerAt = age;
         u.shedGain.value = clamp(shedLoad, 0.2, 1.0);
         shedLoad = Math.max(0.16, shedLoad * 0.64);
       }
       const fallAge = age - shedStart;
+      u.bough.value.set(origin.x-boughAnchor.cameraX,origin.y-boughAnchor.cameraY);
       u.fall.value = shedEnabled && shedStart >= 0 && fallAge >= 0 && fallAge < 1.24 ? fallAge : -1;
 
       // Soft crown frost-dust puff when petting brushes snow off the puppy's head

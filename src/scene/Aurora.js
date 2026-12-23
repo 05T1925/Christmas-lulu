@@ -2,6 +2,16 @@ import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 import { createRandom } from '../utils/random.js';
 
+// The lake samples the same fold as the sky, displaced by its local wave slope.
+export const coastFold = /* glsl */ `
+  vec2 coastFold(float x, float clock, float wind) {
+    float phase = clock * .074;
+    float u = x + .014*wind + .026*sin(x*12. - phase) + .014*sin(x*25. + 1.4*phase);
+    float hem = .76 - .10*sin(u*6.2+phase*.43) + .039*cos(u*13.4-.82*phase);
+    return vec2(u,hem);
+  }
+`;
+
 function createStarField(scene, quality, valley, evening) {
   const random = createRandom(CONFIG.seed ^ 0x3c6ef372);
   const positions = [], sizes = [], alphas = [], phases = [], colors = [];
@@ -124,6 +134,8 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
       uniform vec3 uIce;
       uniform vec3 uViolet;
       varying vec2 vUv;
+
+      ${coastFold}
 
       float hash(vec2 p) {
         return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -274,10 +286,29 @@ export function createAurora(scene, quality, { structureEnabled = true, veil, fo
             float band=p.y-.31*p.x-.13+.106*noise(p*3.);
             float dust=exp(-18.*band*band)*fbm(p*6.34+vec2(34.,18.));
             noon+=vec3(.009,.012,.028)*dust;
+            float air=exp(-max(0.,vUv.y-.35)*4.8);
+            noon+=uCoast*(vec3(.003,.006,.019)+vec3(.039,.086,.132)*air);
             dusk=mix(dusk,noon,uLookUp);
             glow*=mix(1.,(.026+.56*smoothstep(.21,.48,abs(vUv.x-.5)))*(1.-.27*uAwake),uLookUp);
             float silkWave=.64+.36*cos(8.*vUv.x-uTime*.48+.9*noise(vec2(vUv.x*14.,uTime*.18)));
             glow*=1.+vec3(.09,.58,.39)*uGlowWave*silkWave;
+            if (uCoast > .001 && uVeil > .5 && vUv.y > .46) {
+              vec2 fold=coastFold(vUv.x,uTime,uWindShear);
+              float altitude=vUv.y-fold.y;
+              float axis=fold.x+altitude*(.22-.39*vUv.x);
+              float clump=noise(vec2(15.*axis,.027*uTime));
+              float filament=noise(vec2(75.*axis+clump*1.6,.053*uTime));
+              float thread=noise(vec2(177.*axis+filament,.089*uTime));
+              float silk=uVeil<1.5?.65:.15+.45*clump+.33*filament+.18*thread;
+              float fan=smoothstep(-.034,.014,altitude)*(1.-smoothstep(.02,.135+.14*clump,altitude));
+              float trim=exp(-abs(altitude)*89.)*(.31+.69*filament);
+              float outer=exp(-abs(altitude-.021)*13.5);
+              float gap=smoothstep(.03,.29,abs(vUv.x-.51));
+              float strength=(.23+.77*gap)*(1.-.53*vUv.x)*(.83+.17*silkWave);
+              strength*=smoothstep(.46,.55,vUv.y)*(1.-smoothstep(.91,1.05,vUv.y));
+              vec3 jade=mix(vec3(.012,.177,.134),vec3(.048,.063,.183),smoothstep(-.008,.13,altitude));
+              glow+=jade*(.18*outer+1.23*fan*silk+.47*trim)*strength*uCoast*(1.+.32*uGlowWave);
+            }
             // Subtle vertical polar-curtain shimmer high above the constellation during shared stargazing
             if(uGlowWave>.005){
               float vFil=noise(vec2(vUv.x*34.-uTime*.16,vUv.y*2.4))*noise(vec2(vUv.x*68.+uTime*.22,vUv.y*1.2));

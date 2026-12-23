@@ -58,6 +58,7 @@ export function companion(e) {
   const softSmileCh = channel(4.8);
   const nuzzleCh = channel(3.8);
   const greetCh = channel(7.5);
+  const offerPawCh = channel(16);
   const joyCh = channel(5.2);
   const snowAimCh = channel(10.5);
   const tossCh = channel(28);
@@ -107,6 +108,8 @@ export function companion(e) {
     nuzzle: 0,
     joy: 0,
     hello: 0,
+    offerPaw: 0,
+    highFive: 0,
     ear: 0,
     tailDrive: 0,
     tailLag1: 0,
@@ -122,13 +125,15 @@ export function companion(e) {
   let lastSnow = -20;
   let lastHello = -20;
   let lastPair = -20;
-  let lastTapAt = -20;
-  let lastTapPart = null;
+  let lastTap = null;
   let contact = null;
   let auto = false;
+  const turnToPath = channel(6);
+  const glanceToPath = channel(11);
   let release = -20;
   let releasePose = {x: 0, y: 0, pet: 0};
   let hello = -20;
+  let fiveAt = -20;
   // Subtle light-tap notice state (replaces automatic full Greeting on tap)
   let noticeAt = -20;
   let noticeGoal = {x: 0, y: 0, side: 0, part: ''};
@@ -136,16 +141,21 @@ export function companion(e) {
   const quiet = () => e.reducedMotion;
 
   function interrupt() {
+    lastTap = null;
     shared = -1;
     a.paired = false;
     snow = -1;
     hello = -20;
+    fiveAt = -20;
     keyUntil = -1;
     noticeAt = -20;
     auto = true;
   }
 
-  function cancel() {
+  function cancel(event) {
+    // A normal tap is followed by implicit capture loss. Other interruptions
+    // end the tap sequence even if the first finger has already lifted.
+    if (contact || (event?.type !== 'pointerup' && event?.type !== 'lostpointercapture')) lastTap = null;
     if (contact) {
       release = a.time;
       // On explicit cancel/interrupt/blur/resize, release ownership immediately without lingering full performance
@@ -172,11 +182,20 @@ export function companion(e) {
     e.requestRender();
   }
 
+  const canHighFive = () => !contact && !quiet() && fiveAt < 0 && hello >= 0 && a.offerPaw > .45;
+
+  function highFive() {
+    if (!canHighFive()) return;
+    fiveAt = a.time;
+    e.requestRender();
+  }
+
   // Soft, restrained response to a single light tap on forehead/cheek/ear (no full Greeting show!)
   function noticeUser(xNorm, yNorm, part) {
     if (contact) return;
     // Do not disrupt active snowcatch or stargazing with a stray tap unless idle/notice
     if (snow >= 0 || shared >= 0) return;
+    auto = true;
     noticeAt = a.time;
     noticeGoal = {
       x: clamp(xNorm, -1, 1),
@@ -187,8 +206,10 @@ export function companion(e) {
     e.requestRender();
   }
 
+  const pairReady = () => (quiet() || a.time - lastPair >= 2.2) && (shared < 0 || shared >= 8.8);
+
   function together(direct = false) {
-    if (contact || (!quiet() && a.time - lastPair < 2.2) || (shared >= 0 && shared < 8.8)) return false;
+    if (contact || !pairReady()) return false;
     interrupt();
     lastPair = a.time;
     shared = direct || quiet() ? 6.07 : 0;
@@ -223,7 +244,7 @@ export function companion(e) {
       y: ev.clientY,
       travel: 0,
       start: a.time,
-      last: a.time,
+      last: ev.timeStamp,
       over: true,
       soft: 0,
       speedAvg: 0,
@@ -233,22 +254,23 @@ export function companion(e) {
     return true;
   }
 
-  function move(ev, pup) {
+  function move(ev, pup, onTrail = false) {
     if (!contact || contact.id !== ev.pointerId) return false;
     const c = contact;
     const dx = ev.clientX - c.x;
     const dy = ev.clientY - c.y;
     const dist = Math.hypot(dx, dy);
     const part = pup.part(ev.clientX, ev.clientY, ev.pointerType !== 'mouse');
-    const dtMove = Math.max(0.012, a.time - c.last);
+    // Pointer samples can be delivered several times in a single render frame.
+    const dtMove = Math.max(.001, (ev.timeStamp - c.last) / 1000);
     const speed = dist / dtMove / Math.max(1, pup.unit);
 
     if (part && c.over) {
       // Gentle slow strokes (forehead -> ear/cheek) build deeper trust & calm softness than frantic rubbing
-      const calmFactor = speed < 2.8 ? 1.38 : speed < 4.5 ? 0.72 : 0.28;
+      c.speedAvg = MathUtils.lerp(c.speedAvg, Math.min(8, speed), 1 - Math.exp(-dtMove * 24));
+      const calmFactor = MathUtils.lerp(1.38, .22, s(c.speedAvg, 2.25, 5.25));
       const earBonus = (c.startPart === 'forehead' && (part === 'earL' || part === 'earR' || part === 'cheekL' || part === 'cheekR')) ? 1.25 : 1.0;
       c.soft = Math.min(1, c.soft + Math.min(0.14, dist / Math.max(1, pup.unit)) * calmFactor * earBonus);
-      c.speedAvg = c.speedAvg * 0.82 + Math.min(2.0, speed) * 0.18;
     }
     if (part === 'earL' || part === 'earR') c.visitedEar = true;
     c.x = ev.clientX;
@@ -256,7 +278,7 @@ export function companion(e) {
     c.part = part || c.part;
     c.over = !!part;
     c.travel += dist;
-    c.last = a.time;
+    c.last = ev.timeStamp;
 
     if (ev.type === 'pointerup') {
       const held = a.time - c.start;
@@ -268,20 +290,23 @@ export function companion(e) {
 
       if (wasCommitted) {
         // Brief natural hold & settle inertia after petting — never launches Greeting on lift!
-        releasePose = {x: a.x * 0.65, y: a.y * 0.65, pet: a.pet * 0.72};
+        releasePose = {x: a.eyeX, y: a.eyeY, pet: a.pet * 0.72};
       } else {
         releasePose = {x: 0, y: 0, pet: 0};
-        if (c.travel < 8 && held < 0.31 && part) {
-          if (part === 'nose' && c.startPart === 'nose') {
+        const previous = lastTap;
+        lastTap = null;
+        if (c.travel < 8 && held < .31 && part) {
+          if (!onTrail && part === 'nose' && c.startPart === 'nose') {
             startSnow();
           } else {
-            // Single light tap -> calm layered Notice (eye -> ear -> slight head).
-            // Deliberate double tap within 0.48s -> intentional Greeting (cooldown gated).
-            const isDoubleTap = (a.time - lastTapAt < 0.48) && lastTapPart !== 'nose';
-            lastTapAt = a.time;
-            lastTapPart = part;
-            if (isDoubleTap) greetUser();
-            else noticeUser(tapX, tapY, part);
+            // Scene time can stop between taps in reduced motion.
+            const twice = previous && ev.timeStamp - previous.at < 480 &&
+              Math.hypot(c.x - previous.x, c.y - previous.y) < Math.max(16, .16 * pup.unit);
+            if (twice) greetUser();
+            else {
+              lastTap = {at: ev.timeStamp, x: c.x, y: c.y};
+              noticeUser(tapX, tapY, part);
+            }
           }
         }
       }
@@ -290,7 +315,7 @@ export function companion(e) {
     return true;
   }
 
-  function step(dt, age, pup, inland) {
+  function step(dt, age, pup, inland, pathFocus = 0) {
     const fixed = quiet();
     a.time += dt;
     const t = a.time;
@@ -318,11 +343,15 @@ export function companion(e) {
     a.fire = prev >= 0 && prev < 2.32 && shared >= 2.32;
     a.snow = snow;
     a.star = shared;
+    // Let the eyes drop from the star while the head stays turned toward the path.
+    a.pathTurn = turnToPath(Math.max(pathFocus, s(shared, 5.1, 6.45)), dt, fixed);
+    a.pathGlance = glanceToPath(Math.max(pathFocus, s(shared, 4.78, 5.22)), dt, fixed);
+    a.trail = 0;
 
     // Layered stargazing sequence: eyes lock -> neck extends -> head tilts -> chest shifts -> lens lifts
-    a.lead = leadEye(s(shared, 0.34, 0.96), dt, fixed);
-    a.lookNeck = lookNeckCh(s(shared, 0.62, 1.85), dt, fixed);
-    a.look = lookHeadCh(s(shared, 0.80, 2.32), dt, fixed);
+    a.lead = leadEye(Math.max(.5 * pathFocus, s(shared, 0.34, 0.96)), dt, fixed);
+    a.lookNeck = lookNeckCh(Math.max(pathFocus, s(shared, 0.62, 1.85)), dt, fixed);
+    a.look = lookHeadCh(Math.max(pathFocus, s(shared, 0.80, 2.32)), dt, fixed);
     a.lookChest = lookChestCh(s(shared, 1.05, 2.75), dt, fixed);
     a.view = camera(s(shared, 0.98, 3.35), dt, fixed);
     a.light = fixed ? 0 : gate(shared, 1.38, 4.3, 5.21, 8.54);
@@ -370,8 +399,21 @@ export function companion(e) {
     // Eyes lead (0.08–0.16s)
     a.eyeX = lookX(rawX, dt, fixed);
     a.eyeY = lookY(rawY, dt, fixed);
-    a.petEye = petEyeCh(strokeIntensity, dt, fixed);
+    // A slow stroke reaching the ear gets one longer blink, then the puppy
+    // reopens its eyes even if the hand is still resting there.
+    const comfort = pressing && c.visitedEar && !fixed
+      ? gate(held, .75, 1.21, 1.48, 2.06) * s(c.soft, .25, .62)
+      : 0;
+    a.highFive = fixed ? 0 : gate(t - fiveAt, 0, .15, .23, .69);
+    a.petEye = petEyeCh(Math.max(strokeIntensity, 1.2 * comfort, .87 * a.highFive), dt, fixed);
     a.notice = noticeCh(noticeEnv, dt, fixed);
+
+    const greeting = t - hello < (fixed ? .7 : 2.08);
+    const helloEnv = fixed ? (greeting ? .45 : 0) : gate(t - hello, 0, .34, 1.08, 2.08);
+    a.hello = greetCh(helloEnv, dt, fixed);
+    // Shift attention before lifting a paw. On the trail all four stay planted.
+    const offer = inland && !fixed ? gate(t - hello, .19, .63, 1.04, 1.56) : 0;
+    a.offerPaw = offerPawCh(offer * (1 - .5 * a.highFive), dt, fixed || !inland);
 
     // Ears follow half a beat behind eyes (0.10–0.30s), staggered by touch side
     const touchBiasL = rawX < -0.1 ? 1.15 : rawX > 0.1 ? 0.78 : 1.0;
@@ -380,8 +422,9 @@ export function companion(e) {
     a.earDropL = earDropLCh(clamp(earRelaxTarget * touchBiasL, 0, 1.15), dt, fixed);
     a.earDropR = earDropRCh(clamp(earRelaxTarget * touchBiasR, 0, 1.15), dt, fixed);
 
-    const perkTargetL = noticeEnv * (noticeGoal.side <= 0 ? 0.85 : 0.35) + a.hello * 0.45;
-    const perkTargetR = noticeEnv * (noticeGoal.side >= 0 ? 0.85 : 0.35) + a.hello * 0.45;
+    const listen = .45 * a.hello + .42 * gate(snow, .29, .8, 1.53, 2.2) + .34 * gate(shared, .54, 1.29, 2.27, 3.6);
+    const perkTargetL = listen + noticeEnv * (noticeGoal.side <= 0 ? .85 : .35);
+    const perkTargetR = .8 * listen + noticeEnv * (noticeGoal.side >= 0 ? .85 : .35);
     a.earPerkL = earPerkLCh(clamp(perkTargetL, 0, 1), dt, fixed);
     a.earPerkR = earPerkRCh(clamp(perkTargetR, 0, 1), dt, fixed);
 
@@ -399,7 +442,7 @@ export function companion(e) {
         : noticeEnv * 0.32;
     a.petHead = petHeadCh(strokeIntensity, dt, fixed);
     a.headX = headXCh(rawX * headFollowGain, dt, fixed);
-    a.headY = headYCh(rawY * headFollowGain, dt, fixed);
+    a.headY = headYCh(rawY * headFollowGain - .72 * a.highFive, dt, fixed);
     a.x = a.headX;
     a.y = a.headY;
 
@@ -413,16 +456,10 @@ export function companion(e) {
     a.pet = a.petHead;
     a.petting = !!pressing || key;
 
-    // Deliberate greeting (reduced motion uses calm static slight head nod, no full show)
-    const helloEnv = t - hello < 2.2
-      ? (fixed ? (t - hello < 0.7 ? 0.45 : 0) : gate(t - hello, 0, 0.34, 1.08, 2.08))
-      : 0;
-    a.hello = greetCh(helloEnv, dt, fixed);
-
     // Subtle relaxed mouth corner & affectionate head nuzzle only after sustained gentle petting
     const smileGoal = fixed
       ? 0
-      : clamp((a.petBody - 0.28) * 1.15 + a.hello * 0.38 + gate(snow, 2.95, 3.45, 3.70, 4.35) * 0.35, 0, 0.85);
+      : clamp((a.petBody - 0.36) * .86 + a.hello * 0.24, 0, 0.48);
     a.softSmile = softSmileCh(smileGoal, dt, fixed);
     const nuzzleGoal = fixed || !pressing ? 0 : clamp(s(held, 1.05, 2.2) * (c?.soft ?? 0.5) * Math.sign(rawX || 1), -1, 1);
     a.nuzzle = nuzzleCh(nuzzleGoal, dt, fixed);
@@ -435,7 +472,7 @@ export function companion(e) {
         : lingerAmt * 0.55;
     const noticeTailGoal = noticeEnv * 0.16; // light tap keeps tail low-amplitude!
     const snowJoyGoal = gate(snow, 2.85, 3.45, 3.75, 4.45) * 0.55;
-    const rawJoy = Math.max(petTailGoal, noticeTailGoal, a.hello * 0.78, snowJoyGoal);
+    const rawJoy = Math.max(petTailGoal, noticeTailGoal, a.hello * 0.78, snowJoyGoal, a.highFive);
     a.joy = joyCh(rawJoy, dt, fixed);
 
     a.tailDrive = tailRootCh(fixed ? 0 : rawJoy, dt, fixed);
@@ -458,7 +495,7 @@ export function companion(e) {
         ? (snow >= 2.46 && snow < 3.45 ? 'Shake' : 'CatchSnow')
         : shared >= 0
           ? 'LookAtStars'
-          : t - hello < 2.04
+          : greeting
             ? 'Greeting'
             : noticeEnv > 0.05
               ? 'Notice'
@@ -473,6 +510,8 @@ export function companion(e) {
     together,
     startSnow,
     greetUser,
+    get canHighFive() { return canHighFive(); },
+    highFive,
     noticeUser,
     press,
     move,
@@ -480,6 +519,7 @@ export function companion(e) {
     strokeKey,
     get pointer() { return contact?.id; },
     get busy() { return !!contact; },
+    get pairReady() { return pairReady(); },
     get ticking() {
       return quiet() && (
         snow >= 0 ||

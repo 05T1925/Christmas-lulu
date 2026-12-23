@@ -15,6 +15,7 @@ export function createStargaze(e){
   const target=new T.Quaternion(),up=new T.Vector3(0,1,0),side=new T.Vector3(),chartPose=new T.Quaternion();
   let spark,sill,leaf,match=null,readyAt=0,replyAt=null,responded=false,started=false;
   let lastPaint=-1,lake=null,photo=null;
+  let pairedReveal = false;
   const lower=new T.Quaternion(),xAxis=new T.Vector3(1,0,0);
   const stable=()=>state==='Observing'||state==='Revealing'||state==='Resting';
   const active=()=>state!=='Idle';
@@ -28,8 +29,11 @@ export function createStargaze(e){
     if(!entry||entry.parentNode.hidden)return;
     const disabled=!valid('Tree',z);if(disabled!==entry.disabled)entry.disabled=disabled;
   }
-  function cancel(){
-    lake?.cancel();const s=stroke;stroke=null;if(s&&layer.hasPointerCapture(s.id))layer.releasePointerCapture(s.id);
+  function cancel(event) {
+    lake?.cancel(event);
+    const s = stroke;
+    stroke = null;
+    if (s && layer.hasPointerCapture(s.id)) layer.releasePointerCapture(s.id);
   }
   function ui(){
     layer.classList.remove('is-over');layer.hidden=!active();wake.disabled=e.paused||state==='Entering'||state==='Returning';
@@ -57,6 +61,7 @@ export function createStargaze(e){
     for(const el of [document.getElementById('cabin-bar'),document.getElementById('note-stage')])if(el)el.inert=true;
     ui();focus(layer);if(direct&&e.atLake)lake?.open(true);
     if(direct&&e.atShore&&e.params.get('view')==='together'&&lake?.pair(true)){
+      pairedReveal = true;
       full=true;age=3.55;state='Revealing';ui();
     }
     if(direct&&e.atShore&&e.params.get('view')==='snow'){
@@ -65,6 +70,7 @@ export function createStargaze(e){
     if(!direct)e.requestRender();
   }
   function finish(){
+    pairedReveal = false;
     cancel();lake?.reset();sky?.dispose();sky=null;
     if(!dead)e.interaction.applyTourTarget(receipt.view,true);
     if(source==='Tree'){e.snow.shelter(0);e.tree.setAway(false);e.ground.setAway(false);}
@@ -92,6 +98,7 @@ export function createStargaze(e){
     if(e.paused||document.hidden||e.sleeping)return;
     if(lake?.canPlay){
       if(!lake.pair())return;
+      pairedReveal = true;
       cancel();state='Observing';age=-10;full=false;focus(layer);
       if(e.reducedMotion)reveal();else ui();
     }else if(state==='Observing'||state==='Resting')reveal();
@@ -104,8 +111,18 @@ export function createStargaze(e){
   function step(dt){
     if(!active())return;
     lake?.step(dt);
+    if (pairedReveal && !lake?.cue?.paired) {
+      pairedReveal = false;
+      full = false;
+      age = e.reducedMotion || age < 3.28 ? -10 : Math.max(3.91, age);
+      state = 'Observing';
+      ui();
+    }
+    if (state === 'Observing' && age >= 0) {
+      age += dt * 2.2;
+      if (e.reducedMotion || age >= 7) age = -10;
+    }
     if(lake?.cue?.fire&&lake.canPlay&&!e.paused)reveal(false);
-    if(lake?.canPlay&&full&&!lake.cue.paired&&!e.reducedMotion&&lake.cue.time>0&&e.params.get('view')==='together')full=false;
     if(state==='Returning'){
       progress=e.reducedMotion?0:Math.max(0,progress-dt/1.95);if(!progress)finish();
     }else if(state==='Entering'){
@@ -161,7 +178,10 @@ export function createStargaze(e){
     if(lake?.pan)cam.rotateY(-lake.pan*.041*cam.aspect);
     if(view){cam.rotateX(-.045*view);cam.rotateY(-.016*view*cam.aspect);}
     cam.updateMatrixWorld();
-    const strength=age<0?0:1-ease(age,3.91,6.95),title=ease(age,2.84,3.42)*(1-ease(age,4.61,6.66));
+    const strength = age < 0 ? 0 : 1 - ease(age, 3.91, 6.95);
+    // Dismiss the caption during the crouch, before the head rises through it.
+    const captionFade = state === 'Observing' ? ease(age, 3.91, 4.17) : ease(age, 4.61, 6.66);
+    const title = ease(age, 2.84, 3.42) * (1 - captionFade);
     const daylight=ease(t,.04,.76);
     e.evening.uniforms.uDusk.value.lerp(midnight,daylight);e.evening.uniforms.uTrail.value=-1;
     const glint=replyAt===null||e.reducedMotion?0:ease(e.time-replyAt,0,.55)*(1-ease(e.time-replyAt,.56,1.97));
@@ -210,7 +230,11 @@ export function createStargaze(e){
     if(e.photoEnabled)photo=createNightCamera(e,layer,on,()=>({state,age,source,progress,
       main:sky.eye.toArray(),cluster:sky.m45.toArray(),lake:lake?.snapshot()}));
     if(e.lakeEnabled)on(document,'pointerdown',ev=>{if(!ev.isPrimary&&active())cancel();},true);
-    on(back,'click',leave);on(wake,'click',trigger);on(window,'blur',cancel);on(window,'pagehide',cancel);
+    on(wake,'click',()=>{
+      if (lake?.phase === 'Lake' && !lake.inForest) lake.right();
+      else trigger();
+    });
+    on(back,'click',leave);on(window,'blur',cancel);on(window,'pagehide',cancel);
     on(layer,'pointerdown',ev=>{
       if(!ev.isPrimary||ev.button!==0||stroke){cancel();return;}
       if(ev.target!==layer||e.paused||document.hidden||e.sleeping)return;
@@ -239,7 +263,7 @@ export function createStargaze(e){
       if(ev.key==='ArrowRight'&&lake?.right())return;
       const code=ev.key.toLowerCase();
       if(lake?.canPlay&&code==='t'){trigger();return;}
-      if(lake?.canPlay&&['g','h','n'].includes(code)){lake.action(code);return;}
+      if(lake?.canPet&&['g','h','n'].includes(code)){lake.action(code);return;}
       if(code==='g'&&lake?.greet())return;
       if(ev.key==='Escape')leave();else if(ev.key==='Enter'){if(!lake?.key())trigger();}else if(ev.key===' '||ev.key.toLowerCase()==='p')e.togglePause();
     },true);

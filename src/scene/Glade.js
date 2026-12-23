@@ -12,17 +12,19 @@ export const glade = /* glsl */ `
     float h=hash(i+seed), gap=hash(i+17.1*seed);
     float thickets=smoothstep(.19,.66,stand+.33*gap);
     if(gap>.12+.86*thickets)return vec2(0.);
-    float tall=height*(.29+.83*h)*(.52+.64*stand);
+    float tall=height*(.31+.72*h)*(.55+.52*stand);
     float t=(y-.009*(hash(i*3.+seed)-.45))/tall;
     if(t>1.08||t<-.32)return vec2(0.);
-    float offset=(hash(i+3.77*seed)-.5)*.41;
-    float side=fract(f)-.5-offset+.05*t*(gap-.5);
+    float offset=(hash(i+3.77*seed)-.5)*.26;
+    float side=fract(f)-.5-offset+.19*t*(gap-.5);
+    float width=hash(i+seed*5.6);
     float rough=noise(t*31.+i*13.+side*4.);
-    float tier=fract(t*(6.+floor(h*7.))+.22*rough+.85*abs(side)+gap);
-    float radius=(.22+.26*hash(i+seed*5.6))*pow(max(0.,1.-t),.85);
-    float reach=min(.485-abs(offset),.012+radius*(.61+.46*tier+.22*rough));
+    float tiers=t*(6.+floor(h*7.))+.86*abs(side)+.35*rough+gap;
+    float tier=fract(tiers+.27*side+gap*.55*sign(side));
+    float radius=(.28+.14*width+.088*h)*pow(max(0.,1.-t),.64+.36*gap);
+    float reach=min(.491-abs(offset),.012+radius*(.47+.38*tier+.39*rough));
     float coverage=softBelow(abs(side),reach,max(.018,aa*density*.76))*smoothstep(-.30,.08,t)*softBelow(t,1.,.05);
-    float snow=smoothstep(.63,.98,tier)*(.28+.6*rough)*softBelow(side,.06,.24);
+    float snow=smoothstep(.59,.95,tier)*(.26+.68*rough)*softBelow(side,.06,.24);
     return vec2(coverage,coverage*snow);
   }
   float snowBox(vec2 p,vec2 halfSize,float aa){
@@ -59,7 +61,7 @@ export const glade = /* glsl */ `
       if(sy>0. && sy<1.22){
         float driftX=.14*sy+.058*sin(sy*4.5-uShore.z*.55)+.030*sin(sy*9.0-uShore.z*.92);
         float wSmoke=.058+.195*sy;
-        float plume=exp(-pow((p.x-.045-driftX)/wSmoke,2.))*smoothstep(0.,.09,sy)*(1.-smoothstep(.35,1.18,sy));
+        float plume=exp(-pow(abs(p.x-.045-driftX)/wSmoke,2.))*smoothstep(0.,.09,sy)*(1.-smoothstep(.35,1.18,sy));
         float wisp=.58+.42*noise(sy*6.5-uShore.z*.38+(p.x-.045)*5.);
         vec3 smokeCol=mix(vec3(.30,.36,.46),vec3(.22,.30,.42),moon);
         snow=mix(snow,smokeCol,plume*wisp*lamp*.44);
@@ -68,9 +70,16 @@ export const glade = /* glsl */ `
     vec2 w=p-vec2(-.162,.156);
     float recess=snowBox(w,vec2(.121,.114),aa);
     float glass=snowBox(w,vec2(.095,.082),aa);
-    float mullion=1.-.5*softBelow(abs(w.x+.012),.009,aa);
+    float mullion=1.-.61*softBelow(min(abs(w.x+.012),abs(w.y-.023)),.010,aa);
     snow=mix(snow,wood*.34,recess);
     vec3 ember=vec3(1.0,.466,.162)*lamp;
+    if(uShore.w>0.) {
+      float flicker=.97+.03*noise(uShore.z*2.6);
+      ember*=mix(1.,flicker,uShore.w);
+      vec2 sidePane=p-vec2(.239,.156);
+      float pane=snowBox(sidePane,vec2(.038,.061),aa);
+      snow+=ember*uShore.w*(.33+.47*uApproach)*pane;
+    }
     snow+=ember*(1.6*glass*mullion+.18*exp(-dot(w,w)*22.)*wall);
     vec2 pool=vec2((w.x-.31*p.y)*2.85,(p.y+.094+.023*sin(w.x*10.))*8.9);
     float bank=.009*sin(19.*p.x)+.034*smoothstep(-.15,.55,p.x)+.012;
@@ -78,6 +87,11 @@ export const glade = /* glsl */ `
     float mound=softBelow(p.y,bank,.024)*smoothstep(-.33,-.02,p.y)*softBelow(abs(p.x),.68,.26);
     snow=mix(snow,driftSnow,.84*mound);
     snow+=ember*.21*exp(-dot(pool,pool))*softBelow(p.y,.01,.04);
+    if(uApproach>0.){
+      vec2 spill=vec2((w.x-.47*p.y)*1.67,(p.y+.104)*6.3);
+      float warmth=.36*exp(-dot(w,w)*11.)+.37*exp(-dot(spill,spill));
+      snow+=ember*uApproach*warmth;
+    }
     return snow;
   }
 `;
@@ -85,7 +99,7 @@ export const glade = /* glsl */ `
 export function trees({forest,cabin}, journey) {
   return /* glsl */ `
     float shade=uDusk.y;
-    float size=${journey?'uHut.z':'clamp(.050-.013*portrait,24./uCssHeight,max(.054,24./uCssHeight))'};
+    float size=uHouseZoom*${journey?'uHut.z':'clamp(.050-.013*portrait,24./uCssHeight,max(.054,24./uCssHeight))'};
     float home=${journey?'uHut.x':'-uAspect*mix(.257,.398,portrait)'};
     float fromHome=midX-home;
     float slope=horizon+woodline(midX);
@@ -115,6 +129,10 @@ export function trees({forest,cabin}, journey) {
     vec3 lineA=mix(vec3(.086,.128,.201),vec3(.016,.035,.069),shade);
     vec3 lineB=mix(vec3(.026,.048,.094),vec3(.006,.015,.036),shade);
     vec3 lineC=mix(vec3(.008,.018,.042),vec3(.002,.006,.017),shade);
+    float hazeDepth=uShore.w*shade*exp(-max(0.,uv.y-bed)*12.);
+    lineA+=vec3(.023,.043,.071)*hazeDepth;
+    lineB+=vec3(.010,.022,.036)*hazeDepth;
+    lineC+=vec3(.004,.007,.013)*hazeDepth;
     float quiet=.5+.5*access;
     mountain=mix(mountain,lineA+.047*farPine.y,farPine.x*quiet*.75);
     ${forest?`
@@ -125,9 +143,9 @@ export function trees({forest,cabin}, journey) {
       float mask=exp(-pow(abs(zGap-.059)*22.,2.))*smoothstep(.003,.032,zGap);
       float ray=.68*exp(-pow(abs(path-.015)*54.,2.))+.31*exp(-pow(abs(path+.016)*107.,2.))+.24*exp(-pow(abs(path-.049)*86.,2.));
       float dust=mask*(.42+.58*noise(13.*farX+17.))*(ray+.13*exp(-pow(abs(path)*18.,2.)));
-      mountain+=vec3(.047,.112,.143)*uSideLight*dust;
+      mountain+=vec3(.064,.131,.156)*uSideLight*dust;
     }`:''}
-    mountain=mix(mountain,lineB+.057*midPine.y,midPine.x*quiet);
+    mountain=mix(mountain,lineB+vec3(.064,.091,.124)*midPine.y,midPine.x*quiet);
     float clearing=exp(-pow(abs(uv.y-slope+.017)*62.,2.))*(.46+.54*noise(midX*14.));
     mountain+=mix(vec3(.027,.035,.045),vec3(.008,.014,.025),shade)*clearing;
     ${cabin?`
@@ -145,7 +163,9 @@ export function trees({forest,cabin}, journey) {
     float valleyBreath=.55+.45*noise(midX*6.2-uShore.z*.085+uv.y*9.);
     mountain=mix(mountain,ice*vec3(.92,1.04,1.12),(.24+.10*uLookUp)*vapour*valleyBreath);
     float echo=uEcho*exp(-pow(abs(uv.x-.372)*9.,2.))*closePine.y;
-    mountain=mix(mountain,lineC+vec3(.043,.057,.081)*closePine.y+vec3(.086,.043,.013)*echo,quiet*closePine.x*.98);
+    mountain=mix(mountain,lineC+vec3(.055,.087,.136)*closePine.y+vec3(.086,.043,.013)*echo,quiet*closePine.x*.98);
+    float forestMist=(1.-exp(-.33*hazeDepth))*vapour*valleyBreath;
+    mountain=mix(mountain,vec3(.072,.139,.207),forestMist);
     mountain=mix(mountain,ice,.15*exp(-pow(abs(uv.y-bed+.006)*53.,2.)));
   `;
 }

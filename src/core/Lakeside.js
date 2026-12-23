@@ -12,16 +12,47 @@ export function createLakeside(e,layer,back,wake,on,resetInput,refresh){
   function ui(stable){
     button.hidden=!known||!stable||phase!=='Sky';button.disabled=e.paused;
     layer.dataset.shore=phase;
-    if(phase!=='Sky')wake.hidden=true;
+    const enterForest = phase === 'Lake' && walk?.mode === 'Lake';
+    const pair = phase === 'Lake' && walk?.canPair;
+    if (phase !== 'Sky') wake.hidden = !stable || !(enterForest || pair);
+    if (enterForest || pair) {
+      wake.textContent = pair ? '一起看星' : '沿爪印走';
+      wake.setAttribute('aria-keyshortcuts', pair ? 'T' : 'ArrowRight');
+    } else wake.removeAttribute('aria-keyshortcuts');
     const inland=walk&&walk.mode!=='Lake';
-    back.lastChild.data=phase==='Sky'?'回去':inland?'回到湖边':'回到星空';
-    const shore=inland?'林间雪岸，按 Escape 回到湖边':'冬夜冰湖，按 Escape 回到星空'+(walk?'，右方向键沿爪印进入林间':'');
-    const greet=walk?.canGreet&&!e.paused;
-    const action=walk?.canPlay?'，G 招呼小金毛，H 抚摸，N 接雪，T 一起看星星':greet?'，按 G 和小金毛打招呼':'';
-    layer.setAttribute('aria-label',phase==='Sky'?skyName:shore+(water?.ripple?'，按 Enter 拨水':'')+action);
-    if(walk&&phase==='Lake')layer.setAttribute('aria-keyshortcuts',(inland?'':'ArrowRight ')+(walk.canPlay?'G H N T ':greet?'G ':'')+'Enter Escape');else layer.removeAttribute('aria-keyshortcuts');
+    walk?.syncTrail();
+    back.lastChild.data=phase==='Sky'?'回去':walk?.onTrail?'回到雪岸':inland?'回到湖边':'回到星空';
+    if (walk?.onTrail) {
+      const waiting = walk.trailState === 'Wait';
+      const companion = walk.canPet && !e.paused;
+      const proceed = waiting && !e.paused;
+      layer.setAttribute('aria-label', '林间雪径' + (companion ? '，G 招呼小金毛，H 抚摸' : '') +
+        (proceed ? '，右方向键继续' : '') + '，Escape 回到雪岸');
+      layer.setAttribute('aria-keyshortcuts', (companion ? 'G H ' : '') + (proceed ? 'ArrowRight ' : '') + 'Escape');
+      return;
+    }
+    const canWalk = enterForest && !e.paused;
+    const canPlay = walk?.canPlay && !e.paused;
+    const greet = walk?.canGreet && !e.paused;
+    const ripple = water?.ripple && !e.paused;
+    const shore = inland ? '林间雪岸，按 Escape 回到湖边' : '冬夜冰湖，按 Escape 回到星空';
+    const palm = e.reducedMotion ? '' : '，抬爪时再按 G 击掌';
+    const action = canPlay
+      ? '，G 招呼小金毛' + palm + '，H 抚摸，N 接雪，T 一起看星星'
+      : greet ? '，按 G 和小金毛打招呼' : '';
+    const hint = shore + (canWalk ? '，右方向键沿爪印进入林间' : '') + (ripple ? '，按 Enter 拨水' : '') + action;
+    layer.setAttribute('aria-label', phase === 'Sky' ? skyName : hint);
+    if (phase === 'Lake') {
+      const shortcuts = (canWalk ? 'ArrowRight ' : '') + (canPlay ? 'G H N T ' : greet ? 'G ' : '');
+      layer.setAttribute('aria-keyshortcuts', shortcuts + (ripple ? 'Enter ' : '') + 'Escape');
+    } else layer.removeAttribute('aria-keyshortcuts');
   }
-  function cancel(){walk?.cancel();const p=contact;contact=null;if(p&&layer.hasPointerCapture(p.id))layer.releasePointerCapture(p.id);}
+  function cancel(event) {
+    walk?.cancel(event);
+    const p = contact;
+    contact = null;
+    if (p && layer.hasPointerCapture(p.id)) layer.releasePointerCapture(p.id);
+  }
   function open(direct=false){
     if(!direct&&(!known||e.paused||phase!=='Sky'||button.hidden))return;
     resetInput();const start=performance.now();water=createIceLake(e,response);initMs=performance.now()-start;
@@ -34,7 +65,10 @@ export function createLakeside(e,layer,back,wake,on,resetInput,refresh){
   }
   function landed(){reset(false);refresh();focus(e.paused?layer:button);}
   function leave(){
-    if(walk?.leave())return true;
+    if (walk?.leave()) {
+      resetInput();
+      return true;
+    }
     if(phase==='Sky')return false;
     resetInput();e.sound?.surface(true);phase='FromLake';refresh();focus(layer);
     if(e.paused||e.reducedMotion||!m){landed();if(e.paused)e.paintPausedReturn();}
@@ -44,6 +78,7 @@ export function createLakeside(e,layer,back,wake,on,resetInput,refresh){
     if(!water)return;
     water.advance(dt);
     walk?.step(dt);
+    if (phase === 'Lake' && walk?.canPlay && wake.hidden === walk.canPair) refresh();
     if(phase==='ToLake'){
       m=e.reducedMotion?1:Math.min(1,m+dt/2.26);
       if(m===1){phase='Lake';refresh();}
@@ -77,16 +112,18 @@ export function createLakeside(e,layer,back,wake,on,resetInput,refresh){
   on(button,'click',()=>open());
   return {open,ui,leave,step,route,drag,cancel,reset,
     get pan(){return walk?.pan||0;},get inForest(){return walk?.mode==='Forest';},
+    get onTrail(){return !!walk?.onTrail;},
     right(){return phase==='Lake'&&!contact&&walk?.right();},
     get canPlay(){return !!walk?.canPlay;},get cue(){return walk?.cue;},
     pair(direct=false){return !contact&&walk?.pair(direct);},
-    action(k){if(!contact&&!e.paused&&walk?.canPlay)walk.action(k);},
+    get canPet(){return !!walk?.canPet;},
+    action(k){if(!contact&&!e.paused&&(k==='n'?walk?.canPlay:walk?.canPet))walk.action(k);},
     greet(){if(phase!=='Lake'||contact||e.paused||!walk?.canGreet)return false;walk.listen();return true;},
     hover(ev){if(phase==='Lake'&&!contact)walk?.hover(ev);},
-    release(ev){if(!drag(ev))return false;cancel();return true;},
+    release(ev){if(!drag(ev))return false;cancel(ev);return true;},
     discover(){if(!known){known=true;refresh();}},
     paint(sky,z){if(water){water.update(this.amount,sky,z,this.pan,this.cue);walk?.paint(this.amount,sky.eye,sky.meteor);}},
-    key(){if(phase==='Lake'&&!e.paused&&!contact&&(!walk||['Forest','Lake'].includes(walk.mode))&&!walk?.snow(water.target.x,water.target.y)&&water.touch(water.target.x,water.target.y,true))walk?.listen();return phase!=='Sky';},
+    key(){if(walk?.onTrail)return true;if(phase==='Lake'&&!e.paused&&!contact&&(!walk||['Forest','Lake'].includes(walk.mode))&&!walk?.snow(water.target.x,water.target.y)&&water.touch(water.target.x,water.target.y,true))walk?.listen();return phase!=='Sky';},
     get phase(){return phase;},get amount(){return MathUtils.smootherstep(m,0,1);},get alive(){return water?.alive||!!walk?.ticking;},
     presented(){water?.presented();},
     snapshot(){return {phase,m,walk:walk?.snapshot(),...water?.snapshot()};},

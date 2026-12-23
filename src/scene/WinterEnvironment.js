@@ -8,7 +8,8 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
     uniforms: {
       ...evening?.uniforms,
       ...journey?.uniforms,
-      uSideLight:{value:0},uLookUp: {value:0},uEcho:{value:0},uShore:{value:new THREE.Vector4(0,-1,0,0)},
+      uHouseZoom: {value: 1},
+      uSideLight:{value:0},uApproach:{value:0},uLookUp: {value:0},uEcho:{value:0},uShore:{value:new THREE.Vector4(0,-1,0,0)},
       uCssHeight: {value: 1},
       uAspect: { value: 1 },
       uMoon: { value: 0 },
@@ -46,7 +47,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
       uniform float uWeight;
       uniform vec2 uContact;
       uniform float uGather;
-      uniform float uLookUp,uEcho,uSideLight;
+      uniform float uLookUp,uEcho,uSideLight,uApproach,uHouseZoom;
       uniform vec4 uShore;
       uniform float uHorizon;
       uniform float uHorizonGlow;
@@ -279,6 +280,14 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
           fog=mix(fog,vec3(.047,.080,.146),night);
           high=mix(high,vec3(.016,.033,.067)+vec3(.019,.033,.052)*faces+vec3(.072,.106,.154)*filigree,night);
           middle*=mix(vec3(1.),vec3(.215,.325,.47),night);
+          if (uShore.w > .001) {
+            float coast=uShore.w*night;
+            float facet=smoothstep(.22,.77,gullies+.21*faces);
+            float cornice=exp(-abs(uv.y-farHeight)*140.)*(.37+.63*facet);
+            high+=coast*(vec3(.023,.043,.074)*faces+vec3(.078,.122,.159)*(filigree+.46*cornice));
+            middle+=coast*vec3(.012,.022,.035)*(.52+.48*facet);
+            fog+=coast*vec3(.031,.062,.104);
+          }
           `:''}vec3 mountain=mix(fog,high,farMask);
           mountain=mix(mountain,middle,midMask);
           mountain=mix(mountain,vec3(.025,.047,.088),nearMask);
@@ -345,8 +354,10 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
 
   return {
     lookUp(value,echo=0){material.uniforms.uLookUp.value=value;material.uniforms.uEcho.value=echo;},
-    shore(lift=0,line=-1,time=0,t=0,pan=0,moon=0){
+    shore(lift=0,line=-1,time=0,t=0,pan=0,moon=0,approach=0,houseZoom=1){
       material.uniforms.uSideLight.value=moon;
+      material.uniforms.uApproach.value=approach;
+      material.uniforms.uHouseZoom.value=houseZoom;
       material.uniforms.uShore.value.set(lift,line,time,t);
       material.uniforms.uYaw.value=material.uniforms.uYaw.value*(1-t)+pan;
       return material.uniforms.uYaw.value;

@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {CONFIG} from '../config.js';
 import {lakeSpray} from './LakeSpray.js';
+import {coastFold} from './Aurora.js';
 
 const N=10, {clamp,lerp,smoothstep}=T.MathUtils;
 // One analytic shore shared by hit testing and rendering. Y is the fraction of
@@ -18,10 +19,11 @@ function rock(x,y,a,b,w,h){
 const vertexShader=`uniform float uLine;varying vec2 vLake;
 void main(){vLake=uv;gl_Position=vec4(2.*uv.x-1.,2.*uv.y*uLine-1.,0.,1.);}`;
 const fragmentShader=`
-uniform vec2 uSize,uStar,uCluster;uniform float uRoam,uShared;
+uniform vec2 uSize,uStar,uCluster;uniform float uRoam,uShared,uCurtain;
 uniform vec3 uLamp;uniform vec4 uWaves[${N}];
 uniform float uLine,uTime,uClock,uSurprise,uStill,uShore,uGlow,uWind,uStrength;
 varying vec2 vLake;
+${coastFold}
 float hash(vec2 p){vec3 h=fract(p.xyx*vec3(.1031,.11369,.13787));h+=dot(h,h.yzx+19.19);return fract((h.x+h.y)*h.z);}
 float noise(vec2 p){vec2 i=floor(p),a=fract(p);a=a*a*(3.-2.*a);return mix(mix(hash(i),hash(i+vec2(1,0)),a.x),mix(hash(i+vec2(0,1)),hash(i+1.),a.x),a.y);}
 float sq(float x){return x*x;}
@@ -70,7 +72,7 @@ void main(){
   float ripple=noise(flow*vec2(15.,157.)+vec2(time*.23,time*.38+tilt));
   float broken=noise(flow*vec2(47.,388.)+vec2(time*.21,1.7*ripple+time*.28));
   float dark=.86+.18*gust+.20*(ripple-.5)+.09*(broken-.5);
-  vec3 c=mix(vec3(.006,.013,.033),vec3(.023,.048,.080),.19+.50*depth+.21*tilt)*dark;
+  vec3 c=mix(vec3(.008,.022,.048),vec3(.036,.077,.118),.19+.50*depth+.21*tilt)*dark;
   float opacity=1.;
   if(uGlow>.5){
     // The existing mountain/forest pass is evaluated in reflected coordinates
@@ -83,6 +85,14 @@ void main(){
     c+=curtain*veil*(.38+.62*ripple)*smoothstep(0.,.39,depth);
     c+=vec3(.024,.049,.062)*pow(ripple,6.)*(.13+.87*wing);
     float jitter=(ripple-.5)*.035+(broken-.5)*.022;
+    if (uCurtain>.5 && openWater>.001) {
+      vec2 silk=coastFold(x+jitter+.026*wave,uTime,uWind);
+      float band=depth-(silk.y-.39)*1.56+.15*(ripple-.5)+.04*wave;
+      float weight=exp(-sq(band*4.))*(.25+.75*wing)*(1.-.48*x);
+      float glint=.24+.76*smoothstep(.39,.88,.59*ripple+.41*broken);
+      c+=mix(vec3(.009,.094,.072),vec3(.021,.035,.076),smoothstep(.0,.27,band))
+        *weight*glint*openWater*(1.+.32*uShared);
+    }
     float kick=uClock-uSurprise;
     float split=smoothstep(.0,.45,kick)*(1.-smoothstep(.67,2.12,kick))*(1.-uStill)*openWater;
     float ax=(x-uStar.x)*metric.x;
@@ -99,7 +109,20 @@ void main(){
     }
     float cx=(x-uCluster.x)*metric.x;
     float spark=exp(-sq((cx+.5*shift)/.040)-sq((y-uCluster.y)/.20))*smoothstep(.59,.87,broken)*ripple;
-    float lamp=exp(-sq(((x-uLamp.x)*metric.x+.48*jitter+.015*wave)/.012)-sq((y-uLamp.y)/.125))*uLamp.z;
+    float lx=(x-uLamp.x)*metric.x;
+    float ly=y-uLamp.y;
+    float lamp=exp(-sq((lx+.48*jitter+.015*wave)/.012)-sq(ly/.125))*uLamp.z;
+    // Narrow facets face the moon at the far shore. Nearer ripples stretch
+    // reflections sideways, breaking both light paths into small fragments.
+    float facing=smoothstep(.48,.92,.54*broken+.52*ripple);
+    float reach=.012+.044*depth+.018*force;
+    float fleck=facing*facing*openWater*(.48+.52*tilt);
+    float sunpath=exp(-sq((ax-.57*shift)/reach))*stripe*(1.-.72*split);
+    float firepath=exp(-sq((lx-.39*shift)/(.92*reach))-sq(ly/.228))*uLamp.z;
+    c+=vec3(.096,.043,.015)*exp(-sq(lx/.048)-sq(ly/.19))*uLamp.z*openWater*glints;
+    c+=vec3(.53,.276,.127)*fleck*(sunpath+firepath);
+    float frostLight=.17+.83*wing;
+    c+=vec3(.071,.156,.187)*fleck*frostLight*(.34+.66*veil);
     float caustic=rim*smoothstep(.25,.85,broken)*openWater;
     c+=curtain*veil*uShared*.45;
     c+=(vec3(.93,.355,.112)*ember*(1.+.52*uShared)+vec3(.125,.255,.43)*spark+vec3(.79,.327,.082)*lamp*glints)*openWater;
@@ -125,7 +148,7 @@ void main(){
   // Shore-ice lip catches shimmering pulse when active ripples lap the frozen edge
   float lipBand=exp(-abs(iceEdge-y)*135.);
   float waveLap=clamp(rim*.85+abs(wave)*.65+force*.45,0.,1.4);
-  glaze+=mix(vec3(.11,.24,.30),vec3(.42,.34,.22),exp(-sq((x-uStar.x)*metric.x/.12))*.55)*lipBand*(.16+waveLap*.95)*(.45+.55*frost);
+  glaze+=mix(vec3(.11,.24,.30),vec3(.42,.34,.22),exp(-sq((x-uStar.x)*metric.x/.12))*.55)*lipBand*(.13+waveLap*.66)*(.45+.55*frost);
   float iceSpark=step(.962,hash(floor(p*vec2(260.,190.))))*exp(-abs(iceEdge-y)*48.)*(.45+.55*sin(uTime*1.3+p.x*53.+p.y*37.));
   glaze+=vec3(.24,.36,.44)*iceSpark*(1.-uStill*.45);
   float drift=smoothstep(.015,.096,iceEdge-y+.038*(n-.5)+.02*(grain-.5)+.071*(relief-.5));
@@ -159,6 +182,7 @@ export function createIceLake(e,response){
   const pool=Array.from({length:N},()=>new T.Vector4(0,0,-9,0));
   const u={uTrip:{value:0},uSize:{value:new T.Vector2()},uStar:{value:new T.Vector2()},uCluster:{value:new T.Vector2()},uLamp:{value:new T.Vector3()},uLine:{value:0},uClock:{value:0},uTime:{value:0},uWind:{value:0},uWaves:{value:pool.map(w=>w.clone())},uSurprise:{value:-10},uStill:{value:0},uStrength:{value:0},uShore:{value:Number(shore)},uGlow:{value:Number(reflection)}};
   u.uRoam={value:0};u.uShared={value:0};
+  u.uCurtain={value:Number(e.params.get('veil')!=='off')};
   const material=new T.ShaderMaterial({uniforms:u,transparent:true,depthTest:false,depthWrite:false,vertexShader,fragmentShader});
   const mesh=new T.Mesh(new T.PlaneGeometry(2,2),material);mesh.frustumCulled=false;mesh.renderOrder=-890;e.scene.add(mesh);
   const spray=shore?lakeSpray(u):null;if(spray)e.scene.add(spray);
@@ -182,15 +206,18 @@ export function createIceLake(e,response){
     const final=lerp(.272,.235,vertical),lift=(final+.048-base)*k;
     line=Math.max(0,base+lift-.048)*smoothstep(k,0,.17);
     const moon=e.companion&&e.params.get('sideLight')!=='off'?smoothstep(k,.53,.98):0;
-    const yaw=e.environment.shore(lift,reflection?line:-1,e.time,k,pan*aspect*.122,moon);
+    const approach = cue?.trail ?? 0;
+    const viewYaw=(pan*.122-approach*.067)*aspect;
+    const houseZoom=1+.21*k+.31*approach;
+    const yaw=e.environment.shore(lift,reflection?line:-1,e.time,k,viewYaw,moon,approach,houseZoom);
     const hut=e.journey?.uniforms.uHut.value;
-    const size=hut?.z??Math.max(.05-.013*vertical,24/height);
+    const size=(hut?.z??Math.max(.05-.013*vertical,24/height))*houseZoom;
     const home=hut?.x??-aspect*lerp(.257,.398,vertical);
     const wx=.5+(home-.34*yaw-.162*size)/aspect;
     const wy=(hut?hut.y-.366:base-.02)+lift+.156*size;
     const light=e.evening.flags.cabin&&wx>0&&wx<1&&wy>line?smoothstep(Math.abs(wx-.5),.04,.22)*e.evening.uniforms.uDusk.value.w:0;
     project(sky.eye,u.uStar.value);project(sky.m45,u.uCluster.value);
-    u.uLamp.value.set(wx,clamp(1-(wy-line)/Math.max(.05,line)*.73,.63,.86),light);
+    u.uLamp.value.set(wx,clamp(1-(wy-line)/Math.max(.05,line)*.73,.63,.86),light*(1+.44*approach));
     target.set(sky.eye.x,height*(1-line*u.uStar.value.y));
     u.uSize.value.set(width,height);u.uLine.value=line;u.uTime.value=e.time;u.uWind.value=e.wind.state.sky;
     u.uClock.value=clock;u.uSurprise.value=flash;u.uStill.value=Number(e.reducedMotion);u.uStrength.value=smoothstep(k,.02,.25);
