@@ -13,6 +13,7 @@ const vs = `attribute vec3 binding, origin;
   uniform vec4 frame;
   uniform float uGroundSlope, uPant;
   varying vec3 hair, N, P;
+  varying vec2 coatUV;
   varying float tag, part, height;
   // All transforms have positive determinant. The cofactor matrix gives
   // inverse-transpose normals without a matrix inverse for each vertex.
@@ -39,6 +40,8 @@ const vs = `attribute vec3 binding, origin;
     hair = color;
     tag = kind;
     P = position;
+    coatUV = vec2(P.x+.39*P.z,P.y+.13*P.z);
+    if (int(part) == ${J.head}) coatUV.x *= 1.+.55*P.y;
     height = v.y + uGroundSlope * v.z;
     // Ease the shoulder and haunch normals into the adjoining rib cage.
     bool foreleg = int(part) == ${J.leftShoulder} || int(part) == ${J.rightShoulder};
@@ -50,21 +53,43 @@ const vs = `attribute vec3 binding, origin;
       n = mix(n,normalize(radial),.86*join);
       hair = mix(hair,vec3(1.,.69,.318),join);
     }
-    if (leg && uGroundSlope > 0. && p.y > -.15) {
+    bool back = int(part) == ${J.back};
+    if (back) coatUV = vec2(p.y+.31*p.x,p.z);
+    if ((back || (leg && p.y > -.21)) && uGroundSlope > .04) {
+      // Undo the bank's projection to sample one coat across the spine
+      // and moving legs. The upper leg and flank meet on this capsule.
       mat4 spine = joints[${J.back}];
-      vec3 axis = normalize(spine[1].xyz);
+      mat3 axes = mat3(spine);
       vec3 delta = v - spine[3].xyz;
-      vec3 outward = delta - axis * clamp(dot(delta,axis),-.34,.28);
-      float join = smoothstep(-.17,-.05,p.y) * smoothstep(.04,.21,uGroundSlope);
-      float along = dot(delta,axis);
-      float underside = dot(outward,normalize(spine[2].xyz));
-      vec3 flank = mix(vec3(.746,.319,.06),vec3(.948,.552,.153),.75*smoothstep(-.11,.24,-underside));
-      flank = mix(flank,vec3(1.,.849,.571),.59*smoothstep(.21,.54,along));
-      // The upper leg follows the light on the flank, including the
-      // shoulder slope at either end of the spine.
-      float slope = .48*smoothstep(.285,.51,abs(along))*sign(along);
-      n = mix(n,normalize(outward+axis*.26*slope),join);
+      delta.y += uGroundSlope * delta.z;
+      for (int i = 0; i < 3; i++) {
+        axes[i].y += uGroundSlope * axes[i].z;
+        axes[i] = normalize(axes[i]);
+      }
+      vec3 q = delta * axes;
+      vec3 radial = q - vec3(0.,clamp(q.y,-.32,.29),.015);
+      vec3 outward = axes * radial;
+      outward.z += uGroundSlope * outward.y;
+      float join = back ? smoothstep(-.19,-.075,q.z) : smoothstep(-.21,-.065,p.y);
+      join *= smoothstep(.04,.21,uGroundSlope);
+      vec3 flank = mix(vec3(.746,.319,.06),vec3(.948,.552,.153),.75*smoothstep(-.11,.24,-q.z));
+      flank = mix(flank,vec3(1.,.849,.571),.59*smoothstep(.21,.54,q.y));
+      n = mix(n,normalize(outward),join);
       hair = mix(hair,flank,join);
+      coatUV = mix(coatUV,vec2(q.y+.31*q.x,q.z),join);
+    }
+    bool frontPaw = int(part) == ${J.leftPaw} || int(part) == ${J.rightPaw};
+    bool hindPaw = int(part) == ${J.hindPaw} || int(part) == ${J.hindPaw+1};
+    if ((frontPaw || hindPaw) && kind < .5 && p.y > .022) {
+      int offset = frontPaw ? ${J.forearm-J.leftPaw} : ${J.hock-J.hindPaw};
+      mat4 shin = joints[int(part) + offset];
+      vec3 axis = normalize(shin[1].xyz);
+      vec3 ankle = shin[3].xyz - .1375 * shin[1].xyz;
+      vec3 relative = v - ankle;
+      vec3 radial = relative - axis * dot(relative,axis);
+      float join = smoothstep(.022,.084,p.y) * (1.-smoothstep(.071,.119,length(radial)));
+      n = mix(n,radial/max(.012,length(radial)),.91*join);
+      hair = mix(hair,vec3(1.,.847,.57),join);
     }
     N = normalize(n);
   }`;
@@ -75,6 +100,7 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint;
   uniform vec4 uLids;
   uniform vec2 uBrow;
   varying vec3 hair, N, P;
+  varying vec2 coatUV;
   varying float tag, part, height;
 
   float speckle(vec2 p){
@@ -88,10 +114,7 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint;
     return mix(mix(speckle(p),speckle(p+vec2(1.,0.)),f.x),
                mix(speckle(p+vec2(0.,1.)),speckle(p+1.),f.x), f.y);
   }
-  float fur(vec3 p) {
-    vec2 uv = vec2(p.x+.39*p.z,p.y+.13*p.z);
-    if (part > 2.5 && part < 3.5) uv.x *= 1.+.55*p.y;
-    if (int(part) == ${J.back}) uv = vec2(p.y+.31*p.x,p.z);
+  float fur(vec2 uv) {
     float wave = fleck(uv*12.);
     uv.x += .019*wave;
     vec2 lock = uv*vec2(57.,21.);
@@ -170,7 +193,7 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint;
       vec3 shade = vec3(.118,.087,.115) + vec3(.045,.07,.125)*bounce;
       vec3 light = mix(shade,vec3(.77,.667,.53),lit) + vec3(.084,.153,.286)*sky;
       light += vec3(.052,.024,.012)*uWarmSide*max(0.,-n.x);
-      c = hair * light * fur(P);
+      c = hair * light * fur(coatUV);
       c += vec3(.009,.017,.036)*bounce;
       if (tag > .5 || (part > .5 && part < 1.5)) {
         // A soft band along the falling ear and chest locks.
@@ -186,11 +209,11 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint;
       }
       if (part > 2.5 && part < 4.5) c += hair * vec3(.083,.071,.055) * (1.-lit);
       if (part >= ${J.leftShoulder}. && part < ${J.back}. && (part < ${J.tailRoot}. || part > ${J.tailTip}.)) {
-        c *= .72+.28*smoothstep(.03,.30,height);
+        c *= .83+.17*smoothstep(.015,.17,height);
       }
       c *= .83 + .17*smoothstep(.014,.36,n.z);
       c += vec3( .26,.43,.69)*rim;
-      c *= mix(.39,1.,smoothstep(-.014,.107,height));
+      c *= mix(.46,1.,smoothstep(-.012,.048,height));
       if (n.y > .58 && (part < 3.5 || tag > .5 || part >= ${J.tailRoot}.)) {
         float crown = part > 2.5 && part < 3.5 ? smoothstep(.09,.22,P.y) : 1.;
         float flake = speckle(P.xz*84. + P.y*14.);
@@ -408,6 +431,7 @@ export function createPuppy(e, prepared) {
     const gaitSway = pose?.sway ?? 0;
     const gaitBeat = trail ? 4*Math.PI*trail.phase : 0;
     const walking = (pose?.speed ?? 0) * stride;
+    const towardWindow = (m.windowHead ?? 0) * stride;
     if (trail) {
       unit = T.MathUtils.lerp(unit, trail.unit, stride);
       frame.lerp(trail.frame, stride);
@@ -557,7 +581,7 @@ export function createPuppy(e, prepared) {
     );
 
     if (trail) {
-      target.makeRotationY(pose.yaw + .67*trail.lookNeck);
+      target.makeRotationY(pose.yaw + .67*trail.lookNeck - .27*(m.windowNeck ?? 0));
       target.scale(size.set(.83,1.04,.85));
       target.setPosition(xyz.set(gaitSway,.76+pose.bob+.009*inhale,.37).applyMatrix4(root));
       blendJoint(J.neck,stride);
@@ -582,9 +606,9 @@ export function createPuppy(e, prepared) {
     if (trail) {
       const walkingGaze = T.MathUtils.lerp(pose.yaw, -1.30, .66);
       const waitingGaze = pose.yaw + 1.61;
-      const gaze = T.MathUtils.lerp(walkingGaze, waitingGaze, trail.look) + .18*(m.headX ?? 0);
+      const gaze = T.MathUtils.lerp(walkingGaze, waitingGaze, trail.look) + .26*(m.headX ?? 0) - .62*towardWindow;
       const pitch = -.085 + .045*pose.speed*Math.sin(gaitBeat-.6) + .012*inhale
-        + .036*petHead - .09*(m.headY ?? 0) - .04*attention;
+        + .036*petHead - .09*(m.headY ?? 0) - .04*attention + .11*towardWindow;
       const roll = -.09*trail.look - .15*(m.headX ?? 0) - .055*petHead - .11*attention;
       target.makeRotationFromEuler(rotation.set(pitch, gaze, roll, 'ZXY'));
       target.setPosition(xyz.set(gaitSway,.92+pose.bob+.009*inhale,.46).applyMatrix4(root));
@@ -634,12 +658,13 @@ export function createPuppy(e, prepared) {
     );
 
     const leadEyes = trail ? .32 * (trail.lookEye - trail.look) * stride : 0;
-    const eyeYaw = clamp(gazeYaw + leadEyes, -.36, .36);
+    const cabinGlance = .34 * (m.windowEye ?? 0) * stride - .19*towardWindow;
+    const eyeYaw = clamp(gazeYaw + leadEyes - cabinGlance, -.36, .36);
     const convergence = .055 + .145 * snowCrossEye;
     mat.uniforms.uGaze.value.set(
       eyeYaw * (eyeYaw > 0 ? .82 : 1) + convergence,
       eyeYaw * (eyeYaw < 0 ? .82 : 1) - convergence,
-      -gazePitch + .044
+      -gazePitch + .044 - .115*towardWindow
     );
     const follow = 0.085 * pulse(t, 1.67, 0.27) - 0.045 * pulse(t, 2.14, 0.21) + 0.048 * m.joy + 0.24 * m.ear + 0.075 * (m.lead - look) + 0.08 * meteorW;
 
@@ -647,7 +672,7 @@ export function createPuppy(e, prepared) {
       const sign = i * 2 - 1;
       const close = i === 0 ? closeL : closeR;
       const earDrop = i === 0 ? (m.earDropL ?? pet) : (m.earDropR ?? pet);
-      const earPerk = i === 0 ? (m.earPerkL ?? 0) : (m.earPerkR ?? 0);
+      const earPerk = i === 0 ? (m.earPerkL ?? 0) + .62*towardWindow : (m.earPerkR ?? 0);
       const earTipDrop = i === 0 ? (m.earTipDropL ?? earDrop) : (m.earTipDropR ?? earDrop);
       const earTipPerk = i === 0 ? (m.earTipPerkL ?? earPerk) : (m.earTipPerkR ?? earPerk);
       const earTwitch = i === 0 ? earTwitchL : earTwitchR;
@@ -809,6 +834,7 @@ export function createPuppy(e, prepared) {
         up, side,
         eye: eyeL.toArray(),
         eyeR: eyeR.toArray(),
+        gaze: mat.uniforms.uGaze.value.toArray(),
         nose: nose.toArray(),
         face: face.toArray(),
         tail: tail.toArray(),

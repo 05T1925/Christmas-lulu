@@ -130,6 +130,11 @@ export function companion(e) {
   let auto = false;
   const turnToPath = channel(6);
   const glanceToPath = channel(11);
+  const windowEye = channel(16);
+  const windowHead = channel(6);
+  const windowNeck = channel(4);
+  let waiting = 0;
+  let handAt = -20, handX = 0, handY = 0;
   let release = -20;
   let releasePose = {x: 0, y: 0, pet: 0};
   let hello = -20;
@@ -141,6 +146,7 @@ export function companion(e) {
   const quiet = () => e.reducedMotion;
 
   function interrupt() {
+    handAt = -20;
     lastTap = null;
     shared = -1;
     a.paired = false;
@@ -153,6 +159,7 @@ export function companion(e) {
   }
 
   function cancel(event) {
+    handAt = -20;
     // A normal tap is followed by implicit capture loss. Other interruptions
     // end the tap sequence even if the first finger has already lifted.
     if (contact || (event?.type !== 'pointerup' && event?.type !== 'lostpointercapture')) lastTap = null;
@@ -315,7 +322,20 @@ export function companion(e) {
     return true;
   }
 
-  function step(dt, age, pup, inland, pathFocus = 0) {
+  function followHand(x, y, pup) {
+    if (contact || quiet() || a.state !== 'Idle') return;
+    const dx = (x - pup.eye.x) / pup.unit;
+    const dy = (pup.eye.y - y) / pup.unit;
+    if (Math.hypot(dx,dy) > .58) {
+      handAt = -20;
+      return;
+    }
+    handAt = a.time;
+    handX = clamp(dx * 2.35, -1, 1);
+    handY = clamp(dy * 2.7, -1, 1);
+  }
+
+  function step(dt, age, pup, inland, pathFocus = 0, stopped = false) {
     const fixed = quiet();
     a.time += dt;
     const t = a.time;
@@ -376,6 +396,16 @@ export function companion(e) {
       ? (fixed ? (noticeAge < 0.7 ? 0.75 : 0) : gate(noticeAge, 0, 0.14, 0.65, 1.38))
       : 0;
 
+    const hover = !fixed && !c && !key && snow < 0 && shared < 0 && t - hello > 2.08
+      ? 1 - s(t - handAt, .66, 1.56) : 0;
+    // The cabin is to the left. Return to the player before the next glance.
+    const resting = stopped && !fixed && !c && !key && !hover && !noticeEnv && t - hello > 2.08;
+    waiting = resting ? waiting + dt : 0;
+    const glance = gate(waiting % 13.6, 3.1, 3.52, 4.68, 5.19);
+    a.windowEye = windowEye(glance, dt, fixed);
+    a.windowHead = windowHead(a.windowEye, dt, fixed);
+    a.windowNeck = windowNeck(a.windowHead, dt, fixed);
+
     // Immediate pointer gaze target even before petting commits (eyes always notice finger first!)
     const rawX = c
       ? clamp((c.x - pup.eye.x) / (0.34 * Math.max(1, pup.unit)), -1, 1)
@@ -385,7 +415,7 @@ export function companion(e) {
           ? releasePose.x
           : noticeEnv > 0.01
             ? noticeGoal.x
-            : 0;
+            : handX * hover;
     const rawY = c
       ? clamp((pup.eye.y - c.y) / (0.24 * Math.max(1, pup.unit)), -1, 1)
       : key
@@ -394,7 +424,7 @@ export function companion(e) {
           ? releasePose.y
           : noticeEnv > 0.01
             ? noticeGoal.y
-            : 0;
+            : handY * hover;
 
     // Eyes lead (0.08–0.16s)
     a.eyeX = lookX(rawX, dt, fixed);
@@ -439,7 +469,7 @@ export function companion(e) {
       ? strokeIntensity
       : lingerAmt > 0.01
         ? lingerAmt
-        : noticeEnv * 0.32;
+        : Math.max(noticeEnv * .32, hover * .31);
     a.petHead = petHeadCh(strokeIntensity, dt, fixed);
     a.headX = headXCh(rawX * headFollowGain, dt, fixed);
     a.headY = headYCh(rawY * headFollowGain - .72 * a.highFive, dt, fixed);
@@ -513,6 +543,7 @@ export function companion(e) {
     get canHighFive() { return canHighFive(); },
     highFive,
     noticeUser,
+    followHand,
     press,
     move,
     cancel,

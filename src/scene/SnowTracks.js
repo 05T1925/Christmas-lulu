@@ -6,7 +6,7 @@ export function createSnowTracks(e) {
   const geometry = new T.InstancedBufferGeometry();
   geometry.setIndex(plane.index);
   geometry.setAttribute('position',plane.attributes.position);
-  const instances = new T.InstancedBufferAttribute(new Float32Array((68 + 5) * 4), 4);
+  const instances = new T.InstancedBufferAttribute(new Float32Array((68 + 5 + 4) * 4), 4);
   geometry.setAttribute('mark',instances);
   const material = new T.ShaderMaterial({
     transparent:true, depthWrite:false, depthTest:false, side:T.BackSide,
@@ -20,10 +20,27 @@ export function createSnowTracks(e) {
       q=position.xy;
       vec2 pixel=frame.xy+(mark.xy+local)*frame.zw*vec2(1.,-.22);
       if(shadow>0.) pixel=contactFrame.xy+(mark.xy+local*vec2(1.,-.22))*contactFrame.zw;
+      if(shadow<0.) {
+        // Fresh powder lifts behind the toes, then settles into the impression.
+        float age=1.+shadow;
+        vec2 puff=vec2(.052+.121*age,-.024-.051*age)*q;
+        puff+=vec2(.064+.089*age,.19*age*(1.-age));
+        pixel=frame.xy+(mark.xy*vec2(1.,-.22)+puff)*frame.zw;
+      }
       gl_Position=vec4(pixel*2.-1.,0.,1.);
     }`,
     fragmentShader:`uniform float fade; varying vec2 q; varying float shadow;
     void main(){
+      if(shadow<0.) {
+        float age=1.+shadow;
+        vec2 p=q*vec2(1.,1.24);
+        float plume=exp(-3.7*dot(p,p));
+        vec2 flake=fract((q+vec2(.0,.65*age))*vec2(3.75,1.8))-.5;
+        float grains=1.-smoothstep(.018,.14,dot(flake,flake));
+        float alpha=plume*(.26+.48*grains)*smoothstep(0.,.12,age)*(1.-smoothstep(.22,.99,age));
+        gl_FragColor=vec4(.51,.68,.87,alpha*fade);
+        return;
+      }
       if(shadow>0.) {
         float weight=shadow>1. ? .43 : shadow;
         float penumbra=exp(-3.6*dot(q,q))*(1.-smoothstep(.72,1.,dot(q,q)));
@@ -57,7 +74,17 @@ export function createSnowTracks(e) {
       material.uniforms.fade.value=blend;
       let count=0;
       for (const {point,yaw} of prints) {
-        instances.setXYZW(count++,point.x-pose.point.x,point.z-pose.point.z,yaw,0);
+        const x=point.x-pose.point.x, z=point.z-pose.point.z;
+        instances.setXYZW(count++,x,z,yaw,0);
+      }
+      // A .69-phase window contains at most two diagonal pairs.
+      if (!e.reducedMotion && pose.speed > .06 && trail.state !== 'Return') {
+        for (let i = prints.length-1; i >= 0; i--) {
+          const {point,phase} = prints[i];
+          const age = (trail.phase-phase)/.69;
+          if (age >= 1) break;
+          instances.setXYZW(count++,point.x-pose.point.x,point.z-pose.point.z,0,age-1);
+        }
       }
       // Paw joints already include the camera shear. Remove only the foot lift
       // so the contact patch stays on the ground throughout the sit/stand blend.

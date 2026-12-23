@@ -218,7 +218,7 @@ export function createWalk(e, layer, refresh) {
   function step(dt) {
     const rising = trail?.state === 'Rise' && !e.reducedMotion;
     const pathFocus = rising ? 1 - MathUtils.smootherstep(trail.blend, .26, .78) : 0;
-    act?.step(dt, age, puppy, mode === 'Forest' && !trail, pathFocus);
+    act?.step(dt, age, puppy, mode === 'Forest' && !trail, pathFocus, stopped());
     if (trail) {
       const previous = trail.state;
       trail.step(dt, e.reducedMotion);
@@ -356,7 +356,9 @@ export function createWalk(e, layer, refresh) {
     hover(ev) {
       if (ev.pointerType !== 'mouse') return;
       const hot = mode === 'Lake' && !e.paused && bank.hit(ev.clientX, ev.clientY, false);
-      const greet = (this.canGreet || stopped()) && !e.paused && (puppy?.hit(ev.clientX, ev.clientY) || hitPaw(ev));
+      const interactive = (this.canGreet || stopped()) && !e.paused;
+      const greet = interactive && (puppy?.hit(ev.clientX, ev.clientY) || hitPaw(ev));
+      if (interactive && puppy && !ev.buttons) act?.followHand(ev.clientX,ev.clientY,puppy);
       bank.over(hot);
       layer.classList.toggle('is-track', !!(hot || greet));
     },
