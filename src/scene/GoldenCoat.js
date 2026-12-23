@@ -42,36 +42,36 @@ export const HY = -.022;
 
 // The eye and both lids sit on one convex surface, continuous with the
 // brow and the cheek. The eye radius is measured along the curved face.
-export const eyeX = .136, eyeY = .031;
+export const eyeX = .143, eyeY = .035;
 const skull = [
-  [-.222, 0, .102, .003, .004, 0],
-  [-.206, 0, .095, .104, .140, .052],
-  [-.188, 0, .072, .165, .194, .092],
-  [-.161, 0, .047, .237, .234, .119],
-  [-.114, 0, .019, .308, .262, .147],
-  [-.061, 0, .003, .332, .272, .133],
-  [-.010, 0, -.002, .333, .276, .062],
-  [ .040, 0, -.006, .324, .274, .016],
-  [ .099, 0, -.012, .312, .279, .002],
-  [ .164, 0, -.022, .295, .282, 0],
-  [ .228, 0, -.027, .260, .256, 0],
-  [ .276, 0, -.030, .197, .195, 0],
-  [ .303, 0, -.038, .102, .106, 0],
-  [ .314, 0, -.042, .002, .002, 0],
+  [-.235, 0, .095, .003, .004, 0],
+  [-.215, 0, .086, .119, .164, .046],
+  [-.188, 0, .063, .183, .212, .097],
+  [-.156, 0, .046, .266, .249, .124],
+  [-.115, 0, .024, .321, .266, .149],
+  [-.062, 0, .010, .349, .275, .135],
+  [-.005, 0, -.002, .348, .281, .064],
+  [ .046, 0, -.011, .334, .280, .022],
+  [ .104, 0, -.017, .329, .284, .002],
+  [ .165, 0, -.022, .308, .282, 0],
+  [ .223, 0, -.023, .264, .252, 0],
+  [ .266, 0, -.029, .198, .184, 0],
+  [ .291, 0, -.038, .098, .106, 0],
+  [ .297, 0, -.041, .002, .002, 0],
 ].map(([y,x,z,...r]) => [y+HY,x,z+HZ,...r]);
 
 function front(x, y, z, f, extra) {
   if (f <= 0) return z;
   const a = Math.abs(x), ly = y - HY;
-  const width = .064 + .118 * (1 - s(ly, -.128, .019));
+  const width = .069 + .106 * (1 - s(ly, -.124, .02));
   const muzzle = extra * Math.exp(-((a / width) ** 2.7));
   const socket = spot((a-eyeX)/.083, (ly-eyeY)/.067);
   const cornea = spot((a-eyeX)/.051, (ly-eyeY)/.041);
   const brow = spot((a-.127)/.086, (ly-.106)/.044);
-  const lip = spot((a-.076)/.062, (ly+.136)/.045);
+  const lip = spot((a-.068)/.067, (ly+.133)/.043);
   const cleft = spot(x/.022, (ly+.142)/.043);
   const cheek = spot((a-.217)/.092, (ly+.070)/.080);
-  return z + f * (muzzle - .025*socket + .034*cornea + .019*brow + .035*lip - .009*cleft + .043*cheek);
+  return z + f * (muzzle - .022*socket + .032*cornea + .024*brow + .043*lip - .012*cleft + .039*cheek);
 }
 
 function sample(rows, t) {
@@ -88,13 +88,13 @@ function sample(rows, t) {
 function faceColor(x, y, z) {
   const a = Math.abs(x), ly = y - HY;
   const face = s(z-HZ, .048, .204);
-  const bib = s(-ly + .061*spot(x/.166,0) - .023*s(a,.20,.28), .035, .095);
+  const bib = s(-ly + .05*spot(x/.167,0) + .022*spot((a-.089)/.055,(ly+.114)/.09), .04, .107);
   const blaze = spot(x / (.048 + .20*Math.max(0,-ly)), (ly - .028)/.154);
   const orbit = spot((a-eyeX)/.079, (ly-eyeY)/.067);
   return new T.Color(flax)
-    .lerp(new T.Color(honey), .63*s(ly,.05,.31) + .33*s(a,.218,.325))
-    .lerp(new T.Color(cream), face*Math.min(1,bib+.48*blaze))
-    .lerp(new T.Color(0xa35328), face*orbit*.76);
+    .lerp(new T.Color(honey), .44*s(ly,.03,.32) + .42*s(a,.195,.35))
+    .lerp(new T.Color(cream), face*Math.min(1,bib+.59*blaze))
+    .lerp(new T.Color(0xae5828), face*orbit*.68);
 }
 
 export function goldenGeometry() {
@@ -109,6 +109,13 @@ export function goldenGeometry() {
   const tint = new T.Color();
 
   function vertex(x, y, z, nx, ny, nz, color, j, k, skin) {
+    // Below the knee the two influences change from thigh/shin to shin/paw.
+    // Move into shin coordinates where the knee already has full weight.
+    if (skin?.ankle && y < skin.pivot[1]) {
+      j = skin.joint;
+      y -= skin.pivot[1];
+      skin = skin.ankle;
+    }
     pos.push(x, y, z);
     norm.push(nx, ny, nz);
     col.push(color.r, color.g, color.b);
@@ -129,7 +136,7 @@ export function goldenGeometry() {
     const head = j === J.head, ear = k === 1;
     const tail = j === J.tailRoot || j === J.tailMid;
     const chest = j === J.chest;
-    const density = ear ? .32 : chest || tail ? .24 : head ? .21 : .073;
+    const density = ear ? .36 : chest || tail ? .39 : head ? .24 : .073;
     for (let i = 0; i < p.count; i++) {
       if (rng() > density) continue;
       start.fromBufferAttribute(p, i);
@@ -141,21 +148,22 @@ export function goldenGeometry() {
       if (head) {
         const cheek = Math.abs(x) > .206 && y < .062 && y > -.201;
         if (cheek) {
-          flow.set(side*.86,-.72,-.23);
-          span *= 1.34;
+          flow.set(side*(.8+.23*curl),-.66,-.42);
+          span *= 1.17 + .56*spot((Math.abs(x)-.265)/.05,(y+.105)/.068);
         } else if (y > .14) {
-          flow.set(.42+.28*Math.sin(x*28), .56, -.73);
-          span *= 1+.56*spot((x+.05)/.105,(z-.054)/.088);
+          flow.set(.64+.21*Math.sin(x*27), .46, -.51);
+          span *= 1+1.64*spot((x+.057)/.11,(z-.066)/.098);
         } else continue;
       } else if (ear) {
         flow.set(curl,-1,.31+.16*Math.sin(29*y));
         span *= .66 + .34*s(-y,.12,.36);
       } else if (chest) {
-        if (y > .12 || normal.y < -.72) continue;
-        flow.set(.34*side+curl*.4,-1,.38);
+        if (y > .12 || normal.y < -.83) continue;
+        flow.set(.23*side+curl*.54,-1,.23);
+        span *= .47 + .58*s(z,.079,.315);
       } else if (tail) {
-        flow.set(.19*normal.x,.91,.51*normal.z+.33);
-        span *= .67;
+        flow.set(-.37*s(y,.098,.358),.96,.27*normal.z+.23+.43*curl);
+        span *= .54+.6*s(normal.z,-.48,.71);
       } else if (j === J.back) {
         flow.set(.12*normal.x,-.65,.83);
       } else {
@@ -167,17 +175,17 @@ export function goldenGeometry() {
       if (tangent.lengthSq()<.012) continue;
       tangent.normalize();
       flow.addScaledVector(normal,.37-flow.dot(normal)).normalize();
-      const width = span * rng.range(.11,.31);
+      const width = span * rng.range(.078, chest || tail ? .16 : .24);
       const a = kind.length;
       rootColor.fromArray(col, 3*(offset+i)).multiplyScalar(rng.range(.92,1.06));
       for (let row=0; row<3; row++) {
         const t = row*.5;
         const radius = row === 0 ? width : .69*width;
         tint.copy(rootColor).multiplyScalar(.95+.14*t);
-        bend.copy(normal).addScaledVector(flow,.14*t).normalize();
+        bend.copy(normal).addScaledVector(flow,.08*t).normalize();
         for (let edge=-1; edge<=1; edge+=2) {
           point.copy(start).addScaledVector(flow,t*span)
-            .addScaledVector(normal,span*(.13*t*(1-t)-.046))
+            .addScaledVector(normal,span*(.19*t*(1-t)-.06-.075*t*t))
             .addScaledVector(tangent,(row === 2 ? 0 : edge*radius)+t*t*span*curl*.59);
           vertex(point.x,point.y,point.z,bend.x,bend.y,bend.z,tint,j,k,skin);
           if (row === 2) break;
@@ -247,6 +255,36 @@ export function goldenGeometry() {
     append(g, j, c, k, 0);
   }
 
+  // The top curl shares the lighter tips and direction of the combed crown.
+  function forelock(root, middle, tip, width, depth, shade) {
+    const curve = new T.QuadraticBezierCurve3(...[root,middle,tip].map(p=>new T.Vector3(...p)));
+    const outward = new T.Vector3(0,1,.46).normalize();
+    const across = new T.Vector3(), along = new T.Vector3(), surface = new T.Vector3();
+    const color = new T.Color(shade);
+    const sides = 9, rings = 8;
+    for (let i=0; i<=rings; i++) {
+      const u = i / rings;
+      curve.getPoint(u,start);
+      curve.getTangent(u,along);
+      across.crossVectors(along,outward).normalize();
+      surface.crossVectors(across,along).normalize();
+      const radius = (.68 + .36*Math.sin(Math.PI*u)) * (1 - .99*s(u,.19,1));
+      for (let k=0; k<sides; k++) {
+        const angle = 2*Math.PI*k/sides;
+        const x = Math.sin(angle), z = Math.cos(angle);
+        point.copy(start).addScaledVector(across,x*width*radius).addScaledVector(surface,z*depth*radius);
+        normal.copy(outward).addScaledVector(across,.42*x).addScaledVector(surface,.46*z)
+          .addScaledVector(along,.18*u).normalize();
+        tint.copy(color).multiplyScalar(.93+.16*u+.035*z);
+        const a = kind.length;
+        vertex(point.x, point.y, point.z, normal.x, normal.y, normal.z, tint, J.head, 0);
+        if (!i) continue;
+        const b = k+1===sides ? a-sides+1 : a+1;
+        indices.push(a-sides,b-sides,a, b-sides,b,a);
+      }
+    }
+  }
+
   // 1. PELVIS & HINDQUARTERS (seated stably on snow shelf with integrated tucked haunch)
   section(
     J.pelvis,
@@ -298,7 +336,11 @@ export function goldenGeometry() {
         .lerp(new T.Color(flax), 0.48 * s(z, -0.12, 0.14))
         .lerp(new T.Color(cream), 0.62 * s(z, 0.04, 0.28))
         .multiplyScalar(1 - 0.14 * s(y, 0.06, 0.30)),
-    {sides:50, steps:4, down:.049}
+    {
+      sides: 54, steps: 5, down: .061,
+      warp: (x,y,z,f) => z + Math.max(0,f) * spot(x/.18,(y+.053)/.142)
+        * (.038 + .003*Math.sin(61*x + 1.2*Math.sin(22*y))),
+    }
   );
 
   // 3. NECK
@@ -309,7 +351,9 @@ export function goldenGeometry() {
       [-0.08, 0.008, 0.00, 0.238, 0.232],
       [0.02, 0.000, 0.012, 0.218, 0.214],
       [0.12, 0.000, 0.020, 0.200, 0.198],
-      [0.21, 0.000, 0.022, 0.158, 0.156],
+      [0.183, 0.000, 0.028, 0.175, 0.163],
+      [0.224, 0.000, 0.035, 0.118, 0.108],
+      [0.243, 0.000, 0.041, 0.004, 0.006],
     ],
     (x, y, z) =>
       new T.Color(honey)
@@ -321,6 +365,9 @@ export function goldenGeometry() {
 
   section(J.head, skull, faceColor, {sides:96, steps:6, warp:front, down:.022});
 
+  forelock([-.152,.203,.059],[-.064,.317,.062],[.058,.297,.037],.05,.022,0xe7a352);
+  forelock([-.099,.212,.139],[.004,.308,.112],[.098,.27,.068],.039,.020,0xf2b963);
+
   // Short rounded underjaw, tucked behind the two upper flews.
   section(J.jaw, [
     [-.064,0,.165,.004,.005], [-.053,0,.176,.063,.066],
@@ -328,12 +375,22 @@ export function goldenGeometry() {
     [.012,0,.158,.114,.143], [.044,0,.124,.063,.062],
   ], cream, {sides:36,steps:3,down:0});
 
+  // The tongue rests inside the jaw. Its tip rolls over the lower lip
+  // only after the mouth opens far enough to show the pink underside.
+  section(J.jaw, [
+    [-.041,0,.383,.002,.003],[-.038,0,.380,.015,.008],
+    [-.027,0,.375,.032,.013],[-.011,0,.366,.042,.016],
+    [.011,0,.353,.045,.027],[.025,0,.327,.039,.036],
+    [.032,0,.292,.023,.025],[.034,0,.272,.003,.003],
+  ],0xef8383,{sides:24,steps:3,k:5,down:0,
+    warp:(x,y,z,f)=>z-.006*spot(x/.008,(y+.006)/.024)*Math.max(0,f)});
+
   section(J.head, [
-    [-.119+HY,0,.408+HZ,.005,.008],[-.109+HY,0,.405+HZ,.035,.036],
-    [-.084+HY,0,.404+HZ,.067,.053],[-.055+HY,0,.395+HZ,.082,.064],
-    [-.032+HY,0,.385+HZ,.070,.054],[-.020+HY,0,.38+HZ,.052,.040],
-    [-.015+HY,0,.38+HZ,.003,.002],
-  ], 0x35242a, {
+    [-.118+HY,0,.425+HZ,.005,.008],[-.108+HY,0,.424+HZ,.043,.039],
+    [-.083+HY,0,.420+HZ,.074,.055],[-.055+HY,0,.411+HZ,.082,.062],
+    [-.034+HY,0,.397+HZ,.072,.058],[-.019+HY,0,.393+HZ,.047,.041],
+    [-.014+HY,0,.39+HZ,.003,.002],
+  ], 0x3a2527, {
     sides:44, steps:4, k:2, down:0,
     warp: (x, y, z, f) => z - Math.max(0,f) * (
       .016 * spot((Math.abs(x)-.054)/.018, (y-HY+.077)/.014) +
@@ -368,7 +425,7 @@ export function goldenGeometry() {
     const side = 2*i-1;
     const ear = J.leftEar + i;
     const paw = J.leftPaw + i;
-    oval(J.head, .048*side, -.073+HY, .435+HZ, .015, .008, .006, 0x130e17, 4, .24*side, .56*side);
+    oval(J.head, .05*side, -.073+HY, .454+HZ, .019, .011, .008, 0x0c070c, 4, .32*side, .61*side);
     // A high fold above the ear canal, a narrow waist and an uneven,
     // forward curling tip. Positions stay in the ear root's rest space.
     section(ear, [
@@ -392,37 +449,40 @@ export function goldenGeometry() {
       const upper = (front ? J.leftShoulder : J.thigh) + i;
       const lower = (front ? J.forearm : J.hock) + i;
       const width = front ? .116 : .137;
+      const ankle = {
+        joint: front ? paw : J.hindPaw + i,
+        pivot: [0,-.1375-.085,0],
+        weight: y => 1-s(y,-.173,-.068),
+      };
+      const foot = front ? [
+        [-.029,0,.019,.024,.032],[-.011,0,.025,.095,.115],
+        [.032,0,.018,.102,.119],[.068,0,.008,.089,.095],
+      ] : [
+        [-.016,0,.034,.041,.057],[-.003,0,.030,.078,.105],
+        [.033,0,.021,.088,.112],[.066,0,.012,.079,.090],
+      ];
       section(upper, [
-        [-.464,0,0,.007,.009],[-.425,0,0,.073,.075],[-.367,0,0,.071,.074],
+        ...foot.map(([y,...ring]) => [y+ankle.pivot[1]-.275,...ring]),
+        [-.397,0,.001,.073,.073],[-.352,0,0,.068,.071],
         [-.285,0,0,front ? .074 : .064,.070],[-.208,0,0,.078,.085],[-.130,0,0,.094,.102],
         [-.056,0,0,width,.13],[.071,-.023*side,0,width*1.08,front ? .134 : .163],
         [.155,-.057*side,0,width,.134],[.212,-.082*side,0,.058,.066],[.233,-.094*side,0,.005,.008],
       ],(x,y)=>new T.Color(cream).lerp(new T.Color(flax),s(y,-.4,-.12))
         .lerp(new T.Color(honey),(front ? .41 : .66)*s(y,-.1,.158)),{
-        sides:26,steps:3,down:.021,
-        skin:{joint:lower,pivot:[0,-.275,0],weight:y=>s(-y,.052,.226)},
+        sides:28,steps:3,down:.017,
+        skin:{joint:lower,pivot:[0,-.275,0],weight:y=>s(-y,.052,.226),ankle},
       });
     }
-    section(J.hindPaw+i, [
-      [-.016,0,.034,.041,.057],[-.003,0,.030,.078,.105],
-      [.038,0,.021,.088,.112],[.071,0,.004,.081,.088],
-      [.113,0,-.005,.062,.059],[.132,0,-.009,.027,.029],
-    ],cream,{sides:24,steps:3,down:.009});
 
-    section(paw, [
-      [-.029,0,.019,.024,.032],[-.011,0,.025,.098,.118],
-      [.036,0,.010,.108,.122],[.076,0,-.002,.095,.099],
-      [.123,0,-.011,.077,.072],[.148,0,-.014,.026,.032],
-    ],(x,y)=>new T.Color(cream).lerp(new T.Color(flax),s(y,.036,.16)),{sides:30,steps:3,down:.008});
     // The bottom of the front paw turns toward the viewer when offered.
     oval(paw,0,-.022,.011,.054,.014,.047,0x663837,4);
     for (const [tx, ty, tz, rx, ry, rz] of [
-      [-0.064, 0.022, 0.084, 0.034, 0.036, 0.048],
+      [-0.061, 0.021, 0.082, 0.034, 0.034, 0.048],
       [-0.022, 0.026, 0.106, 0.037, 0.039, 0.052],
       [0.022, 0.026, 0.106, 0.037, 0.039, 0.052],
-      [0.064, 0.022, 0.084, 0.034, 0.036, 0.048],
+      [0.061, 0.021, 0.082, 0.034, 0.034, 0.048],
     ]) {
-      oval(paw,tx,ty,tz,rx,ry,rz,0xffe4b7,0,-.08*Math.sign(tx));
+      oval(paw,tx,ty,tz,rx,ry,rz,cream,0,-.08*Math.sign(tx));
       oval(paw,tx,-.014,tz,.016,.013,.022,0x945150,4,0,.13*Math.sign(tx));
     }
 
@@ -439,11 +499,13 @@ export function goldenGeometry() {
     [.128,.008,0,.099,.09],[.224,.005,0,.088,.08],
   ],honey,{sides:26,down:.053,skin:{joint:J.tailMid,pivot:[.008,.138,0],weight:y=>s(y,.047,.19)}});
   section(J.tailMid, [
-    [.027,0,0,.085,.078],[.082,-.002,0,.09,.08],
-    [.165,-.01,0,.084,.074],[.238,-.028,0,.068,.06],
-    [.31,-.045,0,.061,.059],[.365,-.077,0,.039,.04],[.402,-.12,0,.003,.004],
-  ], (x,y)=>new T.Color(honey).lerp(new T.Color(cream),s(y,.1,.38)),{
-    sides:26,down:.071,skin:{joint:J.tailTip,pivot:[-.006,.148,0],weight:y=>s(y,.09,.23)},
+    [.027,0,0,.085,.078],[.082,-.002,.004,.093,.089],
+    [.151,-.009,.017,.103,.112],[.234,-.024,.029,.096,.111],
+    [.303,-.048,.028,.069,.085],[.371,-.086,.021,.035,.044],[.417,-.139,.038,.003,.004],
+  ], (x,y,z)=>new T.Color(honey).lerp(new T.Color(cream),s(y+.35*z,.126,.411)),{
+    sides:30, steps:5, down:.077,
+    warp:(x,y,z,f)=>z+.008*f*Math.sin(x*65+y*26)*s(y,.055,.24),
+    skin:{joint:J.tailTip,pivot:[-.006,.148,0],weight:y=>s(y,.09,.23)},
   });
 
   const g = new T.BufferGeometry();

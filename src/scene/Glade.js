@@ -3,7 +3,6 @@
 export const glade = /* glsl */ `
   uniform vec4 uDusk;
   uniform float uFarView;
-  uniform float uCssHeight;
   float woodline(float x){return -.020+.016*noise(5.8*x+4.1)+.008*noise(13.7*x);}
   vec2 grove(float x,float y,float density,float height,float seed,float aa) {
     if(y<-.034 || y>1.6*height) return vec2(0.);
@@ -46,16 +45,21 @@ export const glade = /* glsl */ `
     float outline=softBelow(abs(p.x+.17),.337,aa)*smoothstep(.277-aa,.277+aa,p.y)*softBelow(p.y,gable,aa);
     snow=mix(snow,wood*.84,outline);
     // Oblique projection of the long roof plane.
-    float cut=softBelow(p.y,peak,aa)*smoothstep(flank-aa,flank+aa,p.y);
+    float mantle=flank+.033*(noise(p.x*11.)-.5);
+    float cut=softBelow(p.y,peak,aa)*smoothstep(mantle-aa,mantle+aa,p.y);
     float run=p.x-(peak-p.y)*1.05;
-    float roof=snowBox(vec2(run-.054,0.),vec2(.236,1.),aa)*cut;
+    float eaves=softBelow(abs(run-.054),.236,aa);
     vec3 ice=mix(vec3(.38,.46,.59),vec3(.115,.18,.285),moon);
-    snow=mix(snow,ice*(.7+.24*smoothstep(.26,.53,p.y)),roof);
+    float edge=softBelow(abs(p.y-mantle+.016),.035,aa);
+    snow=mix(snow,wood*.38,eaves*edge);
+    snow=mix(snow,ice*(.67+.39*smoothstep(.26,.53,p.y)+.12*noise(run*27.)),eaves*cut);
     float lip=softBelow(abs(p.y-gable),.033,aa)*softBelow(abs(p.x+.17),.362,aa);
     snow=mix(snow,ice*1.18,lip);
     // Small stone chimney & gentle moonlit hearth smoke curling softly in the winter breeze
     float chimney=snowBox(p-vec2(.045,.595),vec2(.055,.110),aa);
     snow=mix(snow,wood*.58,chimney);
+    float cap=snowBox(p-vec2(.045,.702),vec2(.070,.017),aa);
+    snow=mix(snow,ice*.94,cap);
     if(lamp>.08){
       float sy=p.y-.695;
       if(sy>0. && sy<1.22){
@@ -81,16 +85,21 @@ export const glade = /* glsl */ `
       snow+=ember*uShore.w*(.33+.47*uApproach)*pane;
     }
     snow+=ember*(1.6*glass*mullion+.18*exp(-dot(w,w)*22.)*wall);
-    vec2 pool=vec2((w.x-.31*p.y)*2.85,(p.y+.094+.023*sin(w.x*10.))*8.9);
     float bank=.009*sin(19.*p.x)+.034*smoothstep(-.15,.55,p.x)+.012;
     vec3 driftSnow=mix(vec3(.188,.239,.323),vec3(.035,.065,.115),moon);
-    float mound=softBelow(p.y,bank,.024)*smoothstep(-.33,-.02,p.y)*softBelow(abs(p.x),.68,.26);
-    snow=mix(snow,driftSnow,.84*mound);
-    snow+=ember*.21*exp(-dot(pool,pool))*softBelow(p.y,.01,.04);
-    if(uApproach>0.){
-      vec2 spill=vec2((w.x-.47*p.y)*1.67,(p.y+.104)*6.3);
-      float warmth=.36*exp(-dot(w,w)*11.)+.37*exp(-dot(spill,spill));
-      snow+=ember*uApproach*warmth;
+    float slope=p.y-bank;
+    float mound=softBelow(slope,0.,.024)*smoothstep(-.48,-.06,slope)*softBelow(abs(p.x),.88,.38);
+    float shelf=.74+.39*smoothstep(-.23,-.075,slope)+.16*noise(p.x*15.+slope*28.);
+    snow=mix(snow,driftSnow*shelf,.89*mound);
+    if(lamp>0.){
+      // The two panes throw longer patches onto uneven snow, broadening
+      // away from the wall. Only the scattered glow reaches across the sill.
+      float beam=(w.x+.72*max(0.,-slope))/(1.+1.72*max(0.,-slope));
+      float spill=snowBox(vec2(abs(beam)-.078,slope+.146),vec2(.055,.096),aa+.026);
+      vec2 pool=vec2(beam*4.3,(slope+.154)*6.8);
+      float glow=.13*exp(-dot(pool,pool))+.32*spill;
+      snow+=ember*(.77+uApproach)*glow*mound;
+      snow+=ember*uApproach*.28*exp(-dot(w,w)*11.);
     }
     return snow;
   }
@@ -135,6 +144,11 @@ export function trees({forest,cabin}, journey) {
     lineC+=vec3(.004,.007,.013)*hazeDepth;
     float quiet=.5+.5*access;
     mountain=mix(mountain,lineA+.047*farPine.y,farPine.x*quiet*.75);
+    // Pools of cold air lie behind the middle trees, following the valley floor.
+    float hollow=noise(midX*8.6+1.7);
+    float mistHeight=(uv.y-slope-.014-.023*hollow)*49.;
+    float veil=exp(-mistHeight*mistHeight)*smoothstep(.16,.73,hollow)*quiet;
+    mountain=mix(mountain,mix(vec3(.27,.31,.42),vec3(.090,.158,.239),shade),.36*veil);
     ${forest?`
     // One opening behind the middle pines. The existing trees below occlude it.
     if(mirror<=0. && uSideLight>.001){

@@ -26,7 +26,12 @@ const vs = `attribute vec3 binding, origin;
     part = binding.x;
     if (part == 3. && kind < .5) {
       float chin = (1.-smoothstep(-.232,-.174,p.y))*smoothstep(.22,.39,p.z);
-      p.y -= .028*uPant*chin;
+      p.y -= .047*uPant*chin;
+    } else if (kind > 4.5) {
+      float show = smoothstep(.29,.83,uPant);
+      p.z -= .205*(1.-show);
+      p.y += .045*(1.-show);
+      p.x *= .56+.44*show;
     }
     mat4 joint = joints[int(part)];
     vec3 v = (joint * vec4(p, 1.)).xyz;
@@ -41,7 +46,11 @@ const vs = `attribute vec3 binding, origin;
     tag = kind;
     P = position;
     coatUV = vec2(P.x+.39*P.z,P.y+.13*P.z);
-    if (int(part) == ${J.head}) coatUV.x *= 1.+.55*P.y;
+    if (int(part) == ${J.head}) {
+      // Radiate away from the bridge of the nose and curve over the brow.
+      float cheek = smoothstep(.124,.28,abs(P.x)) * (1.-smoothstep(-.133,.059,P.y));
+      coatUV.x = P.x * (1.+.48*P.y) + .095*P.z + .64*sign(P.x)*cheek*P.y;
+    }
     height = v.y + uGroundSlope * v.z;
     // Ease the shoulder and haunch normals into the adjoining rib cage.
     bool foreleg = int(part) == ${J.leftShoulder} || int(part) == ${J.rightShoulder};
@@ -55,7 +64,8 @@ const vs = `attribute vec3 binding, origin;
     }
     bool back = int(part) == ${J.back};
     if (back) coatUV = vec2(p.y+.31*p.x,p.z);
-    if ((back || (leg && p.y > -.21)) && uGroundSlope > .04) {
+    bool torso = int(part) == ${J.chest} || int(part) == ${J.pelvis};
+    if ((back || torso || (leg && p.y > -.19)) && uGroundSlope > .014) {
       // Undo the bank's projection to sample one coat across the spine
       // and moving legs. The upper leg and flank meet on this capsule.
       mat4 spine = joints[${J.back}];
@@ -70,31 +80,22 @@ const vs = `attribute vec3 binding, origin;
       vec3 radial = q - vec3(0.,clamp(q.y,-.32,.29),.015);
       vec3 outward = axes * radial;
       outward.z += uGroundSlope * outward.y;
-      float join = back ? smoothstep(-.19,-.075,q.z) : smoothstep(-.21,-.065,p.y);
-      join *= smoothstep(.04,.21,uGroundSlope);
+      float join = leg ? smoothstep(-.19,-.064,p.y) : 1.;
+      join *= smoothstep(.014,.055,uGroundSlope);
+      if (back) join *= 1.-smoothstep(.135,.22,uGroundSlope)*(1.-smoothstep(-.19,-.075,q.z));
       vec3 flank = mix(vec3(.746,.319,.06),vec3(.948,.552,.153),.75*smoothstep(-.11,.24,-q.z));
       flank = mix(flank,vec3(1.,.849,.571),.59*smoothstep(.21,.54,q.y));
       n = mix(n,normalize(outward),join);
       hair = mix(hair,flank,join);
       coatUV = mix(coatUV,vec2(q.y+.31*q.x,q.z),join);
     }
-    bool frontPaw = int(part) == ${J.leftPaw} || int(part) == ${J.rightPaw};
-    bool hindPaw = int(part) == ${J.hindPaw} || int(part) == ${J.hindPaw+1};
-    if ((frontPaw || hindPaw) && kind < .5 && p.y > .022) {
-      int offset = frontPaw ? ${J.forearm-J.leftPaw} : ${J.hock-J.hindPaw};
-      mat4 shin = joints[int(part) + offset];
-      vec3 axis = normalize(shin[1].xyz);
-      vec3 ankle = shin[3].xyz - .1375 * shin[1].xyz;
-      vec3 relative = v - ankle;
-      vec3 radial = relative - axis * dot(relative,axis);
-      float join = smoothstep(.022,.084,p.y) * (1.-smoothstep(.071,.119,length(radial)));
-      n = mix(n,radial/max(.012,length(radial)),.91*join);
-      hair = mix(hair,vec3(1.,.847,.57),join);
-    }
+    // Restore continuous brush coordinates across the knee's change of parent.
+    if (int(part) == ${J.forearm} || int(part) == ${J.forearm+1} ||
+        int(part) == ${J.hock} || int(part) == ${J.hock+1}) coatUV.y -= .275;
     N = normalize(n);
   }`;
 
-const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint;
+const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint, uGroundSlope;
   uniform float uPant;
   uniform vec3 uGaze;
   uniform vec4 uLids;
@@ -116,68 +117,75 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint;
   }
   float fur(vec2 uv) {
     float wave = fleck(uv*12.);
-    uv.x += .019*wave;
-    vec2 lock = uv*vec2(57.,21.);
-    float strands = fleck(lock*vec2(2.8,1.75))-.5;
+    uv.x += .031*wave;
+    vec2 lock = uv*vec2(64.,19.);
+    float strands = fleck(lock*vec2(2.75,1.33))-.5;
     float detail = 1.-smoothstep(.52,1.85,fwidth(lock.x));
-    return 1.+.105*(wave-.5)+.122*(fleck(lock)-.5)+.119*strands*detail;
+    return 1.+.126*(wave-.5)+.156*(fleck(lock)-.5)+.207*strands*detail;
   }
   // Both margins approach the same crease. The orbital patch follows the
   // curved skull around to its profile, even on a subpixel blink.
   vec3 eye(vec3 coat, vec3 n) {
     bool left = P.x < 0.;
     vec2 q = vec2(abs(P.x) - ${eyeX}, P.y - (${eyeY} + ${HY}));
-    float u = q.x / .065;
+    float u = q.x / .072;
     float arch = max(0.,1.-u*u);
     float brow = left ? uBrow.x : uBrow.y;
-    float browLine = q.y - (.086 + brow - .027*u*u - .008*u);
-    float browPatch = exp(-browLine*browLine*2610.-u*u*1.56);
-    coat = mix(coat, vec3(.77,.439,.156), .62*browPatch);
+    float browLine = q.y - (.092 + brow - .025*u*u - .017*u);
+    float browPatch = exp(-browLine*browLine*2140.-u*u*1.93);
+    coat = mix(coat, vec3(.936,.632,.276), .61*browPatch);
     float upper = left ? uLids.x : uLids.y;
     float lower = left ? uLids.z : uLids.w;
     float open = clamp((upper-lower)*.69,0.,1.);
-    float crease = (.004+.011*(1.-open))*arch - .0015*u;
-    float arc = sqrt(arch)*(.73+.27*arch);
-    float top = crease + .057*upper*arc;
-    float bottom = crease + .052*lower*arc;
-    float edge = max(max(q.y-top,bottom-q.y),abs(q.x)-.065);
+    float crease = (.003+.012*(1.-open))*arch + .004*u;
+    float arc = sqrt(arch)*(.67+.33*arch);
+    float top = crease + .061*upper*arc - .008*u*arch*open;
+    float bottom = crease + .058*lower*arc;
+    float edge = max(max(q.y-top,bottom-q.y),abs(q.x)-.072);
     float aa = clamp(.48*fwidth(edge),.0009,.0075);
-    float lash = .0035 + .004*smoothstep(-.009,.008,q.y-crease);
+    float lash = .002 + .005*smoothstep(-.009,.008,q.y-crease);
     float lashMask = 1.-smoothstep(lash-aa,lash+aa,edge);
-    vec3 c = mix(coat,vec3(.058,.019,.009),lashMask*(.42+.58*sqrt(arch)));
+    vec3 c = mix(coat,vec3(.048,.014,.009),lashMask*(.48+.52*sqrt(arch)));
     float aperture = (1.-smoothstep(-aa,aa,edge))*smoothstep(.015,.14,open);
     vec2 gaze = vec2(left ? uGaze.x : uGaze.y,uGaze.z);
-    vec2 uv = (vec2(left ? -q.x : q.x,q.y)-gaze*vec2(.052,.045))/.054;
+    vec2 uv = (vec2(left ? -q.x : q.x,q.y)-gaze*vec2(.051,.044))/.062;
     float r = length(uv);
-    float iris = smoothstep(.53,.63,r)*(1.-smoothstep(.89,1.035,r));
-    vec3 chestnut = mix(vec3(.272,.094,.016),vec3(.05,.014,.004),smoothstep(-.78,.18,uv.y));
-    vec3 color = mix(vec3(.006,.003,.006),chestnut,iris);
-    color += vec3(.033,.052,.087)*smoothstep(.01,.73,uv.y);
-    color *= .47+.53*smoothstep(0.,.019,top-q.y);
-    vec2 image = uv + gaze*.53 + n.xy*.26;
-    vec2 delta = image - mix(vec2(-.25,.312),vec2(-.36,.39),uStarGlint);
-    float d = length(delta*vec2(.87,1.13));
-    float feather = clamp(fwidth(d)*.47,.034,.19);
-    float glint = 1.-smoothstep(.142-feather,.142+feather,d);
-    float glimmer = exp(-91.*dot(image-vec2(.29,-.35),image-vec2(.29,-.35)));
-    color += smoothstep(.31,.83,open)*(glint*mix(vec3(1.,1.12,1.25),vec3(1.4,.8,.23),uStarGlint)+glimmer*vec3(.24,.16,.056));
+    float iris = smoothstep(.521,.637,r)*(1.-smoothstep(.873,1.02,r));
+    vec3 chestnut = mix(vec3(.445,.155,.033),vec3(.061,.016,.006),smoothstep(-.84,.31,uv.y));
+    vec3 color = mix(vec3(.009,.004,.007),chestnut,iris);
+    // A shaded crescent at the corner reveals the gaze at phone scale.
+    color += vec3(.169,.109,.071)*smoothstep(.99,1.24,r)*smoothstep(.48,.91,abs(u));
+    color += vec3(.026,.057,.106)*smoothstep(.08,.69,uv.y);
+    color *= .45+.55*smoothstep(0.,.028,top-q.y);
+    vec2 image = uv + gaze*.58 + n.xy*.21;
+    vec2 delta = image - mix(vec2(-.26,.297),vec2(-.34,.385),uStarGlint);
+    float d = length(delta*vec2(.87,1.11));
+    float feather = clamp(fwidth(d)*.46,.034,.19);
+    float glint = 1.-smoothstep(.151-feather,.151+feather,d);
+    // Soft sky above the iris, warm crescent along the wet lower lid.
+    float sky = image.y-.43+.34*image.x*image.x;
+    color += vec3(.032,.058,.092)*exp(-47.*sky*sky-3.2*image.x*image.x);
+    color += vec3(.153,.091,.043)*exp(-pow(abs(q.y-bottom-.004)*249.,2.)-2.6*u*u);
+    vec2 point = image-vec2(.27,-.29);
+    float glimmer = exp(-135.*dot(point,point));
+    float reflected = exp(-39.*pow(abs(r-.77),2.))*smoothstep(.25,.79,-uv.y);
+    color += vec3(.111,.061,.025)*reflected;
+    color += smoothstep(.31,.83,open)*(glint*mix(vec3(1.08,1.2,1.32),vec3(1.4,.8,.23),uStarGlint)+glimmer*vec3(.71,.56,.35));
     return mix(c,color,aperture);
   }
   vec3 muzzle(vec3 c) {
     float a = abs(P.x);
-    float ly = P.y + .022;
-    float smile = uSoftSmile * (P.x > 0. ? .024 : .019);
-    float lip = ly + .150 + .014*smoothstep(0.,.058,a) - (.017+smile)*smoothstep(.046,.125,a);
-    float width = max(.0015,fwidth(ly)*.64);
-    float gap = .025*uPant*(1.-smoothstep(.036,.118,a));
+    float ly = P.y - (${HY});
+    float side = smoothstep(.048,.16,a);
+    float smile = uSoftSmile * (P.x > 0. ? .033 : .026) + .013*uPant;
+    float lip = ly + .153 + .006*smoothstep(0.,.063,a) - (.009+smile)*side;
+    float width = min(.009,max(.0015,fwidth(ly)*.62));
+    float gap = .042*uPant*(1.-smoothstep(.024,.132,a));
     float mouth = 1.-smoothstep(.002,.005+width,max(lip,-lip-gap));
-    float cleft = (1.-smoothstep(.001,.003+width,a))*smoothstep(-.155,-.142,ly)*(1.-smoothstep(-.113,-.092,ly));
-    vec3 inside = vec3(.046,.011,.012);
-    vec2 tongue = vec2(P.x/.044,(lip+gap+.005)/.017);
-    float tip = (1.-smoothstep(.79,1.13,length(tongue))) * smoothstep(.006,.021,gap);
-    inside = mix(inside,vec3(.63,.151,.164)*(.78+.22*smoothstep(0.,.009,a)),tip);
-    float ink = max(mouth*(1.-smoothstep(.098,.141,a)),cleft)*smoothstep(.26,.39,P.z);
-    return mix(c,inside,ink*mix(.81,1.,uPant));
+    float cleft = (1.-smoothstep(.001,.003+width,a))*smoothstep(-.157,-.148,ly)*(1.-smoothstep(-.116,-.092,ly));
+    vec3 inside = mix(vec3(.026,.008,.01),vec3(.121,.022,.025),smoothstep(.005,.052,-lip));
+    float ink = max(mouth*(1.-smoothstep(.084,.141,a)),cleft)*smoothstep(.271,.353,P.z);
+    return mix(c,inside,ink*mix(.74,1.,uPant));
   }
   void main(){
     vec3 n = normalize(N);
@@ -200,12 +208,15 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint;
         float strand = n.y + .065*sin(28.*P.x + 6.*P.y) - .29;
         c += vec3(.045,.026,.012)*exp(-strand*strand*19.)*lit;
       }
-      if (part > 2.5 && part < 3.5) c = muzzle(c);
-      if (part < 2.5) c *= .87-.47*smoothstep(-.045,.197,P.y);
-      if (part < .5) c *= .57+.43*smoothstep(.01,.25,abs(P.x+.21));
+      if (part < 2.5) {
+        float shadow = .94-.43*smoothstep(-.045,.197,P.y);
+        if (part < .5) shadow *= .32+.68*smoothstep(.05,.29,abs(P.x+.21));
+        else if (part < 1.5) shadow *= .56+.44*smoothstep(-.236,-.103,P.y);
+        c *= mix(shadow,1.,smoothstep(.014,.055,uGroundSlope));
+      }
       if (part > 2.5 && part < 3.5) {
         float cheek = smoothstep(.166,.32,abs(P.x));
-        c *= 1.-.32*cheek*(1.-smoothstep(.09,.24,P.y));
+        c *= 1.-.24*cheek*(1.-smoothstep(.09,.24,P.y));
       }
       if (part > 2.5 && part < 4.5) c += hair * vec3(.083,.071,.055) * (1.-lit);
       if (part >= ${J.leftShoulder}. && part < ${J.back}. && (part < ${J.tailRoot}. || part > ${J.tailTip}.)) {
@@ -220,11 +231,16 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint;
         float frost = smoothstep(.94,.995,flake)*smoothstep(.58,.89,n.y)*uCoatSnow*crown;
         c = mix(c,vec3(.71,.82,.98),frost);
       }
-      if (part > 2.5 && part < 3.5 && P.z > .18) c = eye(c,n);
+      if (part > 2.5 && part < 3.5 && P.z > .18) {
+        c = muzzle(c);
+        c = eye(c,n);
+      }
     } else if (tag < 2.5) {
       vec3 h = normalize(vec3(-.33,.52,.91));
       float spec = max(0.,dot(n,h));
-      c = hair*(.43+.44*max(0.,key)) + vec3(.092,.108,.14)*pow(spec,24.) + vec3(.015,.023,.041)*sky;
+      float grain = fleck((P.xy+.43*P.z)*163.);
+      float wet = pow(spec,38.)*(.28+grain) + .51*pow(spec,166.);
+      c = hair*(.42+.44*max(0.,key)) + vec3(.13,.16,.22)*wet + vec3(.018,.027,.042)*sky;
     } else if (tag < 3.5) {
       float thread = (P.x + .34*P.z)*524.;
       float rib = cos(thread + .36*sin(P.y*228.))*(1.-smoothstep(1.,3.1,fwidth(thread)));
@@ -241,6 +257,10 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint;
         c = mix(c, vec3(.89,.62,.35), ice);
       }
       c += vec3(.08,.09,.16)*rim;
+    } else if (tag > 4.5) {
+      float groove = exp(-pow(abs(P.x)*145.,2.))*smoothstep(-.042,-.013,P.y);
+      c = hair*(.46+.31*key+.21*smoothstep(-.025,.014,-P.y))*(1.-.36*groove);
+      c += vec3(.102,.034,.039)*smoothstep(.11,.75,n.y);
     } else {
       c = hair*(part >= ${J.leftPaw}. ? .73 : .39);
     }
@@ -316,6 +336,7 @@ export function createPuppy(e, prepared) {
   const rotation = new T.Euler();
   const q = new T.Quaternion();
   const downAxis = new T.Vector3(0, -1, 0);
+  const legTurn = new T.Quaternion();
   const direction = new T.Vector3();
   const root = new T.Matrix4();
   const target = new T.Matrix4();
@@ -333,7 +354,7 @@ export function createPuppy(e, prepared) {
   function segment(id, a, b) {
     direction.subVectors(b, a);
     const length = direction.length();
-    q.setFromUnitVectors(downAxis, direction.normalize());
+    q.setFromUnitVectors(downAxis, direction.normalize()).multiply(legTurn);
     joints[id].compose(xyz.lerpVectors(a, b, .5), q, size.set(1, length / .275, 1));
   }
 
@@ -367,6 +388,10 @@ export function createPuppy(e, prepared) {
     }
     ankle.setFromMatrixPosition(joints[paw]);
     ankle.y += .085;
+    // Turn the entire leg around its long axis with the planted paw. This
+    // keeps the skin from twisting shut when the puppy turns into profile.
+    const foot = joints[paw].elements;
+    legTurn.setFromAxisAngle(downAxis, -Math.atan2(foot[8],foot[10]));
     segment((front ? J.leftShoulder : J.thigh) + i, upper, knee);
     segment((front ? J.forearm : J.hock) + i, knee, ankle);
   }
@@ -394,7 +419,7 @@ export function createPuppy(e, prepared) {
   const flakes = e.companion && e.params.get('snowcatch') !== 'off' ? noseSnow(e) : null;
 
   const regions = [
-    ['nose', J.head, 0, -.069 + HY, .449 + HZ, .100, .071],
+    ['nose', J.head, 0, -.069 + HY, .464 + HZ, .103, .073],
     ['forehead', J.head, 0, 0.125 + HY, 0.215 + HZ, 0.225, 0.155],
     ['cheekL', J.head, -0.152, -0.060 + HY, 0.180 + HZ, 0.135, 0.145],
     ['cheekR', J.head, 0.152, -0.060 + HY, 0.180 + HZ, 0.135, 0.145],
@@ -428,8 +453,9 @@ export function createPuppy(e, prepared) {
     frame.set(restX - travel * p, base - m.view * lowerBank(w, h), unit / w, unit / h);
     const stride = trail?.blend ?? 0;
     const pose = trail?.pose;
+    const stand = ease(stride,.018,.587);
     const gaitSway = pose?.sway ?? 0;
-    const gaitBeat = trail ? 4*Math.PI*trail.phase : 0;
+    const gaitBeat = pose?.beat ?? 0;
     const walking = (pose?.speed ?? 0) * stride;
     const towardWindow = (m.windowHead ?? 0) * stride;
     if (trail) {
@@ -546,7 +572,7 @@ export function createPuppy(e, prepared) {
     bind(
       J.chest, J.pelvis,
       -.21 + .010 * (m.bodyX ?? 0) + .025 * offer,
-      .197 + .009 * inhale + 0.016 * lookChest - 0.018 * low - 0.008 * petBody,
+      .229 + .009 * inhale + 0.016 * lookChest - 0.018 * low - 0.008 * petBody,
       0.18 + chestLean,
       chestPitch,
       chestYaw,
@@ -560,12 +586,12 @@ export function createPuppy(e, prepared) {
       const rise = .55 + pose.bob + .009*inhale;
       const lean = .035 * trail.prepare;
       joints[J.chest].elements[13] -= lean;
-      target.makeTranslation(gaitSway,rise,-.21).premultiply(root);
+      target.makeTranslation(gaitSway,rise+pose.hip,-.21).premultiply(root);
       target.scale(size.set(.44,.51,.56));
-      blendJoint(J.pelvis,ease(stride, 0, .88));
-      target.makeTranslation(gaitSway,rise+.032,.22).premultiply(root);
+      blendJoint(J.pelvis,stand);
+      target.makeTranslation(gaitSway,rise+.032+pose.shoulder,.22).premultiply(root);
       target.scale(size.set(.62,.72,.82));
-      blendJoint(J.chest,ease(stride, 0, .85));
+      blendJoint(J.chest,stand);
     }
 
     // 3. Neck
@@ -583,8 +609,8 @@ export function createPuppy(e, prepared) {
     if (trail) {
       target.makeRotationY(pose.yaw + .67*trail.lookNeck - .27*(m.windowNeck ?? 0));
       target.scale(size.set(.83,1.04,.85));
-      target.setPosition(xyz.set(gaitSway,.76+pose.bob+.009*inhale,.37).applyMatrix4(root));
-      blendJoint(J.neck,stride);
+      target.setPosition(xyz.set(gaitSway,.76+pose.bob+.65*pose.shoulder+.009*inhale,.409).applyMatrix4(root));
+      blendJoint(J.neck,T.MathUtils.lerp(stride,stand,.55));
     }
 
     const clothSwing = .075 * breeze + .12 * shake + .11 * walking * Math.sin(gaitBeat - .64);
@@ -596,7 +622,7 @@ export function createPuppy(e, prepared) {
     bind(
       J.head, J.neck,
       -0.010 + 0.015 * (m.headX ?? m.x) - 0.012 * look,
-      0.140 - 0.022 * low - 0.010 * sniff + 0.008 * attention + 0.012 * look + 0.009 * reach + 0.014 * (m.headY ?? m.y) - 0.012 * petHead,
+      0.156 - 0.022 * low - 0.010 * sniff + 0.008 * attention + 0.012 * look + 0.009 * reach + 0.014 * (m.headY ?? m.y) - 0.012 * petHead,
       0.028 + 0.028 * low + 0.018 * petHead + 0.016 * attention,
       headPitch,
       headYawLocal,
@@ -611,15 +637,17 @@ export function createPuppy(e, prepared) {
         + .036*petHead - .09*(m.headY ?? 0) - .04*attention + .11*towardWindow;
       const roll = -.09*trail.look - .15*(m.headX ?? 0) - .055*petHead - .11*attention;
       target.makeRotationFromEuler(rotation.set(pitch, gaze, roll, 'ZXY'));
-      target.setPosition(xyz.set(gaitSway,.92+pose.bob+.009*inhale,.46).applyMatrix4(root));
+      target.setPosition(xyz.set(gaitSway,.946+pose.bob+.009*inhale,.483).applyMatrix4(root));
       blendJoint(J.head,stride);
     }
 
+    joints[J.head].scale(size.set(1.09,1.105,1.04));
+
     // 5. Lower jaw
     const jawTuck = -0.055 * look;
-    const pant = quiet ? 0 : Math.max(offer, walking*.87) * (.88 + .12*Math.sin(7*t));
+    const pant = quiet ? 0 : Math.max(offer, .82*attention, walking*.82) * (.93 + .07*Math.sin(7*t));
     mat.uniforms.uPant.value = pant;
-    const jawRelax = .095*pant + .020*clamp((m.softSmile ?? 0) - .35, 0, 1);
+    const jawRelax = .184*pant + .020*clamp((m.softSmile ?? 0) - .35, 0, 1);
     bind(J.jaw, J.head, 0, -.162 + HY, .064 + HZ, jawTuck + jawRelax, 0, 0);
 
     // 6. Eyelids & Eyeballs (expressive awake almond aperture; glides smoothly closed on blink/pet)
@@ -641,7 +669,7 @@ export function createPuppy(e, prepared) {
       blinkPulse(m.snow - 0.012, 2.08),
       0.68 * Math.abs(shake)
     );
-    const squint = clamp(petEye * .86 + notice * .08, 0, 1);
+    const squint = clamp(petEye * .87 + notice * .06 + .086*attention, 0, 1);
     const alertLift = -0.12 * clamp(snowEyeFocus + 0.45 * attention + 0.35 * (m.lead * (1 - look)), 0, 1);
     const closeL = Math.max(baseBlinkL, squint);
     const closeR = Math.max(baseBlinkR, squint);
@@ -659,12 +687,19 @@ export function createPuppy(e, prepared) {
 
     const leadEyes = trail ? .32 * (trail.lookEye - trail.look) * stride : 0;
     const cabinGlance = .34 * (m.windowEye ?? 0) * stride - .19*towardWindow;
-    const eyeYaw = clamp(gazeYaw + leadEyes - cabinGlance, -.36, .36);
+    // Subtract the turn already made by the head. Keep the glance in the
+    // local eyelid frame when the puppy tips its head toward the hand.
+    const gazeRoll = Math.atan2(joints[J.head].elements[1], joints[J.head].elements[0]);
+    const horizontal = gazeYaw + leadEyes - cabinGlance - .118*(m.headX ?? 0)
+      + .079*(1-stride)*(1-look)*(1-attention);
+    const vertical = -gazePitch + .105 - .115*towardWindow - .07*(m.headY ?? 0);
+    const eyeYaw = clamp(horizontal*Math.cos(gazeRoll)+vertical*Math.sin(gazeRoll), -.37, .37);
+    const eyePitch = clamp(vertical*Math.cos(gazeRoll)-horizontal*Math.sin(gazeRoll), -.32, .32);
     const convergence = .055 + .145 * snowCrossEye;
     mat.uniforms.uGaze.value.set(
       eyeYaw * (eyeYaw > 0 ? .82 : 1) + convergence,
       eyeYaw * (eyeYaw < 0 ? .82 : 1) - convergence,
-      -gazePitch + .044 - .115*towardWindow
+      eyePitch
     );
     const follow = 0.085 * pulse(t, 1.67, 0.27) - 0.045 * pulse(t, 2.14, 0.21) + 0.048 * m.joy + 0.24 * m.ear + 0.075 * (m.lead - look) + 0.08 * meteorW;
 
@@ -677,12 +712,12 @@ export function createPuppy(e, prepared) {
       const earTipPerk = i === 0 ? (m.earTipPerkL ?? earPerk) : (m.earTipPerkR ?? earPerk);
       const earTwitch = i === 0 ? earTwitchL : earTwitchR;
 
-      const brow = .019*earPerk - .009*close + .011*snowEyeFocus + .007*earTwitch;
+      const brow = .024*earPerk - .016*close + .011*snowEyeFocus + .007*earTwitch - .008*sign*attention;
       mat.uniforms.uBrow.value.setComponent(i, brow);
       const seam = -.07 + .095 * petEye;
       const lids = mat.uniforms.uLids.value;
-      lids.setComponent(i, T.MathUtils.lerp(.77 - alertLift - .23*gazePitch, seam, close));
-      lids.setComponent(i+2, T.MathUtils.lerp(-.687 - .16*gazePitch, seam, close));
+      lids.setComponent(i, T.MathUtils.lerp(.796 - alertLift + .19*eyePitch, seam, close));
+      lids.setComponent(i+2, T.MathUtils.lerp(-.704 + .17*eyePitch + .055*attention, seam, close));
 
       // 2-Stage Ear: ear root responds first, ear tip follows with genuine soft secondary lag
       const earBasePitch = -.46 * headPitch + walking * .138 * Math.sin(gaitBeat - .83 + .21*i) + follow * 0.36 + 0.16 * earDrop - 0.15 * earPerk - 0.12 * earTwitch;
@@ -743,10 +778,12 @@ export function createPuppy(e, prepared) {
     if (trail) {
       target.makeRotationX(Math.PI/2);
       target.setPosition(gaitSway,.56+pose.bob+.009*inhale,0).premultiply(root);
-      blendJoint(J.back, ease(stride, .07, .81));
-      const tailSwing = .135*Math.sin(3.6*t) + .22*pose.speed*Math.sin(trail.phase*6.28) + wRoot;
+      // The spine fills the space between the shoulders and hips before
+      // the seated haunch tucks away.
+      blendJoint(J.back,ease(stride,0,.484));
+      const tailSwing = .135*Math.sin(3.6*t) + .22*pose.speed*Math.sin(.5*gaitBeat) + wRoot;
       target.makeRotationFromEuler(rotation.set(-1.14,pose.yaw+tailSwing,0,'YXZ'));
-      target.setPosition(xyz.set(gaitSway,.61+pose.bob,-.49).applyMatrix4(root));
+      target.setPosition(xyz.set(gaitSway,.61+pose.bob+pose.hip,-.49).applyMatrix4(root));
       blendJoint(J.tailRoot,stride);
     }
     // Derive both child poses from the blended root on every frame.
@@ -762,12 +799,12 @@ export function createPuppy(e, prepared) {
     if (stride > 0) {
       // The seated haunch fills the folded silhouette. Tuck it into the
       // standing spine after deriving the tail so it cannot break the flank.
-      joints[J.pelvis].scale(size.setScalar(1 - .34 * ease(stride, .24, .63)));
+      joints[J.pelvis].scale(size.setScalar(1 - .34 * stand));
       // Orthographic bank plane, shared with footprints and paw shadows.
       target.makeShear(0,0,0,0,0,-.22*stride);
       for (const joint of joints) joint.premultiply(target);
     }
-    project(nose, J.head, 0, -.033 + HY, .442 + HZ);
+    project(nose, J.head, 0, -.033 + HY, .457 + HZ);
     project(aim, J.head, -0.08, -0.168 + HY, 0.685 + HZ);
     project(eyeL, J.head, -eyeX, eyeY+HY, .25+HZ);
     project(eyeR, J.head, eyeX, eyeY+HY, .25+HZ);

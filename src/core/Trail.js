@@ -8,6 +8,8 @@ const path = new CatmullRomCurve3([
 path.arcLengthDivisions = 512;
 const cycles = 16;
 const halt = 10;
+const gatherBeats = 5;
+const gatherLength = (gatherBeats - 1) / 2;
 const feet = ['LF', 'RF', 'LH', 'RH'];
 const firstBeat = [2, 1, 1, 2];
 const up = new Vector3(0,1,0);
@@ -32,16 +34,19 @@ function contacts(i) {
   const steps = [{phase: 0, ...ground(0, i)}];
   for (const [from, to] of [[0,halt],[halt,cycles]]) {
     const lastBeat = 2 * (to - from) + 1;
-    for (let beat = firstBeat[i]; beat <= lastBeat; beat += 2) {
+    // The gathering step adds one beat. Push off with the opposite diagonal.
+    const first = from === 0 ? firstBeat[i] : 3 - firstBeat[i];
+    for (let beat = first; beat <= lastBeat; beat += 2) {
       const remaining = lastBeat - beat;
-      const spacing = remaining < 5 ? .4 : .5;
-      const touchdown = remaining < 5 ? to - remaining * spacing : from + beat * spacing;
+      const gathering = remaining < gatherBeats;
+      const spacing = gathering ? gatherLength / gatherBeats : .5;
+      const touchdown = gathering ? to - remaining * spacing : from + beat * spacing;
       const phase = touchdown - (i < 2 ? 0 : .05);
       const lift = phase - spacing * .85;
       const placement = remaining < 2 ? to : phase + .57 * spacing;
       const contact = ground(placement, i);
       const stride = contact.point.distanceTo(steps.at(-1).point);
-      const height = (i < 2 ? .073 : .061) * Math.min(1, stride / .39);
+      const height = (i < 2 ? .073 : .061) * Math.min(2 * spacing, stride / .39);
       steps.push({phase, lift, height, ...contact});
     }
   }
@@ -55,11 +60,17 @@ const events = tracks.flatMap((steps, i) => steps.slice(1).map(({phase, point, y
 export function gait(phase) {
   const {point, yaw} = position(phase);
   const speed = ease(Math.min(phase, Math.abs(phase-halt), cycles-phase), 0, .85);
-  const remaining = (phase < halt ? halt : cycles) - phase;
-  const beat = 2 * phase + Math.max(0, 1 - .5 * remaining);
-  // Extend at rest. Transfer weight to the next pair just after contact.
-  const bob = .083 - speed * (.017 + .013 * Math.cos(2 * Math.PI * (beat - .1)));
-  const sway = -.013 * speed * Math.sin(Math.PI * beat);
+  // One full turn per front contact, including both shorter gathering steps.
+  const gathered = MathUtils.clamp(1 - (halt - phase) / gatherLength, 0, 1)
+    + Math.max(0, 1 - (cycles - phase) / gatherLength);
+  const beat = 2 * Math.PI * (2 * phase + gathered);
+  // The hind paw lands slightly earlier, so the hip yields before the shoulder.
+  const load = beat - .2 * Math.PI;
+  const bob = .083 - speed * (.017 + .013 * Math.cos(load));
+  const transfer = speed * Math.sin(load);
+  const hip = .0045 * transfer;
+  const shoulder = -.0055 * transfer;
+  const sway = -.013 * speed * Math.sin(.5 * beat);
   const legs = tracks.map((steps, i) => {
     const next = steps.findIndex(step => step.phase > phase);
     const last = next < 0 ? steps.at(-1) : steps[next-1];
@@ -80,11 +91,10 @@ export function gait(phase) {
     const ankle = paw.clone().sub(point).applyAxisAngle(up,-yaw);
     ankle.y += .085;
     const front = i < 2;
-    const shoulder = front ? .348 : -.325;
     const upper = new Vector3(
       (i % 2 ? .15 : -.15) + sway,
-      (front ? .538 : .517) + bob,
-      lerp(shoulder, ankle.z, front ? .32 : .22)
+      (front ? .538 + shoulder : .517 + hip) + bob,
+      lerp(front ? .348 : -.325, ankle.z, front ? .32 : .22)
     );
     // Allow a little scapular descent on long steps while keeping a bend in
     // the limb. The world-space contact target stays fixed even on turns.
@@ -100,7 +110,7 @@ export function gait(phase) {
     const knee = upper.clone().lerp(ankle,.5).addScaledVector(bend,Math.sqrt(Math.max(0,segment**2-distance**2/4)));
     return {paw, yaw: pawYaw, pitch, upper, knee, ankle, swing, distance};
   });
-  return {point, yaw, legs, bob, sway, speed};
+  return {point, yaw, legs, bob, sway, speed, beat, shoulder, hip};
 }
 
 export function createTrail(generation) {

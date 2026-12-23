@@ -207,9 +207,13 @@ export function createStargaze(e){
       const offset=small?.29*e.width:shortH?Math.min(.21*e.width,.36*e.height):Math.min(.258*e.width,.455*e.height);
       const topSafe=small?Math.max(96,e.height*.155):shortH?Math.max(58,e.height*.20):Math.max(84,e.height*.16);
       const botSafe=small?e.height*.50:shortH?e.height*.31:e.height*.62;
+      // Leave the lower sky to the raised muzzle and crown. In landscape the
+      // Pleiades sit above them, so keep both lines clear of the cluster too.
+      const pairedLimit = small ? .30*e.height : Math.min(.26*e.height, sky.m45.y-52);
+      const bottom = T.MathUtils.lerp(botSafe, pairedLimit, ease(view,.16,.74));
       const rightSafe=e.width-Math.max(76,small?84:96);
       label.style.left=clamp(x+offset,76,rightSafe)+'px';
-      label.style.top=clamp(y+((small?-.088:shortH?-.18:-.025)-shore*(small?.006:shortH?.09:.068))*e.height,topSafe,Math.max(topSafe,botSafe))+'px';
+      label.style.top=clamp(y+((small?-.088:shortH?-.18:-.025)-shore*(small?.006:shortH?.09:.068))*e.height,topSafe,Math.max(topSafe,bottom))+'px';
     }else if(!label.hidden){label.hidden=true;label.textContent='';}
   }
   const midnight=new T.Vector4(1,1,1,1);

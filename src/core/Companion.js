@@ -136,7 +136,8 @@ export function companion(e) {
   let waiting = 0;
   let handAt = -20, handX = 0, handY = 0;
   let release = -20;
-  let releasePose = {x: 0, y: 0, pet: 0};
+  const neutral = {x: 0, y: 0, pet: 0, seek: 0};
+  let releasePose = neutral;
   let hello = -20;
   let fiveAt = -20;
   // Subtle light-tap notice state (replaces automatic full Greeting on tap)
@@ -147,6 +148,7 @@ export function companion(e) {
 
   function interrupt() {
     handAt = -20;
+    releasePose = neutral;
     lastTap = null;
     shared = -1;
     a.paired = false;
@@ -162,11 +164,10 @@ export function companion(e) {
     handAt = -20;
     // A normal tap is followed by implicit capture loss. Other interruptions
     // end the tap sequence even if the first finger has already lifted.
-    if (contact || (event?.type !== 'pointerup' && event?.type !== 'lostpointercapture')) lastTap = null;
-    if (contact) {
-      release = a.time;
-      // On explicit cancel/interrupt/blur/resize, release ownership immediately without lingering full performance
-      releasePose = {x: 0, y: 0, pet: 0};
+    if (contact || (event?.type !== 'pointerup' && event?.type !== 'lostpointercapture')) {
+      lastTap = null;
+      releasePose = neutral;
+      if (contact) release = a.time;
     }
     contact = null;
     keyUntil = -1;
@@ -203,6 +204,7 @@ export function companion(e) {
     // Do not disrupt active snowcatch or stargazing with a stray tap unless idle/notice
     if (snow >= 0 || shared >= 0) return;
     auto = true;
+    releasePose = neutral;
     noticeAt = a.time;
     noticeGoal = {
       x: clamp(xNorm, -1, 1),
@@ -296,10 +298,14 @@ export function companion(e) {
       release = a.time;
 
       if (wasCommitted) {
-        // Brief natural hold & settle inertia after petting — never launches Greeting on lift!
-        releasePose = {x: a.eyeX, y: a.eyeY, pet: a.pet * 0.72};
+        // Follow a gently withdrawn hand once. A quick flick or a release
+        // outside the face only settles the existing pose.
+        const seek = part && !quiet()
+          ? s(held, .52, 1.1) * s(c.soft, .18, .52) * (1 - s(c.speedAvg, 2.25, 5.25))
+          : 0;
+        releasePose = {x: a.eyeX, y: a.eyeY, pet: a.pet * .72, seek};
       } else {
-        releasePose = {x: 0, y: 0, pet: 0};
+        releasePose = neutral;
         const previous = lastTap;
         lastTap = null;
         if (c.travel < 8 && held < .31 && part) {
@@ -381,7 +387,10 @@ export function companion(e) {
     const held = c ? t - c.start : 0;
     const key = t < keyUntil;
     const pressing = !!c?.over && (c.travel >= 6 || held > 0.17);
-    const lingerAmt = !pressing && !key && !fixed ? (1 - s(t - release, 0.04, 0.42)) * releasePose.pet : 0;
+    const released = !c && !key && !fixed;
+    const lingerAmt = released ? (1 - s(t - release, .04, .42)) * releasePose.pet : 0;
+    const seek = released ? releasePose.seek * gate(t - release, .06, .31, .46, .88) : 0;
+    const tracking = lingerAmt > .01 ? 1 : seek;
 
     // Gradual warmth curve during petting: smooth onset, grows with gentle glide & duration
     const strokeIntensity = pressing
@@ -399,7 +408,7 @@ export function companion(e) {
     const hover = !fixed && !c && !key && snow < 0 && shared < 0 && t - hello > 2.08
       ? 1 - s(t - handAt, .66, 1.56) : 0;
     // The cabin is to the left. Return to the player before the next glance.
-    const resting = stopped && !fixed && !c && !key && !hover && !noticeEnv && t - hello > 2.08;
+    const resting = stopped && released && !tracking && !hover && !noticeEnv && t - hello > 2.08;
     waiting = resting ? waiting + dt : 0;
     const glance = gate(waiting % 13.6, 3.1, 3.52, 4.68, 5.19);
     a.windowEye = windowEye(glance, dt, fixed);
@@ -411,8 +420,8 @@ export function companion(e) {
       ? clamp((c.x - pup.eye.x) / (0.34 * Math.max(1, pup.unit)), -1, 1)
       : key
         ? (fixed ? 0.25 : 0.55 * Math.sin((keyUntil - t) * 3.2))
-        : lingerAmt > 0.01
-          ? releasePose.x
+        : tracking
+          ? releasePose.x * tracking
           : noticeEnv > 0.01
             ? noticeGoal.x
             : handX * hover;
@@ -420,8 +429,8 @@ export function companion(e) {
       ? clamp((pup.eye.y - c.y) / (0.24 * Math.max(1, pup.unit)), -1, 1)
       : key
         ? (fixed ? 0.35 : 0.58)
-        : lingerAmt > 0.01
-          ? releasePose.y
+        : tracking
+          ? MathUtils.lerp(releasePose.y * tracking, .78, seek)
           : noticeEnv > 0.01
             ? noticeGoal.y
             : handY * hover;
@@ -434,7 +443,8 @@ export function companion(e) {
     const comfort = pressing && c.visitedEar && !fixed
       ? gate(held, .75, 1.21, 1.48, 2.06) * s(c.soft, .25, .62)
       : 0;
-    a.highFive = fixed ? 0 : gate(t - fiveAt, 0, .15, .23, .69);
+    const fiveAge = t - fiveAt;
+    a.highFive = fixed ? 0 : gate(fiveAge, 0, .15, .23, .69);
     a.petEye = petEyeCh(Math.max(strokeIntensity, 1.2 * comfort, .87 * a.highFive), dt, fixed);
     a.notice = noticeCh(noticeEnv, dt, fixed);
 
@@ -452,7 +462,7 @@ export function companion(e) {
     a.earDropL = earDropLCh(clamp(earRelaxTarget * touchBiasL, 0, 1.15), dt, fixed);
     a.earDropR = earDropRCh(clamp(earRelaxTarget * touchBiasR, 0, 1.15), dt, fixed);
 
-    const listen = .45 * a.hello + .42 * gate(snow, .29, .8, 1.53, 2.2) + .34 * gate(shared, .54, 1.29, 2.27, 3.6);
+    const listen = .45 * a.hello + .28 * seek + .42 * gate(snow, .29, .8, 1.53, 2.2) + .34 * gate(shared, .54, 1.29, 2.27, 3.6);
     const perkTargetL = listen + noticeEnv * (noticeGoal.side <= 0 ? .85 : .35);
     const perkTargetR = .8 * listen + noticeEnv * (noticeGoal.side >= 0 ? .85 : .35);
     a.earPerkL = earPerkLCh(clamp(perkTargetL, 0, 1), dt, fixed);
@@ -467,12 +477,12 @@ export function companion(e) {
     // Head follows (0.22–0.45s): small response for light tap, warm leaning for petting
     const headFollowGain = pressing || key
       ? strokeIntensity
-      : lingerAmt > 0.01
-        ? lingerAmt
-        : Math.max(noticeEnv * .32, hover * .31);
+      : Math.max(lingerAmt, seek * .68, noticeEnv * .32, hover * .31);
+    // Absorb contact with a quick dip, then lift the muzzle as the paw lowers.
+    const nod = fixed ? 0 : gate(fiveAge, 0, .09, .17, .37) - .43 * gate(fiveAge, .2, .42, .48, .74);
     a.petHead = petHeadCh(strokeIntensity, dt, fixed);
     a.headX = headXCh(rawX * headFollowGain, dt, fixed);
-    a.headY = headYCh(rawY * headFollowGain - .72 * a.highFive, dt, fixed);
+    a.headY = headYCh(rawY * headFollowGain - nod, dt, fixed);
     a.x = a.headX;
     a.y = a.headY;
 

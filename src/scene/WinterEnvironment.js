@@ -40,6 +40,7 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
     `,
     fragmentShader: /* glsl */ `
       uniform float uAspect;
+      uniform float uCssHeight;
       uniform float uMoon;
       uniform float uValley;
       uniform float uYaw;
@@ -164,7 +165,23 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
         }
         float valleyWing = smoothstep(.07,.49,abs(uv.x-.46));
         farHeight += valley*(.114*valleyWing-.032+.042*(crag(farX*5.9+8.4)-.5));
-        float farMask = softBelow(uv.y, farHeight, mix(.007,.0021,moon)) * smoothstep(horizon - 0.14, horizon - 0.012, uv.y);
+        // Broad shoulders split into offset saddles, then much smaller rock cuts.
+        // Keep the pass beneath the star cluster lower than the outer peaks.
+        float relief = valley*(.32+.68*smoothstep(.09,.34,abs(uv.x-.5)));
+        float distant = 0.;
+        if (valley > .001) {
+          float p = farX*(1.+.72*portrait);
+          float shoulder = crag(7.7*p+17.46);
+          float saddle = crag(24.8*p+1.1*shoulder);
+          float notch = crag(69.5*p+.72*saddle);
+          farHeight += relief*crown*(.069*(shoulder-.38)+.039*(.31-abs(saddle-.64))+.011*(notch-.48));
+          // A paler range is visible only through gaps in the main skyline.
+          float skyline = horizon+.033+.106*valleyWing+.052*crag(farX*6.15-2.1)+.021*crag(farX*26.8)+.007*notch;
+          distant = .55*softBelow(uv.y,skyline,.0043);
+        }
+        float softCrest = mix(mix(.007,.0021,moon),max(.0012,.86/uCssHeight),valley);
+        float ridgeCover = softBelow(uv.y, farHeight, softCrest);
+        float farMask = ridgeCover * smoothstep(horizon - 0.14, horizon - 0.012, uv.y);
         color = composite(color, alpha, mix(uHorizonColor, uMountainFar, 0.64), farMask * uMountainOpacity * 0.46, alpha);
 
         float midX = x + uYaw * 0.34;
@@ -186,7 +203,14 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
         // Derivatives stay outside the spatial branch. Near slopes cut off the lit gullies.
         float dx = max(.00001,dFdx(x));
         vec2 slopes = dFdx(vec2(farHeight,midHeight))/dx;
-        if (moon > 0. && uv.y > horizon-.055 && uv.y < horizon+.20) {
+        float air = max(ridgeCover,distant);
+        // Keep derivatives valid above. A fully revealed valley has no snow
+        // or terrain contribution above either skyline.
+        if (valley == 1. && air == 0.) {
+          gl_FragColor = vec4(0.);
+          return;
+        }
+        if (valley < 1. && moon > 0. && uv.y > horizon-.055 && uv.y < horizon+.20) {
           float farOpen = farMask*(1.-midMask)*(1.-nearMask);
           float midOpen = midMask*(1.-nearMask);
           float farD = farHeight-uv.y, midD = midHeight-uv.y;
@@ -268,10 +292,20 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
           float bank=.47+.53*valleyWing;
           vec3 ice=vec3(.143,.184,.255);
           vec3 fog=vec3(.27,.304,.397);
-          float crest=exp(-abs(uv.y-farHeight)*24.);
-          float filigree=snowLight(farX,farHeight-uv.y,slopes.x,1.41);
-          float gullies=crag(farX*26.+(uv.y-farHeight)*12.+noise(farX*9.)*.8);
-          float faces=(.18+.36*gullies+.29*noise(farX*31.+uv.y*5.))*mix(.37+.41*noise(farX*10.+uv.y*8.),smoothstep(-.55,.34,slopes.x),crest*.64);
+          float depthBelow=farHeight-uv.y;
+          float crest=exp(-abs(depthBelow)*24.);
+          float filigree=snowLight(farX,depthBelow,slopes.x,1.41);
+          // At the crest use the real slope. Downhill, snow follows the broken
+          // faces around each buttress without projecting the edge straight down.
+          float spur=noise(farX*9.+4.7);
+          float chute=farX+max(depthBelow,0.)*(.35+.58*spur);
+          float gullies=crag(chute*26.+.86*spur);
+          float flutes=crag(chute*92.+1.47*gullies-depthBelow*16.);
+          float sunward=mix(.13+.77*gullies,smoothstep(-.64,.55,slopes.x),crest*crest*.47);
+          float faces=sunward*(.18+.45*gullies+.35*flutes);
+          float ledge=smoothstep(.47,.82,.63*gullies+.37*flutes);
+          float powder=ledge*sunward*(1.-smoothstep(.012,.092,depthBelow));
+          filigree+=relief*(.46*powder+.17*sunward*crest);
           vec3 high = mix(ice*.67, fog, .12+.18*crest+.36*faces)+vec3(.155,.174,.19)*filigree;
           vec3 middle=vec3(.057,.083,.143)+vec3(.128,.156,.201)*snowLight(midX+7.2,midHeight-uv.y,slopes.y,1.4);
           ${evening?`
@@ -326,8 +360,9 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
             float lowMist=exp(-pow(abs(uv.y-floorEdge+.025)*34.,2.));
             mountain=mix(mountain,ice,.36*lowMist);`}
           }
-          float air=1.-smoothstep(farHeight-.006,farHeight+.028+.012*noise(farX*5.),uv.y);
-          color=mix(color,mountain,valley*air);
+          // The output alpha already fades to sky. Applying it again to the
+          // RGB channels would leave a dark fringe above every cornice.
+          color=mix(color,mountain,valley);
           alpha=mix(alpha,.98*air,valley);
         }
         vec2 backdropP = (uv - vec2(0.5, uContact.y + 0.24)) * vec2(uAspect * 2.0, 2.25);
