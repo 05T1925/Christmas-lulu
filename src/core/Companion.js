@@ -60,6 +60,7 @@ export function companion(e) {
   const softSmileCh = channel(4.8);
   const nuzzleCh = channel(3.8);
   const greetCh = channel(7.5);
+  const bowCh = channel(14);
   const offerPawCh = channel(16);
   const joyCh = channel(5.2);
   const snowAimCh = channel(10.5);
@@ -112,6 +113,7 @@ export function companion(e) {
     nuzzle: 0,
     joy: 0,
     hello: 0,
+    bow: 0,
     offerPaw: 0,
     highFive: 0,
     ear: 0,
@@ -459,6 +461,8 @@ export function companion(e) {
     const greeting = t - hello < (fixed ? .7 : 2.08);
     const helloEnv = fixed ? (greeting ? .45 : 0) : gate(t - hello, 0, .34, 1.08, 2.08);
     a.hello = greetCh(helloEnv, dt, fixed);
+    const playBow = stopped && !fixed ? gate(t - hello, .14, .59, .91, 1.48) : 0;
+    a.bow = bowCh(playBow, dt, fixed);
     // Shift attention before lifting a paw. On the trail all four stay planted.
     const offer = inland && !fixed ? gate(t - hello, .19, .63, 1.04, 1.56) : 0;
     a.offerPaw = offerPawCh(offer * (1 - .5 * a.highFive), dt, fixed || !inland);

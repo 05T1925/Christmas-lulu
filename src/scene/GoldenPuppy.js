@@ -2,6 +2,7 @@ import * as T from 'three';
 import {J, HZ, HY, eyeX, eyeY, goldenGeometry} from './GoldenCoat.js';
 import {travel, drift, restX, puppyScale, lowerBank} from './SnowBank.js';
 import {createBreath} from './PuppyBreath.js';
+import {gait} from '../core/Trail.js';
 import {noseSnow} from './NoseSnow.js';
 
 const {smootherstep: ease, smoothstep, clamp} = T.MathUtils;
@@ -27,6 +28,8 @@ const vs = `attribute vec3 binding, origin;
     if (part == 3. && kind < .5) {
       float chin = (1.-smoothstep(-.232,-.174,p.y))*smoothstep(.22,.39,p.z);
       p.y -= .047*uPant*chin;
+    } else if (part == 4. && kind == 0.) {
+      p.z -= .052*(1.-smoothstep(.25,.88,uPant));
     } else if (kind > 4.5) {
       float show = smoothstep(.29,.83,uPant);
       p.z -= .205*(1.-show);
@@ -97,17 +100,21 @@ const vs = `attribute vec3 binding, origin;
       float join = leg ? smoothstep(-.19,-.064,p.y) : 1.;
       join *= smoothstep(.014,.055,uGroundSlope);
       if (back) join *= 1.-smoothstep(.135,.22,uGroundSlope)*(1.-smoothstep(-.19,-.075,q.z));
-      vec3 flank = mix(vec3(.746,.319,.06),vec3(.948,.552,.153),.75*smoothstep(-.11,.24,-q.z));
-      flank = mix(flank,vec3(1.,.849,.571),.59*smoothstep(.21,.54,q.y));
+      float ruff = smoothstep(.12,.49,q.y+.17*q.z);
+      float belly = smoothstep(.036,.285,q.z-.018*sin(23.*q.y));
+      vec3 flank = mix(vec3(.83,.365,.074),vec3(.998,.604,.233),.66*smoothstep(-.08,.27,-q.z));
+      flank = mix(flank,vec3(1.,.824,.51),.6*ruff + .38*belly);
       n = mix(n,normalize(outward),join);
       hair = mix(hair,flank,join);
-      coatUV = mix(coatUV,vec2(q.y+.31*q.x,q.z),join);
+      // The longer guard hairs part around the shoulder and stream back along the ribs.
+      float comb = (.48-.31*ruff)*q.z + .025*sin(15.*q.y + 4.*q.z);
+      coatUV = mix(coatUV,vec2(q.y+.31*q.x+comb,q.z),join);
     }
     if (int(part) == ${J.tailRoot} && p.y < .11) {
-      float join = (1.-smoothstep(-.04,.11,p.y))*smoothstep(.08,.21,uGroundSlope);
+      float join = (1.-smoothstep(-.026,.11,p.y))*smoothstep(.08,.21,uGroundSlope);
       vec3 rump = (joints[${J.back}] * vec4(0.,-.31,.015,1.)).xyz;
       n = mix(n, normalize(v-rump), .89*join);
-      hair = mix(hair, vec3(.84,.45,.105), join);
+      hair = mix(hair, vec3(.912,.487,.148), join);
     }
     // Restore continuous brush coordinates across the knee's change of parent.
     if (int(part) == ${J.forearm} || int(part) == ${J.forearm+1} ||
@@ -158,7 +165,7 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint, uGroundS
     float lower = left ? uLids.z : uLids.w;
     float open = clamp((upper-lower)*.69,0.,1.);
     float crease = (.004+.012*(1.-open))*arch + .007*u;
-    float arc = sqrt(arch)*(.55+.45*arch);
+    float arc = sqrt(arch)*(.70+.30*arch);
     float top = crease + .056*upper*arc - .012*u*arch*open;
     float bottom = crease + .05*lower*arc;
     float edge = max(max(q.y-top,bottom-q.y),abs(q.x)-.067);
@@ -173,7 +180,7 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint, uGroundS
     vec2 gaze = vec2(left ? uGaze.x : uGaze.y,uGaze.z);
     vec2 uv = (vec2(left ? -q.x : q.x,q.y)-gaze*vec2(.047,.038))/.056;
     float r = length(uv);
-    float iris = smoothstep(.456,.56,r)*(1.-smoothstep(.736,.99,r));
+    float iris = smoothstep(.43,.55,r)*(1.-smoothstep(.79,1.04,r));
     vec3 chestnut = mix(vec3(.39,.135,.033),vec3(.048,.012,.004),smoothstep(-.87,.19,uv.y));
     vec3 color = mix(vec3(.012,.005,.008),chestnut,iris);
     // A shaded crescent at the corner reveals the gaze at phone scale.
@@ -192,7 +199,10 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint, uGroundS
     vec2 point = image-vec2(.27,-.29);
     float glimmer = exp(-164.*dot(point,point));
     float reflected = exp(-39.*pow(abs(r-.77),2.))*smoothstep(.25,.79,-uv.y);
-    color += vec3(.092,.047,.015)*reflected;
+    color += vec3(.125,.066,.018)*reflected;
+    // A moving teal streak in the wet surface catches the northern lights.
+    float curtain = image.y - .27 - .18*image.x + .08*sin(5.*image.x);
+    color += vec3(.015,.069,.082)*exp(-88.*curtain*curtain-2.8*image.x*image.x)*open;
     color += smoothstep(.31,.83,open)*(glint*mix(vec3(1.08,1.2,1.32),vec3(1.4,.8,.23),uStarGlint)+glimmer*vec3(.28,.19,.10));
     return mix(c,color,aperture);
   }
@@ -251,7 +261,14 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint, uGroundS
         c *= .83+.17*smoothstep(.015,.17,height);
       }
       c *= .83 + .17*smoothstep(.014,.36,n.z);
-      c += vec3( .26,.43,.69)*rim;
+      // Cool light at the silhouette, with warm transmission through the fine ear fur.
+      vec3 edgeLight = tag > .5 ? vec3(.43,.30,.22) : vec3(.26,.43,.69);
+      c += edgeLight*rim;
+      if (tag > .5) {
+        float fold = .5+.5*sin(P.x*88. + 1.7*sin(P.y*20.) + P.z*29.);
+        c *= .91+.15*fold;
+        c += vec3(.046,.014,.004)*smoothstep(.21,.4,-P.y);
+      }
       c *= mix(.44,1.,smoothstep(-.008,.05,height));
       if (height < .02 && part >= ${J.leftShoulder}.) {
         // Snow obscures the lower edge of a planted toe.
@@ -275,10 +292,11 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint, uGroundS
       float wet = pow(spec,29.)*(.26+grain) + .71*pow(spec,166.);
       c = hair*(.42+.44*max(0.,key)) + vec3(.13,.16,.22)*wet + vec3(.018,.027,.042)*sky;
     } else if (tag < 3.5) {
-      float thread = (P.x + .34*P.z)*524.;
+      float thread = (P.x + .34*P.z)*261.;
       float rib = cos(thread + .36*sin(P.y*228.))*(1.-smoothstep(1.,3.1,fwidth(thread)));
       float fold = smoothstep(-.5,.84,key);
-      c = hair * mix(vec3(.20,.135,.24), vec3(.73,.72,.76),fold) * (1.+.074*rib);
+      float stitch = sin(P.y*294. + 2.6*abs(sin(.5*thread))) * (1.-smoothstep(.9,3.,fwidth(P.y)*294.));
+      c = hair * mix(vec3(.20,.135,.24), vec3(.73,.72,.76),fold) * (1.+.112*rib+.12*stitch);
       if (part < 2.5) c *= .9 - .35*smoothstep(-.1,.04,P.y);
       if (int(part) == ${J.scarf} && abs(P.y)<.067 && P.z>.045) {
         vec2 q = P.xy;
@@ -486,11 +504,13 @@ export function createPuppy(e, prepared) {
     const base = drift(restX, vert);
     frame.set(restX - travel * p, base - m.view * lowerBank(w, h), unit / w, unit / h);
     const stride = trail?.blend ?? 0;
-    const pose = trail?.pose;
+    const bow = quiet ? 0 : stride * (m.bow ?? 0);
+    const pose = bow > .0001 ? gait(trail.phase, bow) : trail?.pose;
     const stand = ease(stride,.018,.587);
     const gaitSway = pose?.sway ?? 0;
     const gaitBeat = pose?.beat ?? 0;
     const walking = (pose?.speed ?? 0) * stride;
+    const backPitch = pose ? Math.atan2(pose.shoulder - pose.hip, .67) : 0;
     const towardWindow = (m.windowHead ?? 0) * stride;
     if (trail) {
       unit = T.MathUtils.lerp(unit, trail.unit, stride);
@@ -628,7 +648,7 @@ export function createPuppy(e, prepared) {
       target.makeTranslation(gaitSway,rise+pose.hip,-.21).premultiply(root);
       target.scale(size.set(.44,.51,.56));
       blendJoint(J.pelvis,stand);
-      target.makeTranslation(gaitSway,rise+.032+pose.shoulder,.22).premultiply(root);
+      target.makeTranslation(gaitSway,rise+.032+pose.shoulder,.22-.056*bow).premultiply(root);
       target.scale(size.set(.62,.72,.82));
       blendJoint(J.chest,stand);
     }
@@ -646,16 +666,19 @@ export function createPuppy(e, prepared) {
     );
 
     if (trail) {
-      target.makeRotationY(pose.yaw + .67*trail.lookNeck - .27*(m.windowNeck ?? 0));
+      target.makeRotationFromEuler(rotation.set(-backPitch, pose.yaw + .67*trail.lookNeck - .27*(m.windowNeck ?? 0), 0, 'YXZ'));
       target.scale(size.set(.83,1.04,.85));
-      target.setPosition(xyz.set(gaitSway,.76+pose.bob+.65*pose.shoulder+.009*inhale,.409).applyMatrix4(root));
+      target.setPosition(xyz.set(gaitSway,.76+pose.bob+.65*pose.shoulder+.009*inhale-.105*bow,.409-.064*bow).applyMatrix4(root));
       blendJoint(J.neck,T.MathUtils.lerp(stride,stand,.55));
     }
 
-    const clothSwing = .075 * breeze + .12 * shake + .11 * walking * Math.sin(gaitBeat - .64);
-    bind(J.scarf, J.neck, .206, -.107, .317, .13 + clothSwing, .31, .09 - .28 * tilt);
-    bind(J.fringe, J.scarf, .04, -.16, .05, .025 + clothSwing * .62, -.12 * shake,
-      .035 * inhale + .08 * breeze + .15 * walking * Math.sin(gaitBeat - 1.24));
+    // The knot rests on the outside shoulder. The loose wool trails the stride.
+    const clothSwing = .075 * breeze + .12 * shake;
+    const scarfTurn = trail ? stride * (1 - .57*trail.lookNeck) : 0;
+    bind(J.scarf, J.neck, .206 + .095*scarfTurn, -.107 - .043*stride, .317 - .156*scarfTurn,
+      .13 + clothSwing + .103*walking*Math.sin(gaitBeat-.64), .31 + .79*scarfTurn, .09 - .28*tilt + .24*walking);
+    bind(J.fringe, J.scarf, .04, -.16, .05, .025 + clothSwing*.62 + .14*walking*Math.sin(gaitBeat-1.52), -.12*shake,
+      .035*inhale + .08*breeze + walking*(.21 + .13*Math.sin(gaitBeat-1.24)));
 
     // 4. Head (occiput pivot)
     bind(
@@ -672,11 +695,11 @@ export function createPuppy(e, prepared) {
       const walkingGaze = T.MathUtils.lerp(pose.yaw, -1.245, .73);
       const waitingGaze = pose.yaw + 1.61;
       const gaze = T.MathUtils.lerp(walkingGaze, waitingGaze, trail.look) + .26*(m.headX ?? 0) - .62*towardWindow;
-      const pitch = -.085 + .045*pose.speed*Math.sin(gaitBeat-.6) + .012*inhale
+      const pitch = -.085 + .037*pose.speed*Math.sin(gaitBeat-.6) - .44*backPitch + .012*inhale
         + .036*petHead - .09*(m.headY ?? 0) - .04*attention + .11*towardWindow;
-      const roll = -.09*trail.look - .15*(m.headX ?? 0) - .055*petHead - .11*attention;
-      target.makeRotationFromEuler(rotation.set(pitch, gaze, roll, 'ZXY'));
-      target.setPosition(xyz.set(gaitSway,.946+pose.bob+.009*inhale,.483).applyMatrix4(root));
+      const roll = -.09*trail.look - .15*(m.headX ?? 0) - .055*petHead - .11*attention + .235*bow;
+      target.makeRotationFromEuler(rotation.set(pitch-.19*bow, gaze, roll, 'ZXY'));
+      target.setPosition(xyz.set(gaitSway,.946+pose.bob+.54*pose.shoulder+.009*inhale-.15*bow,.483+.036*walking-.04*bow).applyMatrix4(root));
       blendJoint(J.head,stride);
     }
 
@@ -832,13 +855,14 @@ export function createPuppy(e, prepared) {
 
     bind(J.back, -1, .08, .306, -.097, Math.PI/2, 0, 0, .56, .36, .53);
     if (trail) {
-      target.makeRotationX(Math.PI/2);
-      target.setPosition(gaitSway,.56+pose.bob+.009*inhale,0).premultiply(root);
+      target.makeRotationX(Math.PI/2 - backPitch);
+      target.setPosition(gaitSway,.56+pose.bob+.5*(pose.shoulder+pose.hip)+.009*inhale,0).premultiply(root);
       // The spine fills the space between the shoulders and hips before
       // the seated haunch tucks away.
       blendJoint(J.back,ease(stride,0,.484));
       const tailSwing = .135*Math.sin(3.6*t) + .22*pose.speed*Math.sin(.5*gaitBeat) + wRoot;
-      target.makeRotationFromEuler(rotation.set(-1.14,pose.yaw+tailSwing,0,'YXZ'));
+      const tailPitch = -1.19 + .29*bow - .19*pose.speed + .053*pose.speed*Math.sin(gaitBeat-.92);
+      target.makeRotationFromEuler(rotation.set(tailPitch,pose.yaw+tailSwing,0,'YXZ'));
       target.setPosition(xyz.set(gaitSway,.60+pose.bob+pose.hip,-.453).applyMatrix4(root));
       blendJoint(J.tailRoot,stride);
     }
@@ -848,7 +872,8 @@ export function createPuppy(e, prepared) {
       const wave = mid ? wMid : wTip;
       const roll = .14 * Math.sin(t * 3.6 - (id - J.tailRoot) * .49);
       bind(id, id - 1, mid ? .008 : -.006, mid ? .138 : .148, 0,
-        T.MathUtils.lerp(mid ? .14 + .28*wave : .18 + .34*wave, .12, stride),
+        T.MathUtils.lerp(mid ? .14 + .28*wave : .18 + .34*wave,
+          (mid ? .16 : .26) + .078*walking*Math.sin(gaitBeat-(mid ? 1.72 : 2.58)), stride),
         (mid ? .12 : .14) * wave,
         T.MathUtils.lerp(mid ? .18 - .30*wave : .22 - .34*wave, roll-.51*wave, stride));
     }
@@ -869,7 +894,7 @@ export function createPuppy(e, prepared) {
     project(earRPt, J.rightEarTip, 0.04, -0.10, 0.04);
     project(tail, J.tailTip, -0.05, 0.15, 0);
 
-    breath?.update(nose, aim, unit, t, quiet || m.snow >= 0);
+    breath?.update(nose, aim, unit, t, quiet || m.snow >= 0, walking, eyeL, eyeR);
     flakes?.update(nose, unit, m.snow);
 
     for (const r of regions) {

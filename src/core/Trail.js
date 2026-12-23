@@ -57,19 +57,26 @@ const events = tracks.flatMap((steps, i) => steps.slice(1).map(({phase, point, y
   foot: feet[i], phase, point, yaw,
 }))).sort((a,b) => a.phase - b.phase);
 
-export function gait(phase) {
+export function gait(phase, bow = 0) {
   const {point, yaw} = position(phase);
-  const speed = ease(Math.min(phase, Math.abs(phase-halt), cycles-phase), 0, .85);
+  const departure = phase < halt ? phase : phase - halt;
+  const remaining = (phase < halt ? halt : cycles) - phase;
+  const speed = ease(Math.min(departure, remaining), 0, .85);
   // One full turn per front contact, including both shorter gathering steps.
   const gathered = MathUtils.clamp(1 - (halt - phase) / gatherLength, 0, 1)
     + Math.max(0, 1 - (cycles - phase) / gatherLength);
   const beat = 2 * Math.PI * (2 * phase + gathered);
-  // The hind paw lands slightly earlier, so the hip yields before the shoulder.
-  const load = beat - .2 * Math.PI;
-  const bob = .083 - speed * (.017 + .013 * Math.cos(load));
+  // Sink into the haunches on departure and catch the last short step on
+  // the forelegs. Both envelopes settle to zero with all four paws planted.
+  const push = ease(departure, 0, .22) * (1 - ease(departure, .22, .7));
+  const brake = ease(remaining, 0, .19) * (1 - ease(remaining, .19, .75));
+  const load = beat - .34 * Math.PI;
+  const bob = .083 - speed * (.019 + .015 * Math.cos(load)) - .017 * push - .013 * brake;
   const transfer = speed * Math.sin(load);
-  const hip = .0045 * transfer;
-  const shoulder = -.0055 * transfer;
+  const hip = .006 * transfer - .012 * push + .004 * brake;
+  // On a play bow, keep the planted contacts and solve the elbow again
+  // as the shoulder drops behind the toes.
+  const shoulder = -.007 * transfer + .004 * push - .012 * brake - .175 * bow;
   const sway = -.013 * speed * Math.sin(.5 * beat);
   const legs = tracks.map((steps, i) => {
     const next = steps.findIndex(step => step.phase > phase);
@@ -79,7 +86,8 @@ export function gait(phase) {
     if (next >= 0 && phase > steps[next].lift) {
       const target = steps[next];
       const t = (phase - target.lift) / (target.phase - target.lift);
-      swing = MathUtils.smoothstep(t, 0, 1);
+      // Keep horizontal acceleration at zero when entering and leaving stance.
+      swing = ease(t, 0, 1);
       paw.lerp(target.point, swing);
       pawYaw = lerp(last.yaw, target.yaw, swing);
       // Release the toes, swing under the body and uncurl before touchdown.
@@ -96,6 +104,14 @@ export function gait(phase) {
       (front ? .538 + shoulder : .517 + hip) + bob,
       lerp(front ? .348 : -.325, ankle.z, front ? .32 : .22)
     );
+    if (front) {
+      // The loaded shoulder yields locally while the opposite blade glides
+      // forward. The shortest stance lasts .46 cycles during gathering.
+      const age = phase - last.phase;
+      const compression = ease(age, 0, .12) * (1 - ease(age, .12, .44));
+      upper.y += .16 * paw.y - .014 * speed * compression;
+      upper.z += .24 * paw.y - .069 * bow;
+    }
     // Allow a little scapular descent on long steps while keeping a bend in
     // the limb. The world-space contact target stays fixed even on turns.
     const lateral = (upper.x - ankle.x) ** 2 + (upper.z - ankle.z) ** 2;
