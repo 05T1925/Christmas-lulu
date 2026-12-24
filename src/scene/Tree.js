@@ -656,9 +656,11 @@ function createTopStar(starlight,form) {
         }`);
     };
   }
+  const minimal = form === 'C';
   if (form !== 'A') {
-    const minimal = form === 'C';
-    star.scale.setScalar(minimal ? .285 : .67);
+    // Keep the compact C crown readable at the opening distance while
+    // retaining the restrained silhouette used by the other star forms.
+    star.scale.setScalar(minimal ? .38 : .67);
     outline.scale.copy(star.scale); outline.visible = !minimal;
     fillMaterial.color.set('#fff7ee');
     glintMaterial.color.set('#fff2df');haloMaterial.color.set('#ffe8c9');
@@ -679,7 +681,7 @@ function createTopStar(starlight,form) {
     }
   }
   const glint = new THREE.Sprite(glintMaterial);
-  glint.scale.setScalar(glintScale * (form==='A'?1:.78));
+  glint.scale.setScalar(glintScale * (form==='A'?1:(form==='C'?.94:.78)));
   glint.renderOrder = 7;
   group.add(glint);
 
@@ -700,10 +702,11 @@ function createTopStar(starlight,form) {
         group.position.y = CONFIG.tree.baseY + CONFIG.tree.height + offsetY + Math.sin(time * 0.55) * CONFIG.tree.star.floatAmount;
       }
       group.lookAt(camera.position);
-      fillMaterial.opacity = appear * 0.68;
+      const openingBoost = minimal && light < .001 ? 1.12 : 1;
+      fillMaterial.opacity = appear * 0.68 * openingBoost;
       outlineMaterial.opacity = appear * 0.68;
-      haloMaterial.opacity = appear * haloOpacity;
-      glintMaterial.opacity = appear * CONFIG.tree.star.glintOpacity;
+      haloMaterial.opacity = appear * haloOpacity * (minimal && light < .001 ? 1.30 : 1);
+      glintMaterial.opacity = appear * CONFIG.tree.star.glintOpacity * (minimal && light < .001 ? 1.18 : 1);
       if (starlight && light > 0 && appear > .01) {
         starTime.value = time;
         starView.copy(group.position).applyMatrix4(camera.matrixWorldInverse);
