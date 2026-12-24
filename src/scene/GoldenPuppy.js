@@ -127,7 +127,7 @@ const vs = `attribute vec3 binding, origin;
     N = normalize(n);
   }`;
 
-const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint, uGroundSlope;
+const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint, uGroundSlope, uFurPhase;
   uniform float uPant;
   uniform vec3 uGaze;
   uniform vec4 uLids;
@@ -251,7 +251,9 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint, uGroundS
         vec3 flow = vec3(.29*curl, -1., .19);
         vec3 tangent = flow - n*dot(flow,n);
         float halfAngle = dot(tangent,vec3(-.34,.41,.846)) + .08*curl;
-        float sheen = exp(-halfAngle*halfAngle*17.) * min(1.,dot(tangent,tangent)*2.);
+        float guard = .5 + .5 * sin(11.*coatUV.y + 4.*coatUV.x + uFurPhase + .5*curl);
+        float sheen = exp(-halfAngle*halfAngle*17.) * min(1.,dot(tangent,tangent)*2.)
+          * (.89 + .11*guard) * (1. - .16*uCoatSnow);
         c += vec3(.08,.057,.031)*sheen*lit;
       }
       if (part < 2.5) {
@@ -383,6 +385,7 @@ export function createPuppy(e, prepared) {
       uWarmSide: {value: 1},
       uCoatSnow: {value: 0.16},
       uStarGlint: {value: 0},
+      uFurPhase: {value: 0},
     },
     vertexShader: vs,
     fragmentShader: fs,
@@ -646,6 +649,7 @@ export function createPuppy(e, prepared) {
     mat.uniforms.uWarmSide.value = e.evening ? 0.55 + 0.45 * e.evening.uniforms.uDusk.value.w : 1;
     mat.uniforms.uStarGlint.value = clamp(look * 0.85 + (m.light ?? 0) * 0.55, 0, 1);
     const breeze = quiet ? 0 : (e.wind?.state?.air ?? 0);
+    mat.uniforms.uFurPhase.value = quiet ? 0 : t * (.48 + .12 * Math.min(1, Math.abs(breeze))) + .14 * inhale + .08 * stanceLoad;
 
     // 1. Pelvis
     const pelvisGround = (drift(restX + 0.22 * unit / w, vert) - base) * h / unit;
