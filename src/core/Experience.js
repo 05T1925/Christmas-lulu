@@ -128,7 +128,7 @@ export class Experience {
 
     this.renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: this.quality.tier === 'desktop',
       alpha: false,
       powerPreference: 'high-performance',
       stencil: false,
@@ -140,7 +140,9 @@ export class Experience {
     this.camera = new THREE.PerspectiveCamera(CONFIG.camera.fov, 1, CONFIG.camera.near, CONFIG.camera.far);
     this.aurora = createAurora(this.scene, this.quality, { evening: this.evening, valley: this.valley.world,
       structureEnabled: this.params.get('aurora-structure') !== 'off', veil: this.params.get('veil'),
-      folds: this.look === 'C' || this.look === 'NEW',
+      // The second folded curtain is a high-cost full-screen shader branch.
+      // The primary curtain and valley glow keep the mobile sky rich.
+      folds: this.quality.tier === 'desktop' && (this.look === 'C' || this.look === 'NEW'),
     });
     const ink = this.params.get('ink');
     this.letter = createLetterReading({
@@ -275,7 +277,9 @@ export class Experience {
       document.fonts?.addEventListener('loadingdone',this.measureFooter);
     }
     this.resize();
-    this.post = createPostProcessing(this.renderer, this.scene, this.camera, this.width, this.height, this.pixelRatio);
+    this.post = createPostProcessing(this.renderer, this.scene, this.camera, this.width, this.height, this.postPixelRatio, {
+      mobile: this.quality.tier === 'mobile',
+    });
     this.markBoot('warmup-done');
 
     this.onResize = () => this.resize();
@@ -657,10 +661,15 @@ export class Experience {
     const width = Math.max(1, Math.round(bounds.width || window.innerWidth));
     const height = Math.max(1, Math.round(bounds.height || window.innerHeight));
     const pixelRatio = this.reviewDpr ?? Math.min(Math.max(window.devicePixelRatio || 1, 1), this.quality.dprCap);
+    // The scene stays relatively crisp while the expensive full-screen
+    // compositor runs at a smaller internal target on mobile. Review modes
+    // keep their requested DPR so screenshots and measurements stay stable.
+    const postPixelRatio = this.reviewDpr ?? Math.min(pixelRatio, this.quality.postDprCap ?? pixelRatio);
     if (this.width !== width || this.height !== height) {this.gaze?.cancel();this.journey?.cancel();this.interaction.cancelPointers();}
     this.width = width;
     this.height = height;
     this.pixelRatio = pixelRatio;
+    this.postPixelRatio = postPixelRatio;
 
     const aspect = width / height;
     const halfFov = THREE.MathUtils.degToRad(CONFIG.camera.fov * 0.5);
@@ -682,7 +691,7 @@ export class Experience {
     this.interaction.setLandscapeComposition(this.landscapeDirection ? shortViewport * wideViewport : 0);
     this.snow.updateFocus(this.time);
     this.interaction.update(this.ready ? 0 : 1, this.time, this.snow.focusPosition, true);
-    this.post?.resize(width, height, pixelRatio);
+    this.post?.resize(width, height, postPixelRatio);
     this.aurora.resize(width, height, pixelRatio);
     this.environment.resize(width, height);
     this.tree.setPixelRatio(pixelRatio, height);
@@ -1202,6 +1211,8 @@ export class Experience {
         },
         dpr: this.pixelRatio,
         dprCap: this.quality.dprCap,
+        postDpr: this.postPixelRatio,
+        postDprCap: this.quality.postDprCap ?? this.quality.dprCap,
         viewport: { width: this.width, height: this.height },
         performance: this.performanceSummary(),
         gather: Number(this.gather.toFixed(4)),

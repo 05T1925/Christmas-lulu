@@ -11,17 +11,24 @@ export const CONFIG = Object.freeze({
       nameParticles: 12500,
       stars: 700,
       dprCap: 1.5,
+      postDprCap: 1.5,
     },
     mobile: {
-      tree: { volume: 10500, ribbon: 2700, echo: 1300, glints: 100 },
-      microClusters: 384,
-      microChildren: 4,
-      ground: 9000,
-      snow: [1500, 800, 100],
-      signatures: 20,
-      nameParticles: 8000,
-      stars: 400,
-      dprCap: 1.35,
+      // Keep the silhouette dense while removing the point-cloud overdraw
+      // that is most expensive on phone GPUs.
+      tree: { volume: 8500, ribbon: 2200, echo: 1050, glints: 80 },
+      microClusters: 300,
+      microChildren: 3,
+      ground: 6000,
+      snow: [1100, 550, 70],
+      signatures: 16,
+      nameParticles: 6000,
+      stars: 260,
+      // Keep the main canvas close to native resolution on phones. The
+      // compositor has a separate, lower cap because bloom and grading run
+      // several full-screen passes every frame.
+      dprCap: 1.1,
+      postDprCap: 0.8,
     },
   },
   palette: {

@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { CONFIG } from '../config.js';
 
-export function createPostProcessing(renderer, scene, camera, width, height, pixelRatio) {
+export function createPostProcessing(renderer, scene, camera, width, height, pixelRatio, { mobile = false } = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = CONFIG.post.exposure;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -30,7 +30,7 @@ export function createPostProcessing(renderer, scene, camera, width, height, pix
       uTime: { value: 0 },
       uAspect: { value: width / height },
       uVignette: { value: CONFIG.post.vignette },
-      uGrain: { value: CONFIG.post.grain },
+      uGrain: { value: mobile ? 0 : CONFIG.post.grain },
       uSaturation: { value: CONFIG.post.saturation },
       uResolution: { value: new THREE.Vector2(width * pixelRatio, height * pixelRatio) },
     },
@@ -61,9 +61,11 @@ export function createPostProcessing(renderer, scene, camera, width, height, pix
         p.x *= uAspect;
         float edge = smoothstep(0.24, 0.88, length(p));
         color *= 1.0 - edge * uVignette;
-        float frame = floor(uTime * 12.0);
-        float grain = hash(vUv * uResolution + frame) - 0.5;
-        color += grain * uGrain * sqrt(luminance + 0.015);
+        if (uGrain > 0.00001) {
+          float frame = floor(uTime * 12.0);
+          float grain = hash(vUv * uResolution + frame) - 0.5;
+          color += grain * uGrain * sqrt(luminance + 0.015);
+        }
         gl_FragColor = vec4(max(color, 0.0), 1.0);
       }
     `,
@@ -92,7 +94,7 @@ export function createPostProcessing(renderer, scene, camera, width, height, pix
       const detailAttenuation = 1 - detail * (1 - CONFIG.post.detailBloomFactor);
       const nameAttenuation = 1 - nameStable * (1 - CONFIG.post.stableNameBloomFactor);
       bloom.strength = CONFIG.post.bloomStrength * detailAttenuation * nameAttenuation;
-      grade.uniforms.uGrain.value = CONFIG.post.grain * (1 - detail * 0.65);
+      grade.uniforms.uGrain.value = mobile ? 0 : CONFIG.post.grain * (1 - detail * 0.65);
       composer.render(delta);
     },
     resize(widthValue, heightValue, ratio) {
