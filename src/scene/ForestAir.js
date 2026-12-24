@@ -61,12 +61,13 @@ export function createForestAir(e) {
         float d = min(length(q - muzzle.xy),length(q - muzzle.zw));
         return smoothstep(.06,.13,d)*smoothstep(.09,.19,length(q-face))*smoothstep(.065,.17,length(q-star));
       }
-      varying float alpha, nearBokeh, streak;
+      varying float alpha, nearBokeh, streak, windLane;
       varying vec2 vScreen;
       void main(){
         float depth = position.z;
         nearBokeh = 0.;
         streak = 0.;
+        windLane = 0.;
         vScreen = vec2(.5);
         if (aSlot > 1.5) {
           // Dedicated ultra-fine frost dust brushed softly off the puppy's crown while petting
@@ -108,14 +109,19 @@ export function createForestAir(e) {
         // Permanent 147 depth-layered snow particles with near-field optical softness
         float speed = .021 + .053 * depth;
         float t = clock * speed;
-        vec2 q = vec2(
-          fract(position.x + wind * .013 + .018 * sin(t * 6. + position.y * 37.) - .153 * amount * depth),
-          fract(position.y - t)
-        );
         float near = smoothstep(.84, 1., depth);
         nearBokeh = near;
-        streak = clamp(abs(wind) * .45 + near * .35, 0., 1.);
-        float diameter = 1.05 + 2.35 * depth * depth + near * 6.2;
+        float windStrength = abs(wind);
+        float laneWave = .5 + .5 * sin(clock * (.72 + .22 * depth) + position.y * 19. + position.x * 13.);
+        windLane = clamp(windStrength * (.18 + .70 * depth) * (.72 + .28 * laneWave), 0., 1.);
+        float crossDrift = wind * (.013 + .018 * depth) + wind * (.010 + .022 * near) * (laneWave - .5);
+        float fallDrift = wind * (.002 + .009 * depth) * (0.55 + .45 * laneWave);
+        vec2 q = vec2(
+          fract(position.x + crossDrift + .018 * sin(t * 6. + position.y * 37.) - .153 * amount * depth),
+          fract(position.y - t + fallDrift)
+        );
+        streak = clamp(windStrength * (.36 + .24 * depth) + near * (.35 + .18 * windLane), 0., 1.);
+        float diameter = 1.05 + 2.35 * depth * depth + near * (6.2 + 1.15 * windLane);
         alpha = (.086 + .25 * depth) * (1. - .68 * near) * layers;
         float quiet = clearFace(q);
         alpha *= smoothstep(.19, .84, amount) * quiet * smoothstep(.02, .22, q.y) * (1. - smoothstep(.71, .95, q.y));
@@ -123,7 +129,7 @@ export function createForestAir(e) {
         vScreen = q;
         gl_Position = vec4(q * 2. - 1., 0., 1.);
       }`,
-    fragmentShader: `varying float alpha, nearBokeh, streak;
+    fragmentShader: `varying float alpha, nearBokeh, streak, windLane;
       varying vec2 vScreen;
       void main(){
         if (alpha <= .001) discard;
@@ -138,7 +144,8 @@ export function createForestAir(e) {
         vec3 tint = mix(vec3(.58, .72, .86), vec3(.66, .80, .94), nearBokeh * .45);
         tint = mix(tint, vec3(.86, .74, .60), hearthSide * .28);
         tint = mix(tint, vec3(.58, .84, .88), auroraTop * .22);
-        gl_FragColor = vec4(tint, alpha * mask);
+        tint = mix(tint, vec3(.54, .78, .84), windLane * .12);
+        gl_FragColor = vec4(tint, alpha * mask * (1. + windLane * .06));
       }`,
   });
 
