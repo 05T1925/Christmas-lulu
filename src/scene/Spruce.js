@@ -205,7 +205,11 @@ export function makeSpruce(group, quality, evening) {
       mat.uniforms.uSweep.value = Number.isFinite(options?.openingSweep)
         ? options.openingSweep
         : motion ? 1.34 - 1.68*fade(gather,.838,.998) : -1;
-      garland.update(opacity, time, options?.gatheredAt);
+      const gatheredAt = Number.isFinite(options?.openingGatheredAt)
+        ? options.openingGatheredAt
+        : options?.gatheredAt;
+      // Opening arrival is a temporary cue. User-driven gather keeps its own clock.
+      garland.update(opacity, time, gatheredAt);
     },
   };
 }
