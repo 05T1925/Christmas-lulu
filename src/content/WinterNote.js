@@ -1,2 +1,3 @@
-// Public sample: keep the five-line layout without embedding a personal message.
-export const lines = Object.freeze(['雪松', '远山', '冬夜', 'Snowfall', 'A Winter Letter']);
+// Personal winter note. The folded letter, canvas print and accessible text
+// all derive from this single manuscript.
+export const lines = Object.freeze(['遇见你', '很幸运', '很开心', 'Treetree', 'Merry Christmas']);
