@@ -422,7 +422,7 @@ export function createPuppy(e, prepared) {
 
   // Interpolate joint endpoints first. Scaling a swinging segment around its
   // midpoint would pull the ankle away from a planted paw during the rise.
-  function placeLeg(i, front, pose, stride, ground, press, petBody, offer = 0) {
+  function placeLeg(i, front, pose, stride, ground, press, petBody, offer = 0, load = 0) {
     const sign = i * 2 - 1;
     const paw = (front ? J.leftPaw : J.hindPaw) + i;
     const pawX = front ? (i ? .151 : -.214) : .224 + .152 * sign;
@@ -433,10 +433,13 @@ export function createPuppy(e, prepared) {
       -.03 * petBody - .58 * reach, .095 * sign, -.035 * sign + .08*reach,
       radius + .18 * press, radius - .24 * press, radius);
     if (front) {
-      upper.set(pawX*.81+.023*offer, .441+.008*pawPress+.026*reach, .151+chestLean);
+      // Keep the paw planted while the shoulder blade accepts a quiet lateral
+      // weight transfer. The transfer is disabled on the trail, so footpoints
+      // and route contact events remain exact.
+      upper.set(pawX*.81+.023*offer + .003 * load * sign, .441+.008*pawPress+.026*reach + .010 * load * sign, .151+chestLean);
       knee.set(pawX+.016*offer, .254-press+.078*reach, .237+.42*chestLean-.042*reach);
     } else {
-      upper.set(.21 + .15 * sign, .329, -.224);
+      upper.set(.21 + .15 * sign + .002 * load * sign, .329 + .006 * load * sign, -.224);
       knee.set(.21 + .16 * sign, .177, -.145);
     }
     if (pose) {
@@ -580,6 +583,7 @@ export function createPuppy(e, prepared) {
     const sniff = (0.48 * pulse(t, 0.26, 0.115) + 0.58 * pulse(t, 0.65, 0.118)) * (1 - Math.min(1, active));
     const check = quiet ? 0 : idle * (pulse(cycle, 11.4, 1.25) + 0.52 * pulse(cycle, 21.6, 1.05));
     const sway = quiet ? 0 : idle * (0.58 * Math.sin(t * 0.52 + 0.7) + 0.42 * Math.sin(t * 0.31 + 2.1));
+    const stanceLoad = quiet ? 0 : idle * (0.64 * Math.sin(t * 0.37 + .8) + 0.36 * Math.sin(t * 0.19 - .4));
     const earTwitchL = quiet ? 0 : idle * (pulse(cycle, 6.2, 0.22) + 0.7 * pulse(cycle, 19.3, 0.20));
     const earTwitchR = quiet ? 0 : idle * (pulse(cycle, 15.8, 0.24) + 0.65 * pulse(cycle, 25.4, 0.18));
 
@@ -619,7 +623,7 @@ export function createPuppy(e, prepared) {
 
     const chestYaw = -0.10 * lookChest + 0.08 * (m.bodyX ?? 0) + 0.032 * sway - 0.06 * check;
     const chestPitch = 0.06 * low - 0.035 * lookChest + 0.042 * petBody + 0.018 * inhale;
-    const chestRoll = -.025 * (m.bodyX ?? 0) + .018 * sway - .065 * offer - .026 * nuzzle;
+    const chestRoll = -.025 * (m.bodyX ?? 0) + .018 * sway + .012 * stanceLoad - .065 * offer - .026 * nuzzle;
     chestLean = petBody * 0.036 + attention * 0.015;
 
     neckPitch = 0.21 * low + 0.03 * sniff - 0.04 * attention - 0.095 * reach - lookNeck * (0.14 + 0.16 * Math.max(0.05, up)) + 0.035 * petBody - .04 * press;
@@ -647,7 +651,7 @@ export function createPuppy(e, prepared) {
     const pelvisGround = (drift(restX + 0.22 * unit / w, vert) - base) * h / unit;
     bind(
       J.pelvis, -1,
-      0.21 + 0.012 * sway + 0.010 * (m.bodyX ?? 0),
+      0.21 + 0.012 * sway + 0.004 * stanceLoad + 0.010 * (m.bodyX ?? 0),
       pelvisGround + 0.175 - 0.008 * low,
       -0.18 + chestLean * 0.45,
       0.015 * low,
@@ -862,8 +866,8 @@ export function createPuppy(e, prepared) {
 
       const pawX = i ? .151 : -.214;
       const ground = (drift(restX + pawX * unit / w, vert) - base) * h / unit;
-      placeLeg(i, true, pose, stride, ground, .004 * breathLift + .007 * petBody, petBody, offer);
-      placeLeg(i, false, pose, stride, pelvisGround, 0, 0);
+      placeLeg(i, true, pose, stride, ground, .004 * breathLift + .007 * petBody, petBody, offer, stanceLoad);
+      placeLeg(i, false, pose, stride, pelvisGround, 0, 0, 0, stanceLoad);
     }
 
     // 7. 3-Segment Tail
