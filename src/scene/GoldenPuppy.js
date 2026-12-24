@@ -53,6 +53,11 @@ const vs = `attribute vec3 binding, origin;
     tag = kind;
     P = position;
     coatUV = vec2(P.x+.39*P.z,P.y+.13*P.z);
+    if (kind == 1.) {
+      float side = int(part) == ${J.leftEar} ? -1. : 1.;
+      float curl = sin(19.*P.y + 4.*P.z + side*.29);
+      coatUV.x = P.x + side*(.29*P.z + .021*curl - .12*P.y);
+    }
     if (int(part) == ${J.head}) {
       // Radiate away from the bridge of the nose and curve over the brow.
       float cheek = smoothstep(.124,.28,abs(P.x)) * (1.-smoothstep(-.133,.059,P.y));
@@ -155,7 +160,7 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint, uGroundS
   vec3 eye(vec3 coat, vec3 n) {
     bool left = P.x < 0.;
     vec2 q = vec2(abs(P.x) - ${eyeX}, P.y - (${eyeY} + ${HY}));
-    float u = q.x / .067;
+    float u = q.x / .062;
     float arch = max(0.,1.-u*u);
     float brow = left ? uBrow.x : uBrow.y;
     float browLine = q.y - (.092 + brow - .025*u*u - .017*u);
@@ -164,45 +169,45 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint, uGroundS
     float upper = left ? uLids.x : uLids.y;
     float lower = left ? uLids.z : uLids.w;
     float open = clamp((upper-lower)*.69,0.,1.);
-    float crease = (.004+.012*(1.-open))*arch + .007*u;
+    float crease = (.004+.01*(1.-open))*arch + .004*u;
     float arc = sqrt(arch)*(.70+.30*arch);
-    float top = crease + .056*upper*arc - .012*u*arch*open;
-    float bottom = crease + .05*lower*arc;
-    float edge = max(max(q.y-top,bottom-q.y),abs(q.x)-.067);
+    float top = crease + .052*upper*arc - .008*u*arch*open;
+    float bottom = crease + .051*lower*arc;
+    float edge = max(max(q.y-top,bottom-q.y),abs(q.x)-.062);
     float aa = clamp(.48*fwidth(edge),.0009,.0075);
     // Shade the socket outside the moving lid, fading out at both canthi.
     float overhang = 1.-smoothstep(.002,.028,edge);
-    coat *= 1.-.47*overhang*(.54+.46*arch);
-    float lash = .0025 + .004*smoothstep(-.009,.008,q.y-crease);
+    coat *= 1.-.34*overhang*(.42+.58*arch);
+    float lash = .0018 + .003*smoothstep(-.009,.008,q.y-crease);
     float lashMask = 1.-smoothstep(lash-aa,lash+aa,edge);
-    vec3 c = mix(coat,vec3(.048,.014,.009),lashMask*(.48+.52*sqrt(arch)));
+    vec3 c = mix(coat,vec3(.052,.023,.014),lashMask*(.31+.69*sqrt(arch)));
     float aperture = (1.-smoothstep(-aa,aa,edge))*smoothstep(.015,.14,open);
     vec2 gaze = vec2(left ? uGaze.x : uGaze.y,uGaze.z);
     vec2 uv = (vec2(left ? -q.x : q.x,q.y)-gaze*vec2(.047,.038))/.056;
     float r = length(uv);
-    float iris = smoothstep(.43,.55,r)*(1.-smoothstep(.79,1.04,r));
-    vec3 chestnut = mix(vec3(.39,.135,.033),vec3(.048,.012,.004),smoothstep(-.87,.19,uv.y));
+    float iris = smoothstep(.49,.63,r)*(1.-smoothstep(.8,1.05,r));
+    vec3 chestnut = mix(vec3(.225,.087,.027),vec3(.041,.015,.007),smoothstep(-.72,.12,uv.y));
     vec3 color = mix(vec3(.012,.005,.008),chestnut,iris);
     // A shaded crescent at the corner reveals the gaze at phone scale.
-    color += vec3(.112,.072,.039)*smoothstep(.94,1.19,r)*smoothstep(.56,.95,abs(u));
-    color += vec3(.017,.032,.064)*smoothstep(.08,.69,uv.y);
-    color *= .45+.55*smoothstep(0.,.028,top-q.y);
-    vec2 image = uv + gaze*.58 + n.xy*.21;
+    color += vec3(.075,.051,.027)*smoothstep(.94,1.19,r)*smoothstep(.56,.95,abs(u));
+    color += vec3(.007,.014,.026)*smoothstep(.08,.69,uv.y);
+    vec2 image = uv + gaze*.47 + n.xy*.36;
     vec2 delta = image - mix(vec2(-.26,.297),vec2(-.34,.385),uStarGlint);
-    float d = length(delta*vec2(.87,1.11));
+    float d = length(delta*vec2(.94,1.18));
     float feather = clamp(fwidth(d)*.46,.034,.19);
-    float glint = 1.-smoothstep(.116-feather,.116+feather,d);
+    float glint = 1.-smoothstep(.104-feather,.104+feather,d);
     // Soft sky above the iris, warm crescent along the wet lower lid.
     float sky = image.y-.43+.34*image.x*image.x;
-    color += vec3(.044,.072,.114)*exp(-38.*sky*sky-2.6*image.x*image.x);
-    color += vec3(.153,.091,.043)*exp(-pow(abs(q.y-bottom-.004)*249.,2.)-2.6*u*u);
+    color += vec3(.032,.048,.081)*exp(-42.*sky*sky-3.8*image.x*image.x);
+    color += vec3(.087,.05,.027)*exp(-pow(abs(q.y-bottom-.004)*249.,2.)-2.6*u*u);
     vec2 point = image-vec2(.27,-.29);
     float glimmer = exp(-164.*dot(point,point));
     float reflected = exp(-39.*pow(abs(r-.77),2.))*smoothstep(.25,.79,-uv.y);
-    color += vec3(.125,.066,.018)*reflected;
+    color += vec3(.078,.038,.011)*reflected;
     // A moving teal streak in the wet surface catches the northern lights.
     float curtain = image.y - .27 - .18*image.x + .08*sin(5.*image.x);
-    color += vec3(.015,.069,.082)*exp(-88.*curtain*curtain-2.8*image.x*image.x)*open;
+    color += vec3(.009,.036,.043)*exp(-88.*curtain*curtain-2.8*image.x*image.x)*open;
+    color *= .34+.66*smoothstep(0.,.038,top-q.y);
     color += smoothstep(.31,.83,open)*(glint*mix(vec3(1.08,1.2,1.32),vec3(1.4,.8,.23),uStarGlint)+glimmer*vec3(.28,.19,.10));
     return mix(c,color,aperture);
   }
@@ -211,15 +216,16 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint, uGroundS
     float ly = P.y - (${HY});
     float side = smoothstep(.048,.16,a);
     float smile = uSoftSmile * (P.x > 0. ? .033 : .026) + .013*uPant;
-    float lip = ly + .151 + .013*smoothstep(0.,.059,a) - (.014+smile)*side;
+    float lip = ly + .153 + .009*smoothstep(0.,.054,a) - (.01+smile)*side;
     float width = min(.009,max(.0015,fwidth(ly)*.62));
     float gap = .042*uPant*(1.-smoothstep(.024,.132,a));
     float mouth = 1.-smoothstep(.002,.005+width,max(lip,-lip-gap));
     float cleft = (1.-smoothstep(.001,.003+width,a))*smoothstep(-.157,-.148,ly)*(1.-smoothstep(-.116,-.092,ly));
     vec3 inside = mix(vec3(.026,.008,.01),vec3(.121,.022,.025),smoothstep(.005,.052,-lip));
-    float ink = max(mouth*(1.-smoothstep(.079,.135,a)),cleft)*smoothstep(.271,.353,P.z);
-    float fold = exp(-pow(abs(lip+.008)*47.,2.))*(1.-smoothstep(.089,.163,a));
-    c *= 1.-.24*fold*smoothstep(.264,.373,P.z);
+    float ink = max(mouth*(1.-smoothstep(.073,.15,a)),cleft)*smoothstep(.271,.353,P.z);
+    float fold = exp(-pow(abs(lip+.009)*42.,2.))*(1.-smoothstep(.076,.15,a));
+    float pad = exp(-pow(abs(a-.069)*17.,2.)-pow(abs(ly+.124)*33.,2.));
+    c *= 1.+(.12*pad-.31*fold)*smoothstep(.264,.373,P.z);
     return mix(c,inside,ink*mix(.82,1.,uPant));
   }
   void main(){
@@ -238,10 +244,15 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint, uGroundS
       light += vec3(.052,.024,.012)*uWarmSide*max(0.,-n.x);
       c = hair * light * fur(coatUV);
       c += vec3(.009,.017,.036)*bounce;
-      if (tag > .5 || (part > .5 && part < 1.5)) {
-        // A soft band along the falling ear and chest locks.
-        float strand = n.y + .065*sin(28.*P.x + 6.*P.y) - .29;
-        c += vec3(.045,.026,.012)*exp(-strand*strand*19.)*lit;
+      if (tag > .5 || (part > .5 && part < 1.5) || int(part) == ${J.back}) {
+        // Light catches across the locks. Tilt the tangent into the direction
+        // of the curl and let the moon pick up the tips as the ear turns.
+        float curl = sin(24.*coatUV.x + 6.*coatUV.y);
+        vec3 flow = vec3(.29*curl, -1., .19);
+        vec3 tangent = flow - n*dot(flow,n);
+        float halfAngle = dot(tangent,vec3(-.34,.41,.846)) + .08*curl;
+        float sheen = exp(-halfAngle*halfAngle*17.) * min(1.,dot(tangent,tangent)*2.);
+        c += vec3(.08,.057,.031)*sheen*lit;
       }
       if (part < 2.5) {
         float shadow = .94-.43*smoothstep(-.045,.197,P.y);
@@ -266,7 +277,7 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint, uGroundS
       c += edgeLight*rim;
       if (tag > .5) {
         float fold = .5+.5*sin(P.x*88. + 1.7*sin(P.y*20.) + P.z*29.);
-        c *= .91+.15*fold;
+        c *= .906+.18*fold;
         c += vec3(.046,.014,.004)*smoothstep(.21,.4,-P.y);
       }
       c *= mix(.44,1.,smoothstep(-.008,.05,height));
@@ -536,6 +547,8 @@ export function createPuppy(e, prepared) {
     const petEye = m.petEye ?? pet;
     const petHead = m.petHead ?? pet;
     const petBody = m.petBody ?? pet;
+    const nuzzle = m.nuzzle ?? 0;
+    const press = Math.abs(nuzzle);
     const look = m.look;
     const glanceBack = m.glanceBack ?? 0;
     const turnBack = m.turnBack ?? 0;
@@ -591,10 +604,10 @@ export function createPuppy(e, prepared) {
 
     const chestYaw = -0.10 * lookChest + 0.08 * (m.bodyX ?? 0) + 0.032 * sway - 0.06 * check;
     const chestPitch = 0.06 * low - 0.035 * lookChest + 0.042 * petBody + 0.018 * inhale;
-    const chestRoll = -.025 * (m.bodyX ?? 0) + .018 * sway - .065 * offer;
+    const chestRoll = -.025 * (m.bodyX ?? 0) + .018 * sway - .065 * offer - .026 * nuzzle;
     chestLean = petBody * 0.036 + attention * 0.015;
 
-    neckPitch = 0.21 * low + 0.03 * sniff - 0.04 * attention - 0.095 * reach - lookNeck * (0.14 + 0.16 * Math.max(0.05, up)) + 0.035 * petBody;
+    neckPitch = 0.21 * low + 0.03 * sniff - 0.04 * attention - 0.095 * reach - lookNeck * (0.14 + 0.16 * Math.max(0.05, up)) + 0.035 * petBody - .04 * press;
     const neckYaw = baseTurn * 0.35 + (targetSide - baseTurn) * 0.34 * lookNeck + 0.11 * (m.bodyX ?? 0) + 0.12 * shake - .17 * targetSide * turnBack;
     const neckRoll = -0.04 * attention + 0.045 * (m.bodyX ?? 0) + 0.05 * shake;
 
@@ -608,7 +621,7 @@ export function createPuppy(e, prepared) {
       - 0.055 * attention - 0.11 * (m.headY ?? m.y) - 0.155 * reach
       - look * (0.14 + 0.28 * Math.max(0.06, up)) + .18*lead + .24*turnBack;
     tilt = 0.015 + 0.020 * sway + 0.052 * envelope(t, 1.85, 2.55, 3.05, 4.10)
-      - 0.15 * attention - 0.19 * (m.headX ?? m.x) + 0.12 * shake - 0.048 * look - 0.045 * petHead - 0.055 * (m.nuzzle ?? 0) - .112 * turnBack;
+      - 0.15 * attention - 0.19 * (m.headX ?? m.x) + 0.12 * shake - 0.048 * look - 0.045 * petHead - .104 * nuzzle - .112 * turnBack;
 
     mat.uniforms.uSoftSmile.value = clamp(m.softSmile ?? 0, 0, 1);
     mat.uniforms.uWarmSide.value = e.evening ? 0.55 + 0.45 * e.evening.uniforms.uDusk.value.w : 1;
@@ -630,7 +643,7 @@ export function createPuppy(e, prepared) {
     // 2. Chest
     bind(
       J.chest, J.pelvis,
-      -.21 + .010 * (m.bodyX ?? 0) + .025 * offer,
+      -.21 + .010 * (m.bodyX ?? 0) + .025 * offer + .01 * nuzzle,
       .229 + .009 * inhale + 0.016 * lookChest - 0.018 * low - 0.008 * petBody,
       0.18 + chestLean,
       chestPitch,
@@ -657,7 +670,7 @@ export function createPuppy(e, prepared) {
     const neckExtend = 0.018 * lookNeck + 0.012 * reach - 0.015 * low;
     bind(
       J.neck, J.chest,
-      -0.032 + 0.012 * (m.headX ?? m.x) - 0.016 * lookNeck,
+      -0.032 + 0.012 * (m.headX ?? m.x) - 0.016 * lookNeck + .022 * nuzzle,
       .176 + neckExtend,
       0.064 + 0.020 * low + 0.024 * petBody + 0.012 * attention,
       neckPitch,
@@ -669,6 +682,8 @@ export function createPuppy(e, prepared) {
       target.makeRotationFromEuler(rotation.set(-backPitch, pose.yaw + .67*trail.lookNeck - .27*(m.windowNeck ?? 0), 0, 'YXZ'));
       target.scale(size.set(.83,1.04,.85));
       target.setPosition(xyz.set(gaitSway,.76+pose.bob+.65*pose.shoulder+.009*inhale-.105*bow,.409-.064*bow).applyMatrix4(root));
+      // Apply contact in screen space, even when the body faces down the trail.
+      target.elements[12] += .028 * nuzzle;
       blendJoint(J.neck,T.MathUtils.lerp(stride,stand,.55));
     }
 
@@ -683,8 +698,8 @@ export function createPuppy(e, prepared) {
     // 4. Head (occiput pivot)
     bind(
       J.head, J.neck,
-      -0.010 + 0.015 * (m.headX ?? m.x) - 0.012 * look,
-      0.156 - 0.022 * low - 0.010 * sniff + 0.008 * attention + 0.012 * look + 0.009 * reach + 0.014 * (m.headY ?? m.y) - 0.012 * petHead,
+      -0.010 + 0.015 * (m.headX ?? m.x) - 0.012 * look + .023 * nuzzle,
+      0.156 - 0.022 * low - 0.010 * sniff + 0.008 * attention + 0.012 * look + 0.009 * reach + 0.014 * (m.headY ?? m.y) - 0.012 * petHead + .013 * press,
       0.028 + 0.028 * low + 0.018 * petHead + 0.016 * attention,
       headPitch,
       headYawLocal,
@@ -696,10 +711,12 @@ export function createPuppy(e, prepared) {
       const waitingGaze = pose.yaw + 1.61;
       const gaze = T.MathUtils.lerp(walkingGaze, waitingGaze, trail.look) + .26*(m.headX ?? 0) - .62*towardWindow;
       const pitch = -.085 + .037*pose.speed*Math.sin(gaitBeat-.6) - .44*backPitch + .012*inhale
-        + .036*petHead - .09*(m.headY ?? 0) - .04*attention + .11*towardWindow;
-      const roll = -.09*trail.look - .15*(m.headX ?? 0) - .055*petHead - .11*attention + .235*bow;
+        + .036*petHead - .09*(m.headY ?? 0) - .04*attention + .11*towardWindow - .045*press;
+      const roll = -.09*trail.look - .15*(m.headX ?? 0) - .055*petHead - .11*attention + .235*bow - .12*nuzzle;
       target.makeRotationFromEuler(rotation.set(pitch-.19*bow, gaze, roll, 'ZXY'));
       target.setPosition(xyz.set(gaitSway,.946+pose.bob+.54*pose.shoulder+.009*inhale-.15*bow,.483+.036*walking-.04*bow).applyMatrix4(root));
+      target.elements[12] += .06 * nuzzle;
+      target.elements[13] += .013 * press;
       blendJoint(J.head,stride);
     }
 
@@ -733,8 +750,8 @@ export function createPuppy(e, prepared) {
     );
     const squint = clamp(petEye * .87 + notice * .06 + .086*attention, 0, 1);
     const alertLift = -0.12 * clamp(snowEyeFocus + 0.45 * attention + 0.35 * (m.lead * (1 - look)), 0, 1);
-    const closeL = Math.max(baseBlinkL, squint);
-    const closeR = Math.max(baseBlinkR, squint);
+    const closeL = Math.max(baseBlinkL, Math.min(1, squint + .17*press - .081*nuzzle));
+    const closeR = Math.max(baseBlinkR, Math.min(1, squint + .17*press + .081*nuzzle));
     blink = 1 - Math.max(closeL, closeR);
 
     const glance = quiet ? 0 : idle * (pulse(cycle, 10.78, .63) + .55*pulse(cycle, 21.05, .48));
@@ -799,13 +816,14 @@ export function createPuppy(e, prepared) {
       lids.setComponent(i+2, T.MathUtils.lerp(-.704 + .17*eyePitch + .055*attention, seam, close));
 
       // 2-Stage Ear: ear root responds first, ear tip follows with genuine soft secondary lag
-      const earBasePitch = -.38 * pitch - sign*.093*rootLag + walking * .138 * Math.sin(gaitBeat - .83 + .21*i) + follow * 0.36 + 0.16 * earDrop - 0.15 * earPerk - 0.12 * earTwitch;
+      const nearEar = Math.max(0, sign * nuzzle);
+      const earBasePitch = -.38 * pitch + .102*nearEar - sign*.093*rootLag + walking * .138 * Math.sin(gaitBeat - .83 + .21*i) + follow * 0.36 + 0.16 * earDrop - 0.15 * earPerk - 0.12 * earTwitch;
       const earBaseYaw = -sign * (0.09 + 0.11 * earDrop - 0.08 * earPerk) - 0.18 * shake + 0.14 * m.ear;
       const earBaseRoll = -.34 * gazeRoll - .064*rootLag + sign * (follow * 0.28 - 0.18 * earDrop + 0.13 * earPerk + 0.08 * earTwitch + 0.010 * Math.sin(t * 1.42 + i * 1.3)) + 0.14 * m.ear;
       bind(
         J.leftEar + i, J.head,
         .243 * sign,
-        .138 - .020 * earDrop + 0.010 * earPerk,
+        .138 - .020 * earDrop + 0.010 * earPerk - .016 * nearEar,
         .047 - .010 * earDrop,
         earBasePitch,
         earBaseYaw,

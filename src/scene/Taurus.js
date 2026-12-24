@@ -3,9 +3,17 @@ import {arcs, catalogue} from '../data/TaurusStars.js';
 import {createRandom} from '../utils/random.js';
 import {CONFIG} from '../config.js';
 
+// A single, softer return of light follows the same arrival times as the first trace.
+const echo = `uniform float uAge;
+  float echoAt(float arrival){
+    float delay=uAge-2.64-arrival;
+    float width=mix(.14,.32,smoothstep(-.03,.09,delay));
+    return exp(-delay*delay/(width*width));
+  }`;
+
 // Both stars and ribbons share one tangent plane and one projection. The CPU
 // projects the same model-space eye so the input radius stays in CSS pixels.
-const common = `uniform float uTime,uPx,uOpacity,uAge,uStrength,uScale,uMatch;
+const common = echo + `uniform float uTime,uPx,uOpacity,uStrength,uScale,uMatch;
   uniform vec2 uViewport;uniform mat3 uChart;
   vec4 projectStar(vec3 p){vec3 q=uChart*vec3(p.xy,1.);return projectionMatrix*modelViewMatrix*vec4(q.xy,-1.,1.);}`;
 
@@ -17,21 +25,25 @@ const pointsVS = common + `
    vec4 at=field ? projectionMatrix*modelViewMatrix*vec4(position,1.) : projectStar(position);
    gl_Position=at;
    float dt=uAge-aStar.z;
-   float pulse=exp(-dt*dt*19.)*step(-1.,aStar.z);
-   if(aStar.z==0.) pulse=exp(-pow(abs(uAge-.18)*5.,2.));
-   float lit=smoothstep(-.11,.10,dt)*step(-1.,aStar.z)*uStrength;
+   float pulse=0.,lit=0.;
+   if(aStar.z>=0.){
+     float peak=aStar.z==0. ? uAge-.18 : dt;
+     pulse=exp(-peak*peak*22.)+.32*echoAt(max(.25,aStar.z))*uStrength;
+     lit=smoothstep(-.11,.10,dt)*uStrength;
+   }
    float twinkle=1.+(.03+.055*float(field))*sin(uTime*(.43+.45*aStar.w)+aStar.w*143.);
-   float isAldebaran = (!field && aStar.z == 0.) ? 1. : 0.;
-   float isPleiades = (!field && aTint.b > 1.15 && aStar.z < 0.) ? 1. : 0.;
-   float diameter=aStar.x*(1.+.26*pulse+.11*lit+(isAldebaran*.22))*uScale;
+   float isAldebaran=float(aStar.z==0.);
+   float isPleiades=float(aStar.z==-11.);
+   float diameter=aStar.x*(1.+.26*pulse+.11*lit+isAldebaran*.22)*uScale;
    float size=max(2.,diameter*uPx);
    gl_PointSize=size;
    float horizon=smoothstep(-.94,-.64,at.y/max(.01,at.w));
    tint=aTint*aStar.y*twinkle*(1.+1.07*pulse+.51*lit)*uOpacity*horizon;
    if(aStar.z==0.)tint*=uMatch;
    if(aStar.z< -15.)tint*=.20+.79*exp(-pow(abs(uAge-aStar.w*.42-.21)*5.,2.));
-   lens=vec3(size,field?1.:0.,min(1.,diameter*uPx/2.));
-   vStarMeta=vec2(isAldebaran, isPleiades);
+   lens=vec3(size,float(field),min(1.,diameter*uPx/2.));
+   float spike=isAldebaran*.28+lit*smoothstep(1.1,2.15,aStar.y)*.09;
+   vStarMeta=vec2(spike,isPleiades);
  }`;
 
 const pointsFS = `uniform float uTime;varying vec3 tint;varying vec3 lens;varying vec2 vStarMeta;
@@ -41,25 +53,27 @@ const pointsFS = `uniform float uTime;varying vec3 tint;varying vec3 lens;varyin
    float core=exp(-d*151.)+ .119*exp(-d*23.)+.018*exp(-d*4.);
    float value=mix(core,field,lens.y)*(1.-smoothstep(.76,1.,r));
    vec3 outCol=tint*value;
-   if(vStarMeta.x>.5){
-     // Subtle 4-point optical diffraction spikes for warm orange Aldebaran (clipped cleanly inside disc)
+   if(vStarMeta.x>0.){
+     // Keep the diffraction core at least one sample wide on small screens.
      vec2 q=abs(p)*2.;
-     float breathe=.86+.14*sin(uTime*1.25);
-     float rays=(exp(-q.y*28.)*exp(-q.x*3.6)+exp(-q.x*28.)*exp(-q.y*3.6))*smoothstep(.04,.16,r)*(1.-smoothstep(.58,.96,r));
-     outCol+=mix(tint,vec3(1.,.90,.74),.45)*rays*.28*breathe;
+     float width=max(.034,1./lens.x);
+     float rays=exp(-min(q.x,q.y)/width-r*3.25)*smoothstep(.04,.15,r)*(1.-smoothstep(.58,.96,r));
+     vec3 silver=mix(tint,vec3(dot(tint,vec3(.32,.56,.12))),.34);
+     outCol+=silver*rays*vStarMeta.x*(.9+.1*sin(uTime*1.25));
    }else if(vStarMeta.y>.5){
-     // Soft blue reflection-nebula veil around Pleiades (M45)
-     float neb=exp(-d*4.8)*(1.-smoothstep(.65,1.,r));
-     outCol+=vec3(.12,.26,.54)*neb*length(tint)*.14;
+     // Parallel, blue reflection wisps around the Pleiades.
+     float crossDust=dot(p,vec2(-.84,1.82));
+     float neb=exp(-d*2.9-crossDust*crossDust*6.)*(1.-smoothstep(.58,1.,r));
+     outCol+=vec3(.12,.26,.54)*neb*length(tint)*.16;
    }
    gl_FragColor=vec4(outCol,1.);
  }`;
 
 const pathVS = common + `
  uniform vec2 uMeteorStart,uMeteorEnd;uniform float uMeteorProg,uMeteorAlpha;
- attribute vec3 aEnd;attribute vec4 aStrip;varying vec4 vTrail;varying float vMeteor;varying float vSegX;
+ attribute vec3 aEnd;attribute vec4 aStrip;varying vec4 vTrail;varying float vMeteor;varying float vArrival;
  void main(){
-   vSegX=0.;
+   vArrival=0.;
    if(aStrip.z < -50.){
      vMeteor=1.;
      if(uMeteorAlpha<=.001){gl_Position=vec4(2.,2.,2.,1.);vTrail=vec4(0.);return;}
@@ -81,10 +95,11 @@ const pathVS = common + `
    gl_Position.xy+=n*aStrip.y*gl_Position.w*6./uViewport;
    float part=clamp((uAge-aStrip.z)/(aStrip.w-aStrip.z),0.,1.);
    vTrail=vec4(aStrip.y*3.,(aStrip.x-part)*len,part,step(0.,uAge-aStrip.z));
-   vSegX=aStrip.x;
+   vArrival=mix(aStrip.z,aStrip.w,aStrip.x);
  }`;
 
-const pathFS = `uniform float uStrength,uOpacity,uTime;varying vec4 vTrail;varying float vMeteor;varying float vSegX;
+const pathFS = echo + `uniform float uStrength,uOpacity;
+ varying vec4 vTrail;varying float vMeteor;varying float vArrival;
  void main(){
    if(vMeteor>.5){
      float y=vTrail.x,x=vTrail.y,op=vTrail.z;
@@ -101,10 +116,9 @@ const pathFS = `uniform float uStrength,uOpacity,uTime;varying vec4 vTrail;varyi
    float fine=(.55/w)*exp(-y*y/(w*w))*.162+.012*exp(-.55*y*y);
    float tip=exp(-d*d*.076-y*y*.63)*(1.-smoothstep(.88,1.,vTrail.z));
    float tail=exp(-abs(d)*.062-y*y*1.95)*(1.-smoothstep(.89,1.,vTrail.z));
-   float vein=.5+.5*sin(vSegX*6.28318-uTime*.92);
-   float pulse=smoothstep(.85,1.,vTrail.z)*pow(vein,5.)*.052*exp(-y*y*1.4);
-   float intensity=(fine+.64*tip+.23*tail+pulse)*(1.-smoothstep(.0,2.,d))*vTrail.w;
-   vec3 lineCol=mix(vec3(.54,.72,.92),vec3(.74,.90,1.),pulse*8.);
+   float echo=echoAt(vArrival);
+   float intensity=(fine*(1.+.62*echo)+.64*tip+.23*tail)*(1.-smoothstep(.0,2.,d))*vTrail.w;
+   vec3 lineCol=mix(vec3(.54,.72,.92),vec3(.80,.94,1.),echo);
    gl_FragColor=vec4(lineCol*intensity*uOpacity*uStrength,1.);
  }`;
 
@@ -147,8 +161,13 @@ export function createTaurus(e) {
     const size = warm ? 41 : Math.max(7, 29 - 3.4 * s.mag) * (cluster ? 0.90 : 1);
     const energy = warm ? 2.45 : (major ? 1.34 : cluster ? 1.12 : 0.55) * Math.pow(1.41, 3.5 - s.mag);
     p.push(s.x, s.y, 0);
-    a.push(size, energy, s.arrival, rand());
-    tint.push(...(warm ? [1, 0.285, 0.078] : cluster ? [0.40, 0.67, 1.25] : s.kelvin > 8000 ? [0.61, 0.8, 1.08] : [0.93, 0.94, 1]));
+    // Negative arrival slots distinguish passive stars, M45 and the wake dust.
+    a.push(size, energy, cluster ? -11 : s.arrival, rand());
+    if (warm) tint.push(1, 0.285, 0.078);
+    else if (cluster) tint.push(0.40, 0.67, 1.25);
+    else if (s.kelvin < 5800) tint.push(1.06, 0.85, 0.63);
+    else if (s.kelvin < 8000) tint.push(0.87, 0.93, 1.04);
+    else tint.push(0.57, 0.78, 1.11);
   }
   for (const [id, n, sigma] of [['alcyone', 63, 0.015], ['alpha', 29, 0.021], ['gamma', 33, 0.038], ['epsilon', 24, 0.033]]) {
     const seed = byId[id];

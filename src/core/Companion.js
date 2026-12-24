@@ -58,7 +58,7 @@ export function companion(e) {
 
   const noticeCh = channel(12);
   const softSmileCh = channel(4.8);
-  const nuzzleCh = channel(3.8);
+  const nuzzleCh = channel(10);
   const greetCh = channel(7.5);
   const bowCh = channel(14);
   const offerPawCh = channel(16);
@@ -264,6 +264,8 @@ export function companion(e) {
       soft: 0,
       speedAvg: 0,
       committed: false,
+      nuzzleSide: 0,
+      nuzzleAt: 0,
       visitedEar: part === 'earL' || part === 'earR',
     };
     return true;
@@ -282,12 +284,25 @@ export function companion(e) {
 
     if (part && c.over) {
       // Gentle slow strokes (forehead -> ear/cheek) build deeper trust & calm softness than frantic rubbing
-      c.speedAvg = MathUtils.lerp(c.speedAvg, Math.min(8, speed), 1 - Math.exp(-dtMove * 24));
+      // Seed the filter with the first real motion. A fast first swipe can
+      // cover the whole face in one sample, followed by a stationary press.
+      const weight = c.travel > 0 ? 1 - Math.exp(-dtMove * 24) : 1;
+      c.speedAvg = MathUtils.lerp(c.speedAvg, Math.min(8, speed), weight);
       const calmFactor = MathUtils.lerp(1.38, .22, s(c.speedAvg, 2.25, 5.25));
       const earBonus = (c.startPart === 'forehead' && (part === 'earL' || part === 'earR' || part === 'cheekL' || part === 'cheekR')) ? 1.25 : 1.0;
       c.soft = Math.min(1, c.soft + Math.min(0.14, dist / Math.max(1, pup.unit)) * calmFactor * earBonus);
     }
     if (part === 'earL' || part === 'earR') c.visitedEar = true;
+    // Latch the near cheek once per stroke. The muzzle moves under the hand,
+    // so using the current screen position for the side would flip the pose.
+    const cheek = part === 'earL' || part === 'cheekL' || part === 'earR' || part === 'cheekR';
+    const side = cheek ? (part.endsWith('L') ? -1 : 1) : 0;
+    if (c.nuzzleSide && (side !== c.nuzzleSide || c.speedAvg > 4.5)) {
+      c.nuzzleAt = Infinity;
+    } else if (side && !c.nuzzleSide && c.soft > .2 && c.speedAvg < 2.25 && speed < 2.25 && c.over) {
+      c.nuzzleSide = side;
+      c.nuzzleAt = Math.max(c.start + .48, a.time);
+    }
     c.x = ev.clientX;
     c.y = ev.clientY;
     c.part = part || c.part;
@@ -429,7 +444,7 @@ export function companion(e) {
     const rawX = c
       ? clamp((c.x - pup.eye.x) / (0.34 * Math.max(1, pup.unit)), -1, 1)
       : key
-        ? (fixed ? 0.25 : 0.55 * Math.sin((keyUntil - t) * 3.2))
+        ? (fixed ? 0.25 : .77 * gate(keyUntil - t, .08, .55, 1.14, 1.93))
         : tracking
           ? releasePose.x * tracking
           : noticeEnv > 0.01
@@ -513,8 +528,14 @@ export function companion(e) {
       ? 0
       : clamp((a.petBody - 0.36) * .86 + a.hello * 0.24, 0, 0.48);
     a.softSmile = softSmileCh(smileGoal, dt, fixed);
-    const nuzzleGoal = fixed || !pressing ? 0 : clamp(s(held, 1.05, 2.2) * (c?.soft ?? 0.5) * Math.sign(rawX || 1), -1, 1);
-    a.nuzzle = nuzzleCh(nuzzleGoal, dt, fixed);
+    let rub = 0;
+    if (!fixed && pressing && c.nuzzleSide) {
+      const gentle = s(c.soft, .18, .57) * (1 - s(c.speedAvg, 2.25, 4.5));
+      rub = c.nuzzleSide * gentle * gate(t - c.nuzzleAt, 0, .32, .56, 1.04);
+    } else if (!fixed && key) {
+      rub = .88 * gate(keyUntil - t, .38, .83, 1.18, 1.54);
+    }
+    a.nuzzle = nuzzleCh(rub, dt, fixed);
 
     // Joy & gradual speed/duration-aware tail chain (root -> mid -> tip)
     const petTailGoal = pressing
@@ -524,7 +545,7 @@ export function companion(e) {
         : lingerAmt * 0.55;
     const noticeTailGoal = noticeEnv * 0.16; // light tap keeps tail low-amplitude!
     const snowJoyGoal = gate(snow, 2.85, 3.45, 3.75, 4.45) * 0.55;
-    const rawJoy = Math.max(petTailGoal, noticeTailGoal, a.hello * 0.78, snowJoyGoal, a.highFive, .32 * a.glanceBack);
+    const rawJoy = Math.max(petTailGoal, noticeTailGoal, a.hello * 0.78, snowJoyGoal, a.highFive, .32 * a.glanceBack, .78 * Math.abs(a.nuzzle));
     a.joy = joyCh(rawJoy, dt, fixed);
 
     a.tailDrive = tailRootCh(fixed ? 0 : rawJoy, dt, fixed);

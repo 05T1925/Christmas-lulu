@@ -55,6 +55,7 @@ float bank(float x){
  return mix(rolling,shelf,smoothstep(1.135,1.24,x)*(1.-smoothstep(1.49,1.603,x)));
 }
 void main(){
+ vec2 pixel=fwidth(v);
  vec2 p=v+vec2(slide,lowering);float x=p.x;
  float height=bank(x)-slide/.71*(.18-.034*vertical)*(1.-smoothstep(1.045,1.213,x));
  float ramp=.381*smoothstep(.858,1.244,x)+.04*(x-1.17)+.007*sin(26.*x)+.003*sin(79.*x);
@@ -80,11 +81,19 @@ void main(){
  if(edge<.001)discard;
  float slope=noise(vec2(p.x*11.,p.y*17.+sin(p.x*23.)*.42));
  float hollow=noise(vec2(28.*p.x,p.y*65.-p.x*14.+slope));
- // Shallow wind-carved ridges with an illuminated lip and a sheltered face.
  float crest=p.y-.026*sin(6.2*p.x+.62*slope)-.015*sin(13.4*p.x)-.007*hollow;
  float driftLine=noise(vec2(p.x*5.3,crest*42.));
  float light=.60+.40*slope+.14*hollow+.05*fine+.07*small+.069*grain;
  light+=.17*driftLine+.06*smoothstep(.74,.95,driftLine);
+ // Sample the same wind-packed surface towards the moon. A raised lip
+ // catches light on one side and shades the sheltered side of the drift.
+ vec2 wind=vec2(4.8*p.x+3.*crest,22.*crest+.22*slope);
+ float soft=.061+dot(pixel,vec2(4.8,22.));
+ float rise=smoothstep(.53-soft,.53+soft,noise(wind));
+ float lee=smoothstep(.53-soft,.53+soft,noise(wind+vec2(-.043,.16)));
+ float exposure=smoothstep(.012,.060,depth)*(.26+.74*driftLine);
+ float relief=rise-lee;
+ light+=exposure*(.24*relief+.20*max(relief,0.)+.03*rise);
  light+=.23*exp(-depth*63.);light-=.21*exp(-pow(abs(depth-.045)*28.,2.));
  light-=.36*exp(-pow(abs(x-1.54)*5.,2.)-depth*8.);
  float flank=smoothstep(.98,1.46,x);
@@ -146,9 +155,11 @@ void main(){
    float u=(x-rest.x)*size.x/rest.y;
    float d=pawDistance(u);
    float z=max(depth,0.)*size.y/rest.y;
-   float pressShade=.60+.12*pawPress;
-   snow*=1.-load*pressShade*exp(-d*d*80.-z*20.)-.19*seated*exp(-u*u*5.-z*8.);
-   snow+=vec3(.064,.106,.15)*exp(-pow(abs(d-.114)*39.,2.)-z*26.)*(.5+fine)*(1.+.16*pawPress)*load;
+   float toes=load*(.69+.11*pawPress)*exp(-d*d*87.-z*17.);
+   float haunch=.51*exp(-pow(abs(u-.39)*4.6,2.)-z*19.);
+   float body=.26*exp(-pow(abs(u-.11)*2.2,2.)-z*7.);
+   snow*=(1.-toes)*(1.-seated*(haunch+body));
+   snow+=vec3(.049,.082,.12)*exp(-pow(abs(d-.114)*46.,2.)-z*32.)*(.5+fine)*(1.+.16*pawPress)*load;
  }
  gl_FragColor=vec4(snow,edge*weight);
 }`;
