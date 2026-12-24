@@ -21,20 +21,27 @@ function createScreenPoints(scene) {
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(17 * 3), 3));
   geometry.setAttribute('aSize', new THREE.Float32BufferAttribute(Array.from({ length: 17 }, (_, index) => 2.2 + (index % 4) * .25), 1));
   const material = new THREE.ShaderMaterial({
-    uniforms: { uWeight: { value: 0 }, uPixelRatio: { value: 1 } },
+    uniforms: { uWeight: { value: 0 }, uPixelRatio: { value: 1 }, uTime: { value: 0 } },
     vertexShader: /* glsl */ `
       attribute float aSize;
       uniform float uPixelRatio;
+      uniform float uWeight;
       void main() {
         gl_Position = vec4(position.xy, 0.82, 1.0);
-        gl_PointSize = aSize * uPixelRatio;
+        gl_PointSize = aSize * uPixelRatio * (1.0 + 0.52 * uWeight);
       }
     `,
     fragmentShader: /* glsl */ `
       uniform float uWeight;
+      uniform float uTime;
       void main() {
-        float d = length(gl_PointCoord - .5);
-        float alpha = (1.0 - smoothstep(.10, .5, d)) * uWeight * .55;
+        vec2 q = abs((gl_PointCoord - .5) * 2.0);
+        float d = length(q);
+        float core = 1.0 - smoothstep(.20, 1.0, d);
+        float cross = (1.0 - smoothstep(.025, .24, min(q.x, q.y)))
+          * (1.0 - smoothstep(.52, 1.0, max(q.x, q.y)));
+        float shimmer = .88 + .12 * sin(uTime * 2.2 + gl_PointCoord.x * 5.0);
+        float alpha = (core * .52 + cross * .18 * shimmer) * uWeight * .55;
         if (alpha < .002) discard;
         gl_FragColor = vec4(vec3(.76, .86, .91), alpha);
       }
@@ -197,6 +204,7 @@ export function createSkyStory(scene, { enabled = true } = {}) {
     state.finite = [...state.sourceScreen, ...state.currentScreen, ...state.targetScreen, progress, fall, state.scale, state.aftermathWeight].every(Number.isFinite);
     if (enabled) {
       pointLayer.material.uniforms.uWeight.value = state.pointWeight;
+      pointLayer.material.uniforms.uTime.value = time;
       lineLayer.material.uniforms.uWeight.value = state.lineWeight;
       pointLayer.points.visible = state.pointWeight > .002;
       lineLayer.lines.visible = state.lineWeight > .002;
