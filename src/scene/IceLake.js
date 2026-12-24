@@ -143,6 +143,16 @@ void main(){
     float gold=exp(-sq(ax/.065))*stripe;
     float amber=exp(-sq(lx/.055)-sq(ly/.235))*uLamp.z;
     c+=(vec3(.88,.44,.18)*gold+vec3(.82,.42,.14)*amber)*caustic*.42;
+    // A restrained Fresnel-like return lets the constellation reach the lake
+    // as broken silver, rather than adding a second reflection pass.
+    float starWake=exp(-sq((ax+.30*shift)/(.014+.030*depth)))
+      *exp(-sq((y-(.66+.16*depth+.018*(ripple-.5)))/.205));
+    float starShards=.56+.44*smoothstep(.28,.84,.56*broken+.44*ripple);
+    float starFresnel=smoothstep(.18,.86,depth)*smoothstep(.08,.78,uShared);
+    float clusterWake=exp(-sq((cx+.18*shift)/(.030+.044*depth))
+      -sq((y-(.70+.13*depth))/.24));
+    c+=vec3(.068,.17,.23)*starWake*starShards*starFresnel*openWater;
+    c+=vec3(.018,.056,.13)*clusterWake*starFresnel*.48*openWater;
     // Fragment the thin crest using the same facets as the reflected sky.
     if(filaments>.001){
       float facets=.45*broken+.3*ripple+.25*n;

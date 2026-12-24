@@ -507,6 +507,7 @@ export function createPuppy(e, prepared) {
   };
   let up = 0, side = 0;
   let previousYaw = null, rootLag = 0, tipLag = 0;
+  let trailYawLag = 0, trailYawReady = false;
 
   function update(p, t, quiet, m = idlePose, star, meteor = null, trail = null) {
     const w = e.width, h = e.height;
@@ -538,6 +539,20 @@ export function createPuppy(e, prepared) {
     const dtStep = quiet ? 0 : clamp(t - lastT, 0, 0.12);
     lastT = t;
     poseTime = t;
+
+    // Let the tail root follow a curved route with a short angular lag. The
+    // body keeps the path heading while the tail settles behind the turn.
+    if (trail && pose) {
+      if (!trailYawReady || resetMotion) {
+        trailYawLag = pose.yaw;
+        trailYawReady = true;
+      } else if (dtStep > 0) {
+        const delta = Math.atan2(Math.sin(pose.yaw - trailYawLag), Math.cos(pose.yaw - trailYawLag));
+        trailYawLag += delta * (1 - Math.exp(-dtStep * 9.5));
+      }
+    } else {
+      trailYawReady = false;
+    }
 
     const dt = quiet ? -20 : t - reactAt;
     const cycle = t % 28.4;
@@ -880,7 +895,7 @@ export function createPuppy(e, prepared) {
       blendJoint(J.back,ease(stride,0,.484));
       const tailSwing = .135*Math.sin(3.6*t) + .22*pose.speed*Math.sin(.5*gaitBeat) + wRoot;
       const tailPitch = -1.19 + .29*bow - .19*pose.speed + .053*pose.speed*Math.sin(gaitBeat-.92);
-      target.makeRotationFromEuler(rotation.set(tailPitch,pose.yaw+tailSwing,0,'YXZ'));
+      target.makeRotationFromEuler(rotation.set(tailPitch,trailYawLag+tailSwing,0,'YXZ'));
       target.setPosition(xyz.set(gaitSway,.60+pose.bob+pose.hip,-.453).applyMatrix4(root));
       blendJoint(J.tailRoot,stride);
     }
