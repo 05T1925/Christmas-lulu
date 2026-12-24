@@ -188,6 +188,8 @@ export class Experience {
       canvas,
       camera: this.camera,
       disabled: this.record, cabin:this.journey,
+      opening: posterAllowed && this.valley.tree && this.valley.world && !this.atWindow && !this.atStars && !this.atLake && !this.atShore && !this.reducedMotion &&
+        this.reviewStory === null && this.reviewName === null && this.skyStory.state.enabled,
       reducedMotion: this.reducedMotion,
       onToggle: () => this.toggle(),
       onCrystalTap: () => {
@@ -866,7 +868,7 @@ export class Experience {
 
   updateCamera(delta) {
     if (!this.record) {
-      this.interaction.update(delta, this.time, this.snow.focusPosition);
+      this.interaction.update(delta, this.time, this.snow.focusPosition, false, this.storyProgress);
       return;
     }
     const orbit = Math.sin(this.time * 0.11) * CONFIG.record.cameraOrbit;

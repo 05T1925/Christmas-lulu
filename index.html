@@ -13,7 +13,8 @@
     </script>
     <style>
       .blue-hour body:not(.has-fallback) #opening-poster {background:linear-gradient(#101728,#354865 53%,#18253a);}
-      .blue-hour body:not(.has-fallback) #opening-poster img {visibility:hidden}
+      /* Keep a real snowfield visible while WebGL warms up. */
+      .blue-hour body:not(.has-fallback) #opening-poster img {visibility:visible}
     </style>
     <meta name="description" content="A winter letter for XSY. 银白极光雪夜，一片藏着名字的雪。" />
     <meta property="og:title" content="For XSY · A Winter Letter" />

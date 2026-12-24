@@ -157,7 +157,7 @@ export function makeSpruce(group, quality, evening) {
       vTint += vec3(.16,.28,.35)*load*tip*ao*grazing*grazing;
       if (aLamplight.x > 0.) {
         float heat = twinkle(aLamplight.y);
-        float silver = silverWave(h);
+        float silver = silverWave(p,h);
         vec3 bounce = mix(vec3(.7,.25,.056),vec3(.26,.56,.76),silver);
         vTint += bounce*aLamplight.x*(.32+.68*load)*(lampEnergy(h,heat)+silver);
       }

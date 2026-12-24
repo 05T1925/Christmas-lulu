@@ -6,9 +6,10 @@ import { clamp01, smoothstep } from '../utils/random.js';
 export function createInteraction({
   canvas, camera, onToggle, onPause, onInput, onViewInput, onCrystalTap, getSnowTarget, canTap,
   canReadInk, engravingAt, readInk, selectedArm, armOffset, onAlign, allowPanActions, cabin,
-  disabled = false, reducedMotion = false,
+  disabled = false, reducedMotion = false, opening = false,
 }) {
-  let zoom = CONFIG.camera.presets.tree;
+  const openingZoom = .072;
+  let zoom = opening ? openingZoom : CONFIG.camera.presets.tree;
   let zoomTarget = zoom;
   let yaw = CONFIG.camera.defaultYaw;
   let pitch = CONFIG.camera.defaultPitch;
@@ -90,6 +91,7 @@ export function createInteraction({
     syncZoomControls();
   }
   function takeView(kind) {
+    opening = false;
     cutRecall();
     pan.interrupt(); preferTip = false;
     onViewInput?.(kind);
@@ -452,6 +454,7 @@ export function createInteraction({
 
   const onPointerDown = (event) => {
     if(cabin?.active)return;
+    opening = false;
     const wasRecalling=!!recall;
     cutRecall();
     pan.interrupt();
@@ -658,9 +661,13 @@ export function createInteraction({
       recall={from,to:view,turn:Math.atan2(Math.sin(angle),Math.cos(angle)),elapsed:0};
       notify();return true;
     },
-    update(delta, time, nextFocusPosition, resizing = false) {
+    update(delta, time, nextFocusPosition, resizing = false, storyProgress = 1) {
       focusPosition = nextFocusPosition;
       if(resizing)cutRecall();else advanceRecall(delta);
+      if (opening && !resizing) {
+        zoom = zoomTarget = THREE.MathUtils.lerp(openingZoom, CONFIG.camera.presets.tree, storyProgress);
+        opening = storyProgress < 1;
+      }
       const zoomEase = isReduced ? 1 : 1 - Math.exp(-CONFIG.camera.zoomDamping * delta);
       const orbitEase = isReduced ? 1 : 1 - Math.exp(-10 * delta);
       zoom += (zoomTarget - zoom) * zoomEase;
@@ -695,6 +702,7 @@ export function createInteraction({
     },
     applyTourTarget(view, immediate = false) {
       if (!view) return false;
+      opening = false;
       cutRecall();
       pan.interrupt(); preferTip = false;
       zoomTarget = clamp01(view.zoom);
@@ -738,7 +746,10 @@ export function createInteraction({
       syncZoomControls();
       return true;
     },
-    setReducedMotion(value) { isReduced = value; },
+    setReducedMotion(value) {
+      isReduced = value;
+      if (value) opening = false;
+    },
     getDiagnostics() {
       const focus = focusWeight();
       const distance = distanceAt(zoom);

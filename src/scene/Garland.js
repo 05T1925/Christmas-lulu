@@ -11,8 +11,12 @@ export const lightSweep = /* glsl */ `
     float cycle = fract(uAir.x * (.106 + .093*fract(13.*seed)) + seed);
     return smoothstep(.0,.064,cycle) * (1. - smoothstep(.064,.353,cycle));
   }
-  float silverWave(float h) {
-    return 1. - smoothstep(0.,.34,abs(h - uSweep));
+  float silverWave(vec3 p, float h) {
+    float band = 1. - smoothstep(0.,.27,abs(h - uSweep));
+    float shoulder = 1. - smoothstep(.22,.52,abs(h - uSweep));
+    float phase = atan(p.z,p.x) + h * 31.4159265 - uAir.x * .24;
+    float helix = pow(smoothstep(.76,1.,.5+.5*sin(phase)),5.) * .62;
+    return min(1.,max(band + shoulder*.18,helix));
   }
   float lampEnergy(float h, float heat) {
     float elapsed = uArrival - 1.28 * (1.0 - h);
@@ -83,7 +87,7 @@ function makeLights(lamps, bulbs, uniforms) {
         gl_PointSize = clamp(.345 * scale * aBulb.x, 12., 74.) * uViewport.x;
         float h = clamp((position.y + 2.08) / 4.85, 0., 1.);
         float heat = twinkle(aBulb.y/255.);
-        float silver = silverWave(h);
+        float silver = silverWave(position,h);
         vec3 bulb = mix(vec3(1.,.31,.048), vec3(1.,.76,.47), .52*aBulb.z + .48*heat);
         bulb = mix(bulb,vec3(.62,.87,1.),silver);
         vLight = bulb * (lampEnergy(h,heat) + .93*silver) * uFade;
@@ -140,7 +144,7 @@ function makeBaubles(anchors, uniforms) {
         vNormal = normalMatrix * normal;
         vHeight = position.y;
         float h = clamp((aAnchor.y + 2.08) / 4.85, 0., 1.);
-        vLight = vec2(lampEnergy(h,twinkle(fract(aAnchor.x + .37*aAnchor.z))),silverWave(h));
+        vLight = vec2(lampEnergy(h,twinkle(fract(aAnchor.x + .37*aAnchor.z))),silverWave(aAnchor.xyz,h));
         vGlass = aAnchor.w > 0. ? vec3(.72,.012,.025) : vec3(1.,.44,.075);
       }
     `,
