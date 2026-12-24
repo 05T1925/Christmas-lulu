@@ -8,7 +8,9 @@ export function createInteraction({
   canReadInk, engravingAt, readInk, selectedArm, armOffset, onAlign, allowPanActions, cabin,
   disabled = false, reducedMotion = false, opening = false,
 }) {
-  const openingZoom = .072;
+  // Bring the first snowfield tableau a little closer while it is still an
+  // automatic opening. The user-controlled tree preset remains unchanged.
+  const openingZoom = .092;
   let zoom = opening ? openingZoom : CONFIG.camera.presets.tree;
   let zoomTarget = zoom;
   let yaw = CONFIG.camera.defaultYaw;
