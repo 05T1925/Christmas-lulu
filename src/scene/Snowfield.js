@@ -48,6 +48,7 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
       uHorizonColor: { value: new THREE.Color(CONFIG.environment.colors.horizon) },
       uSnowColor: { value: new THREE.Color('#263e4b') },
       uTreeGlow: { value: treeGlow ? 1 : 0 },
+      uOpeningSweep: { value: -1 },
       uVista: { value: vista ? 1 : 0 },
       uShelter: { value: 0 },
       uDrifts: { value: relief === 2 ? 1 : 0 },
@@ -79,6 +80,7 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
       uniform vec3 uHorizonColor;
       uniform vec3 uSnowColor;
       uniform float uTreeGlow;
+      uniform float uOpeningSweep;
       uniform float uVista;
       uniform float uShelter;
       uniform float uDrifts;
@@ -122,6 +124,9 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
         color += vec3(0.0020, 0.0026, 0.0030) * contact * uStoryResponse * (0.35 + ridge * 0.25);
         color += vec3(0.0105, 0.0064, 0.0027) * lightPool * lampNoise * uTreeGlow * uWeight;
         color += vec3(0.0060, 0.0100, 0.0145) * lightRim * (0.62 + 0.38 * ridge) * uTreeGlow * uWeight;
+        // Let the silver pass touch the snow once at the tree's root.
+        float silverFoot = 1.0 - smoothstep(0.0, 0.22, abs(uOpeningSweep - 0.04));
+        color += vec3(0.0022, 0.0040, 0.0060) * lightRim * silverFoot * uTreeGlow * uWeight;
         color *= 1.0 + uVista * (ridge * 0.11 - contact * 0.09);
         color += vec3(0.0040, 0.0055, 0.0070) * uVista * ridge * smoothstep(1.5, 7.0, distanceFromTree);
 
@@ -313,7 +318,7 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
     setLight,
     setRoom,
     get bounce() { return material.uniforms.uBounce.value.x; },
-    update(time, environmentWeight, storyResponse = 0, camera = null, shelter = 0) {
+    update(time, environmentWeight, storyResponse = 0, camera = null, shelter = 0, openingSweep = -1) {
       material.uniforms.uShelter.value = relief ? shelter : 0;
       weight = environmentWeight;
       lastCamera = camera || lastCamera;
@@ -321,6 +326,7 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
       material.uniforms.uTime.value = time;
       material.uniforms.uWeight.value = environmentWeight;
       material.uniforms.uStoryResponse.value = storyResponse;
+      material.uniforms.uOpeningSweep.value = Number.isFinite(openingSweep) ? openingSweep : -1;
       if (wind) {
         material.uniforms.uWindDir.value.copy(wind.direction);
         material.uniforms.uWindGust.value = wind.near;
@@ -344,6 +350,7 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
         ridgeTimeRate: 0,
         looseSnowTimeRate: 0.18,
         storyResponse: Number(material.uniforms.uStoryResponse.value.toFixed(4)),
+        openingSweep: Number(material.uniforms.uOpeningSweep.value.toFixed(4)),
         creek: creekDiagnostics(),
       };
     },

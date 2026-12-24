@@ -1045,7 +1045,8 @@ export class Experience {
       if (!this.freezeTime && !this.record) this.invitation.reading(ink, !blocked && !this.reducedMotion && this.height > 440);
       this.timelineSweep = this.nameSweep;
       this.nameSweep = this.invitation.light.evaluate(this.time, this.timelineSweep, zoom);
-      this.snowfield.update(this.time, zoom.environmentWeight*(1-THREE.MathUtils.smootherstep(Math.max(walk,this.gaze?.progress||0),.10,.27)), skyState.aftermathWeight, this.camera, shelter);
+      this.snowfield.update(this.time, zoom.environmentWeight*(1-THREE.MathUtils.smootherstep(Math.max(walk,this.gaze?.progress||0),.10,.27)), skyState.aftermathWeight, this.camera, shelter,
+        activeSkyStory ? 1.10 - 1.44 * smootherstep(this.time / 1.6) : -1);
       this.snowfield.setLight(this.lightCue.bounce, this.lightLayout, this.snow.focusBounds);
       this.environment.update(zoom, this.camera, this.gather);
       this.aurora.update(this.time, zoom.environmentWeight, this.wind.state, this.camera);
