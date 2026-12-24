@@ -160,7 +160,7 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint, uGroundS
   vec3 eye(vec3 coat, vec3 n) {
     bool left = P.x < 0.;
     vec2 q = vec2(abs(P.x) - ${eyeX}, P.y - (${eyeY} + ${HY}));
-    float u = q.x / .062;
+    float u = q.x / .056;
     float arch = max(0.,1.-u*u);
     float brow = left ? uBrow.x : uBrow.y;
     float browLine = q.y - (.092 + brow - .025*u*u - .017*u);
@@ -173,7 +173,7 @@ const fs = `uniform float uSoftSmile, uWarmSide, uCoatSnow, uStarGlint, uGroundS
     float arc = sqrt(arch)*(.70+.30*arch);
     float top = crease + .052*upper*arc - .008*u*arch*open;
     float bottom = crease + .051*lower*arc;
-    float edge = max(max(q.y-top,bottom-q.y),abs(q.x)-.062);
+    float edge = max(max(q.y-top,bottom-q.y),abs(q.x)-.056);
     float aa = clamp(.48*fwidth(edge),.0009,.0075);
     // Shade the socket outside the moving lid, fading out at both canthi.
     float overhang = 1.-smoothstep(.002,.028,edge);

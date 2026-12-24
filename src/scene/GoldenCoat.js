@@ -137,7 +137,10 @@ export function goldenGeometry() {
     const head = j === J.head, ear = k === 1;
     const tail = j === J.tailRoot || j === J.tailMid;
     const chest = j === J.chest;
-    const density = ear ? .36 : chest || tail ? .39 : head ? .24 : .073;
+    const body = j === J.pelvis || j === J.back
+      || j === J.leftShoulder || j === J.rightShoulder
+      || j === J.thigh || j === J.hock;
+    const density = ear ? .36 : chest || tail ? .39 : head ? .24 : body ? .112 : .073;
     for (let i = 0; i < p.count; i++) {
       if (rng() > density) continue;
       start.fromBufferAttribute(p, i);
@@ -146,6 +149,7 @@ export function goldenGeometry() {
       const side = Math.sign(x);
       const curl = .36*Math.sin(47*x+22*y+10*z);
       let span = length * rng.range(.69,1.34);
+      if (body) span *= 1.14;
       if (head) {
         const cheek = Math.abs(x) > .206 && y < .062 && y > -.201;
         if (cheek) {
@@ -401,7 +405,7 @@ export function goldenGeometry() {
   });
 
   // Folded cranberry wool, with a single weighted end trailing from the knot.
-  const wool = 0xc53140;
+  const wool = 0xb34a50;
   section(J.neck, [
     [-.158,0,.024,.27,.295],[-.147,0,.022,.32,.344],
     [-.112,0,.025,.334,.36],[-.075,0,.023,.322,.348],
