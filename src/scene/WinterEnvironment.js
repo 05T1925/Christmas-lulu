@@ -256,6 +256,16 @@ export function createWinterEnvironment(scene, { enabled = true, worldSnow = fal
         snow += vec3(0.0050, 0.0065, 0.0080) * uVista * smoothstep(0.20, 0.72, depth) * (0.35 + broadDrift * 0.65);
         snow *= 1.0 + uVista * (ridgeA * 0.11 + ridgeB * 0.08 - shadowA * 0.08 - shadowB * 0.06);
 
+        // Wind-packed lanes catch a thin cold return from the moon. The same
+        // screen-space snow stays fixed while the narrow bands break up the
+        // otherwise uniform foreground without another texture or pass.
+        float lanePhase = x * 19.0 + uv.y * 83.0 + drift * 4.0;
+        float lane = smoothstep(0.57, 0.93, 0.5 + 0.5 * sin(lanePhase));
+        float laneEdge = smoothstep(0.34, 0.86, 0.5 + 0.5 * cos(x * 11.0 + uv.y * 37.0));
+        float laneDepth = smoothstep(0.08, 0.68, depth) * uMoon;
+        snow += vec3(0.0045, 0.010, 0.022) * lane * laneDepth * (0.34 + 0.66 * laneEdge);
+        snow -= vec3(0.0012, 0.0024, 0.0050) * (1.0 - lane) * laneDepth * 0.18;
+
         // 树底接触：宽而淡的动机光配合柔和暗部，聚合时收拢、散开时变宽变淡。
         vec2 contactDelta = (uv - uContact) * vec2(uAspect, 1.0);
         float contactSpread = mix(1.35, 1.0, uGather);
