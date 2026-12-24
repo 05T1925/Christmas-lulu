@@ -156,7 +156,7 @@ export class Experience {
       enabled: this.params.get('env') !== 'off', worldSnow, vista: this.vista,
       moonlit: this.look === 'B' || this.look === 'NEW',
     });
-    this.snowfield = createSnowfield(this.scene, { evening: this.evening, valley: this.valley.world,
+    this.snowfield = createSnowfield(this.scene, { evening: this.evening, valley: this.valley.world, treeGlow: this.valley.tree,
       enabled: worldSnow, groundLight: this.edition.groundLight,
       wind: this.wind.state,
       creekEnabled: this.params.get('creek') !== 'off',

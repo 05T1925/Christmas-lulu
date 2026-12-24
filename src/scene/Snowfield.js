@@ -21,7 +21,7 @@ function creekMaskAt(x, z, weight, enabled) {
   return Math.min(1, body * broken + edge * 0.55) * smooth(0.04, 0.14, weight);
 }
 
-export function createSnowfield(scene, { enabled = false, wind, creekEnabled = true, reflectionEnabled = true, afterglowEnabled = true, vista = false, relief = 0, valley = false, evening, groundLight = false } = {}) {
+export function createSnowfield(scene, { enabled = false, wind, creekEnabled = true, reflectionEnabled = true, afterglowEnabled = true, vista = false, relief = 0, valley = false, treeGlow = valley, evening, groundLight = false } = {}) {
   const geometry = new THREE.PlaneGeometry(36, 36, 48, 48);
   geometry.rotateX(-Math.PI / 2);
   const positions = geometry.getAttribute('position');
@@ -47,6 +47,7 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
       uCreekAfterglow: { value: afterglowEnabled ? 1 : 0 },
       uHorizonColor: { value: new THREE.Color(CONFIG.environment.colors.horizon) },
       uSnowColor: { value: new THREE.Color('#263e4b') },
+      uTreeGlow: { value: treeGlow ? 1 : 0 },
       uVista: { value: vista ? 1 : 0 },
       uShelter: { value: 0 },
       uDrifts: { value: relief === 2 ? 1 : 0 },
@@ -77,6 +78,7 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
       uniform float uCreekAfterglow;
       uniform vec3 uHorizonColor;
       uniform vec3 uSnowColor;
+      uniform float uTreeGlow;
       uniform float uVista;
       uniform float uShelter;
       uniform float uDrifts;
@@ -107,10 +109,19 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
         float albedo = 0.88 + ridge * 0.22 + (fine - 0.5) * 0.070;
         float contact = exp(-dot(p * vec2(0.55, 0.90), p * vec2(0.55, 0.90)));
         float contactHalo = exp(-dot(p * vec2(0.30, 0.52), p * vec2(0.30, 0.52)));
+        // The tree is grounded by a cool shadow and a restrained lamp reflection.
+        // Both are world-space fields, so they keep their scale during the opening push-in.
+        float treeShadow = exp(-dot(p * vec2(0.43, 0.72), p * vec2(0.43, 0.72)));
+        float lightRadius = length(p * vec2(0.64, 0.92));
+        float lightPool = exp(-pow(lightRadius / 2.35, 2.25));
+        float lightRim = exp(-pow((lightRadius - 1.78) / 0.34, 2.0));
+        float lampNoise = 0.72 + 0.28 * sin(dot(p, uWindDir) * 1.7 + uTime * 0.76 + noise(p * 1.5) * 2.1);
         vec3 color = mix(uHorizonColor, uSnowColor, 1.0 - smoothstep(2.0, 16.0, distanceFromTree));
-        color *= albedo * (1.0 - contact * 0.075);
+        color *= albedo * (1.0 - contact * 0.075 - treeShadow * 0.050 * uTreeGlow * uWeight);
         color += vec3(0.0035, 0.0048, 0.0058) * contactHalo * (1.0 + uStoryResponse * 0.32);
         color += vec3(0.0020, 0.0026, 0.0030) * contact * uStoryResponse * (0.35 + ridge * 0.25);
+        color += vec3(0.0105, 0.0064, 0.0027) * lightPool * lampNoise * uTreeGlow * uWeight;
+        color += vec3(0.0060, 0.0100, 0.0145) * lightRim * (0.62 + 0.38 * ridge) * uTreeGlow * uWeight;
         color *= 1.0 + uVista * (ridge * 0.11 - contact * 0.09);
         color += vec3(0.0040, 0.0055, 0.0070) * uVista * ridge * smoothstep(1.5, 7.0, distanceFromTree);
 
@@ -319,6 +330,7 @@ export function createSnowfield(scene, { enabled = false, wind, creekEnabled = t
       return {
         enabled,
         vista,
+        treeGlow: Boolean(treeGlow),
         visible: mesh.visible,
         relief, shelter: material.uniforms.uShelter.value,
         groundLight: { enabled: groundLight && enabled, gap, room, amount: material.uniforms.uBounce.value.x, top: material.uniforms.uBounce.value.y },
