@@ -682,7 +682,8 @@ function createTopStar(starlight, form, mobile = false) {
     }
   }
   const glint = new THREE.Sprite(glintMaterial);
-  glint.scale.setScalar(glintScale * (form==='A'?1:(form==='C'?.94:.78)) * (mobile ? 1.08 : 1));
+  const glintBaseScale = glintScale * (form==='A'?1:(form==='C'?.94:.78)) * (mobile ? 1.08 : 1);
+  glint.scale.setScalar(glintBaseScale);
   glint.renderOrder = 7;
   group.add(glint);
 
@@ -690,11 +691,12 @@ function createTopStar(starlight, form, mobile = false) {
     group,
     instanceCount: 1,
     get rays() { return rays.value.toArray(); },
-    update(time, gather, camera, fade = 1, story = null, light = 0) {
+    update(time, gather, camera, fade = 1, story = null, light = 0, openingBurst = 0) {
       const storyActive = story && story.storyProgress < 0.9999;
       const gatheredAppear = smoothstep((gather - 0.56) / 0.44) * fade;
       const appear = storyActive ? Math.max(gatheredAppear, 1 - smoothstep(story.storyProgress)) : gatheredAppear;
       const breath = 0.96 + Math.sin(time * 0.8) * 0.04;
+      const burst = THREE.MathUtils.clamp(openingBurst, 0, 1);
       group.scale.setScalar(Math.max(0.001, appear * breath * (storyActive ? story.scale : 1)));
       if (storyActive) group.position.copy(story.actorWorld);
       else {
@@ -704,10 +706,12 @@ function createTopStar(starlight, form, mobile = false) {
       }
       group.lookAt(camera.position);
       const openingBoost = minimal && light < .001 ? 1.12 : 1;
+      halo.scale.setScalar(haloScale * (1 + burst * .28));
+      glint.scale.setScalar(glintBaseScale * (1 + burst * .12));
       fillMaterial.opacity = appear * 0.68 * openingBoost * (mobile ? 1.06 : 1);
       outlineMaterial.opacity = appear * 0.68;
-      haloMaterial.opacity = appear * haloOpacity * (minimal && light < .001 ? 1.30 : 1) * (mobile ? 1.10 : 1);
-      glintMaterial.opacity = appear * CONFIG.tree.star.glintOpacity * (minimal && light < .001 ? 1.18 : 1) * (mobile ? 1.06 : 1);
+      haloMaterial.opacity = appear * haloOpacity * (minimal && light < .001 ? 1.30 : 1) * (mobile ? 1.10 : 1) * (1 + burst * .34);
+      glintMaterial.opacity = appear * CONFIG.tree.star.glintOpacity * (minimal && light < .001 ? 1.18 : 1) * (mobile ? 1.06 : 1) * (1 + burst * .16);
       if (starlight && light > 0 && appear > .01) {
         starTime.value = time;
         starView.copy(group.position).applyMatrix4(camera.matrixWorldInverse);
@@ -1015,7 +1019,7 @@ export function createTree(scene, quality, { spruce = false, evening, starForm =
         material.uniforms.uGlobalFade.value = globalFade * strips;
       }
       const rays = sheddingOptions?.starLight ?? 0;
-      star.update(time, gather, camera, globalFade, skyStory, evening ? rays*(1+.22*evening.warmth) : rays);
+      star.update(time, gather, camera, globalFade, skyStory, evening ? rays*(1+.22*evening.warmth) : rays, sheddingOptions?.openingBurst ?? 0);
       microdetail.update(time, gather, camera, microDetail * globalFade, semanticZoom);
       if (sheddingOptions?.wind) shedding.update(time, sheddingOptions.wind, Boolean(sheddingOptions.allow), camera);
     },

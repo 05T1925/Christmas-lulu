@@ -1025,9 +1025,17 @@ export class Experience {
         ? smootherstep((this.storyProgress - .86) / .04)
           * (1 - smootherstep((this.storyProgress - .95) / .06)) * .22
         : 0;
+      // Reuse the existing crown sprites for a single restrained firework-like
+      // bloom as XSY lands. The envelope is brief and costs no new draw call.
+      const openingBurst = activeSkyStory
+        ? smootherstep((this.storyProgress - .865) / .035)
+          * (1 - smootherstep((this.storyProgress - .925) / .045))
+          * (.86 + .14 * Math.sin(this.time * 8.0))
+        : 0;
       this.updateWinterLight(zoom.zoom);
       this.tree.update(this.time, this.gather, this.camera, motionScale, zoom.microDetail, zoom.detailPost, activeSkyStory, zoom.zoom, {
         wind: this.wind.state, resonance: this.resonance, starLight: this.lightCue.star + openingStarPulse,
+        openingBurst,
         gatheredAt: this.lightCue.gatheredAt,
         openingSweep: activeSkyStory ? 1.10 - 1.44 * smootherstep(this.time / 1.6) : null,
         // Let the existing lamp wave trail the silver pass from crown to roots.
