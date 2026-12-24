@@ -1011,9 +1011,14 @@ export class Experience {
       this.skyStory.update(this.storyProgress, this.camera, this.time);
       const skyState = this.skyStory.state;
       const activeSkyStory = skyState.enabled && skyState.storyProgress < 0.9999 ? skyState : null;
+      // The XSY star gets one restrained crown flare after it reaches the tree.
+      const openingStarPulse = activeSkyStory
+        ? smootherstep((this.storyProgress - .86) / .04)
+          * (1 - smootherstep((this.storyProgress - .95) / .06)) * .22
+        : 0;
       this.updateWinterLight(zoom.zoom);
       this.tree.update(this.time, this.gather, this.camera, motionScale, zoom.microDetail, zoom.detailPost, activeSkyStory, zoom.zoom, {
-        wind: this.wind.state, resonance: this.resonance, starLight: this.lightCue.star,
+        wind: this.wind.state, resonance: this.resonance, starLight: this.lightCue.star + openingStarPulse,
         gatheredAt: this.lightCue.gatheredAt,
         openingSweep: activeSkyStory ? 1.10 - 1.44 * smootherstep(this.time / 1.6) : null,
         // Let the existing lamp wave trail the silver pass from crown to roots.
