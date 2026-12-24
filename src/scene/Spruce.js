@@ -200,8 +200,11 @@ export function makeSpruce(group, quality, evening) {
       tree.visible = opacity > .004;
       mat.uniforms.uShow.value = opacity;
       mat.uniforms.uAir.value.set(time * motion, (options?.wind?.air || 0) * motion);
-      // Follow the reversible gather cursor, so a second tap retraces the light.
-      mat.uniforms.uSweep.value = motion ? 1.34 - 1.68*fade(gather,.838,.998) : -1;
+      // The automatic opening gives the existing silver wave one short, readable
+      // pass from the crown to the lower boughs before returning to its idle phase.
+      mat.uniforms.uSweep.value = Number.isFinite(options?.openingSweep)
+        ? options.openingSweep
+        : motion ? 1.34 - 1.68*fade(gather,.838,.998) : -1;
       garland.update(opacity, time, options?.gatheredAt);
     },
   };
