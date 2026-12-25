@@ -62,13 +62,28 @@ function createScreenLines(scene, segments) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(segments * 2 * 3), 3));
   const material = new THREE.ShaderMaterial({
-    uniforms: { uWeight: { value: 0 } },
+    uniforms: { uWeight: { value: 0 }, uTime: { value: 0 }, uScanBounds: { value: new THREE.Vector2(-1, 1) } },
     vertexShader: /* glsl */ `
-      void main() { gl_Position = vec4(position.xy, 0.82, 1.0); }
+      varying vec2 vPosition;
+      void main() {
+        vPosition = position.xy;
+        gl_Position = vec4(position.xy, 0.82, 1.0);
+      }
     `,
     fragmentShader: /* glsl */ `
       uniform float uWeight;
-      void main() { gl_FragColor = vec4(vec3(.62, .74, .80), uWeight * .12); }
+      uniform float uTime;
+      uniform vec2 uScanBounds;
+      varying vec2 vPosition;
+      void main() {
+        float axis = clamp((vPosition.x - uScanBounds.x) / max(.001, uScanBounds.y - uScanBounds.x), 0., 1.);
+        float phase = fract(uTime * .48);
+        float scan = 1.0 - smoothstep(.0, .17, abs(phase - axis));
+        vec3 base = vec3(.62, .74, .80);
+        vec3 color = mix(base, vec3(.92, .98, 1.0), scan * .72);
+        float alpha = uWeight * (.12 + scan * .12);
+        gl_FragColor = vec4(color, alpha);
+      }
     `,
     transparent: true,
     depthWrite: false,
@@ -146,6 +161,14 @@ export function createSkyStory(scene, { enabled = true } = {}) {
       pointIndex += 1;
     }
     positions.needsUpdate = true;
+    let scanMin = 1;
+    let scanMax = -1;
+    for (const [x] of screenPoints) {
+      const ndcX = x / width * 2 - 1;
+      scanMin = Math.min(scanMin, ndcX);
+      scanMax = Math.max(scanMax, ndcX);
+    }
+    lineLayer.material.uniforms.uScanBounds.value.set(scanMin, scanMax);
     const linePositions = lineLayer.geometry.getAttribute('position');
     source.lines.forEach(([a, b], index) => {
       for (const [side, pointIndex2] of [[0, a], [1, b]]) {
@@ -206,6 +229,7 @@ export function createSkyStory(scene, { enabled = true } = {}) {
       pointLayer.material.uniforms.uWeight.value = state.pointWeight;
       pointLayer.material.uniforms.uTime.value = time;
       lineLayer.material.uniforms.uWeight.value = state.lineWeight;
+      lineLayer.material.uniforms.uTime.value = time;
       pointLayer.points.visible = state.pointWeight > .002;
       lineLayer.lines.visible = state.lineWeight > .002;
       state.drawCalls = Number(pointLayer.points.visible) + Number(lineLayer.lines.visible);
